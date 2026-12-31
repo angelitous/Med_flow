@@ -86,6 +86,7 @@ test("unapproved download hosts and unsafe redirect targets fail before a second
   await assert.rejects(downloadResumableArtifact({
     url: "https://example.invalid/package.zip",
     destination: join(root, "redirect.zip"),
+    allowedHosts: ["example.invalid", "127.0.0.1"],
     fetchImpl: async () => {
       redirectCalls += 1;
       return new Response(null, {
