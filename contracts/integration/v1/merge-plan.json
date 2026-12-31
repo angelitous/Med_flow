@@ -129,6 +129,40 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 123,
+      "branch": "feat/hpsie-foundation-current-train-20261231",
+      "after": [
+        108
+      ],
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "HPSIE Stage 1/2 current-train foundation. It reconciles 31 additive historical files onto the current branch and updates the integration plan. It remains draft and is not merged.",
+      "baseBranch": "integration/clinical-contract-mobile-first-20261225",
+      "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
+      "headSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "stacked_on_pr_108"
+    },
+    {
+      "pullRequest": 125,
+      "branch": "research/hpsie-esmx-offline-benchmark-20261231",
+      "after": [
+        123
+      ],
+      "sharedFiles": [
+        "contracts/integration/v1/merge-plan.json"
+      ],
+      "notes": "Research-only offline es-MX ASR scoring harness. Parent PR #123 is pinned at 34dbb035081a43850052da975468ea1178400ebe. No model inference/download, no data acquisition, no network use by scorer, no patient data/PHI, and no Capture/runtime clinical changes.",
+      "baseBranch": "feat/hpsie-foundation-current-train-20261231",
+      "baseSha": "34dbb035081a43850052da975468ea1178400ebe",
+      "headSha": "5499091b81adef12fc344c060ee74027c67a44a9",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "stacked_on_pr_123"
     }
   ],
   "sharedPathOwners": {
@@ -155,6 +189,10 @@
       78,
       95,
       107
+    ],
+    "contracts/integration/v1/merge-plan.json": [
+      123,
+      125
     ]
   },
   "mergeGate": [
@@ -177,7 +215,8 @@
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
     "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
-    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces."
+    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces.",
+    "contracts/integration/v1/merge-plan.json": "PR #123 registers the HPSIE foundation stack; PR #125 appends the research-only ASR benchmark stack. Preserve both entries and exact SHA pins; do not replace the file from either branch wholesale."
   },
   "validationRules": [
     "PR head SHA and base SHA must be refreshed after every rebase or new commit.",
@@ -188,7 +227,8 @@
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
     "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
-    "The HPSIE es-MX offline ASR benchmark branch is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe. It remains research-only, does not execute/download models and cannot change clinical claims, audio custody, synthetic-only gates or production capture."
+    "The HPSIE es-MX offline ASR benchmark branch is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe. It remains research-only, does not execute/download models and cannot change clinical claims, audio custody, synthetic-only gates or production capture.",
+    "PR #125 (HPSIE es-MX offline ASR benchmark) is stacked on PR #123 at exact HEAD 34dbb035081a43850052da975468ea1178400ebe; refresh the stack pin after any parent update."
   ],
   "approvedStacks": [
     {
