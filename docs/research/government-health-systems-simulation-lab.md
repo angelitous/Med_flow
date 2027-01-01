@@ -16,8 +16,8 @@ The lab does not connect to operational hospital workflows, place orders, assign
 
 Every input is assigned to one of three evidence classes:
 
-1. **Observed public statistical estimates:** 2020 municipal census populations and 2010–2020 municipal annual average growth rates; 2025 municipal estimates for residents in occupied private dwellings from the INEGI Encuesta Intercensal 2025 (EIC); and the EIC 2025 state population total.
-2. **Derived scenario transformations:** the EIC-reported state-level 1.7% annual average growth rate for residents in occupied private dwellings is applied uniformly across municipal baselines as a sensitivity, not as a municipal growth estimate. Historical 2010–2020 municipal rates are also extrapolated onto the 2025 EIC baseline only for sensitivity testing.
+1. **Observed public statistical estimates:** 2020 municipal census populations and 2010–2020 municipal annual average growth rates; 2025 municipal estimates for residents in occupied private dwellings from the INEGI Encuesta Intercensal 2025 (EIC); 2025 municipal continental surface area; and the EIC 2025 state population total.
+2. **Derived scenario transformations:** municipal population density is calculated from EIC 2025 population in occupied private dwellings divided by municipal continental surface area. The EIC-reported state-level 1.7% annual average growth rate for residents in occupied private dwellings is applied uniformly across municipal baselines as a sensitivity, not as a municipal growth estimate. Historical 2010–2020 municipal rates are also extrapolated onto the 2025 EIC baseline only for sensitivity testing.
 3. **Synthetic scenario assumptions:** hypothetical resource capacities, utilization starting points, supply consumption rates, opening stocks, supplier reliability, lead times, procurement budget, inflation, future policy shocks and MEDFLOW workload/capacity.
 
 The model classification `public_data_seeded_synthetic` means a configuration combines public observations with synthetic inputs. It must not be interpreted as calibrated, site-calibrated or institutionally validated.
@@ -27,6 +27,8 @@ The model classification `public_data_seeded_synthetic` means a configuration co
 | Source ID | Data used | Status |
 |---|---|---|
 | INEGI_EIC_2025_QRO | 2025 municipal population estimates for residents in occupied private dwellings | Integrated |
+| INEGI_MUNICIPAL_SURFACE_2025_QRO | Municipal continental surface area (km2) | Integrated; reproduced in the state legislative annex |
+| QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026 | Four municipal economic-region labels used in the state fiscal-allocation model | Integrated administrative classification |
 | INEGI_CPV_2020_QRO | 2020 municipal census population and 2010–2020 municipal average annual growth | Integrated |
 | INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population total for 2025 | Integrated |
 | INEGI_GEO_CATALOG | Municipal geo-statistical keys | Geographic crosswalk |
@@ -48,7 +50,18 @@ The state-level EIC release identifies a 2025 reference date of 15 October 2025 
 
 ## 4. Municipal planning nodes and hypothetical capacity profiles
 
-Each municipality receives one synthetic planning node and four resource-pressure dimensions:
+Each municipality receives one public-data territorial profile and one hypothetical planning node. The territorial profile contains EIC 2025 population, municipal continental surface area, calculated population density and one of the four state economic-region labels.
+
+The 18 municipalities are grouped as follows under the regional component used in the 2026 state legislative fiscal-allocation annex:
+
+- Sierra Gorda: Arroyo Seco, Jalpan de Serra, Landa de Matamoros and Pinal de Amoles.
+- Semidesierto: Cadereyta de Montes, Colón, Peñamiller, San Joaquín and Tolimán.
+- Sur: Amealco de Bonfil, Ezequiel Montes, Pedro Escobedo, San Juan del Río and Tequisquiapan.
+- Centro: Corregidora, Huimilpan, El Marqués and Querétaro.
+
+Population density is calculated as the EIC 2025 estimate for residents in occupied private dwellings divided by the municipal continental surface-area estimate in km2. The regional labels are administrative/fiscal planning categories, not health service catchments, actual hospital referral networks or evidence of travel time. They are retained for descriptive and future stratified sensitivity analyses only.
+
+Each municipality also receives four synthetic resource-pressure dimensions:
 
 - inpatient bed-days per month;
 - operating-room minutes per month;
@@ -108,7 +121,7 @@ The runner writes:
 - `projection.json`: scenario outputs, municipal nodes, population curves and limitations;
 - `annual-metrics.csv`: state-scale annual scenario metrics;
 - `municipal-capacity.csv`: municipal planning-node capacity by resource and year;
-- `municipal-population.csv`: municipal demographic sensitivity curves and evidence classes;
+- `municipal-population.csv`: municipal demographic sensitivity curves, area, density, economic region and evidence classes;
 - `source-register.json`: source metadata, status and caveats;
 - `simulation-config.json`: full reproducible configuration;
 - `reproduction-manifest.json`: seed, replications, input hash, source IDs and output checksums.
@@ -135,7 +148,8 @@ Before presenting numerical results as evidence for a government decision, the p
 
 - INEGI, *Encuesta Intercensal 2025 — Querétaro*, published 2026-09-22: https://www.inegi.org.mx/programas/eic/2025/#tabulados
 - INEGI, *Resultados EIC 2025 — Querétaro*, state release: https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ei/EIC2025-def_QRO.pdf
-- Querétaro State Congress Gazette, 2026-12-12, annex reproducing municipal estimates from INEGI EIC 2025 pre-tabulated results queried 2026-11-04: https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59
+- Querétaro State Congress Gazette, 2026-12-12, annex reproducing municipal estimates from INEGI EIC 2025 pre-tabulated results queried 2026-11-04 and municipal continental surface-area estimates: https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59
+- Querétaro State Congress Gazette, 2026-12-12, Componente Municipal de Región Económica (CMR), assigning the 18 municipalities to Sierra Gorda, Semidesierto, Sur and Centro for state fiscal-allocation purposes: https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59
 - INEGI, *Principales resultados del Censo de Población y Vivienda 2020: Querétaro*: https://inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/nueva_estruc/702825198282.pdf
 - INEGI, *México en Cifras — Querétaro*: https://www.inegi.org.mx/app/areasgeograficas/?ag=22
 - INEGI, *Catálogo Único de Claves Geoestadísticas*: https://www.inegi.org.mx/servicios/catalogounico.html
