@@ -164,6 +164,7 @@ test("equipment downtime reduces dependent hospital capacity and underfunded mai
   assert.ok(firstYear.riskFlags.some(flag => flag.domain === "maintenance_budget"));
   assert.equal(scenario.firstBreach.equipment.year, constrained.baseYear);
   assert.equal(scenario.firstBreach.maintenanceBudget.year, constrained.baseYear);
+  assert.equal(scenario.firstBreach.equipmentReplacement.year, constrained.baseYear);
 });
 
 test("equipment replacement pipeline respects delivery lead time instead of restoring assets immediately", () => {
