@@ -542,7 +542,8 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
   let maintenanceBudgetRemaining = maintenanceBudgetMxn;
   let capitalBudgetRemaining = capitalBudgetMxn;
   const orderedAssets = [...config.equipmentAssets].sort((left, right) =>
-    (left.maintenancePriority ?? 100) - (right.maintenancePriority ?? 100) ||
+    Math.min(left.maintenancePriority ?? 100, left.replacementPriority ?? 100) -
+      Math.min(right.maintenancePriority ?? 100, right.replacementPriority ?? 100) ||
     left.code.localeCompare(right.code)
   );
   const assetResults = new Map();
