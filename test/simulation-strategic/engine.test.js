@@ -13,7 +13,7 @@ const fixture = JSON.parse(await readFile(fixtureUrl, "utf8"));
 test("validates the synthetic hospital configuration and excludes medication inventory scope", () => {
   const validated = validateStrategicConfig(fixture);
   assert.equal(validated.metadata.dataClassification, "synthetic_only");
-  assert.equal(validated.supplies.length, 7);
+  assert.equal(validated.supplies.length, 11);
   assert.equal(validated.workforce.roles.length, 4);
   assert.equal(validated.equipmentAssets.length, 4);
   assert.ok(validated.equipmentAssets.every(asset => asset.capacityCode));
@@ -83,6 +83,10 @@ test("budget constraints are explicit and monthly procurement spend never exceed
     demandElasticity: 1,
     unitCostMxn: 1000,
     maxDeliveryRetries: 0
+  }];
+  constrained.equipmentAssets = [{
+    ...structuredClone(fixture.equipmentAssets[0]),
+    maintenanceSpareParts: []
   }];
   constrained.economy.annualProcurementBudgetMxn = 120000;
   const result = runStrategicSimulation(constrained, {
@@ -170,6 +174,88 @@ test("equipment downtime reduces dependent hospital capacity and underfunded mai
   assert.equal(scenario.firstBreach.equipment.year, constrained.baseYear);
   assert.equal(scenario.firstBreach.maintenanceBudget.year, constrained.baseYear);
   assert.equal(scenario.firstBreach.equipmentReplacement.year, constrained.baseYear);
+});
+
+test("equipment maintenance and repairs consume the same shared spare inventory as general supplies", () => {
+  const createConfig = initialOnHandUnits => {
+    const config = structuredClone(fixture);
+    config.horizonYears = 1;
+    config.economy.annualProcurementBudgetMxn = 1;
+    config.equipment.annualMaintenanceBudgetMxn = 1e9;
+    config.equipment.annualCapitalReplacementBudgetMxn = 1e9;
+    config.supplies = [{
+      code: "TEST-EQUIPMENT-SPARE",
+      label: "Synthetic critical equipment spare",
+      category: "maintenance_spare",
+      criticality: "critical",
+      baseMonthlyDemandUnits: 0.01,
+      initialOnHandUnits,
+      reorderPointUnits: initialOnHandUnits === 0 ? 100 : 0,
+      orderQuantityUnits: 20,
+      maxStorageUnits: 200,
+      averageLeadTimeMonths: 4,
+      leadTimeStdDevMonths: 0,
+      supplierReliability: 0,
+      demandVolatility: 0,
+      demandElasticity: 1,
+      unitCostMxn: 1000,
+      maxDeliveryRetries: 0
+    }];
+    config.equipmentAssets = [{
+      code: "TEST-EQUIPMENT",
+      label: "Synthetic repair-dependent equipment",
+      capacityCode: "OPERATING-ROOM-MINUTES",
+      baselineInstalledUnits: 10,
+      initialMeanAgeYears: 6,
+      usefulLifeYears: 12,
+      annualFailuresPerUnit: 1.5,
+      ageRelatedFailureRatePerYear: 0,
+      meanTimeToRepairDays: 1,
+      preventiveMaintenanceDaysPerUnitYear: 8,
+      annualReplacementRate: 0,
+      replacementLeadTimeMonths: 12,
+      replacementUnitCostMxn: 1000000,
+      annualMaintenanceCostPerUnitMxn: 1000,
+      capacityDependencyWeight: 1,
+      warningAvailability: 0.99,
+      replacementPriority: 1,
+      maintenancePriority: 1,
+      sparePartShortageDelayDaysPerRepair: 30,
+      maintenanceSpareParts: [{
+        supplyCode: "TEST-EQUIPMENT-SPARE",
+        unitsPerPreventiveMaintenance: 0.2,
+        unitsPerCorrectiveRepair: 1
+      }]
+    }];
+    return config;
+  };
+  const options = { seed: 808, replications: 30, scenarioIds: ["baseline"] };
+  const noParts = runStrategicSimulation(createConfig(0), options).scenarios[0].years[0];
+  const stocked = runStrategicSimulation(createConfig(100), options).scenarios[0].years[0];
+  const spareMetric = noParts.supply.items.find(item => item.code === "TEST-EQUIPMENT-SPARE");
+  const noPartsEquipment = noParts.equipment.assets[0];
+  const stockedEquipment = stocked.equipment.assets[0];
+
+  assert.ok(spareMetric.equipmentSpareDemandUnits.p50 > 0);
+  assert.equal(spareMetric.equipmentSpareFulfilledUnits.p50, 0);
+  assert.equal(noPartsEquipment.preventiveSpareAvailability.p50, 0);
+  assert.equal(noPartsEquipment.correctiveSpareAvailability.p50, 0);
+  assert.ok(noPartsEquipment.correctiveRepairsDelayed.p50 > 0);
+  assert.equal(stockedEquipment.preventiveSpareAvailability.p50, 1);
+  assert.equal(stockedEquipment.correctiveSpareAvailability.p50, 1);
+  assert.equal(stockedEquipment.correctiveRepairsDelayed.p50, 0);
+  assert.ok(noPartsEquipment.correctiveDowntimeDays.p50 > stockedEquipment.correctiveDowntimeDays.p50);
+  assert.ok(noPartsEquipment.availability.p50 < stockedEquipment.availability.p50);
+  assert.ok(noParts.riskFlags.some(flag => flag.domain === "maintenance_spares"));
+  assert.equal(noParts.firstBreach.maintenanceSpares.year, config.baseYear);
+});
+
+test("equipment spare-part dependencies must reference a declared shared supply item", () => {
+  const invalid = structuredClone(fixture);
+  invalid.equipmentAssets[0].maintenanceSpareParts[0].supplyCode = "MISSING-SPARE";
+  assert.throws(() => runStrategicSimulation(invalid, {
+    seed: 12, replications: 1, scenarioIds: ["baseline"]
+  }), /maintenanceSpareParts.*supplyCode.*existing shared supply inventory item/);
 });
 
 test("equipment replacement pipeline respects delivery lead time instead of restoring assets immediately", () => {
