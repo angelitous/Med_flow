@@ -187,6 +187,23 @@ test("DGIS resource package inspector records ZIP inventory and workbook sheet s
   });
 });
 
+test("DGIS XLSX importer rejects entity-encoded markup in public source cell text", async () => {
+  await withDirectory(async directory => {
+    const maliciousRows = [
+      ...workbookRows.slice(0, 2),
+      ["22", "014", 2025, "SSA", "physical_resources", "<script>alert(1)</script>", 1, "camas", "reportado", "22SSA000001"]
+    ];
+    const inputPath = await makePackage(directory, maliciousRows);
+    await assert.rejects(importDgisResourcePackage({
+      sourceId: "dgis_resources_sectorial_2025",
+      inputPath,
+      sourceVersion: "2026-09-23",
+      mapping: packageMapping(),
+      extractedAt
+    }), { code: "XLSX_INVALID_XML_TEXT" });
+  });
+});
+
 test("DGIS sectorial resource importer keeps state and municipal rows separate and removes facility identifiers", async () => {
   await withDirectory(async directory => {
     const inputPath = await makePackage(directory);
