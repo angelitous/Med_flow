@@ -9,7 +9,6 @@ const SUPPORTED_EVIDENCE_SOURCES = new Set([
   "conapo_municipal_projections_2020_2040",
   "clues_annual_2025"
 ]);
-const HASH_RE = /^[a-f0-9]{64}$/;
 const MUNICIPALITIES = getMunicipalPopulationEIC2025();
 const MUNICIPALITY_BY_CODE = new Map(MUNICIPALITIES.map(item => [item.code, item]));
 
