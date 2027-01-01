@@ -1,19 +1,22 @@
-import { getMunicipalPopulationEIC2025 } from "./queretaro-reference.js";
+import {
+  getMunicipalPopulationEIC2025,
+  QUERETARO_STATE_REFERENCE
+} from "./queretaro-reference.js";
 
 export const MUNICIPAL_POPULATION_SCENARIOS = Object.freeze([
   {
-    id: "eic_2020_2025_trend_continuation",
-    label: "Continuation of EIC 2020–2025 municipal trend",
-    description: "Annualizes the difference between the 2020 census and 2025 EIC municipal estimate, then extends that rate as a sensitivity test; it is not an official projection.",
-    growthRateFor: municipality => municipality.populationGrowth2020To2025Rate,
-    evidenceClass: "derived_rate_from_public_observations"
+    id: "eic_state_2020_2025_rate_continuation",
+    label: "Continuation of INEGI EIC state-level 2020–2025 rate",
+    description: "Applies INEGI's 1.7% annual average private-dwelling population growth rate at state level to every municipal baseline as a common sensitivity. This is not a municipality-specific growth estimate or official projection.",
+    growthRateFor: () => QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
+    evidenceClass: "observed_state_level_rate_applied_as_sensitivity"
   },
   {
     id: "census_2010_2020_trend_continuation",
-    label: "Continuation of 2010–2020 census trend",
+    label: "Continuation of 2010–2020 census municipal trend",
     description: "Extends each municipality's observed 2010–2020 annual average growth rate as a sensitivity test; it is not an official projection.",
     growthRateFor: municipality => municipality.populationGrowth2010To2020Rate,
-    evidenceClass: "derived_rate_from_public_observations"
+    evidenceClass: "derived_from_public_municipal_observations"
   },
   {
     id: "uniform_moderate_growth",
