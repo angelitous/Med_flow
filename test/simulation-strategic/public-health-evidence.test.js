@@ -122,7 +122,7 @@ test("CLUES annual snapshot emits municipal facility counts and discards names, 
     assert.equal(result.manifest.coverage.municipalityCount, 2);
     assert.equal(result.manifest.governance.facilityIdentifiersRetained, false);
     assert.equal(result.manifest.governance.personalContactFieldsRetained, false);
-    assert.equal(result.manifest.governance.addressFieldsRetained, false);
+    assert.equal(result.manifest.evidence.addressFieldsRetained, false);
     assert.match(result.outputCsv, /operational_facility_count/);
     assert.match(result.outputCsv, /HOSPITAL/);
     assert.match(result.outputCsv, /IMSS-BIENESTAR/);
