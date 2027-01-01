@@ -83,9 +83,9 @@ function parseYear(value, fixedYear) {
 
 function resolveQuerétaroGeography(entityValue, municipalityValue) {
   const rawEntity = normalizeText(entityValue);
-  const digits = rawEntity.replace(/\D/g, "");
+  const digits = rawEntity.replace(/\.0+$/, "").replace(/\D/g, "");
   let entityCode = digits;
-  let rawMunicipality = normalizeText(municipalityValue).replace(/\D/g, "");
+  let rawMunicipality = normalizeText(municipalityValue).replace(/\.0+$/, "").replace(/\D/g, "");
 
   if (!entityCode && rawEntity && ["QUERETARO", "QUERÉTARO"].includes(normalizeKey(rawEntity))) {
     entityCode = "22";
