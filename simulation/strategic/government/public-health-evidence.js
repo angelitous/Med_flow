@@ -255,7 +255,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
         population: parseNumber(cells[headerIndexes.ageColumns[ageGroup]], "population " + ageGroup) * multiplier
       }));
       const cohortTotal = cohorts.reduce((sum, cohort) => sum + cohort.population, 0);
-      const tolerance = Math.max(1, totalPopulation * 0.000001);
+      const tolerance = Math.max(0.000001, totalPopulation * 0.000001);
       if (Math.abs(cohortTotal - totalPopulation) > tolerance) {
         fail("DEMOGRAPHIC_TOTAL_MISMATCH", "CONAPO quinquennial age groups do not reconcile to the reported total population");
       }
