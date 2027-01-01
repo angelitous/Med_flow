@@ -137,7 +137,7 @@ export function buildQueretaroGovernmentConfig(template, {
       populationGrowthRateSourceId: "INEGI_EIC_2025_QRO"
     },
     territorialReference: {
-      municipalSurfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+      municipalSurfaceAreaSourceId: "INEGI_MUNICIPAL_SURFACE_2025_QRO",
       economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026",
       economicRegionDefinition: "Four administrative fiscal-planning regions; not health catchments or hospital referral zones.",
       densityMethod: "EIC 2025 municipal population estimate for residents in occupied private dwellings divided by municipal continental surface area (km2)."
