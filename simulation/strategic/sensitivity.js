@@ -4,7 +4,7 @@ import {
   validateStrategicConfig
 } from "./engine.js";
 
-export const STRATEGIC_SENSITIVITY_VERSION = "0.1.0";
+export const STRATEGIC_SENSITIVITY_VERSION = "0.2.0";
 
 const FACTORS = Object.freeze([
   {
@@ -150,6 +150,78 @@ const FACTORS = Object.freeze([
     max: 1,
     read: config => config.platformCapacity.annualPeakWriteDemandGrowthRate,
     mutate: (config, delta) => { config.platformCapacity.annualPeakWriteDemandGrowthRate += delta; }
+  },
+  {
+    id: "annual_payroll_budget_growth_rate",
+    label: "Annual payroll-budget growth",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: -0.5,
+    max: 0.5,
+    read: config => config.workforce.annualPayrollBudgetGrowthRate,
+    mutate: (config, delta) => { config.workforce.annualPayrollBudgetGrowthRate += delta; }
+  },
+  {
+    id: "annual_wage_inflation_rate",
+    label: "Annual workforce wage inflation",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: -0.1,
+    max: 0.8,
+    read: config => config.workforce.annualWageInflationRate,
+    mutate: (config, delta) => { config.workforce.annualWageInflationRate += delta; }
+  },
+  {
+    id: "initial_payroll_budget",
+    label: "Initial annual payroll-budget envelope",
+    unit: "relative_percent",
+    delta: config => config.workforce.annualPayrollBudgetMxn * 0.1,
+    min: 1,
+    max: Number.POSITIVE_INFINITY,
+    read: config => config.workforce.annualPayrollBudgetMxn,
+    mutate: (config, delta) => { config.workforce.annualPayrollBudgetMxn += delta; }
+  },
+  {
+    id: "annual_staff_attrition_rate",
+    label: "Mean annual workforce attrition rate",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: 0,
+    max: 0.5,
+    read: config => mean(config.workforce.roles.map(role => role.annualAttritionRate)),
+    mutate: (config, delta) => {
+      for (const role of config.workforce.roles) {
+        role.annualAttritionRate = clamp(role.annualAttritionRate + delta, 0, 0.5);
+      }
+    }
+  },
+  {
+    id: "monthly_staff_absence_rate",
+    label: "Mean monthly workforce absence rate",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: 0,
+    max: 0.5,
+    read: config => mean(config.workforce.roles.map(role => role.monthlyAbsenceRate)),
+    mutate: (config, delta) => {
+      for (const role of config.workforce.roles) {
+        role.monthlyAbsenceRate = clamp(role.monthlyAbsenceRate + delta, 0, 0.5);
+      }
+    }
+  },
+  {
+    id: "annual_hiring_capacity_fte",
+    label: "Mean annual recruitment capacity",
+    unit: "relative_percent",
+    delta: config => mean(config.workforce.roles.map(role => role.annualHiringCapacityFte)) * 0.1,
+    min: 0,
+    max: Number.POSITIVE_INFINITY,
+    read: config => mean(config.workforce.roles.map(role => role.annualHiringCapacityFte)),
+    mutate: (config, delta) => {
+      const baselineMean = mean(config.workforce.roles.map(role => role.annualHiringCapacityFte));
+      const multiplier = baselineMean > 0 ? (baselineMean + delta) / baselineMean : 1;
+      for (const role of config.workforce.roles) role.annualHiringCapacityFte *= multiplier;
+    }
   }
 ]);
 
@@ -165,7 +237,14 @@ export const STRATEGIC_SENSITIVITY_METRICS = Object.freeze([
   { id: "platform_storage_utilization_p95", label: "MEDFLOW storage utilization", unit: "ratio" },
   { id: "platform_write_utilization_p95", label: "MEDFLOW write-throughput utilization", unit: "ratio" },
   { id: "platform_concurrent_utilization_p95", label: "MEDFLOW concurrency utilization", unit: "ratio" },
-  { id: "risk_flag_count", label: "Risk flags", unit: "flags" }
+  { id: "risk_flag_count", label: "Risk flags", unit: "flags" },
+  { id: "workforce_available_fte_p50", label: "Available workforce", unit: "FTE" },
+  { id: "workforce_gap_fte_p95", label: "Workforce demand gap", unit: "FTE" },
+  { id: "workforce_max_utilization_p95", label: "Maximum staffing utilization", unit: "ratio" },
+  { id: "workforce_vacancy_rate_p95", label: "Funded-position vacancy rate", unit: "ratio" },
+  { id: "payroll_spend_mxn_p95", label: "Annual payroll spend", unit: "MXN_per_year" },
+  { id: "payroll_budget_utilization_p95", label: "Payroll-budget utilization", unit: "ratio" },
+  { id: "roles_at_workforce_warning_threshold", label: "Staffing roles at warning threshold", unit: "roles" }
 ]);
 
 function mean(values) {
@@ -200,7 +279,18 @@ function extractMetrics(year) {
     platform_storage_utilization_p95: year.platform.storageUtilization.p95,
     platform_write_utilization_p95: year.platform.writeUtilization.p95,
     platform_concurrent_utilization_p95: year.platform.concurrentUtilization.p95,
-    risk_flag_count: year.riskFlags.length
+    risk_flag_count: year.riskFlags.length,
+    workforce_available_fte_p50: year.workforce.availableFte.p50,
+    workforce_gap_fte_p95: year.workforce.gapFte.p95,
+    workforce_max_utilization_p95: year.workforce.roles.length > 0
+      ? Math.max(...year.workforce.roles.map(role => role.utilization.p95))
+      : null,
+    workforce_vacancy_rate_p95: year.workforce.vacancyRate.p95,
+    payroll_spend_mxn_p95: year.workforce.payrollSpendMxn.p95,
+    payroll_budget_utilization_p95: year.workforce.payrollBudgetUtilization.p95,
+    roles_at_workforce_warning_threshold: year.workforce.roles.filter(
+      role => role.utilization.p95 >= role.warningUtilization
+    ).length
   };
 }
 
