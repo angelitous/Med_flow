@@ -136,6 +136,12 @@ export function buildQueretaroGovernmentConfig(template, {
       eic2020To2025AnnualPrivateDwellingsGrowthRate: QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
       populationGrowthRateSourceId: "INEGI_EIC_2025_QRO"
     },
+    territorialReference: {
+      municipalSurfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+      economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026",
+      economicRegionDefinition: "Four administrative fiscal-planning regions; not health catchments or hospital referral zones.",
+      densityMethod: "EIC 2025 municipal population estimate for residents in occupied private dwellings divided by municipal continental surface area (km2)."
+    },
     syntheticAssumptions: {
       capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
       supplyScaling: "The synthetic single-hospital supply template is scaled by each municipality's EIC 2025 estimate of residents in occupied private dwellings relative to its 260,000-person reference population.",
@@ -176,6 +182,11 @@ export function buildQueretaroGovernmentConfig(template, {
       population2025EstimateSourceId: municipal.population2025EstimateSourceId,
       population2025EstimateBasis: "residents_in_occupied_private_dwellings",
       populationGrowth2010To2020Rate: municipal.populationGrowth2010To2020Rate,
+      surfaceKm2: municipal.surfaceKm2,
+      populationDensity2025PerKm2: municipal.populationDensity2025PerKm2,
+      economicRegion: municipal.economicRegion,
+      surfaceAreaSourceId: municipal.surfaceAreaSourceId,
+      economicRegionSourceId: municipal.economicRegionSourceId,
       syntheticProfileId,
       syntheticProfileLabel: profile.label,
       populationTierThresholds: "small < 60,000; regional 60,000–199,999; large >= 200,000 (scenario grouping, not official classification)"
