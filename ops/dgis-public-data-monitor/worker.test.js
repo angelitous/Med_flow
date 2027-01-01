@@ -38,6 +38,19 @@ test("DGIS index fails closed when a package revision changes", () => {
   assert.equal(result.sources[0].status, "release_drift");
 });
 
+test("DGIS link parsing does not recursively decode nested character references", () => {
+  const html = PINNED_DGIS_SOURCES.map((source, index) => {
+    const url = index === 0
+      ? source.url + "&amp;marker=&amp;#38;fragment"
+      : source.url;
+    return '<a href="' + url + '">' + source.fileName + "</a>";
+  }).join("\n");
+  const result = inspectDgisIndexHtml(html);
+  assert.equal(result.status, "review_required");
+  assert.equal(result.sources[0].status, "release_drift");
+  assert.match(result.sources[0].candidateUrl, /#38;fragment$/);
+});
+
 test("DGIS index rejects matching filenames published outside the approved host", () => {
   const html = PINNED_DGIS_SOURCES.map((source) =>
     '<a href="https://mirror.invalid/' + source.fileName + '">' + source.fileName + "</a>"
