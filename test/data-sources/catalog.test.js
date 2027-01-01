@@ -42,6 +42,9 @@ test("registry does not claim unconnected sources or clinical Core eligibility",
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
+  assert.equal(registry.sources.find(source => source.id === "dgis_resources_sectorial_2025").institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
+  assert.equal(registry.sources.find(source => source.id === "dgis_resources_ssa_imb_2025").institutionalUniverse, "SSA_AND_IMSS_BIENESTAR_ONLY");
+  assert.equal(registry.sources.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
   assert.equal(registry.sources.find(source => source.id === "mimic_iv").accessStatus, "CREDENTIALS_AND_DUA_REQUIRED");
 });
 
