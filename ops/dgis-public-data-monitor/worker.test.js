@@ -13,8 +13,19 @@ test("DGIS index accepts only both exact pinned package URLs", () => {
   ).join("\n");
   const result = inspectDgisIndexHtml(html);
   assert.equal(result.status, "pinned_releases_match");
-  assert.equal(result.sources.length, 2);
+  assert.equal(result.sources.length, 5);
   assert.ok(result.sources.every((source) => source.status === "pinned_release_matches"));
+});
+
+test("DGIS index includes descriptors, catalogues and the 2025 CLUES registry", () => {
+  const expectedIds = [
+    "dgis_resource_catalogues",
+    "dgis_resource_descriptors",
+    "dgis_clues_annual_2025"
+  ];
+  const actualIds = PINNED_DGIS_SOURCES.map((source) => source.id);
+  for (const id of expectedIds) assert.ok(actualIds.includes(id));
+  assert.ok(PINNED_DGIS_SOURCES.every((source) => source.url.startsWith("https://www.dgis.salud.gob.mx/")));
 });
 
 test("DGIS index fails closed when a package revision changes", () => {
