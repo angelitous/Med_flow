@@ -260,3 +260,27 @@ Before feeding the results into demand/capacity simulation:
 7. Perform historical back-testing and sensitivity analysis before interpreting a projected gap as a policy finding.
 
 No live government source bytes have been imported by this change. Automated tests use only synthetic rows with invented facility identifiers and labels. A real import is established only by the local output manifest generated from a pinned source file.
+
+## 3. SINBA 2025 demand cubes — source registration and evidence status
+
+Two product-level sources are now registered separately in the data-source catalogue:
+
+| Source ID | Official cube | Publication/cut date | Evidence status |
+|---|---|---:|---|
+| `sinba_egresos_2025` | [Egresos hospitalarios 2025](https://sinba.salud.gob.mx/cuboEGRESOS/egresos2025) | 2026-04-01 | Preliminary pending entity validation |
+| `sinba_urgencias_2025` | [Urgencias médicas 2025](https://sinba.salud.gob.mx/cuboURGENCIAS/urgencias2025) | 2026-04-01 | Preliminary pending entity validation |
+
+**Important release contradiction:** each product page displays `VERSIÓN: DEFINITIVA`, but also states: the data are under validation and must be considered preliminary until validation by the federative entities. MEDFLOW records both the page label and the caveat; the explicit per-product caveat controls the evidence status. Do not label these two 2025 cubes as final observations until the validation status is independently updated by an official release.
+
+The top-level SINBA landing page describes the institutional/time coverage at a broader level: SSA discharges through 2023, OPD IMSS-Bienestar data from 2024 onward, and a separate sector-wide morbidity series with its own final/preliminary timeline. Urgencies are described as SSA historical series with OPD IMSS-Bienestar records included from 2024. The individual export's institution fields and the precise product universe must still be inspected before longitudinal pooling or cross-cube joins.
+
+The 2025 products are currently **registered, not connected and not imported**. Their dynamic cube pages indicate a Microsoft Office Web Components interface. No unattended network export, source parser, CSV/XLSX schema or successful import is claimed. The next acquisition step is an operator-supplied, exact cube export plus the matching official variable dictionary. After that file exists, build a source-specific mapping and validate:
+- exact headers, data types, geography and period;
+- the institutional universe and source-specific publication state;
+- additive measures versus subtotal/total rows, to prevent double counting;
+- year-of-event versus year-of-reporting definitions;
+- diagnosis, age and service dimensions before aggregation;
+- whether row-level dimensions could create small-cell disclosure risk.
+
+Hospital discharges, emergency visits, bed-days and unique persons are separate measures. Do not use one as a direct substitute for another. No public demand measure should automatically rescale synthetic staffed capacity or staffing requirements until a documented conversion model and calibration gate are approved.
+
