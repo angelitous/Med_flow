@@ -177,3 +177,38 @@ Do not promote synthetic or public-data outputs to site_calibrated or institutio
 6. Add benchmark-backed digital capacity profiles and workload traces, then connect them to MEDFLOW capacity guardrails without slowing core clinical transactions.
 
 A future optimizer should compare interventions only after cost functions, feasibility constraints, evidence quality and decision ownership are explicit. Recommendations must remain human-reviewed and must not execute operational actions.
+
+## 10. One-factor-at-a-time sensitivity analysis (v0.1)
+
+The separate `simulation/strategic/sensitivity.js` module perturbs 13 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
+
+| Parameter | Low/high perturbation around the configured value |
+|---|---:|
+| Annual population growth | ±0.5 percentage points |
+| Annual aging-related demand growth | ±0.3 percentage points |
+| Annual epidemiological demand growth | ±0.5 percentage points |
+| Annual policy demand adjustment | ±0.3 percentage points |
+| Annual procurement-budget growth | ±1.0 percentage point |
+| Annual procurement price inflation | ±1.0 percentage point |
+| Initial procurement-budget envelope | ±10% |
+| Mean supplier delivery reliability | ±5 percentage points |
+| Mean supplier lead time | ±0.5 months |
+| Mean monthly supply-demand volatility | ±5 percentage points |
+| Mean physical-capacity growth | ±0.5 percentage points |
+| Mean digital record-domain growth | ±2 percentage points |
+| Annual peak-write demand growth | ±3 percentage points |
+
+For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 12 metrics: population, minimum critical-item fill rate, count of critical items with stockout risk, critical stockout months, procurement spend and budget utilization, maximum physical-resource utilization and number of resources at warning threshold, storage utilization, write-throughput utilization, concurrency utilization and risk-flag count.
+
+The tornado ranking sorts parameters by the absolute difference between their high and low cases for each metric/checkpoint. A large range means the selected model output is sensitive to that input under the chosen configuration; it does not establish causality or the probability of either outcome. This method does not measure interactions between simultaneous changes. The existing combined-stress scenario remains a separate joint-stress test.
+
+Run the Querétaro analysis:
+
+~~~bash
+npm run simulation:government:sensitivity -- --years=21 --seed=20270101 --replications=30 --scenarios=baseline,combined_stress --out=./artifacts/queretaro-sensitivity
+~~~
+
+The runner writes `sensitivity-analysis.json`, `sensitivity-tornado.csv` and `reproduction-manifest.json`. The manifest records the input configuration SHA-256, exact perturbation analysis version, scenario IDs, seed, replication count, checkpoint offsets, output hashes and evidence boundary. The default replication count is 10 for an initial run; use a higher count before interpreting tail metrics in a formal presentation.
+
+All perturbation widths are exploratory scenario controls. They are not confidence intervals, official government assumptions, empirical supplier distributions, CONAPO projections or calibrated institutional parameters. The output retains the input evidence classification and never asserts institutional validation or authorizes a procurement, clinical-Core or budget write.
+
