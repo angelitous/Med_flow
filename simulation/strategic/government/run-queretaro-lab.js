@@ -70,6 +70,8 @@ const annualHeaders = [
   "supply_demand_units_p50", "supply_shortage_units_p95", "supply_fill_rate_p05",
   "critical_stockout_months_p95", "procurement_spend_mxn_p95",
   "worst_municipal_capacity_utilization_p95", "total_municipal_capacity_gap_units_p95",
+  "equipment_availability_p05", "equipment_failures_p95", "equipment_corrective_downtime_days_p95",
+  "maintenance_budget_utilization_p95", "maintenance_backlog_mxn_p95", "replacement_backlog_asset_units_p95",
   "available_workforce_fte_p50", "workforce_gap_fte_p95", "workforce_utilization_p95",
   "workforce_vacancy_rate_p95", "payroll_spend_mxn_p95", "payroll_budget_utilization_p95",
   "platform_storage_utilization_p95", "platform_write_utilization_p95",
@@ -93,6 +95,21 @@ const workforceHeaders = [
   "payroll_cost_mxn_p95", "warning_utilization", "risk_status"
 ];
 const workforceRows = [];
+const equipmentByCode = new Map(config.equipmentAssets.map(asset => [asset.code, asset]));
+const equipmentHeaders = [
+  "scenario", "year", "municipality_code", "municipality", "economic_region",
+  "asset_code", "asset_label", "capacity_code", "installed_asset_equivalents_p50",
+  "effective_available_asset_equivalents_p50", "availability_p05", "availability_p50",
+  "failure_count_p95", "planned_maintenance_days_p50", "uncompleted_preventive_maintenance_days_p95",
+  "corrective_downtime_days_p95", "total_downtime_days_p95", "mean_asset_age_years_p95",
+  "maintenance_budget_coverage_p05", "maintenance_cost_required_mxn_p50",
+  "maintenance_spend_mxn_p50", "maintenance_backlog_mxn_p95",
+  "replacement_need_asset_equivalents_p50", "replacement_ordered_asset_equivalents_p50",
+  "replacement_delivered_asset_equivalents_p50", "replacement_backlog_asset_equivalents_p95",
+  "replacement_pending_asset_equivalents_p50", "replacement_spend_mxn_p50",
+  "capacity_dependency_weight", "warning_availability", "risk_status", "evidence_type"
+];
+const equipmentRows = [];
 
 for (const scenario of result.scenarios) {
   for (const year of scenario.years) {
@@ -107,14 +124,20 @@ for (const scenario of result.scenarios) {
       year.supply.fillRate.p05,
       year.supply.criticalStockoutMonths.p95,
       year.supply.procurementSpendMxn.p95,
+      worstUtilization,
+      totalGap,
+      year.equipment.availability.p05,
+      year.equipment.failureCount.p95,
+      year.equipment.correctiveDowntimeDays.p95,
+      year.equipment.maintenanceBudgetUtilization.p95,
+      year.equipment.maintenanceBacklogMxn.p95,
+      year.equipment.replacementBacklogUnits.p95,
       year.workforce.availableFte.p50,
       year.workforce.gapFte.p95,
       year.workforce.utilization.p95,
       year.workforce.vacancyRate.p95,
       year.workforce.payrollSpendMxn.p95,
       year.workforce.payrollBudgetUtilization.p95,
-      worstUtilization,
-      totalGap,
       year.platform.storageUtilization.p95,
       year.platform.writeUtilization.p95,
       year.platform.concurrentUtilization.p95,
@@ -145,6 +168,44 @@ for (const scenario of result.scenarios) {
         role.payrollCostMxn.p95,
         role.warningUtilization,
         year.riskFlags.find(flag => flag.domain === "workforce" && flag.code === role.code)?.status ?? "within_threshold"
+      ]);
+    }
+
+    for (const asset of year.equipment.assets) {
+      const source = equipmentByCode.get(asset.code);
+      equipmentRows.push([
+        scenario.id,
+        year.year,
+        source.municipalityCode,
+        source.municipalityName,
+        source.economicRegion,
+        asset.code,
+        asset.label,
+        asset.capacityCode,
+        asset.installedUnits.p50,
+        asset.effectiveAvailableUnits.p50,
+        asset.availability.p05,
+        asset.availability.p50,
+        asset.failureCount.p95,
+        asset.plannedMaintenanceDays.p50,
+        asset.uncompletedPreventiveMaintenanceDays.p95,
+        asset.correctiveDowntimeDays.p95,
+        asset.totalDowntimeDays.p95,
+        asset.meanAgeYears.p95,
+        asset.maintenanceBudgetCoverage.p05,
+        asset.maintenanceRequiredMxn.p50,
+        asset.maintenanceSpendMxn.p50,
+        asset.maintenanceBacklogMxn.p95,
+        asset.replacementNeedUnits.p50,
+        asset.replacementOrderedUnits.p50,
+        asset.replacementDeliveredUnits.p50,
+        asset.replacementBacklogUnits.p95,
+        asset.replacementPendingUnits.p50,
+        asset.replacementSpendMxn.p50,
+        asset.capacityDependencyWeight,
+        asset.warningAvailability,
+        year.riskFlags.find(flag => flag.domain === "equipment" && flag.code === asset.code)?.status ?? "within_threshold",
+        source.evidenceType
       ]);
     }
 
@@ -239,6 +300,7 @@ const projection = {
     "Economic regions are administrative fiscal-planning groupings only; they are not hospital catchments or validated referral networks.",
     "Workforce roles are synthetic municipal planning aggregates, not named employees, actual hospital rosters, funded vacancies, shift schedules, credentialed skill mix or observed service staffing. They are not linked to specific real hospital locations.",
     "Workforce attrition, absence, recruitment capacity, salaries and payroll envelopes are exploratory assumptions. Payroll pressure is reported separately and does not automatically terminate contracts, restrict salaries or execute hiring.",
+    "Equipment asset-equivalents, asset age, failure frequency, repair times, preventive maintenance, renewal targets and maintenance/capital budgets are synthetic assumptions, not equipment inventory, maintenance work orders, service-contract records or observed downtime. Annualized replacement lead-time buckets do not represent serial-level asset cohorts.",
     "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas or real hospital locations."
   ],
   municipalPlanningNodes: config.municipalPlanningNodes,
@@ -278,7 +340,7 @@ const manifest = {
       "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity",
       "Municipal population density calculated as 2025 EIC private-dwelling population divided by municipal continental surface area"
     ],
-    syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement and payroll budgets", "funded/filled/demand FTE by role", "staff attrition, absenteeism, recruitment limits and salary inflation", "future population and service-demand scenarios", "digital workload and capacity scaling"],
+    syntheticAssumptions: ["municipal capacity profiles", "equipment asset-equivalents, failure rates, service times and renewal cycles", "maintenance and capital budgets", "supply rates and stock parameters", "procurement and payroll budgets", "funded/filled/demand FTE by role", "staff attrition, absenteeism, recruitment limits and salary inflation", "future population and service-demand scenarios", "digital workload and capacity scaling"],
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed"
   },
@@ -289,6 +351,7 @@ const manifest = {
     "municipal-capacity.csv",
     "municipal-population.csv",
     "workforce-capacity.csv",
+    "equipment-condition.csv",
     "source-register.json",
     "simulation-config.json",
     "reproduction-manifest.json"
@@ -304,6 +367,7 @@ const filesToWrite = {
   "municipal-capacity.csv": writeCsv(capacityHeaders, capacityRows),
   "municipal-population.csv": writeCsv(populationHeaders, populationRows),
   "workforce-capacity.csv": writeCsv(workforceHeaders, workforceRows),
+  "equipment-condition.csv": writeCsv(equipmentHeaders, equipmentRows),
   "source-register.json": JSON.stringify(GOVERNMENT_SIMULATION_SOURCES, null, 2) + "\n",
   "simulation-config.json": JSON.stringify(config, null, 2) + "\n"
 };
@@ -323,6 +387,7 @@ console.log(JSON.stringify({
   supplies: config.supplies.length,
   capacityResources: config.hospitalCapacity.length,
   workforceRoles: config.workforce.roles.length,
+  equipmentAssetGroups: config.equipmentAssets.length,
   scenarios: result.scenarios.map(scenario => ({
     id: scenario.id,
     firstBreach: scenario.firstBreach,
