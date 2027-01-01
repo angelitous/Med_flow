@@ -199,7 +199,7 @@ test("DGIS sectorial resource importer keeps state and municipal rows separate a
     });
     const csv = result.outputCsv;
     const manifestText = JSON.stringify(result.manifest);
-    assert.equal(result.manifest.source.institutionalUniverse, "SECTOR_PUBLIC_AND_PRIVATE_AS_PUBLISHED");
+    assert.equal(result.manifest.source.institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
     assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 4);
     assert.equal(result.manifest.provenance.excludedOtherEntityRowCount, 1);
     assert.equal(result.manifest.provenance.outputRowCount, 3);
@@ -253,7 +253,7 @@ test("DGIS resource importer handles CSV entries with fixed metadata and does no
     assert.equal(result.manifest.coverage.geographyLevels[0], "state");
     assert.match(result.outputCsv, /state,22,,,2025/);
     assert.match(result.outputCsv, /120,camas/);
-    assert.match(result.outputCsv, /,1,$/);
+    assert.match(result.outputCsv, /,1,\n$/);
     assert.equal(result.manifest.governance.facilityIdentifiersRetained, false);
   });
 });
