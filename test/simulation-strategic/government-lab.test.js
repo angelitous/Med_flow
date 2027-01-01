@@ -163,7 +163,9 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
     assert.equal(workforceCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
     assert.equal(equipmentCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
-    assert.match(equipmentCsv.split(/\r?\n/)[0], /asset_code.*availability_p05.*corrective_downtime_days_p95.*replacement_backlog_asset_equivalents_p95/);
+    assert.match(equipmentCsv.split(/\r?\n/)[0], /asset_code.*availability_p05.*preventive_spare_availability_p05.*corrective_downtime_days_p95.*replacement_backlog_asset_equivalents_p95/);
+    assert.match(equipmentCsv.split(/\r?\n/)[0], /spare_parts_fill_rates/);
+    assert.match(equipmentCsv, /BED-MECHANICAL-SPARES|OR-ANESTHESIA-SPARES|LAB-ANALYZER-SPARES|STERILIZATION-SPARES/);
     assert.match(equipmentCsv, /synthetic_asset_equivalent_not_observed_inventory/);
     assert.match(workforceCsv.split(/\r?\n/)[0], /municipality_code.*role_code.*payroll_cost_mxn_p95/);
     assert.match(workforceCsv, /physicians|nursing|allied-health|support-services/);
