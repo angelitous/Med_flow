@@ -129,7 +129,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     indicatorsUsed: ["health_establishment_registry", "institution", "facility_type", "operating_status"],
     format: "XLSX",
     useStatus: "downloadable_current_reference_not_yet_ingested",
-    caveat: "More current than the annual CSV, but XLSX transformation is not implemented in the first local evidence importer."
+    caveat: "More current than the annual CSV. A bounded offline XLSX importer is implemented, but no source workbook has yet been ingested; an explicit sheet/header/column mapping is required."
   },
   {
     id: "DGIS_RESOURCES_SECTORIAL_2025",
