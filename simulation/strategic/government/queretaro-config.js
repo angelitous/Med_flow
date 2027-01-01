@@ -171,7 +171,7 @@ export function buildQueretaroGovernmentConfig(template, {
   config.metadata = {
     ...config.metadata,
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
-    configurationVersion: "queretaro-government-network-v0.3",
+    configurationVersion: "queretaro-government-network-v0.4",
     dataClassification: "public_data_seeded_synthetic",
     geography: "Querétaro, 18 municipal planning nodes",
     populationReference: {
