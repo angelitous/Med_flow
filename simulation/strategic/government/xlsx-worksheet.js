@@ -211,7 +211,13 @@ function resolveWorksheetPath(target) {
 }
 
 function xmlText(xml) {
-  return decodeXml(xml.replace(/<[^>]+>/g, ""));
+  // This helper receives the contents of an already selected XML text node.
+  // Raw '<' is not legal in XML character data; reject it instead of attempting
+  // to strip tags with a regex that could leave malformed markup behind.
+  if (xml.includes("<")) {
+    fail("XLSX_INVALID_XML_TEXT", "XLSX text node contains an unescaped markup delimiter");
+  }
+  return decodeXml(xml);
 }
 
 function extractSharedStrings(buffer, entries) {
