@@ -76,6 +76,7 @@ const annualHeaders = [
 const annualRows = [];
 const capacityHeaders = [
   "scenario", "year", "municipality_code", "municipality",
+  "municipal_surface_km2", "population_density_2025_per_km2", "economic_region",
   "synthetic_profile_id", "resource_code", "resource_label", "capacity_unit",
   "demand_p50", "capacity_p50", "utilization_p50", "utilization_p95",
   "gap_units_p50", "gap_units_p95", "warning_utilization", "risk_status"
@@ -110,6 +111,9 @@ for (const scenario of result.scenarios) {
         year.year,
         source.municipalCode,
         source.municipalName,
+        source.surfaceKm2,
+        source.populationDensity2025PerKm2,
+        source.economicRegion,
         source.syntheticProfileId,
         resource.code,
         resource.label,
