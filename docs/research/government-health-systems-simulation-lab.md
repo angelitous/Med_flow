@@ -32,9 +32,9 @@ The model classification `public_data_seeded_synthetic` means a configuration co
 | INEGI_CPV_2020_QRO | 2020 municipal census population and 2010–2020 municipal average annual growth | Integrated historical reference |
 | INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population total for 2025 | Integrated state reference |
 | DGIS_CLUES_ANNUAL_2025 | Annual CLUES establishment register, 2025 closing | Registered; CSV importer implemented; no live source file ingested |
-| DGIS_CLUES_MONTHLY_2026_11 | November 2026 monthly CLUES workbook | Registered; XLSX parser not implemented |
-| DGIS_RESOURCES_SECTORIAL_2025 | Sector-wide physical, human, material and financial resources | Registered; ZIP/workbook importer pending |
-| DGIS_RESOURCES_SSA_IMSSB_2025 | SSA and IMSS-Bienestar resources | Registered separately; ZIP/workbook importer pending |
+| DGIS_CLUES_MONTHLY_2026_11 | November 2026 monthly CLUES workbook | Bounded XLSX parser and municipal aggregate importer implemented; no live source file ingested |
+| DGIS_RESOURCES_SECTORIAL_2025 | Sector-wide physical, human, material and financial resources | Bounded ZIP inspector and explicit XLSX/CSV aggregate importer implemented; no live source file ingested |
+| DGIS_RESOURCES_SSA_IMSSB_2025 | SSA and IMSS-Bienestar resources | Separate institutional universe; bounded ZIP inspector and explicit XLSX/CSV aggregate importer implemented; no live source file ingested |
 | CONAPO_MUNICIPAL_PROJECTIONS_2020_2040 | Municipal reconstruction 1990–2020 and age-sex projections 2021–2040 | Registered; wide-CSV importer implemented; no live source file ingested |
 | DGIS_SINBA_CUBES | Hospital discharges, resources and morbidity cubes | Registered historical/product-specific references; not yet imported into this lab |
 | SHCP_TRANSPARENCIA_PRESUPUESTARIA | Budget and investment context | Candidate; not used as hospital budget |
@@ -45,9 +45,9 @@ Municipal population values were taken from INEGI EIC 2025 pre-tabulated results
 
 ### 2.2 Public-health evidence import boundary
 
-The local evidence command is `npm run simulation:government:evidence`. It currently supports the annual 2025 CLUES CSV and the CONAPO municipal age-sex CSV. The CONAPO source is wide: one municipality/year/sex row with 18 age-group columns and a reported total; the importer expands the age columns and reconciles their sum to the total. The monthly CLUES November 2026 workbook and DGIS ZIP files are registered but not parsed.
+The local evidence commands are `npm run simulation:government:evidence`, `npm run simulation:government:resources:inspect` and `npm run simulation:government:resources:import`. They support CONAPO municipal age-sex CSV, annual 2025 CLUES CSV, monthly November 2026 CLUES XLSX, and the two separate DGIS 2025 resource ZIP packages. The CONAPO source is wide: one municipality/year/sex row with 18 age-group columns and a reported total; the importer expands the age columns and reconciles their sum to the total. The DGIS adapter first inspects archive entries, workbook sheets and CSV headers, then imports only operator-selected tables with explicit column mappings verified against DGIS resource catalogues/descriptors.
 
-The importer emits separate municipality-level evidence CSVs and a SHA-256 provenance manifest. It filters to Querétaro's 18 municipal keys, discloses incomplete coverage, discards facility-level identifiers/contact/address fields, and does not write into PISET, PostgreSQL clinical tables or the strategic engine. The output is a research evidence artifact, not institutional calibration.
+The importers emit separate research evidence CSVs and SHA-256 provenance manifests. They retain source/institutional universes, years, units, geography and coverage; keep state aggregates separate from municipality rows; discard CLUES/facility identifiers and contact/address fields from outputs; and do not write into PISET, PostgreSQL clinical tables or the strategic engine. They do not automatically merge the sector-wide and SSA/IMSS-Bienestar series or reconcile the 10,417 CLUES transfers/deactivations reported by DGIS. The outputs are research evidence artifacts, not institutional calibration.
 
 ## 3. Geographic reference and population universe
 
