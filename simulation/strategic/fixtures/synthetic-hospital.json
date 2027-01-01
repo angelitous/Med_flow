@@ -1,7 +1,7 @@
 {
   "metadata": {
     "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
-    "configurationVersion": "strategic-synthetic-reference-v0.3",
+    "configurationVersion": "strategic-synthetic-reference-v0.4",
     "dataClassification": "synthetic_only"
   },
   "baseYear": 2027,
@@ -147,6 +147,79 @@
       "demandVolatility": 0.22,
       "demandElasticity": 0.8,
       "unitCostMxn": 1450,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "BED-MECHANICAL-SPARES",
+      "label": "Mechanical bed and patient-support spare parts",
+      "category": "maintenance_spare",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 0.8,
+      "initialOnHandUnits": 20,
+      "reorderPointUnits": 15,
+      "orderQuantityUnits": 30,
+      "maxStorageUnits": 120,
+      "averageLeadTimeMonths": 1.5,
+      "leadTimeStdDevMonths": 0.4,
+      "supplierReliability": 0.93,
+      "demandVolatility": 0.15,
+      "demandElasticity": 1.05,
+      "unitCostMxn": 2500,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "OR-ANESTHESIA-SPARES",
+      "label": "Operating-room anesthesia equipment spare parts",
+      "category": "maintenance_spare",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 0.4,
+      "initialOnHandUnits": 10,
+      "reorderPointUnits": 6,
+      "orderQuantityUnits": 12,
+      "maxStorageUnits": 60,
+      "averageLeadTimeMonths": 2,
+      "leadTimeStdDevMonths": 0.5,
+      "supplierReliability": 0.9,
+      "demandVolatility": 0.15,
+      "demandElasticity": 1,
+      "dummy": 0,
+      "unitCostMxn": 9000,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "LAB-ANALYZER-SPARES",
+      "label": "Laboratory analyzer and diagnostic equipment spare parts",
+      "category": "maintenance_spare",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 0.25,
+      "initialOnHandUnits": 10,
+      "reorderPointUnits": 6,
+      "orderQuantityUnits": 12,
+      "maxStorageUnits": 50,
+      "averageLeadTimeMonths": 1.6,
+      "leadTimeStdDevMonths": 0.45,
+      "supplierReliability": 0.92,
+      "demandVolatility": 0.15,
+      "demandElasticity": 1.1,
+      "unitCostMxn": 7500,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "STERILIZATION-SPARES",
+      "label": "Sterilization and reprocessing equipment spare parts",
+      "category": "maintenance_spare",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 0.2,
+      "initialOnHandUnits": 8,
+      "reorderPointUnits": 5,
+      "orderQuantityUnits": 10,
+      "maxStorageUnits": 40,
+      "averageLeadTimeMonths": 1.4,
+      "leadTimeStdDevMonths": 0.4,
+      "supplierReliability": 0.93,
+      "demandVolatility": 0.16,
+      "demandElasticity": 1.05,
+      "unitCostMxn": 5800,
       "maxDeliveryRetries": 2
     }
   ],
@@ -351,7 +424,15 @@
       "capacityDependencyWeight": 0.2,
       "warningAvailability": 0.97,
       "replacementPriority": 1,
-      "maintenancePriority": 1
+      "maintenancePriority": 1,
+      "maintenanceSpareParts": [
+        {
+          "supplyCode": "BED-MECHANICAL-SPARES",
+          "unitsPerPreventiveMaintenance": 0.02,
+          "unitsPerCorrectiveRepair": 1
+        }
+      ],
+      "sparePartShortageDelayDaysPerRepair": 7
     },
     {
       "code": "OR-ANESTHESIA-SYSTEMS",
@@ -371,7 +452,15 @@
       "capacityDependencyWeight": 0.35,
       "warningAvailability": 0.95,
       "replacementPriority": 1,
-      "maintenancePriority": 1
+      "maintenancePriority": 1,
+      "maintenanceSpareParts": [
+        {
+          "supplyCode": "OR-ANESTHESIA-SPARES",
+          "unitsPerPreventiveMaintenance": 0.1,
+          "unitsPerCorrectiveRepair": 1
+        }
+      ],
+      "sparePartShortageDelayDaysPerRepair": 14
     },
     {
       "code": "LAB-ANALYZER-SYSTEMS",
@@ -391,7 +480,15 @@
       "capacityDependencyWeight": 0.3,
       "warningAvailability": 0.96,
       "replacementPriority": 1,
-      "maintenancePriority": 1
+      "maintenancePriority": 1,
+      "maintenanceSpareParts": [
+        {
+          "supplyCode": "LAB-ANALYZER-SPARES",
+          "unitsPerPreventiveMaintenance": 0.08,
+          "unitsPerCorrectiveRepair": 1
+        }
+      ],
+      "sparePartShortageDelayDaysPerRepair": 10
     },
     {
       "code": "STERILIZATION-SYSTEMS",
@@ -411,7 +508,15 @@
       "capacityDependencyWeight": 0.4,
       "warningAvailability": 0.96,
       "replacementPriority": 1,
-      "maintenancePriority": 1
+      "maintenancePriority": 1,
+      "maintenanceSpareParts": [
+        {
+          "supplyCode": "STERILIZATION-SPARES",
+          "unitsPerPreventiveMaintenance": 0.08,
+          "unitsPerCorrectiveRepair": 1
+        }
+      ],
+      "sparePartShortageDelayDaysPerRepair": 14
     }
   ]
 }
