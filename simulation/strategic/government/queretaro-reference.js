@@ -8,6 +8,7 @@ export const QUERETARO_STATE_REFERENCE = Object.freeze({
   latestStatePopulationReferenceUpdatedAt: "2026-06-01",
   eic2025ReferenceDate: "2025-10-15",
   eic2025PublicationDate: "2026-09-22",
+  eic2020To2025AnnualPrivateDwellingsGrowthRate: 0.017,
   eic2025PopulationPrivateDwellings: 2599947,
   eic2025PopulationCollectiveDwellings: 6889,
   eic2025MunicipalPopulationBasis: "Estimated residents in occupied private dwellings by municipality; collective-dwelling residents are included in the state total but are not allocated to municipalities in this baseline."
@@ -46,7 +47,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     tabulationQueryDate: "2026-11-04",
     temporalCoverage: "EIC 2025",
     geographicCoverage: "Querétaro state and its 18 municipalities",
-    indicatorsUsed: ["municipal_population_private_dwellings_2025"],
+    indicatorsUsed: ["municipal_population_private_dwellings_2025", "state_private_dwellings_growth_rate_2020_2025"],
     useStatus: "integrated_public_observation",
     caveat: "Municipal values estimate residents of occupied private dwellings. The state aggregate includes 6,889 residents in collective dwellings, which are not allocated to municipal planning nodes in this baseline."
   },
@@ -124,10 +125,6 @@ export function getMunicipalPopulationEIC2025() {
     population2025Estimate: municipality.population2025PrivateDwellings,
     population2025EstimateType: "official_eic2025_estimate_private_dwellings",
     population2025EstimateSourceId: "INEGI_EIC_2025_QRO",
-    populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100,
-    populationGrowth2020To2025Rate: Math.pow(
-      municipality.population2025PrivateDwellings / municipality.population2020,
-      1 / 5
-    ) - 1
+    populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100
   }));
 }
