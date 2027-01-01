@@ -11,7 +11,7 @@ This increment registers official government datasets that can support a future 
 - CONAPO municipal age/sex reconstruction and projections, 1990–2040.
 - The annual 2025 CLUES establishment catalogue.
 
-The importer is deliberately offline. It does not call government APIs, download files, submit credentials or publish raw records. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
+The importer is deliberately offline. It does not call government APIs, download files, submit credentials or publish raw records. Monthly CLUES XLSX parsing is implemented locally with bounded OOXML/ZIP handling; no real monthly workbook has been ingested in this branch. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
 
 The new import command is:
 
@@ -23,6 +23,33 @@ npm run simulation:government:evidence -- \
   --mapping=./private-source/conapo-mapping.json \
   --out=./artifacts/public-health/conapo
 ```
+
+For the monthly November 2026 workbook, select the exact worksheet and header row from the downloaded workbook before running the local import. The following mapping is a semantic template only; verify every source header and the worksheet name against the actual workbook:
+
+```json
+{
+  "entityCode": "ENTIDAD",
+  "municipalityCode": "MUNICIPIO",
+  "facilityId": "CLUES",
+  "institution": "INSTITUCION",
+  "facilityType": "TIPO",
+  "operationStatus": "ESTATUS",
+  "operationalValues": ["[exact operational status value]"],
+  "sheetName": "[exact visible worksheet name]",
+  "headerRow": 2
+}
+```
+
+```bash
+npm run simulation:government:evidence -- \\
+  --source=clues_monthly_2026_11 \\
+  --path=./private-source/ESTABLECIMIENTO_SALUD_202611.xlsx \\
+  --version=2026-11 \\
+  --mapping=./private-source/clues-monthly-mapping.json \\
+  --out=./artifacts/public-health/clues-2026-11
+```
+
+`headerRow` is mandatory; `sheetName` is mandatory when the workbook has more than one visible worksheet. Formula cells, external relationships, encrypted entries, ZIP64 archives, unsafe paths, duplicate ZIP paths and oversized/high-ratio archive entries are rejected. The parser checks ZIP entry CRC and expanded size before using workbook XML. Only ordinary OOXML `.xlsx` is supported; legacy `.xls` is not.
 
 Or:
 
@@ -41,7 +68,7 @@ The source headers in the mapping files must match the downloaded CSV exactly. T
 
 | Source ID | Latest known source release registered | Format | Intended analytical role | Import state |
 |---|---|---|---|---|
-| `clues_monthly_2026_11` | Monthly CLUES cut November 2026 | XLSX | Facility-registry reconciliation and change detection | Registered; XLSX parser not implemented |
+| `clues_monthly_2026_11` | Monthly CLUES cut November 2026 | XLSX | Facility-registry reconciliation and change detection | Local XLSX parser and aggregate importer implemented; source bytes not yet ingested |
 | `clues_annual_2025` | Annual 2025 closing, file revision 2026-05-12 | CSV | Municipal establishment baseline by institution, type and operating status | CSV importer implemented; source bytes not yet ingested |
 | `dgis_resources_sectorial_2025` | Sector resource release 2025, revision 2026-09-23 | ZIP | Physical, human, material and financial resource reference | Registered; workbook extraction/mapping pending |
 | `dgis_resources_ssa_imb_2025` | SSA and IMSS-Bienestar 2025 resource release, revision 2026-09-29 | ZIP | Resources for that institutional universe only | Registered; workbook extraction/mapping pending |
