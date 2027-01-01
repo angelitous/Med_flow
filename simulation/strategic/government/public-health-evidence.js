@@ -9,6 +9,11 @@ const SUPPORTED_EVIDENCE_SOURCES = new Set([
   "conapo_municipal_projections_2020_2040",
   "clues_annual_2025"
 ]);
+const CONAPO_AGE_GROUPS = Object.freeze([
+  "00-04", "05-09", "10-14", "15-19", "20-24", "25-29",
+  "30-34", "35-39", "40-44", "45-49", "50-54", "55-59",
+  "60-64", "65-69", "70-74", "75-79", "80-84", "85+"
+]);
 const MUNICIPALITIES = getMunicipalPopulationEIC2025();
 const MUNICIPALITY_BY_CODE = new Map(MUNICIPALITIES.map(item => [item.code, item]));
 
@@ -46,18 +51,29 @@ function normalizeKey(value) {
 }
 
 function resolveMunicipality(entityValue, municipalityValue) {
-  const entity = normalizeKey(entityValue).replace(/^0+/, "");
-  if (!entity) fail("MISSING_ENTITY_CODE", "A public-health record is missing its entity code");
+  const raw = normalizeText(municipalityValue).replace(/\D/g, "");
+  let entity = normalizeKey(entityValue).replace(/^0+/, "");
+  let code;
+  if (/^\d{5}$/.test(raw)) {
+    code = raw;
+    const entityFromMunicipalKey = raw.slice(0, 2);
+    if (entity && entity !== entityFromMunicipalKey) {
+      fail("GEOGRAPHIC_KEY_MISMATCH", "Entity code and five-digit municipal key do not agree");
+    }
+    entity = entity || entityFromMunicipalKey;
+  } else if (/^\d{1,3}$/.test(raw)) {
+    if (!entity) fail("MISSING_ENTITY_CODE", "A three-digit municipal key requires an entity code");
+    if (entity === "QUERETARO" || entity === "QUERÉTARO") entity = "22";
+    code = entity === "22" ? "22" + raw.padStart(3, "0") : null;
+  } else {
+    fail("INVALID_MUNICIPALITY_CODE", "Public-health row contains an invalid municipal key");
+  }
+
+  if (!entity) fail("MISSING_ENTITY_CODE", "A public-health row is missing its entity code");
   if (entity !== "22" && entity !== "QUERETARO" && entity !== "QUERÉTARO") {
     return { outsideState: true, municipality: null };
   }
-
-  const raw = normalizeText(municipalityValue).replace(/\D/g, "");
-  let code;
-  if (/^22\d{3}$/.test(raw)) code = raw;
-  else if (/^\d{1,3}$/.test(raw)) code = "22" + raw.padStart(3, "0");
-  else fail("INVALID_MUNICIPALITY_CODE", "Querétaro row contains an invalid municipal key");
-
+  if (!code) fail("INVALID_MUNICIPALITY_CODE", "Querétaro row could not be mapped to a five-digit municipal key");
   const municipality = MUNICIPALITY_BY_CODE.get(code);
   if (!municipality) fail("UNKNOWN_QUERETARO_MUNICIPALITY", "Input contains a municipal key not present in the pinned Querétaro reference");
   return { outsideState: false, municipality };
@@ -67,23 +83,38 @@ function assertMapping(mapping, requiredKeys, sourceId) {
   if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) {
     fail("COLUMN_MAPPING_REQUIRED", "A JSON column mapping is required; the importer never guesses source headers");
   }
+  const allowedKeys = sourceId === "conapo_municipal_projections_2020_2040"
+    ? ["entityCode", "municipalityCode", "year", "sex", "totalPopulation", "ageColumns", "populationUnit"]
+    : [...requiredKeys, "operationalValues"];
   for (const key of Object.keys(mapping)) {
-    if (!requiredKeys.includes(key) && key !== "populationUnit" && key !== "operationalValues") {
-      fail("UNSUPPORTED_MAPPING_FIELD", "Unsupported mapping field: " + key);
-    }
+    if (!allowedKeys.includes(key)) fail("UNSUPPORTED_MAPPING_FIELD", "Unsupported mapping field: " + key);
   }
   for (const key of requiredKeys) {
+    if (key === "entityCode" && sourceId === "conapo_municipal_projections_2020_2040") continue;
     if (typeof mapping[key] !== "string" || !mapping[key].trim()) {
       fail("COLUMN_MAPPING_INCOMPLETE", "Missing source column mapping: " + key);
     }
   }
-  if (sourceId === "conapo_municipal_projections_2020_2040" &&
-      !["persons", "thousands"].includes(mapping.populationUnit)) {
-    fail("POPULATION_UNIT_REQUIRED", "CONAPO populationUnit must be explicitly set to persons or thousands");
-  }
-  if (sourceId === "clues_annual_2025" &&
-      (!Array.isArray(mapping.operationalValues) || mapping.operationalValues.length === 0 ||
-       mapping.operationalValues.some(value => typeof value !== "string" || !value.trim()))) {
+
+  if (sourceId === "conapo_municipal_projections_2020_2040") {
+    if (!["persons", "thousands"].includes(mapping.populationUnit)) {
+      fail("POPULATION_UNIT_REQUIRED", "CONAPO populationUnit must explicitly be persons or thousands");
+    }
+    if (!mapping.ageColumns || typeof mapping.ageColumns !== "object" || Array.isArray(mapping.ageColumns)) {
+      fail("AGE_GROUP_MAPPING_REQUIRED", "CONAPO mapping must explicitly identify all 18 quinquennial age columns");
+    }
+    const mappedGroups = Object.keys(mapping.ageColumns).sort();
+    if (mappedGroups.length !== CONAPO_AGE_GROUPS.length ||
+        CONAPO_AGE_GROUPS.some(group => !mappedGroups.includes(group))) {
+      fail("INCOMPLETE_AGE_GROUP_MAPPING", "CONAPO mapping must include exactly the 18 age groups from 00-04 through 85+");
+    }
+    for (const [ageGroup, column] of Object.entries(mapping.ageColumns)) {
+      if (typeof column !== "string" || !column.trim()) {
+        fail("INVALID_AGE_GROUP_COLUMN", "Age group " + ageGroup + " must map to an exact CSV header");
+      }
+    }
+  } else if (!Array.isArray(mapping.operationalValues) || mapping.operationalValues.length === 0 ||
+      mapping.operationalValues.some(value => typeof value !== "string" || !value.trim())) {
     fail("OPERATIONAL_STATUS_VALUES_REQUIRED", "CLUES mapping must explicitly list the exact values treated as operational");
   }
 }
@@ -104,14 +135,22 @@ function parseYear(value) {
   return year;
 }
 
-function resolveHeaders(header, mapping) {
+function resolveHeaders(header, mapping, sourceId) {
   const indexes = new Map(header.map((value, index) => [normalizeKey(value), index]));
   const result = {};
   for (const [semanticKey, sourceColumn] of Object.entries(mapping)) {
-    if (semanticKey === "populationUnit" || semanticKey === "operationalValues") continue;
+    if (["populationUnit", "operationalValues", "ageColumns"].includes(semanticKey) ||
+        (semanticKey === "entityCode" && !sourceColumn)) continue;
     const index = indexes.get(normalizeKey(sourceColumn));
     if (index === undefined) fail("MAPPED_COLUMN_NOT_FOUND", "Mapped source column was not present in the CSV header: " + sourceColumn);
     result[semanticKey] = index;
+  }
+  if (sourceId === "conapo_municipal_projections_2020_2040") {
+    result.ageColumns = Object.fromEntries(Object.entries(mapping.ageColumns).map(([ageGroup, sourceColumn]) => {
+      const index = indexes.get(normalizeKey(sourceColumn));
+      if (index === undefined) fail("MAPPED_COLUMN_NOT_FOUND", "Mapped CONAPO age-group column was not present: " + sourceColumn);
+      return [ageGroup, index];
+    }));
   }
   return result;
 }
@@ -149,7 +188,8 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   if (typeof sourceVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,99}$/.test(sourceVersion)) {
     fail("INVALID_SOURCE_VERSION", "sourceVersion must be a pinned, coded release identifier");
   }
-  if (typeof extractedAt !== "string" || Number.isNaN(Date.parse(extractedAt)) || !/(Z|[+-]\d{2}:\d{2})$/.test(extractedAt)) {
+  if (typeof extractedAt !== "string" || Number.isNaN(Date.parse(extractedAt)) ||
+      !/^\d{4}-\d{2}-\d{2}T/.test(extractedAt) || !/(Z|[+-]\d{2}:\d{2})$/.test(extractedAt)) {
     fail("INVALID_EXTRACTION_TIMESTAMP", "extractedAt must be an ISO-8601 timestamp with timezone");
   }
 
@@ -159,7 +199,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   if (!inputPath.toLowerCase().endsWith(".csv")) fail("CSV_INPUT_REQUIRED", "This first evidence importer accepts CSV files only");
 
   const requiredKeys = sourceId === "conapo_municipal_projections_2020_2040"
-    ? ["entityCode", "municipalityCode", "year", "sex", "ageGroup", "population"]
+    ? ["municipalityCode", "year", "sex", "totalPopulation"]
     : ["entityCode", "municipalityCode", "facilityId", "institution", "facilityType", "operationStatus"];
   assertMapping(mapping, requiredKeys, sourceId);
 
@@ -171,6 +211,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   let sourceRowCount = 0;
   let includedRowCount = 0;
   let excludedOtherEntityRowCount = 0;
+  let populationTotalReconciliationCount = 0;
 
   for await (const cells of parseCsvRecords(hashReadable(inputPath, inputHash))) {
     if (headerIndexes === null) {
@@ -179,18 +220,21 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
           new Set(header.map(normalizeKey)).size !== header.length) {
         fail("INVALID_CSV_HEADER", "CSV contains empty or duplicate headers");
       }
-      headerIndexes = resolveHeaders(header, mapping);
+      headerIndexes = resolveHeaders(header, mapping, sourceId);
       expectedRowWidth = header.length;
       continue;
     }
 
     sourceRowCount += 1;
     if (cells.length !== expectedRowWidth) {
-      fail("CSV_ROW_WIDTH_MISMATCH", "A source row has fewer fields than its selected header mapping");
+      fail("CSV_ROW_WIDTH_MISMATCH", "A source row has a different number of fields than its header");
     }
 
+    const entityValue = headerIndexes.entityCode === undefined
+      ? ""
+      : getValue(cells, headerIndexes, "entityCode");
     const { outsideState, municipality } = resolveMunicipality(
-      getValue(cells, headerIndexes, "entityCode"),
+      entityValue,
       getValue(cells, headerIndexes, "municipalityCode")
     );
     if (outsideState) {
@@ -201,21 +245,29 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
     if (sourceId === "conapo_municipal_projections_2020_2040") {
       const year = parseYear(getValue(cells, headerIndexes, "year"));
       const sex = getValue(cells, headerIndexes, "sex");
-      const ageGroup = getValue(cells, headerIndexes, "ageGroup");
-      if (!sex || !ageGroup) fail("MISSING_DEMOGRAPHIC_DIMENSION", "CONAPO sex and age-group dimensions cannot be empty");
+      if (!sex) fail("MISSING_DEMOGRAPHIC_DIMENSION", "CONAPO sex dimension cannot be empty");
+      const key = [municipality.code, year, normalizeKey(sex)].join("|");
+      if (records.has(key)) fail("DUPLICATE_DEMOGRAPHIC_CELL", "CONAPO contains a duplicate municipality/year/sex record");
       const multiplier = mapping.populationUnit === "thousands" ? 1000 : 1;
-      const population = parseNumber(getValue(cells, headerIndexes, "population"), "population") * multiplier;
-      const key = [municipality.code, year, normalizeKey(sex), normalizeKey(ageGroup)].join("|");
-      if (records.has(key)) fail("DUPLICATE_DEMOGRAPHIC_CELL", "CONAPO contains a duplicate municipality/year/sex/age-group cell");
+      const totalPopulation = parseNumber(getValue(cells, headerIndexes, "totalPopulation"), "totalPopulation") * multiplier;
+      const cohorts = CONAPO_AGE_GROUPS.map(ageGroup => ({
+        ageGroup,
+        population: parseNumber(cells[headerIndexes.ageColumns[ageGroup]], "population " + ageGroup) * multiplier
+      }));
+      const cohortTotal = cohorts.reduce((sum, cohort) => sum + cohort.population, 0);
+      const tolerance = Math.max(1, totalPopulation * 0.000001);
+      if (Math.abs(cohortTotal - totalPopulation) > tolerance) {
+        fail("DEMOGRAPHIC_TOTAL_MISMATCH", "CONAPO quinquennial age groups do not reconcile to the reported total population");
+      }
+      populationTotalReconciliationCount += 1;
       records.set(key, {
         municipalityCode: municipality.code,
         municipality: municipality.name,
         economicRegion: municipality.economicRegion,
         year,
         sex,
-        ageGroup,
-        population,
-        evidenceType: year <= 2020 ? "historical_demographic_reconstruction" : "official_demographic_projection"
+        totalPopulation,
+        cohorts
       });
     } else {
       const facilityId = getValue(cells, headerIndexes, "facilityId");
@@ -248,14 +300,28 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
 
   if (headerIndexes === null || sourceRowCount === 0) fail("EMPTY_CSV_DATASET", "CSV must include a header and at least one data row");
   if (includedRowCount === 0) fail("NO_QUERETARO_RECORDS", "The selected dataset contains no rows for Querétaro (state code 22)");
-  const rows = sourceId === "conapo_municipal_projections_2020_2040"
-    ? sortRows([...records.values()], ["municipalityCode", "year", "sex", "ageGroup"])
-    : sortRows([...records.values()], ["municipalityCode", "institution", "facilityType", "operationStatus"]);
-  const outputHeaders = sourceId === "conapo_municipal_projections_2020_2040"
-    ? ["municipality_code", "municipality", "economic_region", "year", "sex", "age_group", "population", "evidence_type"]
-    : ["municipality_code", "municipality", "economic_region", "institution", "facility_type", "operation_status", "facility_count", "operational_facility_count"];
+  let rows;
+  let outputHeaders;
+  if (sourceId === "conapo_municipal_projections_2020_2040") {
+    rows = sortRows([...records.values()], ["municipalityCode", "year", "sex"])
+      .flatMap(record => record.cohorts.map(cohort => ({
+        municipalityCode: record.municipalityCode,
+        municipality: record.municipality,
+        economicRegion: record.economicRegion,
+        year: record.year,
+        sex: record.sex,
+        ageGroup: cohort.ageGroup,
+        population: cohort.population,
+        totalPopulation: record.totalPopulation,
+        evidenceType: record.year <= 2020 ? "historical_demographic_reconstruction" : "official_demographic_projection"
+      })));
+    outputHeaders = ["municipality_code", "municipality", "economic_region", "year", "sex", "age_group", "population", "reported_total_population", "evidence_type"];
+  } else {
+    rows = sortRows([...records.values()], ["municipalityCode", "institution", "facilityType", "operationStatus"]);
+    outputHeaders = ["municipality_code", "municipality", "economic_region", "institution", "facility_type", "operation_status", "facility_count", "operational_facility_count"];
+  }
   const outputCsv = writeCsv(outputHeaders, rows.map(row => sourceId === "conapo_municipal_projections_2020_2040"
-    ? [row.municipalityCode, row.municipality, row.economicRegion, row.year, row.sex, row.ageGroup, row.population, row.evidenceType]
+    ? [row.municipalityCode, row.municipality, row.economicRegion, row.year, row.sex, row.ageGroup, row.population, row.totalPopulation, row.evidenceType]
     : [row.municipalityCode, row.municipality, row.economicRegion, row.institution, row.facilityType, row.operationStatus, row.facilityCount, row.operationalFacilityCount]));
   const outputName = sourceId === "conapo_municipal_projections_2020_2040"
     ? "conapo-municipal-age-sex-projections.csv"
@@ -300,6 +366,8 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
           historicalReconstructionYears: [1990, 2020],
           projectionYears: [2021, 2040],
           populationUnit: mapping.populationUnit,
+          reconciledMunicipalityYearSexRecords: populationTotalReconciliationCount,
+          ageGroups: [...CONAPO_AGE_GROUPS],
           outputDimensions: ["municipality", "year", "sex", "quinquennial_age_group"],
           populationUniverse: "CONAPO municipal reconstruction/projection universe; not substituted for INEGI EIC 2025 private-dwelling estimates"
         }
@@ -350,11 +418,10 @@ export async function importQueretaroPublicHealthEvidence({
 }) {
   if (typeof outputDir !== "string" || !outputDir.trim()) fail("OUTPUT_DIRECTORY_REQUIRED", "A separate output directory is required");
   const result = await readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, extractedAt });
-  const manifest = result.manifest;
   return {
     outputName: result.outputName,
     outputCsv: result.outputCsv,
-    manifest,
+    manifest: result.manifest,
     outputDir
   };
 }
