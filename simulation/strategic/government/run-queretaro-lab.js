@@ -70,6 +70,8 @@ const annualHeaders = [
   "supply_demand_units_p50", "supply_shortage_units_p95", "supply_fill_rate_p05",
   "critical_stockout_months_p95", "procurement_spend_mxn_p95",
   "worst_municipal_capacity_utilization_p95", "total_municipal_capacity_gap_units_p95",
+  "available_workforce_fte_p50", "workforce_gap_fte_p95", "workforce_utilization_p95",
+  "workforce_vacancy_rate_p95", "payroll_spend_mxn_p95", "payroll_budget_utilization_p95",
   "platform_storage_utilization_p95", "platform_write_utilization_p95",
   "platform_concurrent_utilization_p95", "risk_flags"
 ];
@@ -82,6 +84,15 @@ const capacityHeaders = [
   "gap_units_p50", "gap_units_p95", "warning_utilization", "risk_status"
 ];
 const capacityRows = [];
+const workforceHeaders = [
+  "scenario", "year", "municipality_code", "municipality",
+  "role_code", "role_label", "funded_fte_p50", "filled_fte_p50",
+  "available_fte_p50", "demand_fte_p50", "utilization_p50", "utilization_p95",
+  "gap_fte_p50", "gap_fte_p95", "vacancy_fte_p50", "vacancy_fte_p95",
+  "vacancy_rate_p95", "leavers_fte_p50", "hires_fte_p50",
+  "payroll_cost_mxn_p95", "warning_utilization", "risk_status"
+];
+const workforceRows = [];
 
 for (const scenario of result.scenarios) {
   for (const year of scenario.years) {
@@ -96,6 +107,12 @@ for (const scenario of result.scenarios) {
       year.supply.fillRate.p05,
       year.supply.criticalStockoutMonths.p95,
       year.supply.procurementSpendMxn.p95,
+      year.workforce.availableFte.p50,
+      year.workforce.gapFte.p95,
+      year.workforce.utilization.p95,
+      year.workforce.vacancyRate.p95,
+      year.workforce.payrollSpendMxn.p95,
+      year.workforce.payrollBudgetUtilization.p95,
       worstUtilization,
       totalGap,
       year.platform.storageUtilization.p95,
@@ -103,6 +120,33 @@ for (const scenario of result.scenarios) {
       year.platform.concurrentUtilization.p95,
       year.riskFlags.map(flag => flag.domain + ":" + flag.code + ":" + flag.status).join("|")
     ]);
+
+    for (const role of year.workforce.roles) {
+      workforceRows.push([
+        scenario.id,
+        year.year,
+        role.municipalityCode,
+        role.municipalityName,
+        role.code,
+        role.label,
+        role.fundedFte.p50,
+        role.filledFte.p50,
+        role.availableFte.p50,
+        role.demandFte.p50,
+        role.utilization.p50,
+        role.utilization.p95,
+        role.gapFte.p50,
+        role.gapFte.p95,
+        role.vacancyFte.p50,
+        role.vacancyFte.p95,
+        role.vacancyRate.p95,
+        role.leaversFte.p50,
+        role.hiresFte.p50,
+        role.payrollCostMxn.p95,
+        role.warningUtilization,
+        year.riskFlags.find(flag => flag.domain === "workforce" && flag.code === role.code)?.status ?? "within_threshold"
+      ]);
+    }
 
     for (const resource of year.hospitalCapacity) {
       const source = capacityByCode.get(resource.code);
@@ -193,7 +237,9 @@ const projection = {
     "The EIC 2020–2025 growth rate is a state-level estimate applied uniformly to municipalities as a sensitivity, not a municipality-specific growth estimate. The 2010–2020 municipal rates are also extrapolated only as sensitivity experiments; neither is a forward official projection or CONAPO forecast.",
     "Population trajectories, service demand, capacity coefficients, supplies and budget are not yet jointly calibrated to DGIS, CONAPO, institutional or audited fiscal data.",
     "Economic regions are administrative fiscal-planning groupings only; they are not hospital catchments or validated referral networks.",
-    "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas, facility staffing or real hospital locations."
+    "Workforce roles are synthetic municipal planning aggregates, not named employees, actual hospital rosters, funded vacancies, shift schedules, credentialed skill mix or observed service staffing. They are not linked to specific real hospital locations.",
+    "Workforce attrition, absence, recruitment capacity, salaries and payroll envelopes are exploratory assumptions. Payroll pressure is reported separately and does not automatically terminate contracts, restrict salaries or execute hiring.",
+    "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas or real hospital locations."
   ],
   municipalPlanningNodes: config.municipalPlanningNodes,
   municipalPopulationScenarios,
@@ -232,7 +278,7 @@ const manifest = {
       "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity",
       "Municipal population density calculated as 2025 EIC private-dwelling population divided by municipal continental surface area"
     ],
-    syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement budget", "future population and service-demand scenarios", "digital workload and capacity scaling"],
+    syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement and payroll budgets", "funded/filled/demand FTE by role", "staff attrition, absenteeism, recruitment limits and salary inflation", "future population and service-demand scenarios", "digital workload and capacity scaling"],
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed"
   },
@@ -242,6 +288,7 @@ const manifest = {
     "annual-metrics.csv",
     "municipal-capacity.csv",
     "municipal-population.csv",
+    "workforce-capacity.csv",
     "source-register.json",
     "simulation-config.json",
     "reproduction-manifest.json"
@@ -256,6 +303,7 @@ const filesToWrite = {
   "annual-metrics.csv": writeCsv(annualHeaders, annualRows),
   "municipal-capacity.csv": writeCsv(capacityHeaders, capacityRows),
   "municipal-population.csv": writeCsv(populationHeaders, populationRows),
+  "workforce-capacity.csv": writeCsv(workforceHeaders, workforceRows),
   "source-register.json": JSON.stringify(GOVERNMENT_SIMULATION_SOURCES, null, 2) + "\n",
   "simulation-config.json": JSON.stringify(config, null, 2) + "\n"
 };
@@ -274,6 +322,7 @@ console.log(JSON.stringify({
   municipalities: config.municipalPlanningNodes.length,
   supplies: config.supplies.length,
   capacityResources: config.hospitalCapacity.length,
+  workforceRoles: config.workforce.roles.length,
   scenarios: result.scenarios.map(scenario => ({
     id: scenario.id,
     firstBreach: scenario.firstBreach,
