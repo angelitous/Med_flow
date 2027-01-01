@@ -1,7 +1,7 @@
 {
   "metadata": {
     "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
-    "configurationVersion": "queretaro-synthetic-reference-v0.1",
+    "configurationVersion": "strategic-synthetic-reference-v0.2",
     "dataClassification": "synthetic_only"
   },
   "baseYear": 2027,
@@ -248,6 +248,81 @@
         "annualGrowthRate": 0.15,
         "activityElasticity": 0.8,
         "averageRecordBytes": 11000
+      }
+    ]
+  },
+  "workforce": {
+    "annualPayrollBudgetMxn": 150000000,
+    "annualPayrollBudgetGrowthRate": 0.022,
+    "annualWageInflationRate": 0.045,
+    "roles": [
+      {
+        "code": "physicians",
+        "label": "Physician clinical FTE",
+        "baselineFundedFte": 100,
+        "baselineFilledFte": 88,
+        "baselineDemandFte": 93,
+        "annualHiringCapacityFte": 7,
+        "annualHiringCapacityGrowthRate": 0.01,
+        "annualAttritionRate": 0.08,
+        "annualAttritionStdDev": 0.015,
+        "monthlyAbsenceRate": 0.06,
+        "monthlyAbsenceStdDev": 0.01,
+        "annualCapacityGrowthRate": 0.025,
+        "demandElasticity": 1.1,
+        "monthlySalaryMxn": 38000,
+        "warningUtilization": 0.9
+      },
+      {
+        "code": "nursing",
+        "label": "Nursing clinical FTE",
+        "baselineFundedFte": 220,
+        "baselineFilledFte": 195,
+        "baselineDemandFte": 205,
+        "annualHiringCapacityFte": 18,
+        "annualHiringCapacityGrowthRate": 0.015,
+        "annualAttritionRate": 0.07,
+        "annualAttritionStdDev": 0.012,
+        "monthlyAbsenceRate": 0.08,
+        "monthlyAbsenceStdDev": 0.015,
+        "annualCapacityGrowthRate": 0.03,
+        "demandElasticity": 1.05,
+        "monthlySalaryMxn": 18000,
+        "warningUtilization": 0.9
+      },
+      {
+        "code": "allied-health",
+        "label": "Allied health and diagnostics FTE",
+        "baselineFundedFte": 100,
+        "baselineFilledFte": 87,
+        "baselineDemandFte": 92,
+        "annualHiringCapacityFte": 10,
+        "annualHiringCapacityGrowthRate": 0.01,
+        "annualAttritionRate": 0.07,
+        "annualAttritionStdDev": 0.015,
+        "monthlyAbsenceRate": 0.08,
+        "monthlyAbsenceStdDev": 0.015,
+        "annualCapacityGrowthRate": 0.025,
+        "demandElasticity": 1.05,
+        "monthlySalaryMxn": 22500,
+        "warningUtilization": 0.9
+      },
+      {
+        "code": "support-services",
+        "label": "Administrative and support services FTE",
+        "baselineFundedFte": 140,
+        "baselineFilledFte": 120,
+        "baselineDemandFte": 125,
+        "annualHiringCapacityFte": 12,
+        "annualHiringCapacityGrowthRate": 0.01,
+        "annualAttritionRate": 0.06,
+        "annualAttritionStdDev": 0.01,
+        "monthlyAbsenceRate": 0.08,
+        "monthlyAbsenceStdDev": 0.015,
+        "annualCapacityGrowthRate": 0.02,
+        "demandElasticity": 0.9,
+        "monthlySalaryMxn": 14500,
+        "warningUtilization": 0.92
       }
     ]
   }
