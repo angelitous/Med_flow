@@ -15,6 +15,8 @@ test("validates the synthetic hospital configuration and excludes medication inv
   assert.equal(validated.metadata.dataClassification, "synthetic_only");
   assert.equal(validated.supplies.length, 7);
   assert.equal(validated.workforce.roles.length, 4);
+  assert.equal(validated.equipmentAssets.length, 4);
+  assert.ok(validated.equipmentAssets.every(asset => asset.capacityCode));
   assert.ok(validated.workforce.roles.every(role => role.baselineFilledFte <= role.baselineFundedFte));
   assert.equal(STRATEGIC_SCENARIOS.length, 7);
 
@@ -116,6 +118,87 @@ test("detects hospital capacity pressure and reports the first risk year", () =>
   });
   assert.equal(result.scenarios[0].firstBreach.hospitalCapacity.year, 2027);
   assert.ok(result.scenarios[0].years[0].riskFlags.some(flag => flag.code === "BEDS"));
+});
+
+test("equipment downtime reduces dependent hospital capacity and underfunded maintenance/replacement creates separate risks", () => {
+  const constrained = structuredClone(fixture);
+  constrained.horizonYears = 5;
+  constrained.equipment.annualMaintenanceBudgetMxn = 1;
+  constrained.equipment.annualCapitalReplacementBudgetMxn = 1;
+  constrained.equipmentAssets = [{
+    code: "CRITICAL-EQUIPMENT",
+    label: "Synthetic critical equipment group",
+    capacityCode: "INPATIENT-BED-DAYS",
+    baselineInstalledUnits: 10,
+    initialMeanAgeYears: 14,
+    usefulLifeYears: 10,
+    annualFailuresPerUnit: 2,
+    ageRelatedFailureRatePerYear: 0.5,
+    meanTimeToRepairDays: 12,
+    preventiveMaintenanceDaysPerUnitYear: 30,
+    annualReplacementRate: 0.5,
+    replacementLeadTimeMonths: 24,
+    replacementUnitCostMxn: 1000000,
+    annualMaintenanceCostPerUnitMxn: 1000000,
+    capacityDependencyWeight: 1,
+    warningAvailability: 0.99
+  }];
+  const result = runStrategicSimulation(constrained, {
+    seed: 177,
+    replications: 30,
+    scenarioIds: ["baseline"]
+  });
+  const scenario = result.scenarios[0];
+  const firstYear = scenario.years[0];
+  const asset = firstYear.equipment.assets[0];
+  const bedCapacity = firstYear.hospitalCapacity.find(item => item.code === "INPATIENT-BED-DAYS");
+
+  assert.ok(asset.availability.p05 < 0.99);
+  assert.ok(asset.correctiveDowntimeDays.p95 > 0);
+  assert.ok(asset.maintenanceBudgetCoverage.p05 < 0.01);
+  assert.ok(firstYear.equipment.maintenanceBudgetUtilization.p95 > 1);
+  assert.ok(firstYear.equipment.replacementBacklogUnits.p95 > 0);
+  assert.ok(bedCapacity.equipmentAvailabilityFactor.p50 < 1);
+  assert.ok(bedCapacity.capacityUnits.p50 < constrained.hospitalCapacity[0].baselineCapacityUnits);
+  assert.ok(firstYear.riskFlags.some(flag => flag.domain === "equipment"));
+  assert.ok(firstYear.riskFlags.some(flag => flag.domain === "maintenance_budget"));
+  assert.equal(scenario.firstBreach.equipment.year, constrained.baseYear);
+  assert.equal(scenario.firstBreach.maintenanceBudget.year, constrained.baseYear);
+});
+
+test("equipment replacement pipeline respects delivery lead time instead of restoring assets immediately", () => {
+  const constrained = structuredClone(fixture);
+  constrained.horizonYears = 4;
+  constrained.equipment.annualMaintenanceBudgetMxn = 100000000;
+  constrained.equipment.annualCapitalReplacementBudgetMxn = 100000000;
+  constrained.equipmentAssets = [{
+    code: "LONG-LEAD-ASSET",
+    label: "Synthetic long-lead equipment",
+    capacityCode: "INPATIENT-BED-DAYS",
+    baselineInstalledUnits: 10,
+    initialMeanAgeYears: 9,
+    usefulLifeYears: 10,
+    annualFailuresPerUnit: 0,
+    ageRelatedFailureRatePerYear: 0,
+    meanTimeToRepairDays: 0,
+    preventiveMaintenanceDaysPerUnitYear: 0,
+    annualReplacementRate: 0.2,
+    replacementLeadTimeMonths: 24,
+    replacementUnitCostMxn: 1000,
+    annualMaintenanceCostPerUnitMxn: 0,
+    capacityDependencyWeight: 1,
+    warningAvailability: 0.8
+  }];
+  const result = runStrategicSimulation(constrained, {
+    seed: 19,
+    replications: 4,
+    scenarioIds: ["baseline"]
+  });
+  const years = result.scenarios[0].years;
+  assert.ok(years[0].equipment.assets[0].replacementOrderedUnits.p50 > 0);
+  assert.equal(years[0].equipment.assets[0].replacementDeliveredUnits.p50, 0);
+  assert.equal(years[1].equipment.assets[0].replacementDeliveredUnits.p50, 0);
+  assert.ok(years[2].equipment.assets[0].replacementDeliveredUnits.p50 > 0);
 });
 
 test("projects staffing availability, vacancies, attrition, recruitment and payroll separately from procurement", () => {
