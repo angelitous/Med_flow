@@ -54,10 +54,10 @@ function safeError(error) {
 function extractLinks(html, baseUrl) {
   const hrefs = [];
   for (const match of html.matchAll(/\bhref\s*=\s*(["'])(.*?)\1/gi)) {
-    const raw = match[2]
-      .replaceAll("&amp;", "&")
-      .replaceAll("&#38;", "&")
-      .trim();
+    // Decode the supported ampersand references once. A sequential pair
+    // of replacements would recursively decode nested references (for example
+    // &amp;#38;) and can change the URL's query/fragment boundaries.
+    const raw = match[2].replace(/&(?:amp|#38);/gi, "&").trim();
     if (!raw) continue;
     try {
       hrefs.push(new URL(raw, baseUrl));
