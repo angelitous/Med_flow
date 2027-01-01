@@ -327,8 +327,8 @@ function worksheetRows(xml, sharedStrings, headerRow) {
   })();
 }
 
-export async function parseXlsxWorksheetRecords(inputPath, { sheetName, headerRow }) {
-  const buffer = await readFile(inputPath);
+export function parseXlsxWorksheetBuffer(buffer, { sheetName, headerRow }) {
+  if (!Buffer.isBuffer(buffer)) fail("XLSX_BUFFER_REQUIRED", "XLSX worksheet parsing requires a Buffer");
   const archiveHash = createHash("sha256").update(buffer).digest("hex");
   const entries = parseZipDirectory(buffer);
   const workbook = readRequiredXml(buffer, entries, "xl/workbook.xml");
@@ -373,4 +373,49 @@ export async function parseXlsxWorksheetRecords(inputPath, { sheetName, headerRo
     sheetName: selected.name,
     headerRow
   };
+}
+
+
+export async function parseXlsxWorksheetRecords(inputPath, options) {
+  return parseXlsxWorksheetBuffer(await readFile(inputPath), options);
+}
+
+export function inspectXlsxWorkbookBuffer(buffer) {
+  if (!Buffer.isBuffer(buffer)) fail("XLSX_BUFFER_REQUIRED", "XLSX workbook inspection requires a Buffer");
+  const entries = parseZipDirectory(buffer);
+  const workbook = readRequiredXml(buffer, entries, "xl/workbook.xml");
+  const relationships = readRequiredXml(buffer, entries, "xl/_rels/workbook.xml.rels");
+  const relationTargets = new Map();
+  for (const match of relationships.matchAll(/<Relationship\b([^>]*)\/?\s*>/g)) {
+    const attributes = parseAttributes(match[1]);
+    if (!attributes.Id || !attributes.Target) continue;
+    if (attributes.TargetMode === "External") {
+      fail("XLSX_EXTERNAL_RELATIONSHIP_FORBIDDEN", "External workbook relationships are not accepted");
+    }
+    relationTargets.set(attributes.Id, attributes.Target);
+  }
+  const sheets = [...workbook.matchAll(/<sheet\b([^>]*)\/?\s*>/g)].map(match => {
+    const attributes = parseAttributes(match[1]);
+    return {
+      name: attributes.name,
+      relationshipId: attributes["r:id"],
+      state: attributes.state ?? "visible"
+    };
+  }).filter(sheet => sheet.name && sheet.relationshipId && sheet.state === "visible");
+  if (!sheets.length) fail("XLSX_WORKSHEET_MISSING", "XLSX workbook has no visible worksheets");
+  return sheets.map(sheet => {
+    const target = relationTargets.get(sheet.relationshipId);
+    if (!target) fail("XLSX_WORKSHEET_RELATIONSHIP_MISSING", "A visible workbook sheet has no worksheet relationship");
+    const worksheetPath = resolveWorksheetPath(target);
+    const worksheet = readRequiredXml(buffer, entries, worksheetPath);
+    const dimension = /<dimension\b[^>]*\bref="([^"]+)"/.exec(worksheet)?.[1] ?? null;
+    const rowCount = [...worksheet.matchAll(/<row\b/g)].length;
+    return {
+      name: sheet.name,
+      worksheetPath,
+      dimension,
+      rowCount,
+      headerRowSelectionRequired: true
+    };
+  });
 }
