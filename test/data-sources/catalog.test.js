@@ -29,6 +29,8 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   assert.equal(catalog.find(source => source.id === "clues_annual_2025").referencePeriod, "2025-12-31 annual establishment closing");
   assert.equal(catalog.find(source => source.id === "clues_monthly_2026_11").supportedFormats.includes("XLSX"), true);
   assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
+  assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").institutionalUniverse, "SECTOR_PUBLIC_AND_PRIVATE_AS_PUBLISHED");
+  assert.equal(catalog.find(source => source.id === "dgis_resources_ssa_imb_2025").institutionalUniverse, "SSA_AND_IMSS_BIENESTAR_ONLY");
   assert.equal(catalog.find(source => source.id === "dgis_resources_ssa_imb_2025").referencePeriod, "2025 SSA and IMSS-Bienestar resource reporting");
   assert.equal(catalog.find(source => source.id === "conapo_municipal_projections_2020_2040").licenseReviewStatus, "CC_BY_4_0_ATTRIBUTION_REQUIRED");
 });
