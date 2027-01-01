@@ -1,5 +1,5 @@
 import {
-  allocateMunicipalPopulation2025,
+  getMunicipalPopulationEIC2025,
   QUERETARO_STATE_REFERENCE
 } from "./queretaro-reference.js";
 
@@ -113,8 +113,8 @@ export function buildQueretaroGovernmentConfig(template, {
   annualPolicyDemandAdjustmentRate = 0.001
 } = {}) {
   if (!template || typeof template !== "object") throw new TypeError("template must be an object");
-  const municipalities = allocateMunicipalPopulation2025();
-  const statePopulation = QUERETARO_STATE_REFERENCE.latestStatePopulationReference;
+  const municipalities = getMunicipalPopulationEIC2025();
+  const statePopulation = QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings;
   const populationFactor = statePopulation / template.demography.population;
   const supplyTemplates = template.supplies;
 
@@ -126,10 +126,13 @@ export function buildQueretaroGovernmentConfig(template, {
     dataClassification: "public_data_seeded_synthetic",
     geography: "Querétaro, 18 municipal planning nodes",
     populationReference: {
-      statePopulation2025: statePopulation,
-      statePopulation2025SourceId: "INEGI_MEXICO_EN_CIFRAS_QRO",
+      statePopulation2025Total: QUERETARO_STATE_REFERENCE.latestStatePopulationReference,
+      statePopulation2025PrivateDwellings: statePopulation,
+      statePopulation2025CollectiveDwellings: QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellings,
+      statePopulation2025TotalSourceId: "INEGI_MEXICO_EN_CIFRAS_QRO",
+      municipalPopulation2025SourceId: "INEGI_EIC_2025_QRO",
       municipalityPopulation2020SourceId: "INEGI_CPV_2020_QRO",
-      municipality2025Allocation: "2020 census municipal shares allocated to the 2025 state aggregate; derived estimate, not official municipal count."
+      municipalPopulationBasis: QUERETARO_STATE_REFERENCE.eic2025MunicipalPopulationBasis
     },
     syntheticAssumptions: {
       capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
@@ -169,7 +172,10 @@ export function buildQueretaroGovernmentConfig(template, {
       population2020: municipal.population2020,
       population2025Estimate: municipal.population2025Estimate,
       population2025EstimateType: municipal.population2025EstimateType,
+      population2025EstimateSourceId: municipal.population2025EstimateSourceId,
+      population2025EstimateBasis: "residents_in_occupied_private_dwellings",
       populationGrowth2010To2020Rate: municipal.populationGrowth2010To2020Rate,
+      populationGrowth2020To2025Rate: municipal.populationGrowth2020To2025Rate,
       syntheticProfileId,
       syntheticProfileLabel: profile.label,
       populationTierThresholds: "small < 60,000; regional 60,000–199,999; large >= 200,000 (scenario grouping, not official classification)"
