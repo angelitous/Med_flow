@@ -14,6 +14,8 @@ test("validates the synthetic hospital configuration and excludes medication inv
   const validated = validateStrategicConfig(fixture);
   assert.equal(validated.metadata.dataClassification, "synthetic_only");
   assert.equal(validated.supplies.length, 7);
+  assert.equal(validated.workforce.roles.length, 4);
+  assert.ok(validated.workforce.roles.every(role => role.baselineFilledFte <= role.baselineFundedFte));
   assert.equal(STRATEGIC_SCENARIOS.length, 7);
 
   const medication = structuredClone(fixture);
@@ -114,6 +116,59 @@ test("detects hospital capacity pressure and reports the first risk year", () =>
   });
   assert.equal(result.scenarios[0].firstBreach.hospitalCapacity.year, 2027);
   assert.ok(result.scenarios[0].years[0].riskFlags.some(flag => flag.code === "BEDS"));
+});
+
+test("projects staffing availability, vacancies, attrition, recruitment and payroll separately from procurement", () => {
+  const constrained = structuredClone(fixture);
+  constrained.horizonYears = 5;
+  const baseline = runStrategicSimulation(constrained, {
+    seed: 811,
+    replications: 30,
+    scenarioIds: ["baseline"]
+  });
+  const fiscal = runStrategicSimulation(constrained, {
+    seed: 811,
+    replications: 30,
+    scenarioIds: ["budget_squeeze"]
+  });
+  const first = baseline.scenarios[0].years[0];
+  const fiscalFirst = fiscal.scenarios[0].years[0];
+
+  assert.equal(first.workforce.roles.length, constrained.workforce.roles.length);
+  assert.ok(first.workforce.filledFte.p50 > 0);
+  assert.ok(first.workforce.availableFte.p50 < first.workforce.filledFte.p50);
+  assert.ok(first.workforce.vacancyFte.p50 >= 0);
+  assert.ok(first.workforce.hiresFte.p50 >= 0);
+  assert.ok(first.workforce.leaversFte.p50 >= 0);
+  assert.ok(first.workforce.payrollSpendMxn.p95 > 0);
+  assert.ok(first.workforce.payrollBudgetMxn.p95 > 0);
+  assert.ok(fiscalFirst.workforce.payrollBudgetUtilization.p50 >
+    first.workforce.payrollBudgetUtilization.p50);
+  assert.ok(baseline.scenarios[0].firstBreach.workforce);
+  assert.ok(first.riskFlags.some(flag => flag.domain === "workforce"));
+  assert.notEqual(first.workforce.payrollSpendMxn.p95, first.supply.procurementSpendMxn.p95);
+});
+
+test("workforce hiring is capped by recruitment capacity and demand pressure is visible as a role-level gap", () => {
+  const constrained = structuredClone(fixture);
+  constrained.horizonYears = 3;
+  for (const role of constrained.workforce.roles) {
+    role.annualHiringCapacityFte = 0;
+    role.annualAttritionRate = 0;
+    role.annualAttritionStdDev = 0;
+    role.monthlyAbsenceRate = 0;
+    role.monthlyAbsenceStdDev = 0;
+    role.annualCapacityGrowthRate = 0;
+  }
+  const result = runStrategicSimulation(constrained, {
+    seed: 17,
+    replications: 2,
+    scenarioIds: ["baseline"]
+  });
+  const roles = result.scenarios[0].years[0].workforce.roles;
+  assert.ok(roles.every(role => role.hiresFte.p50 === 0));
+  assert.ok(roles.every(role => role.filledFte.p50 === role.openingFilledFte?.p50 || role.filledFte.p50 <= role.openingFilledFte?.p50));
+  assert.ok(roles.some(role => role.gapFte.p50 > 0));
 });
 
 test("detects platform storage and write-capacity pressure as separate dimensions", () => {
