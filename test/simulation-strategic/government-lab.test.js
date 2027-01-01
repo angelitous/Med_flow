@@ -142,6 +142,8 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(Object.keys(manifest.outputSha256).length, 6);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
+    assert.match(capacityCsv.split(/\r?\n/)[0], /municipal_surface_km2.*population_density_2025_per_km2.*economic_region/);
+    assert.match(capacityCsv, /Sierra Gorda|Semidesierto|Sur|Centro/);
     assert.equal(populationCsv.trim().split(/\r?\n/).length, 4 * 2 * 18 + 1);
     assert.equal(JSON.parse(sourceText).length, GOVERNMENT_SIMULATION_SOURCES.length);
     assert.match(populationCsv.split(/\r?\n/)[0], /surface_km2.*population_density_2025_per_km2.*economic_region/);
