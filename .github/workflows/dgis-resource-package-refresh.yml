@@ -92,19 +92,11 @@ jobs:
                       if href:
                           self.hrefs.append(urljoin(index_url, href))
 
-          import ssl
           from urllib.request import urlopen
 
-          def dgis_ssl_context():
-              # DGIS currently serves a legacy certificate key. Lower OpenSSL's
-              # certificate-key floor for this host only; retain CA and hostname
-              # verification and require TLS 1.2 or newer.
-              context = ssl.create_default_context()
-              context.minimum_version = ssl.TLSVersion.TLSv1_2
-              context.set_ciphers("DEFAULT@SECLEVEL=1")
-              return context
-
-          with urlopen(index_url, timeout=30, context=dgis_ssl_context()) as response:
+          # Use the runner's normal verified TLS trust store. Do not weaken the
+          # OpenSSL security level or disable certificate/hostname verification.
+          with urlopen(index_url, timeout=30) as response:
               html = response.read(5_000_000 + 1)
           if len(html) > 5_000_000:
               raise SystemExit("DGIS index exceeded the 5 MB safety limit")
@@ -166,18 +158,9 @@ jobs:
           import os
           from pathlib import Path
           from urllib.parse import urlparse
-          import ssl
-          from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
+          from urllib.request import HTTPRedirectHandler, Request, build_opener
 
           allowed_host = "www.dgis.salud.gob.mx"
-
-          def dgis_ssl_context():
-              # Scope the legacy certificate compatibility to DGIS only.
-              # Certificate-chain and hostname verification stay enabled.
-              context = ssl.create_default_context()
-              context.minimum_version = ssl.TLSVersion.TLSv1_2
-              context.set_ciphers("DEFAULT@SECLEVEL=1")
-              return context
 
           class SameHostRedirect(HTTPRedirectHandler):
               def redirect_request(self, request, response, code, message, headers, new_url):
@@ -186,10 +169,8 @@ jobs:
                       raise RuntimeError("DGIS download redirected outside the approved HTTPS host")
                   return super().redirect_request(request, response, code, message, headers, new_url)
 
-          opener = build_opener(
-              SameHostRedirect(),
-              HTTPSHandler(context=dgis_ssl_context())
-          )
+          # Default urllib TLS verification is mandatory for the download.
+          opener = build_opener(SameHostRedirect())
           pins = json.loads(Path(os.environ["PINS_PATH"]).read_text(encoding="utf-8"))
           download_dir = Path(os.environ["DOWNLOAD_DIR"])
           output_dir = Path(os.environ["OUTPUT_DIR"])
