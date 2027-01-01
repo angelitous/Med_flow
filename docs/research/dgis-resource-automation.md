@@ -22,7 +22,7 @@ https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html
 1. Read the exact URLs, release revisions, institutional universes and byte limits from `src/data-sources/catalog.js`; do not maintain a second version registry in the workflow.
 2. Fetch the official DGIS index and compare the published links with the pinned source URLs.
 3. If either link is missing, duplicated, redirected outside the approved host, or has a different URL/revision, stop before downloading. The run summary records release drift for deliberate review.
-4. Download the two pinned ZIP packages from `www.dgis.salud.gob.mx` over HTTPS. Enforce the catalog size limit and calculate SHA-256.
+4. Download the two pinned ZIP packages from `www.dgis.salud.gob.mx` over HTTPS. Enforce the catalog size limit and calculate SHA-256. The DGIS client uses a host-scoped OpenSSL security-level-1 compatibility context because the current DGIS endpoint presents a legacy certificate key; CA-chain and hostname verification remain enabled, and TLS 1.2 is the minimum. No global TLS policy is weakened.
 5. Run the existing hardened `simulation:government:resources:inspect` CLI against each package.
 6. Upload only the JSON inspection reports and checksum manifest as a 14-day GitHub Actions artifact.
 7. Delete the downloaded ZIPs from the ephemeral runner.
