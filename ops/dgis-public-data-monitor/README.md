@@ -26,9 +26,19 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 - No raw clinical data or PHI are processed.
 - No institutional or clinical Core write-back occurs.
 
-## Deploy
+## Deployment status
 
-The Worker source is `worker.js`. Deploy it as `medflow-dgis-source-monitor`, then configure the Cron schedule `23 13 1 * *`. Enable persisted invocation logs for the Worker.
+<badge-not-rendered>
+
+The Worker is deployed in the connected Cloudflare account as `medflow-dgis-source-monitor`.
+
+- Cloudflare deployment ID: `392f99891446466b9aa2ad151a343ec3`
+- Cron schedule verified through the Cloudflare API: `23 13 1 * *`
+- Time: 07:23 on the first day of each month in `America/Mexico_City` (Cloudflare Cron expressions are UTC).
+- Persistent invocation logs: enabled.
+- First scheduled run after deployment: 2027-02-01 at 07:23 Mexico City time.
+
+The current deployment was uploaded from this tracked `worker.js` source. Future source changes must be explicitly redeployed; this GitHub workflow does not deploy Worker code automatically.
 
 The Worker is intentionally a monitor only. The separate GitHub Actions workflow in `.github/workflows/dgis-resource-package-refresh.yml` remains responsible for eventual ZIP acquisition and package inspection after DGIS transport is verifiably trusted.
 
