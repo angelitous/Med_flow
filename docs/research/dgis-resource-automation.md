@@ -52,3 +52,18 @@ The first automated acquisition run on 2027-01-01 failed during the official DGI
 Resolution requires DGIS to provide a publicly trusted TLS certificate chain, or DGIS to publish an officially documented alternate download/API endpoint with a verifiable certificate. Do not use `curl -k`, `verify=False`, `CERT_NONE`, an unverified proxy or an unverified self-signed certificate. After the transport is corrected, rerun the workflow and validate the actual workbook descriptors before writing import mappings.
 
 A failed link check or ZIP inspection is a stop condition, not a reason to infer a new schema.
+
+## Independent Cloudflare monitor
+
+An isolated monitor subproject now lives at `ops/dgis-public-data-monitor/` and is deployed as the Cloudflare Worker `medflow-dgis-source-monitor`.
+
+- Cron: `23 13 1 * *` (07:23 on the first day of each month in `America/Mexico_City`; Cloudflare cron uses UTC).
+- First scheduled execution after deployment: 2027-02-01 at 07:23 Mexico City time.
+- Persisted Worker invocation logs are enabled.
+- GitHub tests: `node --test ops/dgis-public-data-monitor/worker.test.js`; the push-triggered test workflow completed successfully.
+- The monitor checks the DGIS index for exact pinned ZIP names, URLs and revisions. It separately checks the SINAISCAP dashboard and records its displayed estimate cutoff; SINAISCAP is not treated as a replacement package.
+- It never downloads ZIPs, stores source rows, changes release pins, imports aggregates, or writes to institutional/clinical Core.
+
+This is a scheduled availability/release monitor only. Worker source is tracked in the MEDFLOW feature branch, but GitHub does not automatically deploy it; code changes require an explicit Worker redeployment. A separate GitHub repository was not created because the connected GitHub interface in this session does not expose repository-creation operations. The isolated subproject and deployed Worker provide the auxiliary scheduler without changing `main`.
+
+The existing GitHub Actions acquisition/inspection workflow still requires the DGIS TLS issue to be resolved before ZIP acquisition. The Worker does not bypass that trust check or trigger the importer.
