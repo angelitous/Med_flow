@@ -230,7 +230,8 @@ test("equipment maintenance and repairs consume the same shared spare inventory 
     return config;
   };
   const options = { seed: 808, replications: 30, scenarioIds: ["baseline"] };
-  const noParts = runStrategicSimulation(createConfig(0), options).scenarios[0].years[0];
+  const noPartsScenario = runStrategicSimulation(createConfig(0), options).scenarios[0];
+  const noParts = noPartsScenario.years[0];
   const stocked = runStrategicSimulation(createConfig(100), options).scenarios[0].years[0];
   const spareMetric = noParts.supply.items.find(item => item.code === "TEST-EQUIPMENT-SPARE");
   const noPartsEquipment = noParts.equipment.assets[0];
@@ -247,7 +248,7 @@ test("equipment maintenance and repairs consume the same shared spare inventory 
   assert.ok(noPartsEquipment.correctiveDowntimeDays.p50 > stockedEquipment.correctiveDowntimeDays.p50);
   assert.ok(noPartsEquipment.availability.p50 < stockedEquipment.availability.p50);
   assert.ok(noParts.riskFlags.some(flag => flag.domain === "maintenance_spares"));
-  assert.equal(noParts.firstBreach.maintenanceSpares.year, createConfig(0).baseYear);
+  assert.equal(noPartsScenario.firstBreach.maintenanceSpares.year, createConfig(0).baseYear);
 });
 
 test("equipment spare-part dependencies must reference a declared shared supply item", () => {
