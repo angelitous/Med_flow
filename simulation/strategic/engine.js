@@ -587,11 +587,15 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
     if (replacementOrderedUnits > 0) {
       if (asset.replacementLeadTimeMonths === 0) {
         const immediateDelivery = Math.min(replacementOrderedUnits, asset.baselineInstalledUnits - deliveredUnits);
+        const deferredUnits = Math.max(0, replacementOrderedUnits - immediateDelivery);
         state.replacementBacklogUnits = Math.max(0, state.replacementBacklogUnits - immediateDelivery);
         state.meanAgeYears = Math.max(0,
           state.meanAgeYears * (1 - immediateDelivery / asset.baselineInstalledUnits)
         );
         state.immediateReplacementDeliveredUnits = immediateDelivery;
+        if (deferredUnits > 0) {
+          state.replacementPipeline.push({ quantity: deferredUnits, dueYearOffset: yearOffset + 1 });
+        }
       } else {
         state.replacementPipeline.push({
           quantity: replacementOrderedUnits,
@@ -676,7 +680,7 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
   const maintenanceSpendMxn = assetRows.reduce((sum, asset) => sum + asset.maintenanceSpendMxn, 0);
   const replacementSpendMxn = assetRows.reduce((sum, asset) => sum + asset.replacementSpendMxn, 0);
   const maintenanceBudgetUtilization = maintenanceBudgetMxn > 0
-    ? maintenanceSpendMxn / maintenanceBudgetMxn : Number.POSITIVE_INFINITY;
+    ? maintenanceRequiredMxn / maintenanceBudgetMxn : Number.POSITIVE_INFINITY;
   const capitalBudgetUtilization = capitalBudgetMxn > 0
     ? replacementSpendMxn / capitalBudgetMxn : Number.POSITIVE_INFINITY;
   const totalFailureCount = assetRows.reduce((sum, asset) => sum + asset.failureCount, 0);
