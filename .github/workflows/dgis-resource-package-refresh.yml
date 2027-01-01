@@ -276,6 +276,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Fail closed when DGIS publishes a different release
+        if: steps.release-drift.outputs.drift == 'true'
+        run: |
+          echo "::error title=DGIS release drift::The official DGIS package URL or revision changed. Review descriptors and update the pinned registry deliberately before ingestion."
+          exit 1
+
       - name: Remove downloaded source packages
         if: always()
         env:
