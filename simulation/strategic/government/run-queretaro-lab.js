@@ -71,6 +71,8 @@ const annualHeaders = [
   "critical_stockout_months_p95", "procurement_spend_mxn_p95",
   "worst_municipal_capacity_utilization_p95", "total_municipal_capacity_gap_units_p95",
   "equipment_availability_p05", "equipment_failures_p95", "equipment_corrective_downtime_days_p95",
+  "equipment_preventive_spare_availability_p05", "equipment_corrective_spare_availability_p05",
+  "equipment_corrective_repairs_delayed_p95",
   "maintenance_budget_utilization_p95", "maintenance_backlog_mxn_p95", "replacement_backlog_asset_units_p95",
   "available_workforce_fte_p50", "workforce_gap_fte_p95", "workforce_utilization_p95",
   "workforce_vacancy_rate_p95", "payroll_spend_mxn_p95", "payroll_budget_utilization_p95",
@@ -101,6 +103,8 @@ const equipmentHeaders = [
   "asset_code", "asset_label", "capacity_code", "installed_asset_equivalents_p50",
   "effective_available_asset_equivalents_p50", "availability_p05", "availability_p50",
   "failure_count_p95", "planned_maintenance_days_p50", "uncompleted_preventive_maintenance_days_p95",
+  "preventive_spare_availability_p05", "corrective_spare_availability_p05", "corrective_repairs_delayed_p95",
+  "spare_parts_fill_rates",
   "corrective_downtime_days_p95", "total_downtime_days_p95", "mean_asset_age_years_p95",
   "maintenance_budget_coverage_p05", "maintenance_cost_required_mxn_p50",
   "maintenance_spend_mxn_p50", "maintenance_backlog_mxn_p95",
@@ -129,6 +133,9 @@ for (const scenario of result.scenarios) {
       year.equipment.availability.p05,
       year.equipment.failureCount.p95,
       year.equipment.correctiveDowntimeDays.p95,
+      year.equipment.preventiveSpareAvailability.p05,
+      year.equipment.correctiveSpareAvailability.p05,
+      year.equipment.correctiveRepairsDelayed.p95,
       year.equipment.maintenanceBudgetUtilization.p95,
       year.equipment.maintenanceBacklogMxn.p95,
       year.equipment.replacementBacklogUnits.p95,
@@ -189,6 +196,14 @@ for (const scenario of result.scenarios) {
         asset.failureCount.p95,
         asset.plannedMaintenanceDays.p50,
         asset.uncompletedPreventiveMaintenanceDays.p95,
+        asset.preventiveSpareAvailability.p05,
+        asset.correctiveSpareAvailability.p05,
+        asset.correctiveRepairsDelayed.p95,
+        JSON.stringify(asset.spareParts.map(part => ({
+          supplyCode: part.supplyCode,
+          fillRateP05: part.fillRate.p05,
+          demandUnitsP50: part.annualDemandUnits.p50
+        }))),
         asset.correctiveDowntimeDays.p95,
         asset.totalDowntimeDays.p95,
         asset.meanAgeYears.p95,
@@ -205,7 +220,8 @@ for (const scenario of result.scenarios) {
         asset.capacityDependencyWeight,
         asset.warningAvailability,
         year.riskFlags.filter(flag =>
-          (flag.domain === "equipment" || flag.domain === "equipment_replacement") && flag.code === asset.code
+          (flag.domain === "equipment" || flag.domain === "equipment_replacement" ||
+           flag.domain === "maintenance_spares") && flag.code === asset.code
         ).map(flag => flag.status).join("|") || "within_threshold",
         source.evidenceType
       ]);
