@@ -89,6 +89,10 @@ test("sensitivity rejects invalid checkpoint offsets and duplicate scenario iden
     checkpointsYears: [6]
   }), /checkpointsYears/);
   assert.throws(() => runStrategicSensitivityAnalysis(config, {
+    scenarioIds: ["baseline"],
+    checkpointsYears: 5
+  }), /must be an array/);
+  assert.throws(() => runStrategicSensitivityAnalysis(config, {
     scenarioIds: ["baseline", "baseline"],
     checkpointsYears: [5]
   }), /duplicates/);
