@@ -194,6 +194,9 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   if (typeof sourceVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,99}$/.test(sourceVersion)) {
     fail("INVALID_SOURCE_VERSION", "sourceVersion must be a pinned, coded release identifier");
   }
+  if (sourceId === "clues_monthly_2026_11" && sourceVersion !== source.latestKnownPublicationRevision) {
+    fail("SOURCE_VERSION_MISMATCH", "The monthly CLUES sourceVersion must match the registered November 2026 release identifier");
+  }
   if (typeof extractedAt !== "string" || Number.isNaN(Date.parse(extractedAt)) ||
       !/^\d{4}-\d{2}-\d{2}T/.test(extractedAt) || !/(Z|[+-]\d{2}:\d{2})$/.test(extractedAt)) {
     fail("INVALID_EXTRACTION_TIMESTAMP", "extractedAt must be an ISO-8601 timestamp with timezone");
