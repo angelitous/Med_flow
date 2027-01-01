@@ -30,7 +30,7 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 
  The Worker is deployed in the connected Cloudflare account as `medflow-dgis-source-monitor`.
 
-- Cloudflare deployment ID: `ac4e47b4430f4e768262d9021e072a4a`
+- Cloudflare deployment ID: `e9eb638f6abc41b4a706f66955a624c0`
 - Cron schedule verified through the Cloudflare API: `23 13 1 * *`
 - Time: 07:23 on the first day of each month in `America/Mexico_City` (Cloudflare Cron expressions are UTC).
 - Persistent invocation logs: enabled; query-string redaction: enabled.
@@ -38,7 +38,7 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 - A temporary per-minute smoke-test schedule did not produce a verifiable telemetry invocation; the monthly schedule was restored. A live execution has not yet been confirmed.
 - First scheduled run after deployment: 2027-02-01 at 07:23 Mexico City time.
 
-The current deployment was uploaded from this tracked `worker.js` source. Future source changes must be explicitly redeployed; this GitHub workflow does not deploy Worker code automatically.
+The current deployment was uploaded from this tracked `worker.js` source (Git blob `cec16cbaa36707ae02c6197c72300bc1c42553a0`). The deployed monitor now checks five DGIS links: two annual resource ZIPs, the catalogue ZIP, descriptor workbook and annual CLUES 2025 CSV. Future source changes must be explicitly redeployed; this GitHub workflow does not deploy Worker code automatically.
 
 The official DGIS page currently lists both 2025 resource packages, the resource catalogue/descriptors, and the annual CLUES 2025 file. The page also notes that the 2025 institutional transfer resulted in 10,417 CLUES with the `IMB` acronym; treat this as a major longitudinal identity/crosswalk issue, not a simple count increase.\n\nThe Worker is intentionally a monitor only. The separate GitHub Actions workflow in `.github/workflows/dgis-resource-package-refresh.yml` remains responsible for eventual ZIP acquisition and package inspection after DGIS transport is verifiably trusted.
 
