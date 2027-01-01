@@ -1,0 +1,150 @@
+# MEDFLOW — Public Health Evidence Ingestion for Querétaro
+
+**Status:** local evidence-import prototype; tested with synthetic CSV fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
+**Data plane:** RESEARCH_STAGING.  
+**Outputs:** municipality-level research aggregates only. No institutional import, clinical Core writeback or automated model-training permission is granted.
+
+## 1. Purpose
+
+This increment registers official government datasets that can support a future health-system demand and capacity model, and provides a local CSV importer for two source families:
+
+- CONAPO municipal age/sex reconstruction and projections, 1990–2040.
+- The annual 2025 CLUES establishment catalogue.
+
+The importer is deliberately offline. It does not call government APIs, download files, submit credentials or publish raw records. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
+
+The new import command is:
+
+```bash
+npm run simulation:government:evidence -- \
+  --source=conapo_municipal_projections_2020_2040 \
+  --path=./private-source/CONAPO-municipal-1990-2040.csv \
+  --version=2024.05.09 \
+  --mapping=./private-source/conapo-mapping.json \
+  --out=./artifacts/public-health/conapo
+```
+
+Or:
+
+```bash
+npm run simulation:government:evidence -- \
+  --source=clues_annual_2025 \
+  --path=./private-source/CLUES_2025.csv \
+  --version=2025-annual-close-v2026.05.12 \
+  --mapping=./private-source/clues-mapping.json \
+  --out=./artifacts/public-health/clues
+```
+
+The source headers in the mapping files must match the downloaded CSV exactly. The examples below are semantic templates, not assertions about the actual source header spelling.
+
+## 2. Pinned public-source catalogue
+
+| Source ID | Latest known source release registered | Format | Intended analytical role | Import state |
+|---|---|---|---|---|
+| `clues_monthly_2026_11` | Monthly CLUES cut November 2026 | XLSX | Facility-registry reconciliation and change detection | Registered; XLSX parser not implemented |
+| `clues_annual_2025` | Annual 2025 closing, file revision 2026-05-12 | CSV | Municipal establishment baseline by institution, type and operating status | CSV importer implemented; source bytes not yet ingested |
+| `dgis_resources_sectorial_2025` | Sector resource release 2025, revision 2026-09-23 | ZIP | Physical, human, material and financial resource reference | Registered; workbook extraction/mapping pending |
+| `dgis_resources_ssa_imb_2025` | SSA and IMSS-Bienestar 2025 resource release, revision 2026-09-29 | ZIP | Resources for that institutional universe only | Registered; workbook extraction/mapping pending |
+| `conapo_municipal_projections_2020_2040` | CONAPO municipal reconstruction/projection vintage published 2024-05-09 | CSV | Municipal age-sex cohorts and demographic sensitivity through 2040 | CSV importer implemented; source bytes not yet ingested |
+
+### 2.1 CLUES source distinction
+
+DGIS publishes a historical index of monthly CLUES workbooks. The index currently exposes monthly cuts through November 2026. The DGIS CLUES description says the catalogue records geographic location, establishment type/typology, institution and responsible-person contact fields; it is nominal and updated through state/institutional submitters. A registered CLUES facility does not by itself prove that a bed is staffed, a service is open or equipment is functional.
+
+The annual CLUES 2025 CSV is registered separately because the current importer supports CSV, whereas the November 2026 monthly source is an XLSX workbook. The importer does not silently claim to have imported the more recent workbook.
+
+For the annual CSV, the importer requires explicit mappings for entity code, municipality code, facility identifier, institution, facility type and operating status. It counts unique facility identifiers and groups them by municipality/institution/type/status. The operator must explicitly supply the list of exact status values considered operational. Every other status remains a separate category.
+
+The loader discards CLUES identifiers, names, addresses and contact fields. They are never included in the aggregate CSV or manifest.
+
+## 3. CONAPO municipal demographic source
+
+The registered dataset provides municipal population reconstruction for 1990–2020 and projections for 2021–2040, by sex and quinquennial age groups through 85+. The retrieved datos.gob.mx record reports a 34.9 MiB CSV resource, Creative Commons Attribution 4.0 and metadata updated 2025-10-27. CONAPO describes the 1990–2020 historical series as a demographic reconstruction and the 2021–2040 period as projections.
+
+The importer preserves the distinction in every output row:
+
+- years 1990–2020: `historical_demographic_reconstruction`;
+- years 2021–2040: `official_demographic_projection`.
+
+The source vintage and checksum must be pinned for any analytic run. The importer does not treat reconstructed history as a series of raw observed counts.
+
+### 3.1 Example column-mapping template
+
+Create a local JSON file after inspecting the downloaded CSV header and the CONAPO data descriptor:
+
+```json
+{
+  "entityCode": "REPLACE_WITH_EXACT_ENTITY_HEADER",
+  "municipalityCode": "REPLACE_WITH_EXACT_MUNICIPALITY_HEADER",
+  "year": "REPLACE_WITH_EXACT_YEAR_HEADER",
+  "sex": "REPLACE_WITH_EXACT_SEX_HEADER",
+  "ageGroup": "REPLACE_WITH_EXACT_AGE_GROUP_HEADER",
+  "population": "REPLACE_WITH_EXACT_POPULATION_HEADER",
+  "populationUnit": "persons"
+}
+```
+
+Set `populationUnit` to `persons` or `thousands` according to the source descriptor. The importer rejects an unspecified unit. This avoids a thousand-fold error caused by assuming the source's scale.
+
+### 3.2 EIC 2025 is not automatically replaced or rescaled
+
+The Government Simulation Lab currently uses INEGI EIC 2025 municipal estimates for residents in occupied private dwellings as one baseline. CONAPO's 2024 municipal reconstruction/projection is a separate demographic product, with its own methodology, reference dates and population universe.
+
+The loader exports CONAPO municipal age-sex cohorts to a separate evidence file. It does **not** rescale those cohorts to the EIC municipal totals, replace EIC 2025 values, or combine both sources in the strategic engine. Such reconciliation requires a documented method for reference-date differences, total population versus private-dwelling universe, municipality-code equivalence and cohort definitions.
+
+## 4. Mapping template for CLUES annual 2025
+
+The CLUES mapping must be created from the real source headers and corresponding data dictionary:
+
+```json
+{
+  "entityCode": "REPLACE_WITH_EXACT_ENTITY_HEADER",
+  "municipalityCode": "REPLACE_WITH_EXACT_MUNICIPALITY_HEADER",
+  "facilityId": "REPLACE_WITH_EXACT_CLUES_HEADER",
+  "institution": "REPLACE_WITH_EXACT_INSTITUTION_HEADER",
+  "facilityType": "REPLACE_WITH_EXACT_TYPE_HEADER",
+  "operationStatus": "REPLACE_WITH_EXACT_STATUS_HEADER",
+  "operationalValues": [
+    "REPLACE_WITH_EXACT_OPERATIONAL_STATUS_VALUE"
+  ]
+}
+```
+
+The exact status literal must be reviewed in the file. The importer never assumes that `1`, `ACTIVE`, `OPEN` or any other text means operational unless that value is supplied in `operationalValues`.
+
+## 5. Output and evidence manifest
+
+Each run writes:
+
+- `conapo-municipal-age-sex-projections.csv` or `clues-municipal-establishment-counts.csv`;
+- `public-health-evidence-manifest.json`.
+
+The manifest records the source version, source URL, extraction timestamp, raw input SHA-256, mapping SHA-256, rows included/excluded, municipal coverage, evidence classification, output checksum and governance status.
+
+The importer filters to Querétaro state code 22 and validates that each municipal key maps to the pinned 18-municipality reference. It reports incomplete municipal coverage instead of fabricating zeroes or claiming a complete state dataset.
+
+The output rows are aggregates only. The raw source path and raw CSV rows are not written to the output package. This command does not write to PostgreSQL, PISET, the clinical Core or the existing strategic simulation configuration.
+
+## 6. DGIS resource and discharge series: keep universes separate
+
+The open-data DGIS page currently lists sector-wide resources for 2012–2025 and an SSA/IMSS-Bienestar-specific resource series through 2025, with separate downloadable packages. These sources are registered as different catalogue entries. The 2025 resource files are not yet parsed by this importer.
+
+The dynamic resource cube documentation is a different historical product: it describes SSA/SESA resources for 2001–2017/2018 and a sector-wide resource cube for 2012–2017. Do not call that historical cube a current 2025 inventory.
+
+SINBA currently describes hospital-discharge series with distinct institutional and statistical statuses: SSA discharges are definitive through 2023; OPD IMSS-Bienestar discharges are definitive for 2024–2025 and preliminary for 2026; sector-wide morbidity is definitive through 2024 and preliminary for 2025–2026. Each extraction must preserve these boundaries and not merge SSA, IMSS-Bienestar and sector-wide universes without a documented institutional crosswalk.
+
+## 7. Validation gates before model use
+
+A successful CSV import only validates structural and aggregation rules. It does not mean the data are approved for an institutional forecast.
+
+Before feeding the results into demand/capacity simulation:
+
+1. Verify the actual source version, data dictionary, licence/attribution and file checksum.
+2. Review column mappings and geographic identifiers against the official descriptor.
+3. Reconcile all 18 municipal codes, duplicates, missing records and excluded rows.
+4. Compare CONAPO 2025 totals with EIC 2025 without silently forcing them to match.
+5. Validate CLUES operating-status semantics, institution transfers and stale records.
+6. For DGIS resources, validate the metric units, institution coverage, reporting year and whether the metric indicates installed, functional or staffed capacity.
+7. Perform historical back-testing and sensitivity analysis before interpreting a projected gap as a policy finding.
+
+No live government source bytes have been imported by this change. Automated tests use only synthetic rows with invented facility identifiers and labels. A real import is established only by the local output manifest generated from a pinned source file.
