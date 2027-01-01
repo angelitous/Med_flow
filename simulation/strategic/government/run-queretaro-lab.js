@@ -66,7 +66,7 @@ const municipalPopulationScenarios = projectQueretaroMunicipalPopulation({
 
 const capacityByCode = new Map(config.hospitalCapacity.map(resource => [resource.code, resource]));
 const annualHeaders = [
-  "scenario", "year", "estimated_state_population_p50",
+  "scenario", "year", "estimated_state_private_dwellings_population_p50",
   "supply_demand_units_p50", "supply_shortage_units_p95", "supply_fill_rate_p05",
   "critical_stockout_months_p95", "procurement_spend_mxn_p95",
   "worst_municipal_capacity_utilization_p95", "total_municipal_capacity_gap_units_p95",
