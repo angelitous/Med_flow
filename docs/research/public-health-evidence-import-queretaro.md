@@ -9,7 +9,7 @@
 This increment registers official government datasets that can support a future health-system demand and capacity model, and provides a local CSV importer for two source families:
 
 - CONAPO municipal age/sex reconstruction and projections, 1990–2040.
-- The annual 2025 CLUES establishment catalogue.
+- The annual 2025 CLUES CSV and monthly November 2026 CLUES XLSX establishment snapshots.
 
 The importer is deliberately offline. It does not call government APIs, download files, submit credentials or publish raw records. Monthly CLUES XLSX parsing is implemented locally with bounded OOXML/ZIP handling; no real monthly workbook has been ingested in this branch. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
 
@@ -62,7 +62,7 @@ npm run simulation:government:evidence -- \
   --out=./artifacts/public-health/clues
 ```
 
-The source headers in the mapping files must match the downloaded CSV exactly. The examples below are semantic templates, not assertions about the actual source header spelling.
+Every mapped source-column header must match the downloaded CSV/XLSX exactly. The examples are semantic templates, not assertions about the actual source header spelling.
 
 ## 2. Pinned public-source catalogue
 
@@ -78,7 +78,7 @@ The source headers in the mapping files must match the downloaded CSV exactly. T
 
 DGIS publishes a historical index of monthly CLUES workbooks. The index currently exposes monthly cuts through November 2026. The DGIS CLUES description says the catalogue records geographic location, establishment type/typology, institution and responsible-person contact fields; it is nominal and updated through state/institutional submitters. A registered CLUES facility does not by itself prove that a bed is staffed, a service is open or equipment is functional.
 
-The annual CLUES 2025 CSV is registered separately because the current importer supports CSV, whereas the November 2026 monthly source is an XLSX workbook. The importer does not silently claim to have imported the more recent workbook.
+The annual CLUES 2025 CSV and monthly November 2026 XLSX are separate pinned snapshots. Both have local import paths; no source bytes have yet been ingested, and the importer does not silently claim that either source has been loaded.
 
 For the annual CSV, the importer requires explicit mappings for entity code, municipality code, facility identifier, institution, facility type and operating status. It counts unique facility identifiers and groups them by municipality/institution/type/status. The operator must explicitly supply the list of exact status values considered operational. Every other status remains a separate category.
 
