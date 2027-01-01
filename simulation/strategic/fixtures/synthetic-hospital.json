@@ -1,0 +1,254 @@
+{
+  "metadata": {
+    "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
+    "configurationVersion": "queretaro-synthetic-reference-v0.1",
+    "dataClassification": "synthetic_only"
+  },
+  "baseYear": 2027,
+  "horizonYears": 14,
+  "demography": {
+    "population": 260000,
+    "annualPopulationGrowthRate": 0.015,
+    "annualAgingDemandGrowthRate": 0.006
+  },
+  "epidemiology": {
+    "annualServiceDemandGrowthRate": 0.006
+  },
+  "policy": {
+    "annualServiceDemandAdjustmentRate": 0.002
+  },
+  "economy": {
+    "annualProcurementBudgetMxn": 24000000,
+    "annualProcurementBudgetGrowthRate": 0.02,
+    "annualPriceInflationRate": 0.04
+  },
+  "supplies": [
+    {
+      "code": "SURGICAL-CONSUMABLES",
+      "label": "General surgical consumables",
+      "category": "medical_consumable",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 1800,
+      "initialOnHandUnits": 2600,
+      "reorderPointUnits": 2100,
+      "orderQuantityUnits": 2400,
+      "maxStorageUnits": 9000,
+      "averageLeadTimeMonths": 1.2,
+      "leadTimeStdDevMonths": 0.45,
+      "supplierReliability": 0.97,
+      "demandVolatility": 0.12,
+      "demandElasticity": 1.1,
+      "unitCostMxn": 185,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "PPE",
+      "label": "Personal protective equipment",
+      "category": "ppe_biosecurity",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 12000,
+      "initialOnHandUnits": 18000,
+      "reorderPointUnits": 14000,
+      "orderQuantityUnits": 16000,
+      "maxStorageUnits": 60000,
+      "averageLeadTimeMonths": 1.4,
+      "leadTimeStdDevMonths": 0.55,
+      "supplierReliability": 0.94,
+      "demandVolatility": 0.18,
+      "demandElasticity": 1,
+      "unitCostMxn": 8.5,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "LAB-REAGENTS",
+      "label": "Laboratory reagents and consumables",
+      "category": "laboratory_consumable",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 7500,
+      "initialOnHandUnits": 11000,
+      "reorderPointUnits": 8500,
+      "orderQuantityUnits": 10000,
+      "maxStorageUnits": 36000,
+      "averageLeadTimeMonths": 1.8,
+      "leadTimeStdDevMonths": 0.6,
+      "supplierReliability": 0.92,
+      "demandVolatility": 0.15,
+      "demandElasticity": 1.15,
+      "unitCostMxn": 42,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "CLEANING",
+      "label": "Cleaning and sanitation supplies",
+      "category": "cleaning_sanitation",
+      "criticality": "essential",
+      "baseMonthlyDemandUnits": 4600,
+      "initialOnHandUnits": 7000,
+      "reorderPointUnits": 5200,
+      "orderQuantityUnits": 6500,
+      "maxStorageUnits": 24000,
+      "averageLeadTimeMonths": 0.8,
+      "leadTimeStdDevMonths": 0.3,
+      "supplierReliability": 0.98,
+      "demandVolatility": 0.1,
+      "demandElasticity": 0.95,
+      "unitCostMxn": 24,
+      "maxDeliveryRetries": 1
+    },
+    {
+      "code": "LINEN",
+      "label": "Linen and laundry operating supplies",
+      "category": "linen_laundry",
+      "criticality": "essential",
+      "baseMonthlyDemandUnits": 3200,
+      "initialOnHandUnits": 4800,
+      "reorderPointUnits": 3500,
+      "orderQuantityUnits": 4200,
+      "maxStorageUnits": 18000,
+      "averageLeadTimeMonths": 1,
+      "leadTimeStdDevMonths": 0.35,
+      "supplierReliability": 0.96,
+      "demandVolatility": 0.1,
+      "demandElasticity": 1,
+      "unitCostMxn": 68,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "MEDICAL-GAS",
+      "label": "Medical gas supply units",
+      "category": "medical_gas",
+      "criticality": "critical",
+      "baseMonthlyDemandUnits": 900,
+      "initialOnHandUnits": 1500,
+      "reorderPointUnits": 1200,
+      "orderQuantityUnits": 1800,
+      "maxStorageUnits": 6500,
+      "averageLeadTimeMonths": 0.6,
+      "leadTimeStdDevMonths": 0.2,
+      "supplierReliability": 0.99,
+      "demandVolatility": 0.08,
+      "demandElasticity": 1.05,
+      "unitCostMxn": 320,
+      "maxDeliveryRetries": 2
+    },
+    {
+      "code": "IT-SPARES",
+      "label": "IT and infrastructure maintenance spares",
+      "category": "it_digital",
+      "criticality": "essential",
+      "baseMonthlyDemandUnits": 85,
+      "initialOnHandUnits": 140,
+      "reorderPointUnits": 110,
+      "orderQuantityUnits": 150,
+      "maxStorageUnits": 900,
+      "averageLeadTimeMonths": 2.2,
+      "leadTimeStdDevMonths": 0.75,
+      "supplierReliability": 0.9,
+      "demandVolatility": 0.22,
+      "demandElasticity": 0.8,
+      "unitCostMxn": 1450,
+      "maxDeliveryRetries": 2
+    }
+  ],
+  "hospitalCapacity": [
+    {
+      "code": "INPATIENT-BED-DAYS",
+      "label": "Functional inpatient bed-days per month",
+      "baselineCapacityUnits": 7200,
+      "baselineDemandUnits": 6350,
+      "annualCapacityGrowthRate": 0.005,
+      "demandElasticity": 1,
+      "warningUtilization": 0.88
+    },
+    {
+      "code": "OPERATING-ROOM-MINUTES",
+      "label": "Operating-room available minutes per month",
+      "baselineCapacityUnits": 48000,
+      "baselineDemandUnits": 39400,
+      "annualCapacityGrowthRate": 0.003,
+      "demandElasticity": 1.1,
+      "warningUtilization": 0.85
+    },
+    {
+      "code": "STERILIZATION-CYCLES",
+      "label": "Sterilization cycles per month",
+      "baselineCapacityUnits": 2400,
+      "baselineDemandUnits": 1950,
+      "annualCapacityGrowthRate": 0.01,
+      "demandElasticity": 1.05,
+      "warningUtilization": 0.85
+    },
+    {
+      "code": "LABORATORY-TESTS",
+      "label": "Laboratory tests supported per month",
+      "baselineCapacityUnits": 52000,
+      "baselineDemandUnits": 38600,
+      "annualCapacityGrowthRate": 0.012,
+      "demandElasticity": 1.15,
+      "warningUtilization": 0.85
+    }
+  ],
+  "platformCapacity": {
+    "initialStorageUsedGb": 85,
+    "baseStorageCapacityGb": 320,
+    "annualStorageExpansionGb": 24,
+    "basePeakWritesPerSecond": 18,
+    "baseWriteCapacityPerSecond": 32,
+    "annualPeakWriteDemandGrowthRate": 0.12,
+    "annualWriteCapacityGrowthRate": 0.07,
+    "basePeakConcurrentUsers": 150,
+    "baseConcurrentUserCapacity": 270,
+    "annualConcurrentUserGrowthRate": 0.12,
+    "annualConcurrentCapacityGrowthRate": 0.08,
+    "recordDomains": [
+      {
+        "code": "clinical-documents",
+        "label": "Clinical document records",
+        "baselineAnnualRecords": 220000,
+        "annualGrowthRate": 0.08,
+        "activityElasticity": 0.85,
+        "averageRecordBytes": 52000
+      },
+      {
+        "code": "encounter-events",
+        "label": "Encounter and admission events",
+        "baselineAnnualRecords": 500000,
+        "annualGrowthRate": 0.1,
+        "activityElasticity": 1,
+        "averageRecordBytes": 2400
+      },
+      {
+        "code": "audit-events",
+        "label": "Audit and access events",
+        "baselineAnnualRecords": 1200000,
+        "annualGrowthRate": 0.12,
+        "activityElasticity": 1,
+        "averageRecordBytes": 1450
+      },
+      {
+        "code": "integration-events",
+        "label": "HL7, FHIR and partner integration events",
+        "baselineAnnualRecords": 600000,
+        "annualGrowthRate": 0.12,
+        "activityElasticity": 1,
+        "averageRecordBytes": 1900
+      },
+      {
+        "code": "supply-events",
+        "label": "Supply and asset movement events",
+        "baselineAnnualRecords": 250000,
+        "annualGrowthRate": 0.1,
+        "activityElasticity": 0.9,
+        "averageRecordBytes": 2200
+      },
+      {
+        "code": "media-metadata",
+        "label": "Clinical media and document metadata",
+        "baselineAnnualRecords": 85000,
+        "annualGrowthRate": 0.15,
+        "activityElasticity": 0.8,
+        "averageRecordBytes": 11000
+      }
+    ]
+  }
+}
