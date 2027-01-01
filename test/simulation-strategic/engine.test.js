@@ -294,6 +294,78 @@ test("equipment replacement pipeline respects delivery lead time instead of rest
   assert.ok(years[2].equipment.assets[0].replacementDeliveredUnits.p50 > 0);
 });
 
+test("maintenance spare procurement earmark is a sub-envelope and cannot be spent by general supply items", () => {
+  const config = structuredClone(fixture);
+  config.horizonYears = 1;
+  config.economy.annualProcurementBudgetMxn = 1200;
+  config.economy.annualMaintenanceSpareProcurementBudgetMxn = 300;
+  config.supplies = [
+    {
+      code: "GENERAL-CONSUMABLE",
+      label: "Synthetic general consumable",
+      category: "medical_consumable",
+      criticality: "essential",
+      baseMonthlyDemandUnits: 1,
+      initialOnHandUnits: 0,
+      reorderPointUnits: 10,
+      orderQuantityUnits: 100,
+      maxStorageUnits: 200,
+      averageLeadTimeMonths: 0,
+      leadTimeStdDevMonths: 0,
+      supplierReliability: 1,
+      demandVolatility: 0,
+      demandElasticity: 1,
+      unitCostMxn: 10,
+      maxDeliveryRetries: 0
+    },
+    {
+      code: "RINGFENCED-SPARE",
+      label: "Synthetic maintenance spare",
+      category: "maintenance_spare",
+      criticality: "critical",
+      baseMonthlyDemandUnits: 1,
+      initialOnHandUnits: 0,
+      reorderPointUnits: 10,
+      orderQuantityUnits: 100,
+      maxStorageUnits: 200,
+      averageLeadTimeMonths: 0,
+      leadTimeStdDevMonths: 0,
+      supplierReliability: 1,
+      demandVolatility: 0,
+      demandElasticity: 1,
+      unitCostMxn: 10,
+      maxDeliveryRetries: 0
+    }
+  ];
+  config.equipmentAssets = config.equipmentAssets.map(asset => ({
+    ...asset,
+    maintenanceSpareParts: []
+  }));
+  const result = runStrategicSimulation(config, {
+    seed: 41, replications: 3, scenarioIds: ["baseline"]
+  });
+  const supply = result.scenarios[0].years[0].supply;
+
+  assert.equal(supply.budgetAvailableMxn.p50, 1200);
+  assert.equal(supply.generalBudgetAvailableMxn.p50, 900);
+  assert.equal(supply.sparePartsBudgetAvailableMxn.p50, 300);
+  assert.ok(supply.generalProcurementSpendMxn.p95 <= 900.01);
+  assert.ok(supply.sparePartsProcurementSpendMxn.p95 <= 300.01);
+  assert.ok(supply.procurementSpendMxn.p95 <= 1200.01);
+  assert.ok(supply.generalBudgetUtilization.p95 <= 1.001);
+  assert.ok(supply.sparePartsBudgetUtilization.p95 <= 1.001);
+  assert.ok(supply.sparePartsProcurementSpendMxn.p50 > 0);
+});
+
+test("maintenance spare procurement earmark must remain inside total annual procurement budget", () => {
+  const config = structuredClone(fixture);
+  config.economy.annualMaintenanceSpareProcurementBudgetMxn =
+    config.economy.annualProcurementBudgetMxn + 1;
+  assert.throws(() => runStrategicSimulation(config, {
+    seed: 9, replications: 1, scenarioIds: ["baseline"]
+  }), /must be a sub-envelope inside annualProcurementBudgetMxn/);
+});
+
 test("projects staffing availability, vacancies, attrition, recruitment and payroll separately from procurement", () => {
   const constrained = structuredClone(fixture);
   constrained.horizonYears = 5;

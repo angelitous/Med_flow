@@ -218,7 +218,13 @@ export function buildQueretaroGovernmentConfig(template, {
   config.policy.annualServiceDemandAdjustmentRate = annualPolicyDemandAdjustmentRate;
   config.economy = {
     ...config.economy,
-    annualProcurementBudgetMxn: template.economy.annualProcurementBudgetMxn * populationFactor
+    annualProcurementBudgetMxn: template.economy.annualProcurementBudgetMxn * populationFactor,
+    ...(template.economy.annualMaintenanceSpareProcurementBudgetMxn === undefined
+      ? {}
+      : {
+        annualMaintenanceSpareProcurementBudgetMxn:
+          template.economy.annualMaintenanceSpareProcurementBudgetMxn * populationFactor
+      })
   };
   config.workforce = {
     ...structuredClone(template.workforce),

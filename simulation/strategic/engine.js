@@ -233,6 +233,15 @@ export function validateStrategicConfig(config) {
 
   requireObject(config.economy, "economy");
   requireNumber(config.economy.annualProcurementBudgetMxn, "economy.annualProcurementBudgetMxn", { min: 1 });
+  if (config.economy.annualMaintenanceSpareProcurementBudgetMxn !== undefined) {
+    requireNumber(config.economy.annualMaintenanceSpareProcurementBudgetMxn,
+      "economy.annualMaintenanceSpareProcurementBudgetMxn", { min: 0 });
+    if (config.economy.annualMaintenanceSpareProcurementBudgetMxn >
+        config.economy.annualProcurementBudgetMxn) {
+      fail("economy.annualMaintenanceSpareProcurementBudgetMxn",
+        "must be a sub-envelope inside annualProcurementBudgetMxn, not an additional budget");
+    }
+  }
   requireRate(config.economy.annualProcurementBudgetGrowthRate, "economy.annualProcurementBudgetGrowthRate", -0.5, 0.5);
   requireRate(config.economy.annualPriceInflationRate, "economy.annualPriceInflationRate", -0.1, 0.8);
 
@@ -836,6 +845,14 @@ function simulateReplication(config, scenario, seed) {
     const annualBudget = Math.max(0,
       config.economy.annualProcurementBudgetMxn * budgetFactor * scenario.budgetMultiplier
     );
+    const spareBudgetConfigured =
+      config.economy.annualMaintenanceSpareProcurementBudgetMxn !== undefined;
+    const annualSpareBudget = spareBudgetConfigured
+      ? Math.min(annualBudget, Math.max(0,
+        config.economy.annualMaintenanceSpareProcurementBudgetMxn * budgetFactor * scenario.budgetMultiplier
+      ))
+      : 0;
+    const annualGeneralBudget = spareBudgetConfigured ? annualBudget - annualSpareBudget : annualBudget;
 
     const annual = {
       year,
@@ -847,6 +864,12 @@ function simulateReplication(config, scenario, seed) {
         demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0,
         equipmentSpareDemandUnits: 0, equipmentSpareFulfilledUnits: 0, monthsWithStockout: 0,
         criticalStockoutMonths: 0, procurementSpendMxn: 0, budgetAvailableMxn: annualBudget,
+        generalBudgetAvailableMxn: annualGeneralBudget,
+        sparePartsBudgetAvailableMxn: annualSpareBudget,
+        generalProcurementSpendMxn: 0,
+        sparePartsProcurementSpendMxn: 0,
+        generalBudgetUtilization: 0,
+        sparePartsBudgetUtilization: 0,
         budgetConstrainedOrders: 0, failedDeliveries: 0, averageOnHandUnits: 0,
         items: new Map(config.supplies.map(item => [item.code, {
           code: item.code, label: item.label, criticality: item.criticality,
@@ -878,6 +901,8 @@ function simulateReplication(config, scenario, seed) {
     for (let monthInYear = 0; monthInYear < 12; monthInYear++) {
       const absoluteMonth = yearOffset * 12 + monthInYear;
       let monthlyBudgetRemaining = annualBudget / 12;
+      let monthlyGeneralBudgetRemaining = annualGeneralBudget / 12;
+      let monthlySpareBudgetRemaining = annualSpareBudget / 12;
       let monthHadStockout = false;
       let monthHadCriticalStockout = false;
 
@@ -963,7 +988,11 @@ function simulateReplication(config, scenario, seed) {
         if (desiredOrder <= 0) continue;
 
         const unitCost = item.unitCostMxn * priceFactor;
-        const affordableUnits = Math.floor(monthlyBudgetRemaining / unitCost);
+        const isMaintenanceSpare = item.category === "maintenance_spare";
+        const budgetPoolAvailable = !spareBudgetConfigured
+          ? monthlyBudgetRemaining
+          : isMaintenanceSpare ? monthlySpareBudgetRemaining : monthlyGeneralBudgetRemaining;
+        const affordableUnits = Math.floor(budgetPoolAvailable / unitCost);
         const orderQuantity = Math.min(desiredOrder, affordableUnits);
         if (orderQuantity < desiredOrder) {
           annual.supply.budgetConstrainedOrders++;
@@ -984,8 +1013,16 @@ function simulateReplication(config, scenario, seed) {
           deliveryReliability
         });
         const spend = orderQuantity * unitCost;
-        monthlyBudgetRemaining -= spend;
+        if (!spareBudgetConfigured) {
+          monthlyBudgetRemaining -= spend;
+        } else if (isMaintenanceSpare) {
+          monthlySpareBudgetRemaining -= spend;
+        } else {
+          monthlyGeneralBudgetRemaining -= spend;
+        }
         annual.supply.procurementSpendMxn += spend;
+        if (isMaintenanceSpare) annual.supply.sparePartsProcurementSpendMxn += spend;
+        else annual.supply.generalProcurementSpendMxn += spend;
         annual.supply.items.get(item.code).procurementSpendMxn += spend;
         annual.supply.items.get(item.code).ordersPlaced++;
       }
@@ -1001,6 +1038,14 @@ function simulateReplication(config, scenario, seed) {
       ? annual.supply.fulfilledUnits / annual.supply.demandUnits : 1;
     annual.supply.budgetUtilization = annualBudget > 0
       ? annual.supply.procurementSpendMxn / annualBudget : 0;
+    annual.supply.generalBudgetUtilization = annualGeneralBudget > 0
+      ? (spareBudgetConfigured
+        ? annual.supply.generalProcurementSpendMxn
+        : annual.supply.procurementSpendMxn) / annualGeneralBudget
+      : 0;
+    annual.supply.sparePartsBudgetUtilization = annualSpareBudget > 0
+      ? annual.supply.sparePartsProcurementSpendMxn / annualSpareBudget
+      : 0;
 
     const sparePartFillRates = new Map([...annual.supply.items.entries()].map(([code, item]) => [
       code,
@@ -1089,6 +1134,9 @@ function summarizeRows(rows, config, scenario) {
       "demandUnits", "fulfilledUnits", "shortageUnits",
       "equipmentSpareDemandUnits", "equipmentSpareFulfilledUnits", "monthsWithStockout",
       "criticalStockoutMonths", "procurementSpendMxn", "budgetAvailableMxn",
+      "generalBudgetAvailableMxn", "sparePartsBudgetAvailableMxn",
+      "generalProcurementSpendMxn", "sparePartsProcurementSpendMxn",
+      "generalBudgetUtilization", "sparePartsBudgetUtilization",
       "budgetConstrainedOrders", "failedDeliveries", "averageOnHandUnits",
       "fillRate", "budgetUtilization"
     ];
