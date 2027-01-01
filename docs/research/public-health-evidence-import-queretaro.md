@@ -6,7 +6,7 @@
 
 ## 1. Purpose
 
-This increment registers official government datasets that can support a future health-system demand and capacity model, and provides a local CSV importer for two source families:
+This increment registers official government datasets that can support a future health-system demand and capacity model, and provides a local evidence importer for three pinned releases across two source families (CSV and XLSX):
 
 - CONAPO municipal age/sex reconstruction and projections, 1990–2040.
 - The annual 2025 CLUES CSV and monthly November 2026 CLUES XLSX establishment snapshots.
