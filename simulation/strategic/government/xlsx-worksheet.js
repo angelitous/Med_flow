@@ -188,6 +188,31 @@ function readZipEntry(buffer, entry) {
   return result;
 }
 
+
+export function inspectZipArchiveBuffer(buffer) {
+  if (!Buffer.isBuffer(buffer)) fail("ZIP_BUFFER_REQUIRED", "ZIP inspection requires a Buffer");
+  const entries = parseZipDirectory(buffer);
+  return [...entries.values()].map(entry => ({
+    name: entry.name,
+    compressionMethod: entry.method,
+    compressedBytes: entry.compressedSize,
+    uncompressedBytes: entry.uncompressedSize,
+    compressionRatio: entry.compressedSize === 0
+      ? (entry.uncompressedSize === 0 ? 1 : null)
+      : Number((entry.uncompressedSize / entry.compressedSize).toFixed(2)),
+    crc32: entry.crc.toString(16).padStart(8, "0")
+  }));
+}
+
+export function extractZipArchiveEntryBuffer(buffer, entryName) {
+  if (!Buffer.isBuffer(buffer)) fail("ZIP_BUFFER_REQUIRED", "ZIP extraction requires a Buffer");
+  if (typeof entryName !== "string" || !entryName) fail("ZIP_ENTRY_NAME_REQUIRED", "An exact ZIP entry path is required");
+  const entries = parseZipDirectory(buffer);
+  const entry = entries.get(entryName);
+  if (!entry) fail("ZIP_ENTRY_NOT_FOUND", "The requested ZIP entry does not exist in the package");
+  return readZipEntry(buffer, entry);
+}
+
 function readRequiredXml(buffer, entries, name) {
   const entry = entries.get(name);
   if (!entry) fail("XLSX_REQUIRED_PART_MISSING", "XLSX workbook part is missing: " + name);
