@@ -118,8 +118,8 @@ const DATA_SOURCES = [
     latestKnownPublicationRevision: "2026-11",
     intendedUse: "Current-ish establishment registry reconciliation and monthly change detection.",
     limitations: [
-      "The monthly workbook is a nominal facility register and is not yet parsed by the CSV-only public-evidence loader.",
-      "Before transformation, convert it through a controlled spreadsheet export and record the exact sheet, header and conversion process.",
+      "The monthly workbook is a nominal facility register. The local public-evidence importer accepts ordinary OOXML XLSX workbooks and requires an exact worksheet/header-row mapping.",
+      "For multi-sheet workbooks, provide the exact visible worksheet name; always provide the exact header row and source-column mapping. No automatic header guessing or spreadsheet conversion is performed.",
       "Do not retain responsible-person contact fields, facility names, addresses or CLUES identifiers in municipal aggregate outputs.",
       "A registry entry does not prove staffed capacity, an open clinical service or functional equipment."
     ],
