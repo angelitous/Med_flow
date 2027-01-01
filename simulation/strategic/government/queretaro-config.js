@@ -89,6 +89,21 @@ function createMunicipalCapacity(municipal) {
   });
 }
 
+function scaleMunicipalWorkforce(workforce, municipal, scale) {
+  return workforce.roles.map(role => ({
+    ...structuredClone(role),
+    code: "QRO-" + municipal.code + "-" + role.code,
+    label: municipal.name + " — " + role.label,
+    baselineFundedFte: role.baselineFundedFte * scale,
+    baselineFilledFte: role.baselineFilledFte * scale,
+    baselineDemandFte: role.baselineDemandFte * scale,
+    annualHiringCapacityFte: role.annualHiringCapacityFte * scale,
+    municipalityCode: municipal.code,
+    municipalityName: municipal.name,
+    evidenceType: "synthetic_assumption_not_observed_staffing"
+  }));
+}
+
 function scalePlatformCapacity(platform, populationFactor) {
   const result = structuredClone(platform);
   for (const key of [
@@ -150,7 +165,8 @@ export function buildQueretaroGovernmentConfig(template, {
     syntheticAssumptions: {
       capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
       supplyScaling: "The synthetic single-hospital supply template is scaled by each municipality's EIC 2025 estimate of residents in occupied private dwellings relative to its 260,000-person reference population.",
-      budgetScaling: "The synthetic reference budget is scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; it is not a published government or hospital budget.",
+      budgetScaling: "The synthetic reference procurement and payroll budgets are scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; neither is a published government or hospital budget.",
+      workforceScaling: "Synthetic filled/FTE demand, funded positions and hiring capacity are distributed by municipal private-dwelling population; salary, absence, attrition and hiring-rate assumptions are not observed Querétaro workforce data.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate
@@ -169,6 +185,14 @@ export function buildQueretaroGovernmentConfig(template, {
   config.economy = {
     ...config.economy,
     annualProcurementBudgetMxn: template.economy.annualProcurementBudgetMxn * populationFactor
+  };
+  config.workforce = {
+    ...structuredClone(template.workforce),
+    annualPayrollBudgetMxn: template.workforce.annualPayrollBudgetMxn * populationFactor,
+    roles: municipalities.flatMap(municipal => {
+      const scale = municipal.population2025Estimate / template.demography.population;
+      return scaleMunicipalWorkforce(template.workforce, municipal, scale);
+    })
   };
   config.supplies = municipalities.flatMap(municipal => {
     const scale = municipal.population2025Estimate / template.demography.population;
