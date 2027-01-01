@@ -30,10 +30,12 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 
  The Worker is deployed in the connected Cloudflare account as `medflow-dgis-source-monitor`.
 
-- Cloudflare deployment ID: `392f99891446466b9aa2ad151a343ec3`
+- Cloudflare deployment ID: `ac4e47b4430f4e768262d9021e072a4a`
 - Cron schedule verified through the Cloudflare API: `23 13 1 * *`
 - Time: 07:23 on the first day of each month in `America/Mexico_City` (Cloudflare Cron expressions are UTC).
-- Persistent invocation logs: enabled.
+- Persistent invocation logs: enabled; query-string redaction: enabled.
+- `workers.dev` public subdomain: disabled. No public diagnostic route is deployed.
+- A temporary per-minute smoke-test schedule did not produce a verifiable telemetry invocation; the monthly schedule was restored. A live execution has not yet been confirmed.
 - First scheduled run after deployment: 2027-02-01 at 07:23 Mexico City time.
 
 The current deployment was uploaded from this tracked `worker.js` source. Future source changes must be explicitly redeployed; this GitHub workflow does not deploy Worker code automatically.
