@@ -111,6 +111,11 @@ test("detects hospital capacity pressure and reports the first risk year", () =>
     demandElasticity: 1,
     warningUtilization: 0.9
   }];
+  constrained.equipmentAssets = [{
+    ...constrained.equipmentAssets[0],
+    code: "BEDS-EQUIPMENT",
+    capacityCode: "BEDS"
+  }];
   const result = runStrategicSimulation(constrained, {
     seed: 8,
     replications: 10,
