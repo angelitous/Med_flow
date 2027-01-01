@@ -151,7 +151,7 @@ The output directory defaults to simulation/strategic/output/. Output artifacts 
 
 ## 8. Verification and validation boundaries
 
-**Code verification in v0.1:** input validation, duplicate resource rejection, deterministic replay, annual projections, budget constraints, scenario catalog coverage and first-risk-year behavior.
+**Code verification in v0.2:** input validation, duplicate resource rejection, deterministic replay, annual projections, procurement budget constraints, workforce/paid-FTE projections, vacancies, attrition, absence, recruitment caps, separate payroll-budget pressure, scenario catalog coverage and first-risk-year behavior.
 
 **Not yet completed:**
 
@@ -159,8 +159,9 @@ The output directory defaults to simulation/strategic/output/. Output artifacts 
 - data calibration using authorized site-level inventory and consumption histories;
 - historical back-testing against demand, shortage and procurement outcomes;
 - validation of shelf life, expiry, cold chain, minimum order quantities, pack sizes, substitutions, supplier tiers, transport routes, warehouse capacity and multi-echelon transfers;
-- staffing schedules, skill mix, vacancies, absenteeism, training and wage scenarios;
-- budget allocation across payroll, procurement, utilities, maintenance and capital expenditure;
+- hospital roster validation, shifts, skill mix, contract type, leave, training, overtime and collective agreements;
+- equipment-specific uptime, service/maintenance schedules, mean-time-to-repair, asset age and replacement planning;
+- a full operating/capital budget model across payroll, procurement, utilities, maintenance and investment; payroll is currently modeled separately, while other non-procurement cost categories remain open;
 - network-level patient transfer, referral substitution and service relocation;
 - PostgreSQL growth benchmarks, load/soak tests and backup/restore drills on target hardware;
 - institution-specific operating thresholds and acceptance.
@@ -172,15 +173,15 @@ Do not promote synthetic or public-data outputs to site_calibrated or institutio
 1. Add item pack sizes, minimum order quantities, shelf life, expiry, storage conditions and receiving capacity.
 2. Add supplier and distribution network entities, multi-echelon inventory, transport lanes, supplier concentration and correlated disruption.
 3. Add service-line demand cohorts and public demographic/epidemiological source adapters with data lineage.
-4. Add staffing and equipment availability as capacity constraints, including maintenance downtime.
-5. Add capital and operating budget allocation, investment lead times and scenario optimization.
+4. Extend the synthetic workforce model to shift schedules, skill mix, contract types, training and overtime, then add equipment uptime/maintenance as a separate constraint.
+5. Add non-payroll operating and capital budget allocation, investment lead times and scenario optimization.
 6. Add benchmark-backed digital capacity profiles and workload traces, then connect them to MEDFLOW capacity guardrails without slowing core clinical transactions.
 
 A future optimizer should compare interventions only after cost functions, feasibility constraints, evidence quality and decision ownership are explicit. Recommendations must remain human-reviewed and must not execute operational actions.
 
-## 10. One-factor-at-a-time sensitivity analysis (v0.1)
+## 10. One-factor-at-a-time sensitivity analysis (v0.2)
 
-The separate `simulation/strategic/sensitivity.js` module perturbs 13 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
+The separate `simulation/strategic/sensitivity.js` module perturbs 19 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
 
 | Parameter | Low/high perturbation around the configured value |
 |---|---:|
@@ -197,8 +198,14 @@ The separate `simulation/strategic/sensitivity.js` module perturbs 13 declared p
 | Mean physical-capacity growth | ±0.5 percentage points |
 | Mean digital record-domain growth | ±2 percentage points |
 | Annual peak-write demand growth | ±3 percentage points |
+| Annual payroll-budget growth | ±1.0 percentage point |
+| Annual wage inflation | ±1.0 percentage point |
+| Initial payroll-budget envelope | ±10% |
+| Mean annual staff attrition | ±1.0 percentage point |
+| Mean monthly staff absence | ±1.0 percentage point |
+| Mean annual hiring capacity | ±10% |
 
-For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 12 metrics: population, minimum critical-item fill rate, count of critical items with stockout risk, critical stockout months, procurement spend and budget utilization, maximum physical-resource utilization and number of resources at warning threshold, storage utilization, write-throughput utilization, concurrency utilization and risk-flag count.
+For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 19 metrics covering population, critical-item fill and stockout risk, procurement spend and budget utilization, physical-resource saturation, digital storage/write/concurrency saturation, risk flags, available workforce, staffing gap and utilization, funded-position vacancy rate, payroll cost and payroll-budget utilization, and staffing roles at warning threshold.
 
 The tornado ranking sorts parameters by the absolute difference between their high and low cases for each metric/checkpoint. A large range means the selected model output is sensitive to that input under the chosen configuration; it does not establish causality or the probability of either outcome. This method does not measure interactions between simultaneous changes. The existing combined-stress scenario remains a separate joint-stress test.
 
@@ -210,5 +217,17 @@ npm run simulation:government:sensitivity -- --years=21 --seed=20270101 --replic
 
 The runner writes `sensitivity-analysis.json`, `sensitivity-tornado.csv` and `reproduction-manifest.json`. The manifest records the input configuration SHA-256, exact perturbation analysis version, scenario IDs, seed, replication count, checkpoint offsets, output hashes and evidence boundary. The default replication count is 10 for an initial run; use a higher count before interpreting tail metrics in a formal presentation.
 
-All perturbation widths are exploratory scenario controls. They are not confidence intervals, official government assumptions, empirical supplier distributions, CONAPO projections or calibrated institutional parameters. The output retains the input evidence classification and never asserts institutional validation or authorizes a procurement, clinical-Core or budget write.
+All perturbation widths are exploratory scenario controls. They are not confidence intervals, official government assumptions, empirical supplier distributions, CONAPO projections, staffing distributions or calibrated institutional parameters. The output retains the input evidence classification and never asserts institutional validation or authorizes a procurement, clinical-Core or budget write.
+
+## 11. Synthetic workforce capacity and payroll model (v0.2)
+
+The engine now models a separate workforce domain. Each declared role group contains funded FTE, filled FTE, baseline staffing demand, annual hiring capacity, annual attrition and its standard deviation, monthly absence and its standard deviation, planned funded-position growth, hiring-capacity growth, demand elasticity, monthly salary and a warning utilization threshold.
+
+For each year and replication the model samples attrition and absence, subtracts separations, caps recruitment at the declared annual hiring capacity, estimates average filled FTE during the year, converts it to available FTE after absence, scales service-related staffing demand and computes vacancies, staffing gaps, utilization and payroll cost. Payroll cost is compared with a separate payroll envelope and wage/budget growth assumptions; it is not added to procurement spend. Payroll pressure is reported as a risk signal and does not automatically reduce staffing, change contracts or authorize hiring actions.
+
+The Querétaro builder distributes the synthetic role groups across the 18 municipal planning nodes using each municipality's EIC 2025 private-dwelling population share. The runner exports `workforce-capacity.csv` by scenario, year, municipality and role group, alongside the annual dashboard, physical-capacity and population files.
+
+**Evidence boundary:** all role counts, funded/filled/demand FTE, recruitment limits, attrition, absence, salaries and payroll budgets are synthetic assumptions. They are not DGIS workforce observations, IMSS-Bienestar rosters, active staffing records, funded vacancies, shift rosters or observed institutional payroll. The current model does not yet represent named staff, skill credentials, shift coverage, leave calendars, training, overtime, labor agreements, individual contracts or facility-level staffing. It also does not impose a hard payroll budget constraint on recruitment; it reports the budget pressure separately for review.
+
+The remaining validation sequence is to acquire and legally review official workforce aggregates, map definitions and reference periods, calibrate municipal and facility-level staffing models with authorized data, then validate service-specific skill mix and shift coverage with the institution before promoting any result beyond `public_data_seeded_synthetic`.
 
