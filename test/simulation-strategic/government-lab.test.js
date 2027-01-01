@@ -74,6 +74,11 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
   assert.equal(config.demography.annualPopulationGrowthRate, 0.017);
   assert.equal(config.hospitalCapacity.length, 72);
   assert.equal(config.supplies.length, 126);
+  assert.equal(config.workforce.roles.length, 72);
+  assert.ok(config.workforce.roles.every(role =>
+    role.evidenceType === "synthetic_assumption_not_observed_staffing" &&
+    role.municipalityCode && role.baselineFilledFte <= role.baselineFundedFte
+  ));
   assert.equal(new Set(config.hospitalCapacity.map(item => item.code)).size, 72);
   assert.equal(new Set(config.supplies.map(item => item.code)).size, 126);
   assert.ok(config.hospitalCapacity.every(item => item.evidenceType === "synthetic_assumption_not_observed_capacity"));
@@ -121,12 +126,13 @@ test("government lab CLI emits an auditable bundle without asserting institution
       "--scenarios=baseline,combined_stress",
       "--out=" + outputDir
     ], { timeout: 60000 });
-    const [projectionText, manifestText, csv, capacityCsv, populationCsv, sourceText] = await Promise.all([
+    const [projectionText, manifestText, csv, capacityCsv, populationCsv, workforceCsv, sourceText] = await Promise.all([
       readFile(join(outputDir, "projection.json"), "utf8"),
       readFile(join(outputDir, "reproduction-manifest.json"), "utf8"),
       readFile(join(outputDir, "annual-metrics.csv"), "utf8"),
       readFile(join(outputDir, "municipal-capacity.csv"), "utf8"),
       readFile(join(outputDir, "municipal-population.csv"), "utf8"),
+      readFile(join(outputDir, "workforce-capacity.csv"), "utf8"),
       readFile(join(outputDir, "source-register.json"), "utf8")
     ]);
     const projection = JSON.parse(projectionText);
@@ -139,9 +145,12 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(manifest.municipalReference.eic2025PopulationPrivateDwellings, 2599947);
     assert.equal(manifest.municipalReference.eic2025PopulationCollectiveDwellings, 6889);
     assert.ok(manifest.evidenceBoundary.derivedParameters.some(value => value.includes("state total population reference")));
-    assert.equal(Object.keys(manifest.outputSha256).length, 6);
+    assert.equal(Object.keys(manifest.outputSha256).length, 7);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
+    assert.equal(workforceCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
+    assert.match(workforceCsv.split(/\r?\n/)[0], /municipality_code.*role_code.*payroll_cost_mxn_p95/);
+    assert.match(workforceCsv, /physicians|nursing|allied-health|support-services/);
     assert.match(capacityCsv.split(/\r?\n/)[0], /municipal_surface_km2.*population_density_2025_per_km2.*economic_region/);
     assert.match(capacityCsv, /Sierra Gorda|Semidesierto|Sur|Centro/);
     assert.equal(populationCsv.trim().split(/\r?\n/).length, 4 * 2 * 18 + 1);
