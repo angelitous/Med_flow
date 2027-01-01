@@ -216,6 +216,48 @@ test("DGIS sectorial resource importer keeps state and municipal rows separate a
   });
 });
 
+test("DGIS resource importer handles CSV entries with fixed metadata and does not invent facility counts", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "dgis-resources-csv.zip");
+    const csv = [
+      "ENTIDAD,MUNICIPIO,ANIO,RECURSO,CANTIDAD",
+      "22,014,2025,Camas censables,120",
+      "11,001,2025,Camas censables,999"
+    ].join("\n") + "\n";
+    await writeFile(inputPath, createZip([
+      ["tablas/recursos.csv", csv],
+      ["README.txt", "synthetic CSV package"]
+    ]));
+    const result = await importDgisResourcePackage({
+      sourceId: "dgis_resources_sectorial_2025",
+      inputPath,
+      sourceVersion: "2026-09-23",
+      mapping: {
+        selections: [{
+          entry: "tablas/recursos.csv",
+          headerRow: 1,
+          entityCode: "ENTIDAD",
+          year: "ANIO",
+          fixedInstitution: "SECTOR_AS_PUBLISHED",
+          fixedResourceFamily: "physical_resources",
+          resourceName: "RECURSO",
+          quantity: "CANTIDAD",
+          fixedUnit: "camas"
+        }]
+      },
+      extractedAt
+    });
+    assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 1);
+    assert.equal(result.manifest.provenance.excludedOtherEntityRowCount, 1);
+    assert.equal(result.manifest.provenance.selectedTables[0].inputFormat, "CSV");
+    assert.equal(result.manifest.coverage.geographyLevels[0], "state");
+    assert.match(result.outputCsv, /state,22,,,2025/);
+    assert.match(result.outputCsv, /120,camas/);
+    assert.match(result.outputCsv, /,1,$/);
+    assert.equal(result.manifest.governance.facilityIdentifiersRetained, false);
+  });
+});
+
 test("DGIS SSA/IMSS-Bienestar package remains a separate institutional universe", async () => {
   await withDirectory(async directory => {
     const inputPath = await makePackage(directory);
