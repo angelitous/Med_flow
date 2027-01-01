@@ -2,12 +2,14 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat } from "node:fs/promises";
 import { parseCsvRecords } from "../../../src/data-sources/versioned-dataset.js";
+import { parseXlsxWorksheetRecords } from "./xlsx-worksheet.js";
 import { getDataSourceDefinition } from "../../../src/data-sources/catalog.js";
 import { getMunicipalPopulationEIC2025 } from "./queretaro-reference.js";
 
 const SUPPORTED_EVIDENCE_SOURCES = new Set([
   "conapo_municipal_projections_2020_2040",
-  "clues_annual_2025"
+  "clues_annual_2025",
+  "clues_monthly_2026_11"
 ]);
 const CONAPO_AGE_GROUPS = Object.freeze([
   "00-04", "05-09", "10-14", "15-19", "20-24", "25-29",
@@ -85,7 +87,11 @@ function assertMapping(mapping, requiredKeys, sourceId) {
   }
   const allowedKeys = sourceId === "conapo_municipal_projections_2020_2040"
     ? ["entityCode", "municipalityCode", "year", "sex", "totalPopulation", "ageColumns", "populationUnit"]
-    : [...requiredKeys, "operationalValues"];
+    : [
+        ...requiredKeys,
+        "operationalValues",
+        ...(sourceId === "clues_monthly_2026_11" ? ["sheetName", "headerRow"] : [])
+      ];
   for (const key of Object.keys(mapping)) {
     if (!allowedKeys.includes(key)) fail("UNSUPPORTED_MAPPING_FIELD", "Unsupported mapping field: " + key);
   }
@@ -139,7 +145,7 @@ function resolveHeaders(header, mapping, sourceId) {
   const indexes = new Map(header.map((value, index) => [normalizeKey(value), index]));
   const result = {};
   for (const [semanticKey, sourceColumn] of Object.entries(mapping)) {
-    if (["populationUnit", "operationalValues", "ageColumns"].includes(semanticKey) ||
+    if (["populationUnit", "operationalValues", "ageColumns", "sheetName", "headerRow"].includes(semanticKey) ||
         (semanticKey === "entityCode" && !sourceColumn)) continue;
     const index = indexes.get(normalizeKey(sourceColumn));
     if (index === undefined) fail("MAPPED_COLUMN_NOT_FOUND", "Mapped source column was not present in the CSV header: " + sourceColumn);
@@ -182,9 +188,9 @@ function sortRows(rows, keys) {
 async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, extractedAt }) {
   const source = getDataSourceDefinition(sourceId);
   if (!source || !SUPPORTED_EVIDENCE_SOURCES.has(sourceId)) {
-    fail("UNSUPPORTED_PUBLIC_EVIDENCE_SOURCE", "This importer supports the pinned CONAPO municipal CSV and CLUES annual 2025 CSV sources only");
+    fail("UNSUPPORTED_PUBLIC_EVIDENCE_SOURCE", "This importer supports the pinned CONAPO and CLUES public CSV/XLSX releases only");
   }
-  if (typeof inputPath !== "string" || !inputPath.trim()) fail("INPUT_FILE_REQUIRED", "A local CSV file path is required");
+  if (typeof inputPath !== "string" || !inputPath.trim()) fail("INPUT_FILE_REQUIRED", "A local source file path is required");
   if (typeof sourceVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,99}$/.test(sourceVersion)) {
     fail("INVALID_SOURCE_VERSION", "sourceVersion must be a pinned, coded release identifier");
   }
@@ -196,16 +202,31 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   const stat = await lstat(inputPath);
   if (!stat.isFile() || stat.isSymbolicLink()) fail("INPUT_MUST_BE_REGULAR_FILE", "Input must be a regular local file, not a symlink");
   if (stat.size < 1 || stat.size > source.maxPackageBytes) fail("INPUT_SIZE_OUT_OF_RANGE", "Input size is empty or exceeds the source-specific limit");
-  if (!inputPath.toLowerCase().endsWith(".csv")) fail("CSV_INPUT_REQUIRED", "This first evidence importer accepts CSV files only");
+  const isXlsxSource = sourceId === "clues_monthly_2026_11";
+  if (isXlsxSource && !inputPath.toLowerCase().endsWith(".xlsx")) {
+    fail("XLSX_INPUT_REQUIRED", "The monthly CLUES November 2026 source must be supplied as an XLSX workbook");
+  }
+  if (!isXlsxSource && !inputPath.toLowerCase().endsWith(".csv")) {
+    fail("CSV_INPUT_REQUIRED", "This evidence source must be supplied as a CSV file");
+  }
 
   const requiredKeys = sourceId === "conapo_municipal_projections_2020_2040"
     ? ["municipalityCode", "year", "sex", "totalPopulation"]
     : ["entityCode", "municipalityCode", "facilityId", "institution", "facilityType", "operationStatus"];
   assertMapping(mapping, requiredKeys, sourceId);
+  if (isXlsxSource && (!Number.isInteger(mapping.headerRow) || mapping.headerRow < 1 || mapping.headerRow > 200)) {
+    fail("XLSX_HEADER_ROW_REQUIRED", "Monthly CLUES mapping must specify the exact headerRow (1-200)");
+  }
 
   const inputHash = createHash("sha256");
+  const xlsxInput = isXlsxSource
+    ? await parseXlsxWorksheetRecords(inputPath, { sheetName: mapping.sheetName, headerRow: mapping.headerRow })
+    : null;
+  const inputRecords = isXlsxSource
+    ? xlsxInput.records
+    : parseCsvRecords(hashReadable(inputPath, inputHash));
   const records = new Map();
-  const facilityIds = sourceId === "clues_annual_2025" ? new Set() : null;
+  const facilityIds = sourceId !== "conapo_municipal_projections_2020_2040" ? new Set() : null;
   let headerIndexes = null;
   let expectedRowWidth = 0;
   let sourceRowCount = 0;
@@ -213,7 +234,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   let excludedOtherEntityRowCount = 0;
   let populationTotalReconciliationCount = 0;
 
-  for await (const cells of parseCsvRecords(hashReadable(inputPath, inputHash))) {
+  for await (const cells of inputRecords) {
     if (headerIndexes === null) {
       const header = cells.map((value, index) => index === 0 ? value.replace(/^\uFEFF/, "").trim() : value.trim());
       if (!header.length || header.some(value => !value) ||
@@ -325,7 +346,9 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
     : [row.municipalityCode, row.municipality, row.economicRegion, row.institution, row.facilityType, row.operationStatus, row.facilityCount, row.operationalFacilityCount]));
   const outputName = sourceId === "conapo_municipal_projections_2020_2040"
     ? "conapo-municipal-age-sex-projections.csv"
-    : "clues-municipal-establishment-counts.csv";
+    : sourceId === "clues_monthly_2026_11"
+      ? "clues-municipal-establishment-counts-2026-11.csv"
+      : "clues-municipal-establishment-counts-2025.csv";
   const outputSha256 = sha256(outputCsv);
   const municipalityCodes = [...new Set(rows.map(row => row.municipalityCode))].sort();
   const manifest = {
@@ -344,8 +367,10 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
     },
     provenance: {
       extractedAt,
-      inputSha256: inputHash.digest("hex"),
+      inputSha256: isXlsxSource ? xlsxInput.sha256 : inputHash.digest("hex"),
       inputBytes: stat.size,
+      inputFormat: isXlsxSource ? "XLSX" : "CSV",
+      ...(isXlsxSource ? { workbookSheetName: xlsxInput.sheetName, workbookHeaderRow: xlsxInput.headerRow } : {}),
       mappingSha256: sha256(canonicalJson(mapping)),
       mappingType: "explicit_operator_supplied_column_mapping_no_header_guessing",
       sourceRowCount,
@@ -373,7 +398,8 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
         }
       : {
           evidenceClass: "public_nominal_facility_registry_aggregated_to_municipality",
-          referencePeriod: "2025 annual establishment closing",
+          referencePeriod: source.referencePeriod ?? "2025 annual establishment closing",
+          ...(isXlsxSource ? { workbookSheetName: xlsxInput.sheetName, workbookHeaderRow: xlsxInput.headerRow } : {}),
           outputDimensions: ["municipality", "institution", "facility_type", "operation_status"],
           uniqueFacilityKeysObserved: facilityIds.size,
           rowLevelFacilityIdentifiersRetained: false,
@@ -397,6 +423,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
     limitations: [
       ...source.limitations,
       "The actual source file was not included in this code change; this importer was tested against synthetic fixtures only. The manifest generated from an operator-supplied source file is the evidence of a real import.",
+      ...(isXlsxSource ? ["XLSX support accepts ordinary non-ZIP64 OOXML workbooks with one selected visible worksheet; formulas, external relationships, encrypted parts and unsafe ZIP layouts are rejected."] : []),
       "A complete municipal key count does not establish completeness of all establishments, institutions or service lines in the state."
     ],
     outputs: [{
