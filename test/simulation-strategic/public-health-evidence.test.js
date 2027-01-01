@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { deflateRawSync } from "node:zlib";
 import { importQueretaroPublicHealthEvidence } from "../../simulation/strategic/government/public-health-evidence.js";
 
 const AGE_GROUPS = [
@@ -43,6 +44,113 @@ function wideConapoRow({ municipalityCode, year, sex, firstAgePopulation = 100, 
 const conapoHeader = [
   "cvegeo", "ano", "sexo", ...AGE_HEADERS, "pob_total", "descripcion"
 ].join(",");
+
+function zipCrc32(buffer) {
+  let crc = 0xFFFFFFFF;
+  for (const byte of buffer) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit += 1) crc = (crc & 1) ? (0xEDB88320 ^ (crc >>> 1)) : (crc >>> 1);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function createZip(entries) {
+  const localParts = [];
+  const centralParts = [];
+  let localOffset = 0;
+  for (const [name, text] of entries) {
+    const nameBytes = Buffer.from(name, "utf8");
+    const raw = Buffer.from(text, "utf8");
+    const compressed = deflateRawSync(raw);
+    const crc = zipCrc32(raw);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034B50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(compressed.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    localParts.push(local, nameBytes, compressed);
+
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014B50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(compressed.length, 20);
+    central.writeUInt32LE(raw.length, 24);
+    central.writeUInt16LE(nameBytes.length, 28);
+    central.writeUInt32LE(localOffset, 42);
+    centralParts.push(central, nameBytes);
+    localOffset += local.length + nameBytes.length + compressed.length;
+  }
+  const centralSize = centralParts.reduce((total, part) => total + part.length, 0);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054B50, 0);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralSize, 12);
+  end.writeUInt32LE(localOffset, 16);
+  return Buffer.concat([...localParts, ...centralParts, end]);
+}
+
+function createCluesXlsx({ unsafePath = false, formulaCell = false, multipleSheets = false } = {}) {
+  const headers = ["ENTIDAD", "MUNICIPIO", "CLUES", "INSTITUCION", "TIPO", "ESTATUS", "NOMBRE", "DIRECCION", "RESPONSABLE"];
+  const rows = [
+    ["22", "014", "22SSA000001", "SSA", "HOSPITAL", "OPERATIVA", "Hospital confidencial", "Calle confidencial", "Contacto confidencial"],
+    ["22", "014", "22SSA000002", "SSA", "CONSULTORIO", "INACTIVA", "Unidad confidencial", "Dirección confidencial", "Persona confidencial"],
+    ["22", "001", "22IMB000001", "IMSS-BIENESTAR", "CENTRO DE SALUD", "OPERATIVA", "Nombre interno", "Dirección interna", "Responsable interno"],
+    ["11", "001", "11SSA000001", "SSA", "HOSPITAL", "OPERATIVA", "No Querétaro", "No Querétaro", "No Querétaro"]
+  ];
+  const values = [];
+  const valueIndex = new Map();
+  const addValue = value => {
+    if (!valueIndex.has(value)) {
+      valueIndex.set(value, values.length);
+      values.push(value);
+    }
+    return valueIndex.get(value);
+  };
+  const xmlRows = [];
+  const titleIndex = addValue("CLUES November 2026");
+  xmlRows.push(`<row r="1"><c r="A1" t="s"><v>${titleIndex}</v></c></row>`);
+  const allRows = [headers, ...rows];
+  allRows.forEach((row, rowIndex) => {
+    const rowNumber = rowIndex + 2;
+    const cells = row.map((value, columnIndex) => {
+      const index = addValue(value);
+      let column = "";
+      let current = columnIndex + 1;
+      while (current > 0) {
+        const remainder = (current - 1) % 26;
+        column = String.fromCharCode(65 + remainder) + column;
+        current = Math.floor((current - 1) / 26);
+      }
+      return `<c r="${column}${rowNumber}" t="s"><v>${index}</v></c>`;
+    });
+    if (formulaCell && rowNumber === 3) cells.push('<c r="J3"><f>1+1</f><v>2</v></c>');
+    xmlRows.push(`<row r="${rowNumber}">${cells.join("")}</row>`);
+  });
+  const sheetNames = multipleSheets ? ["Establecimientos", "Resumen"] : ["Establecimientos"];
+  const workbookSheets = sheetNames.map((name, index) =>
+    `<sheet name="${name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`
+  ).join("");
+  const relationshipRows = sheetNames.map((_, index) =>
+    `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`
+  ).join("");
+  const entries = [
+    ["xl/workbook.xml", `<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${workbookSheets}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationshipRows}</Relationships>`],
+    ["xl/sharedStrings.xml", `<sst>${values.map(value => `<si><t>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</t></si>`).join("")}</sst>`],
+    ["xl/worksheets/sheet1.xml", `<worksheet><sheetData>${xmlRows.join("")}</sheetData></worksheet>`]
+  ];
+  if (multipleSheets) entries.push(["xl/worksheets/sheet2.xml", "<worksheet><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>Summary</t></is></c></row></sheetData></worksheet>"]);
+  if (unsafePath) entries.push(["../outside.txt", "blocked"]);
+  return createZip(entries);
+}
+
 
 test("CONAPO wide municipal age-sex records stream to 18 cohort rows with reconciled totals", async () => {
   await withDirectory(async directory => {
@@ -212,3 +320,82 @@ test("evidence importer requires explicit source headers and refuses the unparse
     }), { code: "UNSUPPORTED_PUBLIC_EVIDENCE_SOURCE" });
   });
 });
+
+test("CLUES November 2026 XLSX snapshot is parsed from the exact worksheet/header and emits aggregates only", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "clues-november-2026.xlsx");
+    await writeFile(inputPath, createCluesXlsx());
+    const result = await importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11",
+      inputPath,
+      sourceVersion: "2026-11",
+      outputDir: join(directory, "output"),
+      extractedAt,
+      mapping: {
+        entityCode: "ENTIDAD",
+        municipalityCode: "MUNICIPIO",
+        facilityId: "CLUES",
+        institution: "INSTITUCION",
+        facilityType: "TIPO",
+        operationStatus: "ESTATUS",
+        operationalValues: ["OPERATIVA"],
+        sheetName: "Establecimientos",
+        headerRow: 2
+      }
+    });
+    const manifestText = JSON.stringify(result.manifest);
+    assert.equal(result.manifest.provenance.sourceRowCount, 4);
+    assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 3);
+    assert.equal(result.manifest.provenance.excludedOtherEntityRowCount, 1);
+    assert.equal(result.manifest.provenance.inputFormat, "XLSX");
+    assert.equal(result.manifest.provenance.workbookSheetName, "Establecimientos");
+    assert.equal(result.manifest.provenance.workbookHeaderRow, 2);
+    assert.equal(result.manifest.evidence.uniqueFacilityKeysObserved, 3);
+    assert.equal(result.manifest.coverage.municipalityCount, 2);
+    assert.equal(result.manifest.governance.facilityIdentifiersRetained, false);
+    assert.equal(result.manifest.governance.personalContactFieldsRetained, false);
+    assert.equal(result.manifest.evidence.addressFieldsRetained, false);
+    assert.match(result.outputName, /2026-11/);
+    assert.match(result.outputCsv, /operational_facility_count/);
+    assert.doesNotMatch(result.outputCsv, /22SSA000001|Hospital confidencial|Calle confidencial|Contacto confidencial/);
+    assert.doesNotMatch(manifestText, /22SSA000001|Hospital confidencial|Calle confidencial|Contacto confidencial/);
+    assert.match(result.manifest.provenance.inputSha256, /^[a-f0-9]{64}$/);
+  });
+});
+
+test("XLSX reader requires an exact sheet selection for multi-sheet workbooks and rejects formulas and unsafe paths", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "multi-sheet.xlsx");
+    const mapping = {
+      entityCode: "ENTIDAD", municipalityCode: "MUNICIPIO", facilityId: "CLUES",
+      institution: "INSTITUCION", facilityType: "TIPO", operationStatus: "ESTATUS",
+      operationalValues: ["OPERATIVA"], headerRow: 2
+    };
+    await writeFile(inputPath, createCluesXlsx({ multipleSheets: true }));
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11", inputPath, sourceVersion: "2026-11",
+      outputDir: join(directory, "no-sheet"), extractedAt, mapping
+    }), { code: "XLSX_SHEET_SELECTION_REQUIRED" });
+
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11", inputPath, sourceVersion: "2026-11",
+      outputDir: join(directory, "wrong-sheet"), extractedAt,
+      mapping: { ...mapping, sheetName: "Absent" }
+    }), { code: "XLSX_SHEET_NAME_NOT_FOUND" });
+
+    await writeFile(inputPath, createCluesXlsx({ formulaCell: true }));
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11", inputPath, sourceVersion: "2026-11",
+      outputDir: join(directory, "formula"), extractedAt,
+      mapping: { ...mapping, sheetName: "Establecimientos" }
+    }), { code: "XLSX_FORMULA_CELL_FORBIDDEN" });
+
+    await writeFile(inputPath, createCluesXlsx({ unsafePath: true }));
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11", inputPath, sourceVersion: "2026-11",
+      outputDir: join(directory, "unsafe"), extractedAt,
+      mapping: { ...mapping, sheetName: "Establecimientos" }
+    }), { code: "XLSX_UNSAFE_ARCHIVE_PATH" });
+  });
+});
+
