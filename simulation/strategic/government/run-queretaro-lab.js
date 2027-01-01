@@ -204,7 +204,9 @@ for (const scenario of result.scenarios) {
         asset.replacementSpendMxn.p50,
         asset.capacityDependencyWeight,
         asset.warningAvailability,
-        year.riskFlags.find(flag => flag.domain === "equipment" && flag.code === asset.code)?.status ?? "within_threshold",
+        year.riskFlags.filter(flag =>
+          (flag.domain === "equipment" || flag.domain === "equipment_replacement") && flag.code === asset.code
+        ).map(flag => flag.status).join("|") || "within_threshold",
         source.evidenceType
       ]);
     }
