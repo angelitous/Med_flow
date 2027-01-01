@@ -38,12 +38,12 @@ test("one-factor-at-a-time sensitivity is deterministic and does not mutate its 
   assert.deepEqual(config, original);
   assert.equal(first.metadata.method, "one_factor_at_a_time");
   assert.equal(first.metadata.dataClassification, "synthetic_only");
-  assert.equal(first.metadata.factorCount, 19);
-  assert.equal(first.metadata.metricCount, 19);
+  assert.equal(first.metadata.factorCount, 28);
+  assert.equal(first.metadata.metricCount, 28);
   assert.equal(first.scenarios.length, 1);
-  assert.equal(first.scenarios[0].factors.length, 19);
+  assert.equal(first.scenarios[0].factors.length, 28);
   assert.equal(first.scenarios[0].factors[0].checkpoints[0].year, 2031);
-  assert.equal(first.scenarios[0].rankings.length, 19);
+  assert.equal(first.scenarios[0].rankings.length, 28);
   assert.ok(first.scenarios[0].factors.every(factor =>
     factor.lowConfigSha256.length === 64 && factor.highConfigSha256.length === 64
   ));
@@ -78,7 +78,16 @@ test("sensitivity catalog includes public-policy, fiscal, supply and digital dri
     "initial_payroll_budget",
     "annual_staff_attrition_rate",
     "monthly_staff_absence_rate",
-    "annual_hiring_capacity_fte"
+    "annual_hiring_capacity_fte",
+    "annual_maintenance_budget_growth_rate",
+    "annual_capital_replacement_budget_growth_rate",
+    "initial_maintenance_budget",
+    "initial_capital_replacement_budget",
+    "mean_equipment_failure_rate",
+    "mean_equipment_repair_time_days",
+    "preventive_maintenance_days_per_unit_year",
+    "annual_equipment_replacement_rate",
+    "mean_equipment_useful_life_years"
   ]) {
     assert.ok(ids.includes(id), "missing sensitivity factor: " + id);
   }
@@ -91,6 +100,12 @@ test("sensitivity catalog includes public-policy, fiscal, supply and digital dri
   const payroll = result.scenarios[0].factors.find(factor => factor.id === "initial_payroll_budget");
   assert.ok(payroll.lowValue < payroll.baseValue);
   assert.ok(payroll.highValue > payroll.baseValue);
+  const maintenance = result.scenarios[0].factors.find(factor => factor.id === "initial_maintenance_budget");
+  assert.ok(maintenance.lowValue < maintenance.baseValue);
+  assert.ok(maintenance.highValue > maintenance.baseValue);
+  const repairTime = result.scenarios[0].factors.find(factor => factor.id === "mean_equipment_repair_time_days");
+  assert.ok(repairTime.lowValue < repairTime.baseValue);
+  assert.ok(repairTime.highValue > repairTime.baseValue);
 });
 
 test("sensitivity rejects invalid checkpoint offsets and duplicate scenario identifiers", () => {
@@ -137,14 +152,14 @@ test("Querétaro sensitivity runner writes a provenance manifest and a flattened
     assert.equal(result.metadata.method, "one_factor_at_a_time");
     assert.equal(result.metadata.dataClassification, "public_data_seeded_synthetic");
     assert.equal(result.scenarios.length, 1);
-    assert.equal(result.scenarios[0].factors.length, 19);
+    assert.equal(result.scenarios[0].factors.length, 28);
     assert.equal(result.scenarios[0].factors[0].checkpoints[0].year, 2029);
     assert.equal(manifest.evidenceBoundary.institutionalValidation, "not_assessed");
     assert.equal(manifest.evidenceBoundary.institutionalWritebackAllowed, false);
     assert.equal(manifest.evidenceBoundary.clinicalCoreWritebackAllowed, false);
     assert.equal(manifest.outputSha256["sensitivity-analysis.json"], sha256(jsonText));
     assert.equal(manifest.outputSha256["sensitivity-tornado.csv"], sha256(csvText));
-    assert.equal(csvText.trim().split(/\r?\n/).length, 19 * 19 + 1);
+    assert.equal(csvText.trim().split(/\r?\n/).length, 28 * 28 + 1);
     assert.match(csvText.split(/\r?\n/)[0], /scenario,years_from_base,year,factor_id/);
   } finally {
     await rm(outputDir, { recursive: true, force: true });
