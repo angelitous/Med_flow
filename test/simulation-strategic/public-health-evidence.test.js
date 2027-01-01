@@ -96,7 +96,7 @@ function createZip(entries) {
   return Buffer.concat([...localParts, ...centralParts, end]);
 }
 
-function createCluesXlsx({ unsafePath = false, formulaCell = false, multipleSheets = false } = {}) {
+function createCluesXlsx({ unsafePath = false, formulaCell = false, multipleSheets = false, malformedText = false } = {}) {
   const headers = ["ENTIDAD", "MUNICIPIO", "CLUES", "INSTITUCION", "TIPO", "ESTATUS", "NOMBRE", "DIRECCION", "RESPONSABLE"];
   const rows = [
     ["22", "014", "22SSA000001", "SSA", "HOSPITAL", "OPERATIVA", "Hospital confidencial", "Calle confidencial", "Contacto confidencial"],
@@ -114,7 +114,7 @@ function createCluesXlsx({ unsafePath = false, formulaCell = false, multipleShee
     return valueIndex.get(value);
   };
   const xmlRows = [];
-  const titleIndex = addValue("CLUES November 2026");
+  const titleIndex = addValue(malformedText ? "<script" : "CLUES November 2026");
   xmlRows.push(`<row r="1"><c r="A1" t="s"><v>${titleIndex}</v></c></row>`);
   const allRows = [headers, ...rows];
   allRows.forEach((row, rowIndex) => {
@@ -143,7 +143,10 @@ function createCluesXlsx({ unsafePath = false, formulaCell = false, multipleShee
   const entries = [
     ["xl/workbook.xml", `<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${workbookSheets}</sheets></workbook>`],
     ["xl/_rels/workbook.xml.rels", `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationshipRows}</Relationships>`],
-    ["xl/sharedStrings.xml", `<sst>${values.map(value => `<si><t>${value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</t></si>`).join("")}</sst>`],
+    ["xl/sharedStrings.xml", `<sst>${values.map((value, index) => {
+      const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+      return `<si><t>${malformedText && index === 0 ? value : escaped}</t></si>`;
+    }).join("")}</sst>`],
     ["xl/worksheets/sheet1.xml", `<worksheet><sheetData>${xmlRows.join("")}</sheetData></worksheet>`]
   ];
   if (multipleSheets) entries.push(["xl/worksheets/sheet2.xml", "<worksheet><sheetData><row r=\"1\"><c r=\"A1\" t=\"inlineStr\"><is><t>Summary</t></is></c></row></sheetData></worksheet>"]);
@@ -360,6 +363,31 @@ test("CLUES November 2026 XLSX snapshot is parsed from the exact worksheet/heade
     assert.doesNotMatch(result.outputCsv, /22SSA000001|Hospital confidencial|Calle confidencial|Contacto confidencial/);
     assert.doesNotMatch(manifestText, /22SSA000001|Hospital confidencial|Calle confidencial|Contacto confidencial/);
     assert.match(result.manifest.provenance.inputSha256, /^[a-f0-9]{64}$/);
+  });
+});
+
+test("XLSX reader rejects unescaped markup in XML text nodes instead of stripping partial tags", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "malformed-text.xlsx");
+    await writeFile(inputPath, createCluesXlsx({ malformedText: true }));
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_monthly_2026_11",
+      inputPath,
+      sourceVersion: "2026-11",
+      outputDir: join(directory, "output"),
+      extractedAt,
+      mapping: {
+        entityCode: "ENTIDAD",
+        municipalityCode: "MUNICIPIO",
+        facilityId: "CLUES",
+        institution: "INSTITUCION",
+        facilityType: "TIPO",
+        operationStatus: "ESTATUS",
+        operationalValues: ["OPERATIVA"],
+        sheetName: "Establecimientos",
+        headerRow: 2
+      }
+    }), { code: "XLSX_INVALID_XML_TEXT" });
   });
 });
 
