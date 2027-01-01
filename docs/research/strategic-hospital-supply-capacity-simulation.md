@@ -151,7 +151,7 @@ The output directory defaults to simulation/strategic/output/. Output artifacts 
 
 ## 8. Verification and validation boundaries
 
-**Code verification in v0.3:** input validation, duplicate resource rejection, deterministic replay, annual projections, procurement and payroll budget separation, workforce FTE/vacancy/attrition/absence/recruitment, equipment availability, maintenance budget coverage, age-related failure pressure, downtime, delayed replacement pipeline, equipment-linked physical-capacity factors and first-risk-year behavior.
+**Code verification in v0.4:** input validation, duplicate resource rejection, deterministic replay, annual projections, procurement and payroll budget separation, workforce FTE/vacancy/attrition/absence/recruitment, equipment availability, maintenance budget coverage, age-related failure pressure, downtime, delayed replacement pipeline, equipment-linked physical-capacity factors and first-risk-year behavior.
 
 **Not yet completed:**
 
@@ -180,9 +180,9 @@ Do not promote synthetic or public-data outputs to site_calibrated or institutio
 
 A future optimizer should compare interventions only after cost functions, feasibility constraints, evidence quality and decision ownership are explicit. Recommendations must remain human-reviewed and must not execute operational actions.
 
-## 10. One-factor-at-a-time sensitivity analysis (v0.3)
+## 10. One-factor-at-a-time sensitivity analysis (v0.4)
 
-The separate `simulation/strategic/sensitivity.js` module perturbs 28 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
+The separate `simulation/strategic/sensitivity.js` module perturbs 32 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
 
 | Parameter | Low/high perturbation around the configured value |
 |---|---:|
@@ -214,8 +214,12 @@ The separate `simulation/strategic/sensitivity.js` module perturbs 28 declared p
 | Preventive-maintenance days per asset/year | ±1 day |
 | Annual fleet renewal rate | ±1 percentage point |
 | Mean useful equipment life | ±1 year |
+| Mean maintenance-spare supplier reliability | ±5 percentage points |
+| Mean initial maintenance-spare inventory | ±10% |
+| Mean maintenance-spare replenishment lead time | ±0.5 months |
+| Spare units required per corrective repair | +0.1 units |
 
-For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 28 metrics covering population, critical-item fill and stockout risk, procurement spend and budget utilization, physical-resource saturation, digital storage/write/concurrency saturation, risk flags, available workforce, staffing gap and utilization, funded-position vacancy rate, payroll cost and payroll-budget utilization, staffing roles at warning threshold, weighted equipment availability, failure events, corrective downtime, maintenance-budget utilization and backlog, capital replacement-budget utilization, asset-equivalent replacement backlog, equipment groups below availability target and maximum mean equipment age.
+For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 32 metrics covering population, critical-item fill and stockout risk, procurement spend and budget utilization, physical-resource saturation, digital storage/write/concurrency saturation, risk flags, available workforce, staffing gap and utilization, funded-position vacancy rate, payroll cost and payroll-budget utilization, staffing roles at warning threshold, weighted equipment availability, failure events, corrective downtime, maintenance-budget utilization and backlog, capital replacement-budget utilization, asset-equivalent replacement backlog, equipment groups below availability target and maximum mean equipment age.
 
 The tornado ranking sorts parameters by the absolute difference between their high and low cases for each metric/checkpoint. A large range means the selected model output is sensitive to that input under the chosen configuration; it does not establish causality or the probability of either outcome. This method does not measure interactions between simultaneous changes. The existing combined-stress scenario remains a separate joint-stress test.
 
@@ -241,7 +245,7 @@ The Querétaro builder distributes the synthetic role groups across the 18 munic
 
 The remaining validation sequence is to acquire and legally review official workforce aggregates, map definitions and reference periods, calibrate municipal and facility-level staffing models with authorized data, then validate service-specific skill mix and shift coverage with the institution before promoting any result beyond `public_data_seeded_synthetic`.
 
-## 12. Synthetic equipment uptime, maintenance and replacement model (v0.3)
+## 12. Synthetic equipment uptime, maintenance, replacement and spare-parts model (v0.4)
 
 The engine models equipment as asset groups linked to a declared physical-capacity resource. The synthetic reference configuration includes four groups: mechanical bed/patient-support systems, operating-room anesthesia/support systems, laboratory analyzers and sterilization/reprocessing systems. Each group declares installed asset-equivalents, mean fleet age, useful life, annual failures per asset, age-related failure multiplier, mean time to repair, planned-maintenance days per asset-year, annual renewal rate, replacement lead time, replacement unit cost, annual maintenance cost, capacity dependency weight and availability warning threshold.
 
@@ -253,7 +257,11 @@ For each simulated year and replication the engine:
 5. estimates asset availability and effective available asset-equivalents; and
 6. reduces only the linked physical-resource capacity by the configured equipment dependency weight and unavailable share.
 
-The model reports annual failure events, mean fleet age, planned and corrective downtime, availability p05/p50, effective assets, maintenance cost required/spend/coverage/backlog, replacement orders/deliveries/pending/backlog and capital replacement spend/budget utilization. The Querétaro runner adds `equipment-condition.csv`, with municipality, economic region, equipment group, linked capacity resource, availability, failure, downtime, maintenance and replacement metrics. `municipal-capacity.csv` also reports the equipment availability factor used to scale each resource's usable capacity.
+The model reports annual failure events, mean fleet age, planned and corrective downtime, availability p05/p50, effective assets, maintenance cost required/spend/coverage/backlog, replacement orders/deliveries/pending/backlog and capital replacement spend/budget utilization. The Querétaro runner adds `equipment-condition.csv`, with municipality, economic region, equipment group, linked capacity resource, availability, failure, downtime, maintenance, spare-part fill and replacement metrics. `municipal-capacity.csv` also reports the equipment availability factor used to scale each resource's usable capacity.
+
+**Shared spare inventory coupling (v0.4):** each asset group may declare one or more required spare supply codes and average units consumed per preventive-maintenance event or corrective repair. The model adds these expected requirements to each month’s demand for the matching item in the existing supply catalog. The spare demand is fulfilled from the same on-hand stock, supplier pipeline, reorder process and procurement budget as other hospital supplies; it does not create a second warehouse or double-count stock. The annual item-level share of spare demand fulfilled then constrains preventive-maintenance completion and corrective repair. Missing repair parts add the configured spare-shortage delay to mean repair downtime; missing preventive parts leave a corresponding share of preventive work incomplete. The model reports spare demand/fulfillment, preventive and corrective spare availability, delayed repairs and maintenance-spare risk flags. Querétaro equipment groups reference the corresponding municipality-specific spare item codes.
+
+This coupling is an annual planning approximation: expected spare demand uses the declared baseline annual failure rate and is distributed across months. It is not an exact work-order bill of materials, serial-level part consumption, repair-event schedule or real-time stock reservation. A future increment must support multi-part repair kits, pack sizes, critical stock policies, equipment-specific bills of materials, correlated supplier disruption and actual maintenance work orders.
 
 **Budget separation:** equipment maintenance and capital replacement have dedicated envelopes, growth rates and outputs. They are not implicitly cut by the procurement `budget_squeeze` scenario. The existing procurement budget, workforce payroll budget, equipment maintenance budget and capital replacement budget remain separate fiscal dimensions.
 
