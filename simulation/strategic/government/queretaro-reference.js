@@ -53,6 +53,17 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     caveat: "Municipal values estimate residents of occupied private dwellings. The state aggregate includes 6,889 residents in collective dwellings, which are not allocated to municipal planning nodes in this baseline."
   },
   {
+    id: "INEGI_MUNICIPAL_SURFACE_2025_QRO",
+    steward: "INEGI",
+    title: "Superficie continental municipal de Querétaro (2025)",
+    url: "https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59",
+    temporalCoverage: "Municipal surface-area indicator, reference year 2025",
+    geographicCoverage: "Querétaro state and its 18 municipalities",
+    indicatorsUsed: ["municipal_continental_surface_km2_2025"],
+    useStatus: "integrated_public_observation_reproduced_in_state_legislative_annex",
+    caveat: "INEGI geographic/environmental indicator reproduced in the 2026 Querétaro legislative annex; retain the stated unit km2 and the reference year."
+  },
+  {
     id: "INEGI_CPV_2020_QRO",
     steward: "INEGI",
     title: "Principales resultados del Censo de Población y Vivienda 2020: Querétaro",
@@ -139,7 +150,7 @@ export function getMunicipalPopulationEIC2025() {
     population2025EstimateSourceId: "INEGI_EIC_2025_QRO",
     populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100,
     populationDensity2025PerKm2: municipality.population2025PrivateDwellings / municipality.surfaceKm2,
-    surfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+    surfaceAreaSourceId: "INEGI_MUNICIPAL_SURFACE_2025_QRO",
     economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026"
   }));
 }
