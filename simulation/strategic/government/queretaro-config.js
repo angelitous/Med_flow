@@ -89,6 +89,31 @@ function createMunicipalCapacity(municipal) {
   });
 }
 
+function createMunicipalEquipment(municipal, equipmentTemplates, referencePopulation) {
+  const scale = municipal.population2025Estimate / referencePopulation;
+  const capacityCodeByAsset = {
+    "INPATIENT-BED-DAYS": "BED-DAYS-MONTH",
+    "OPERATING-ROOM-MINUTES": "OPERATING-ROOM-MINUTES-MONTH",
+    "LABORATORY-TESTS": "LABORATORY-TESTS-MONTH",
+    "STERILIZATION-CYCLES": "STERILIZATION-CYCLES-MONTH"
+  };
+  return equipmentTemplates.map(asset => {
+    const capacityCode = capacityCodeByAsset[asset.capacityCode];
+    if (!capacityCode) throw new TypeError("No Querétaro capacity mapping for equipment resource: " + asset.capacityCode);
+    return {
+      ...structuredClone(asset),
+      code: "QRO-" + municipal.code + "-" + asset.code,
+      label: municipal.name + " — " + asset.label,
+      capacityCode: municipal.code + "-" + capacityCode,
+      baselineInstalledUnits: asset.baselineInstalledUnits * scale,
+      evidenceType: "synthetic_asset_equivalent_not_observed_inventory",
+      municipalityCode: municipal.code,
+      municipalityName: municipal.name,
+      economicRegion: municipal.economicRegion
+    };
+  });
+}
+
 function scaleMunicipalWorkforce(workforce, municipal, scale) {
   return workforce.roles.map(role => ({
     ...structuredClone(role),
@@ -142,7 +167,7 @@ export function buildQueretaroGovernmentConfig(template, {
   config.metadata = {
     ...config.metadata,
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
-    configurationVersion: "queretaro-government-network-v0.2",
+    configurationVersion: "queretaro-government-network-v0.3",
     dataClassification: "public_data_seeded_synthetic",
     geography: "Querétaro, 18 municipal planning nodes",
     populationReference: {
@@ -167,6 +192,7 @@ export function buildQueretaroGovernmentConfig(template, {
       supplyScaling: "The synthetic single-hospital supply template is scaled by each municipality's EIC 2025 estimate of residents in occupied private dwellings relative to its 260,000-person reference population.",
       budgetScaling: "The synthetic reference procurement and payroll budgets are scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; these scaled amounts are not a published government or hospital budget.",
       workforceScaling: "Synthetic filled/FTE demand, funded positions and hiring capacity are distributed by municipal private-dwelling population; salary, absence, attrition and hiring-rate assumptions are not observed Querétaro workforce data.",
+      equipmentLifecycle: "Asset-equivalent counts, age, failure rates, repair time, preventive maintenance, replacement cycles and maintenance/capital budgets are synthetic planning assumptions, distributed by municipal population; they are not equipment-register observations, service contracts, maintenance work orders or audited budgets.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate
@@ -194,11 +220,25 @@ export function buildQueretaroGovernmentConfig(template, {
       return scaleMunicipalWorkforce(template.workforce, municipal, scale);
     })
   };
+  config.equipment = {
+    ...structuredClone(template.equipment),
+    annualMaintenanceBudgetMxn: template.equipment.annualMaintenanceBudgetMxn * populationFactor,
+    annualCapitalReplacementBudgetMxn: template.equipment.annualCapitalReplacementBudgetMxn * populationFactor
+  };
+  config.equipmentAssets = municipalities.flatMap(municipal =>
+    createMunicipalEquipment(municipal, template.equipmentAssets, template.demography.population)
+  );
   config.supplies = municipalities.flatMap(municipal => {
     const scale = municipal.population2025Estimate / template.demography.population;
     return supplyTemplates.map(item => scaleSupplyItem(item, municipal, scale));
   });
   config.hospitalCapacity = municipalities.flatMap(createMunicipalCapacity);
+  config.equipmentAssets = config.equipmentAssets.map(asset => {
+    if (!config.hospitalCapacity.some(resource => resource.code === asset.capacityCode)) {
+      throw new TypeError("Querétaro equipment asset references missing capacity: " + asset.capacityCode);
+    }
+    return asset;
+  });
   config.platformCapacity = scalePlatformCapacity(template.platformCapacity, populationFactor);
   config.municipalPlanningNodes = municipalities.map(municipal => {
     const [syntheticProfileId, profile] = profileForPopulation(municipal.population2025Estimate);
