@@ -261,7 +261,7 @@ function worksheetRows(xml, sharedStrings, headerRow) {
         if (!reference) fail("XLSX_CELL_REFERENCE_MISSING", "XLSX worksheet cell is missing its reference");
         const index = columnIndex(reference);
         const cellXml = cellMatch[2] ?? "";
-        if (/<f(?:\s[^>]*)?>/.test(cellXml)) {
+        if (/<f\b/.test(cellXml)) {
           fail("XLSX_FORMULA_CELL_FORBIDDEN", "Formula cells are not accepted in public evidence source workbooks");
         }
         let value = "";
