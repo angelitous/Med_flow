@@ -1,0 +1,179 @@
+import {
+  allocateMunicipalPopulation2025,
+  QUERETARO_STATE_REFERENCE
+} from "./queretaro-reference.js";
+
+export const QUERETARO_SYNTHETIC_CAPACITY_PROFILES = Object.freeze({
+  large_population_node: {
+    label: "Large-population hypothetical service node",
+    upperPopulationExclusive: Number.POSITIVE_INFINITY,
+    bedDaysPer1000ResidentsMonth: 54,
+    operatingRoomMinutesPer1000ResidentsMonth: 250,
+    laboratoryTestsPer1000ResidentsMonth: 100,
+    sterilizationCyclesPer1000ResidentsMonth: 6,
+    baselineUtilization: 0.82,
+    warningUtilization: 0.88
+  },
+  regional_population_node: {
+    label: "Regional hypothetical service node",
+    upperPopulationExclusive: 200000,
+    bedDaysPer1000ResidentsMonth: 42,
+    operatingRoomMinutesPer1000ResidentsMonth: 200,
+    laboratoryTestsPer1000ResidentsMonth: 80,
+    sterilizationCyclesPer1000ResidentsMonth: 5,
+    baselineUtilization: 0.75,
+    warningUtilization: 0.88
+  },
+  small_population_node: {
+    label: "Small-population hypothetical service node",
+    upperPopulationExclusive: 60000,
+    bedDaysPer1000ResidentsMonth: 30,
+    operatingRoomMinutesPer1000ResidentsMonth: 150,
+    laboratoryTestsPer1000ResidentsMonth: 60,
+    sterilizationCyclesPer1000ResidentsMonth: 4,
+    baselineUtilization: 0.68,
+    warningUtilization: 0.9
+  }
+});
+
+function profileForPopulation(population) {
+  if (population >= 200000) return ["large_population_node", QUERETARO_SYNTHETIC_CAPACITY_PROFILES.large_population_node];
+  if (population >= 60000) return ["regional_population_node", QUERETARO_SYNTHETIC_CAPACITY_PROFILES.regional_population_node];
+  return ["small_population_node", QUERETARO_SYNTHETIC_CAPACITY_PROFILES.small_population_node];
+}
+
+function scaleSupplyItem(item, municipal, scale) {
+  return {
+    ...structuredClone(item),
+    code: "QRO-" + municipal.code + "-" + item.code,
+    label: municipal.name + " — " + item.label,
+    baseMonthlyDemandUnits: item.baseMonthlyDemandUnits * scale,
+    initialOnHandUnits: item.initialOnHandUnits * scale,
+    reorderPointUnits: item.reorderPointUnits * scale,
+    orderQuantityUnits: item.orderQuantityUnits * scale,
+    maxStorageUnits: item.maxStorageUnits * scale
+  };
+}
+
+function createMunicipalCapacity(municipal) {
+  const [profileId, profile] = profileForPopulation(municipal.population2025Estimate);
+  const populationScale = municipal.population2025Estimate / 1000;
+  const definitions = [
+    ["BED-DAYS-MONTH", "bed-days/month", profile.bedDaysPer1000ResidentsMonth],
+    ["OPERATING-ROOM-MINUTES-MONTH", "operating-room minutes/month", profile.operatingRoomMinutesPer1000ResidentsMonth],
+    ["LABORATORY-TESTS-MONTH", "laboratory tests/month", profile.laboratoryTestsPer1000ResidentsMonth],
+    ["STERILIZATION-CYCLES-MONTH", "sterilization cycles/month", profile.sterilizationCyclesPer1000ResidentsMonth]
+  ];
+  return definitions.map(([code, unit, capacityPer1000]) => {
+    const baselineCapacityUnits = Math.max(1, populationScale * capacityPer1000);
+    return {
+      code: municipal.code + "-" + code,
+      label: municipal.name + " hypothetical municipal planning node — " + unit,
+      baselineCapacityUnits,
+      baselineDemandUnits: baselineCapacityUnits * profile.baselineUtilization,
+      annualCapacityGrowthRate: 0.005,
+      demandElasticity: 1,
+      warningUtilization: profile.warningUtilization,
+      municipalCode: municipal.code,
+      municipalName: municipal.name,
+      syntheticProfileId: profileId,
+      syntheticProfileLabel: profile.label,
+      capacityUnit: unit,
+      evidenceType: "synthetic_assumption_not_observed_capacity"
+    };
+  });
+}
+
+function scalePlatformCapacity(platform, populationFactor) {
+  const result = structuredClone(platform);
+  for (const key of [
+    "initialStorageUsedGb",
+    "baseStorageCapacityGb",
+    "annualStorageExpansionGb",
+    "basePeakWritesPerSecond",
+    "baseWriteCapacityPerSecond",
+    "basePeakConcurrentUsers",
+    "baseConcurrentUserCapacity"
+  ]) {
+    result[key] *= populationFactor;
+  }
+  result.recordDomains = result.recordDomains.map(domain => ({
+    ...domain,
+    baselineAnnualRecords: domain.baselineAnnualRecords * populationFactor
+  }));
+  return result;
+}
+
+export function buildQueretaroGovernmentConfig(template, {
+  baseYear = 2025,
+  horizonYears = 21,
+  annualPopulationGrowthRate = 0.015,
+  annualAgingDemandGrowthRate = 0.004,
+  annualEpidemiologicalDemandGrowthRate = 0.004,
+  annualPolicyDemandAdjustmentRate = 0.001
+} = {}) {
+  if (!template || typeof template !== "object") throw new TypeError("template must be an object");
+  const municipalities = allocateMunicipalPopulation2025();
+  const statePopulation = QUERETARO_STATE_REFERENCE.latestStatePopulationReference;
+  const populationFactor = statePopulation / template.demography.population;
+  const supplyTemplates = template.supplies;
+
+  const config = structuredClone(template);
+  config.metadata = {
+    ...config.metadata,
+    modelName: "MEDFLOW Government Health Systems Simulation Lab",
+    configurationVersion: "queretaro-government-network-v0.1",
+    dataClassification: "public_data_seeded_synthetic",
+    geography: "Querétaro, 18 municipal planning nodes",
+    populationReference: {
+      statePopulation2025: statePopulation,
+      statePopulation2025SourceId: "INEGI_MEXICO_EN_CIFRAS_QRO",
+      municipalityPopulation2020SourceId: "INEGI_CPV_2020_QRO",
+      municipality2025Allocation: "2020 census municipal shares allocated to the 2025 state aggregate; derived estimate, not official municipal count."
+    },
+    syntheticAssumptions: {
+      capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
+      supplyScaling: "The synthetic single-hospital supply template is scaled by municipal population relative to its 260,000-person reference population.",
+      budgetScaling: "The synthetic reference budget is scaled by state population; it is not a published government or hospital budget.",
+      annualPopulationGrowthRate,
+      annualAgingDemandGrowthRate,
+      annualEpidemiologicalDemandGrowthRate,
+      annualPolicyDemandAdjustmentRate
+    }
+  };
+  config.baseYear = baseYear;
+  config.horizonYears = horizonYears;
+  config.demography = {
+    ...config.demography,
+    population: statePopulation,
+    annualPopulationGrowthRate,
+    annualAgingDemandGrowthRate
+  };
+  config.epidemiology.annualServiceDemandGrowthRate = annualEpidemiologicalDemandGrowthRate;
+  config.policy.annualServiceDemandAdjustmentRate = annualPolicyDemandAdjustmentRate;
+  config.economy = {
+    ...config.economy,
+    annualProcurementBudgetMxn: template.economy.annualProcurementBudgetMxn * populationFactor
+  };
+  config.supplies = municipalities.flatMap(municipal => {
+    const scale = municipal.population2025Estimate / template.demography.population;
+    return supplyTemplates.map(item => scaleSupplyItem(item, municipal, scale));
+  });
+  config.hospitalCapacity = municipalities.flatMap(createMunicipalCapacity);
+  config.platformCapacity = scalePlatformCapacity(template.platformCapacity, populationFactor);
+  config.municipalPlanningNodes = municipalities.map(municipal => {
+    const [syntheticProfileId, profile] = profileForPopulation(municipal.population2025Estimate);
+    return {
+      code: municipal.code,
+      name: municipal.name,
+      population2020: municipal.population2020,
+      population2025Estimate: municipal.population2025Estimate,
+      population2025EstimateType: municipal.population2025EstimateType,
+      populationGrowth2010To2020Rate: municipal.populationGrowth2010To2020Rate,
+      syntheticProfileId,
+      syntheticProfileLabel: profile.label,
+      populationTierThresholds: "small < 60,000; regional 60,000–199,999; large >= 200,000 (scenario grouping, not official classification)"
+    };
+  });
+  return config;
+}
