@@ -65,12 +65,13 @@ test("municipal population sensitivity scenarios retain source and assumption di
   const scenarios = projectQueretaroMunicipalPopulation({ baseYear: 2025, horizonYears: 3 });
   assert.deepEqual(
     scenarios.map(scenario => scenario.id),
-    ["eic_2020_2025_trend_continuation", "census_2010_2020_trend_continuation", "uniform_moderate_growth", "spatial_concentration_stress"]
+    ["eic_state_2020_2025_rate_continuation", "census_2010_2020_trend_continuation", "uniform_moderate_growth", "spatial_concentration_stress"]
   );
   assert.equal(scenarios[0].years[0].municipalities.length, 18);
   assert.equal(scenarios[0].years[0].municipalities[0].population, getMunicipalPopulationEIC2025()[0].population2025Estimate);
   assert.equal(scenarios[0].years[0].municipalities[0].basePopulationSourceId, "INEGI_EIC_2025_QRO");
-  assert.equal(scenarios[0].evidenceClass, "derived_rate_from_public_observations");
+  assert.equal(scenarios[0].evidenceClass, "observed_state_level_rate_applied_as_sensitivity");
+  assert.equal(scenarios[0].years[1].municipalities[0].annualGrowthRate, 0.017);
   assert.match(scenarios[0].description, /not an official projection/);
 });
 
