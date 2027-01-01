@@ -16,24 +16,24 @@ export const QUERETARO_STATE_REFERENCE = Object.freeze({
 });
 
 export const QUERETARO_MUNICIPALITIES = Object.freeze([
-  { code: "22001", municipalityCode: "001", name: "Amealco de Bonfil", population2020: 66841, population2025PrivateDwellings: 72991, annualGrowth2010To2020Pct: 0.7 },
-  { code: "22002", municipalityCode: "002", name: "Pinal de Amoles", population2020: 27365, population2025PrivateDwellings: 23498, annualGrowth2010To2020Pct: 0.1 },
-  { code: "22003", municipalityCode: "003", name: "Arroyo Seco", population2020: 13142, population2025PrivateDwellings: 12680, annualGrowth2010To2020Pct: 0.2 },
-  { code: "22004", municipalityCode: "004", name: "Cadereyta de Montes", population2020: 69075, population2025PrivateDwellings: 69396, annualGrowth2010To2020Pct: 0.8 },
-  { code: "22005", municipalityCode: "005", name: "Colón", population2020: 67121, population2025PrivateDwellings: 74622, annualGrowth2010To2020Pct: 1.5 },
-  { code: "22006", municipalityCode: "006", name: "Corregidora", population2020: 212567, population2025PrivateDwellings: 242362, annualGrowth2010To2020Pct: 4.1 },
-  { code: "22007", municipalityCode: "007", name: "Ezequiel Montes", population2020: 45141, population2025PrivateDwellings: 52896, annualGrowth2010To2020Pct: 1.7 },
-  { code: "22008", municipalityCode: "008", name: "Huimilpan", population2020: 36808, population2025PrivateDwellings: 39496, annualGrowth2010To2020Pct: 0.4 },
-  { code: "22009", municipalityCode: "009", name: "Jalpan de Serra", population2020: 27343, population2025PrivateDwellings: 27760, annualGrowth2010To2020Pct: 0.7 },
-  { code: "22010", municipalityCode: "010", name: "Landa de Matamoros", population2020: 18794, population2025PrivateDwellings: 18347, annualGrowth2010To2020Pct: -0.6 },
-  { code: "22011", municipalityCode: "011", name: "El Marqués", population2020: 231668, population2025PrivateDwellings: 327130, annualGrowth2010To2020Pct: 7.3 },
-  { code: "22012", municipalityCode: "012", name: "Pedro Escobedo", population2020: 77404, population2025PrivateDwellings: 80686, annualGrowth2010To2020Pct: 2.0 },
-  { code: "22013", municipalityCode: "013", name: "Peñamiller", population2020: 19141, population2025PrivateDwellings: 20142, annualGrowth2010To2020Pct: 0.4 },
-  { code: "22014", municipalityCode: "014", name: "Querétaro", population2020: 1049777, population2025PrivateDwellings: 1091777, annualGrowth2010To2020Pct: 2.8 },
-  { code: "22015", municipalityCode: "015", name: "San Joaquín", population2020: 8359, population2025PrivateDwellings: 8778, annualGrowth2010To2020Pct: -0.6 },
-  { code: "22016", municipalityCode: "016", name: "San Juan del Río", population2020: 297804, population2025PrivateDwellings: 323961, annualGrowth2010To2020Pct: 2.2 },
-  { code: "22017", municipalityCode: "017", name: "Tequisquiapan", population2020: 72201, population2025PrivateDwellings: 84432, annualGrowth2010To2020Pct: 1.3 },
-  { code: "22018", municipalityCode: "018", name: "Tolimán", population2020: 27916, population2025PrivateDwellings: 28993, annualGrowth2010To2020Pct: 0.6 }
+  { code: "22001", municipalityCode: "001", name: "Amealco de Bonfil", population2020: 66841, population2025PrivateDwellings: 72991, annualGrowth2010To2020Pct: 0.7, surfaceKm2: 713.3, economicRegion: "Sur" },
+  { code: "22002", municipalityCode: "002", name: "Pinal de Amoles", population2020: 27365, population2025PrivateDwellings: 23498, annualGrowth2010To2020Pct: 0.1, surfaceKm2: 712.1, economicRegion: "Sierra Gorda" },
+  { code: "22003", municipalityCode: "003", name: "Arroyo Seco", population2020: 13142, population2025PrivateDwellings: 12680, annualGrowth2010To2020Pct: 0.2, surfaceKm2: 732.1, economicRegion: "Sierra Gorda" },
+  { code: "22004", municipalityCode: "004", name: "Cadereyta de Montes", population2020: 69075, population2025PrivateDwellings: 69396, annualGrowth2010To2020Pct: 0.8, surfaceKm2: 1347.4, economicRegion: "Semidesierto" },
+  { code: "22005", municipalityCode: "005", name: "Colón", population2020: 67121, population2025PrivateDwellings: 74622, annualGrowth2010To2020Pct: 1.5, surfaceKm2: 810.3, economicRegion: "Semidesierto" },
+  { code: "22006", municipalityCode: "006", name: "Corregidora", population2020: 212567, population2025PrivateDwellings: 242362, annualGrowth2010To2020Pct: 4.1, surfaceKm2: 234.9, economicRegion: "Centro" },
+  { code: "22007", municipalityCode: "007", name: "Ezequiel Montes", population2020: 45141, population2025PrivateDwellings: 52896, annualGrowth2010To2020Pct: 1.7, surfaceKm2: 300.2, economicRegion: "Sur" },
+  { code: "22008", municipalityCode: "008", name: "Huimilpan", population2020: 36808, population2025PrivateDwellings: 39496, annualGrowth2010To2020Pct: 0.4, surfaceKm2: 388.1, economicRegion: "Centro" },
+  { code: "22009", municipalityCode: "009", name: "Jalpan de Serra", population2020: 27343, population2025PrivateDwellings: 27760, annualGrowth2010To2020Pct: 0.7, surfaceKm2: 1186.2, economicRegion: "Sierra Gorda" },
+  { code: "22010", municipalityCode: "010", name: "Landa de Matamoros", population2020: 18794, population2025PrivateDwellings: 18347, annualGrowth2010To2020Pct: -0.6, surfaceKm2: 719.4, economicRegion: "Sierra Gorda" },
+  { code: "22011", municipalityCode: "011", name: "El Marqués", population2020: 231668, population2025PrivateDwellings: 327130, annualGrowth2010To2020Pct: 7.3, surfaceKm2: 747.6, economicRegion: "Centro" },
+  { code: "22012", municipalityCode: "012", name: "Pedro Escobedo", population2020: 77404, population2025PrivateDwellings: 80686, annualGrowth2010To2020Pct: 2.0, surfaceKm2: 323.2, economicRegion: "Sur" },
+  { code: "22013", municipalityCode: "013", name: "Peñamiller", population2020: 19141, population2025PrivateDwellings: 20142, annualGrowth2010To2020Pct: 0.4, surfaceKm2: 695.0, economicRegion: "Semidesierto" },
+  { code: "22014", municipalityCode: "014", name: "Querétaro", population2020: 1049777, population2025PrivateDwellings: 1091777, annualGrowth2010To2020Pct: 2.8, surfaceKm2: 682.7, economicRegion: "Centro" },
+  { code: "22015", municipalityCode: "015", name: "San Joaquín", population2020: 8359, population2025PrivateDwellings: 8778, annualGrowth2010To2020Pct: -0.6, surfaceKm2: 276.8, economicRegion: "Semidesierto" },
+  { code: "22016", municipalityCode: "016", name: "San Juan del Río", population2020: 297804, population2025PrivateDwellings: 323961, annualGrowth2010To2020Pct: 2.2, surfaceKm2: 770.9, economicRegion: "Sur" },
+  { code: "22017", municipalityCode: "017", name: "Tequisquiapan", population2020: 72201, population2025PrivateDwellings: 84432, annualGrowth2010To2020Pct: 1.3, surfaceKm2: 369.6, economicRegion: "Sur" },
+  { code: "22018", municipalityCode: "018", name: "Tolimán", population2020: 27916, population2025PrivateDwellings: 28993, annualGrowth2010To2020Pct: 0.6, surfaceKm2: 680.7, economicRegion: "Semidesierto" }
 ]);
 
 export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
@@ -48,7 +48,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     tabulationQueryDate: "2026-11-04",
     temporalCoverage: "EIC 2025",
     geographicCoverage: "Querétaro state and its 18 municipalities",
-    indicatorsUsed: ["municipal_population_private_dwellings_2025", "state_private_dwellings_growth_rate_2020_2025"],
+    indicatorsUsed: ["municipal_population_private_dwellings_2025", "municipal_continental_surface_km2_2025", "state_private_dwellings_growth_rate_2020_2025"],
     useStatus: "integrated_public_observation",
     caveat: "Municipal values estimate residents of occupied private dwellings. The state aggregate includes 6,889 residents in collective dwellings, which are not allocated to municipal planning nodes in this baseline."
   },
@@ -84,6 +84,17 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     indicatorsUsed: ["municipality_geostatistical_key"],
     useStatus: "integrated_geographic_crosswalk",
     caveat: "Use current catalog version and equivalence tables when refreshing identifiers."
+  },
+  {
+    id: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026",
+    steward: "Legislatura del Estado de Querétaro",
+    title: "Componente Municipal de Región Económica (CMR) para los 18 municipios",
+    url: "https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59",
+    temporalCoverage: "Legislative fiscal-allocation annex published 2026-12-12",
+    geographicCoverage: "Querétaro state and its 18 municipalities",
+    indicatorsUsed: ["municipal_economic_region"],
+    useStatus: "integrated_public_administrative_classification",
+    caveat: "The four regional labels are used only as a territorial stratification variable. They are not health service catchments, hospital referral regions or evidence of actual travel connectivity."
   },
   {
     id: "DGIS_SINBA_CUBES",
@@ -126,6 +137,9 @@ export function getMunicipalPopulationEIC2025() {
     population2025Estimate: municipality.population2025PrivateDwellings,
     population2025EstimateType: "official_eic2025_estimate_private_dwellings",
     population2025EstimateSourceId: "INEGI_EIC_2025_QRO",
-    populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100
+    populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100,
+    populationDensity2025PerKm2: municipality.population2025PrivateDwellings / municipality.surfaceKm2,
+    surfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+    economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026"
   }));
 }
