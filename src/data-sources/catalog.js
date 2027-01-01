@@ -389,6 +389,8 @@ export function buildDataSourceRegistry() {
       sourceUrl: source.sourceUrl,
       documentationUrl: source.documentationUrl,
       versionPolicy: source.versionPolicy,
+      latestKnownPublicationRevision: source.latestKnownPublicationRevision ?? null,
+      institutionalUniverse: source.institutionalUniverse ?? null,
       supportedFormats: [...source.supportedFormats],
       intendedUse: source.intendedUse,
       limitations: [...source.limitations],
