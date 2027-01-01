@@ -142,8 +142,13 @@ test("projects staffing availability, vacancies, attrition, recruitment and payr
   assert.ok(first.workforce.leaversFte.p50 >= 0);
   assert.ok(first.workforce.payrollSpendMxn.p95 > 0);
   assert.ok(first.workforce.payrollBudgetMxn.p95 > 0);
-  assert.ok(fiscalFirst.workforce.payrollBudgetUtilization.p50 >
-    first.workforce.payrollBudgetUtilization.p50);
+  assert.equal(
+    fiscalFirst.workforce.payrollBudgetMxn.p50,
+    first.workforce.payrollBudgetMxn.p50,
+    "procurement budget squeeze must not silently reduce the payroll envelope"
+  );
+  assert.ok(fiscalFirst.supply.budgetAvailableMxn.p50 <
+    first.supply.budgetAvailableMxn.p50);
   assert.ok(baseline.scenarios[0].firstBreach.workforce);
   assert.ok(first.riskFlags.some(flag => flag.domain === "workforce"));
   assert.notEqual(first.workforce.payrollSpendMxn.p95, first.supply.procurementSpendMxn.p95);
