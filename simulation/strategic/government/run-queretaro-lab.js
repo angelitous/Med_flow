@@ -82,7 +82,7 @@ const capacityHeaders = [
   "scenario", "year", "municipality_code", "municipality",
   "municipal_surface_km2", "population_density_2025_per_km2", "economic_region",
   "synthetic_profile_id", "resource_code", "resource_label", "capacity_unit",
-  "demand_p50", "capacity_p50", "utilization_p50", "utilization_p95",
+  "demand_p50", "capacity_p50", "equipment_availability_factor_p50", "utilization_p50", "utilization_p95",
   "gap_units_p50", "gap_units_p95", "warning_utilization", "risk_status"
 ];
 const capacityRows = [];
@@ -225,6 +225,7 @@ for (const scenario of result.scenarios) {
         source.capacityUnit,
         resource.demandUnits.p50,
         resource.capacityUnits.p50,
+        resource.equipmentAvailabilityFactor.p50,
         resource.utilization.p50,
         resource.utilization.p95,
         resource.gapUnits.p50,
