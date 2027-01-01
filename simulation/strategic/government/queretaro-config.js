@@ -106,6 +106,10 @@ function createMunicipalEquipment(municipal, equipmentTemplates, referencePopula
       label: municipal.name + " — " + asset.label,
       capacityCode: municipal.code + "-" + capacityCode,
       baselineInstalledUnits: asset.baselineInstalledUnits * scale,
+      maintenanceSpareParts: (asset.maintenanceSpareParts ?? []).map(part => ({
+        ...structuredClone(part),
+        supplyCode: "QRO-" + municipal.code + "-" + part.supplyCode
+      })),
       evidenceType: "synthetic_asset_equivalent_not_observed_inventory",
       municipalityCode: municipal.code,
       municipalityName: municipal.name,
@@ -193,6 +197,7 @@ export function buildQueretaroGovernmentConfig(template, {
       budgetScaling: "The synthetic reference procurement and payroll budgets are scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; these scaled amounts are not a published government or hospital budget.",
       workforceScaling: "Synthetic filled/FTE demand, funded positions and hiring capacity are distributed by municipal private-dwelling population; salary, absence, attrition and hiring-rate assumptions are not observed Querétaro workforce data.",
       equipmentLifecycle: "Asset-equivalent counts, age, failure rates, repair time, preventive maintenance, replacement cycles and maintenance/capital budgets are synthetic planning assumptions, distributed by municipal population; they are not equipment-register observations, service contracts, maintenance work orders or audited budgets.",
+      maintenanceSpareParts: "Four synthetic critical spare-part families share the same municipal procurement inventory as other supplies; their demand, lead times and stock availability are illustrative, not a hospital engineering bill of materials or observed consumption.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate
