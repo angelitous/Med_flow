@@ -28,9 +28,7 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 
 ## Deployment status
 
-<badge-not-rendered>
-
-The Worker is deployed in the connected Cloudflare account as `medflow-dgis-source-monitor`.
+ The Worker is deployed in the connected Cloudflare account as `medflow-dgis-source-monitor`.
 
 - Cloudflare deployment ID: `392f99891446466b9aa2ad151a343ec3`
 - Cron schedule verified through the Cloudflare API: `23 13 1 * *`
