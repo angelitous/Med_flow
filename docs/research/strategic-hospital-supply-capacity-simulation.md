@@ -1,0 +1,179 @@
+# MEDFLOW Strategic Hospital Supply and Capacity Simulation v0.1
+
+**Status:** engineering research prototype; synthetic-only fixture; not commissioned for institutional planning.  
+**Owner:** MEDFLOW Strategic Planning / Simulation bounded context.  
+**Runtime:** Node.js built-ins; isolated under simulation/strategic/.  
+**Related boundaries:** ADR-012 simulation-first validation, ADR-011 modular monolith, docs/engineering/capacity-and-delivery-guardrails.md, and the non-clinical requisition workflow.
+
+## 1. Purpose
+
+The simulator explores whether a declared hospital operating model can sustain future demand across three separate but linked domains:
+
+1. **Hospital supply resilience:** replenishment, stock, pipeline, supplier reliability, delivery delay, price inflation and procurement budget.
+2. **Physical service capacity:** demand/capacity ratios for configurable resources such as bed-days, operating-room time, sterilization cycles and laboratory throughput.
+3. **MEDFLOW digital capacity:** annual record creation, cumulative storage, peak write demand and concurrent-user pressure.
+
+It is a planning and stress-testing laboratory. It does not issue requisitions, approve purchases, reserve or transfer stock, execute procurement, change budget, assign staff, modify clinical records, or make clinical decisions.
+
+## 2. Why this is not the existing requisition workflow
+
+The current operations.supply-requisition bounded workflow captures and authorizes a request. Its documented boundary explicitly excludes stock ledger, purchase orders, vendor orders, receipt, stock transfer and invoice payment.
+
+This simulator therefore owns a different concern: **what-if analysis over a synthetic or explicitly sourced parameter set**. It does not widen the requisition category allowlist or treat an approved request as proof that inventory exists.
+
+The initial simulator includes general hospital supplies, not a medication-centered pharmacy model:
+
+- medical consumables;
+- PPE and biosecurity;
+- laboratory consumables;
+- cleaning and sanitation;
+- linen and laundry;
+- food service;
+- medical gases;
+- utilities;
+- maintenance spares;
+- equipment assets; and
+- IT/digital supplies.
+
+Medication dispensing, controlled products, blood products, implants and device-specific clinical controls are excluded from v0.1.
+
+## 3. Model structure
+
+### 3.1 Demand drivers
+
+For a scenario and year offset t, the engine calculates a combined annual service-demand rate from population growth, aging-related demand pressure, epidemiological demand growth and policy adjustment. A selected scenario may add further pressure.
+
+demandFactor(t) = (1 + combinedAnnualDemandGrowth)^t
+
+For each supply or physical-capacity resource, demand is scaled by its declared elasticity:
+
+resourceDemand(t) = baselineDemand × demandFactor(t)^demandElasticity
+
+Population is projected separately from service demand:
+
+population(t) = baselinePopulation × (1 + populationGrowth + scenarioPopulationDelta)^t
+
+These are declared scenario assumptions. The model does not infer a causal epidemiological forecast from population growth alone.
+
+### 3.2 Monthly supply replenishment
+
+The inventory abstraction maintains on-hand units and in-transit orders for each item. Each simulated month:
+
+1. due orders are received, delayed or failed according to the declared lead time and supplier reliability;
+2. stochastic demand is sampled using the item demand-volatility parameter;
+3. fulfilled and unfulfilled quantities are recorded;
+4. inventory position is calculated as on-hand plus open pipeline quantity;
+5. a replenishment order is proposed when inventory position is at or below the reorder point;
+6. storage headroom and the remaining monthly procurement budget constrain the order quantity.
+
+Items are ordered in declared criticality order (critical, essential, routine) to make budget allocation deterministic and explicit. Every replication has a distinct deterministic pseudo-random seed.
+
+The model records total demand, fulfilled units, shortage units, fill rate, months with stockout, critical stockout months, on-hand inventory, procurement spend, constrained orders and failed deliveries.
+
+### 3.3 Physical capacity
+
+A configurable resource has baseline monthly capacity and baseline demand. The engine projects demand and capacity independently, then computes:
+
+utilization = projectedDemand / projectedCapacity
+
+A warning flag is emitted when the p95 utilization reaches the resource-specific warning threshold. A ratio of 1.0 or greater is labeled capacity_exceeded.
+
+The initial implementation is a resource pressure model. It is not a patient-flow DES, a validated staffing roster, a bed-allocation engine, or a hospital layout model.
+
+### 3.4 MEDFLOW digital capacity
+
+The digital model projects each record domain separately, including clinical documents, encounter events, audit events, interoperability events, supply events and media metadata.
+
+It reports:
+
+- annual and cumulative records;
+- annual and cumulative estimated storage;
+- storage capacity and utilization;
+- peak writes per second and modeled write capacity;
+- peak concurrent users and modeled concurrent-user capacity.
+
+Storage utilization, write throughput utilization and concurrency utilization are independent pressure dimensions. A larger storage volume does not imply that database writes or concurrent requests are adequately provisioned.
+
+The engine does not claim to measure PostgreSQL throughput. Actual technical limits require benchmarks against a declared dataset, query mix, hardware profile, concurrency, retention policy and recovery target.
+
+## 4. Scenarios
+
+The scenario library currently contains:
+
+| Scenario | Additional assumptions |
+|---|---|
+| baseline | Declared assumptions continue |
+| demographic_pressure | Additional population and aging-related demand growth |
+| epidemiological_pressure | Additional service-demand growth |
+| budget_squeeze | Lower procurement budget, slower budget growth and additional inflation |
+| supplier_disruption | Higher disruption probability, longer delivery delay and lower supplier reliability |
+| resilience_investment | Larger reorder policy, additional physical capacity growth and digital capacity expansion |
+| combined_stress | Concurrent demand, fiscal, inflation and supplier pressure |
+
+Scenario deltas in code are experimental controls, not data-derived probabilities or a forecast for Querétaro. Before institutional use they must be reviewed, versioned and calibrated against authorized source data.
+
+## 5. Uncertainty and reporting
+
+runStrategicSimulation() executes independent replications and summarizes annual metrics using p05, p50, p95 and mean values. The output also provides the first year in which a declared warning threshold is reached for supply, physical capacity or digital capacity.
+
+A p95 indicator is a planning signal under the model's input assumptions. It is not a confidence guarantee, an incident probability or evidence that an actual hospital will experience that outcome. Replication counts should increase when tail estimates drive decisions.
+
+Reproducibility coordinates include model version, configuration version, configuration SHA-256, random seed, replication count, source commit and runtime version.
+
+## 6. Evidence classifications
+
+The model accepts the following source classifications:
+
+- synthetic_only: all input values are generated or illustrative;
+- public_data_baseline: values are imported from a documented public source and retain source provenance;
+- site_calibrated: site-specific parameters are supported by an opaque calibration evidence reference.
+
+institution_validated is rejected by the engine. Institutional validation is an external governance outcome and cannot be self-asserted by a configuration file. It requires independent model review, documented input lineage, back-testing, operational validation and written institutional acceptance.
+
+The shipped fixture is synthetic_only. Its population, resource capacities, demand, budget, prices and digital workload values are illustrative and must not be represented as observed Querétaro hospital data.
+
+## 7. Run and outputs
+
+~~~bash
+npm run simulation:strategic
+npm run simulation:strategic -- --seed=20270101 --replications=100
+npm run simulation:strategic -- --years=20 --scenarios=baseline,combined_stress,resilience_investment
+npm run simulation:strategic -- --config=./path/to/scenario.json --out=./artifacts/strategic-run
+~~~
+
+The runner writes:
+
+- projection.json — full annual scenario results and limitations;
+- annual-metrics.csv — comparison-friendly annual metrics;
+- reproduction-manifest.json — reproducibility and evidence classification.
+
+The output directory defaults to simulation/strategic/output/. Output artifacts are generated, should not be committed as source fixtures, and must remain classified according to the input data.
+
+## 8. Verification and validation boundaries
+
+**Code verification in v0.1:** input validation, duplicate resource rejection, deterministic replay, annual projections, budget constraints, scenario catalog coverage and first-risk-year behavior.
+
+**Not yet completed:**
+
+- conceptual review by hospital supply-chain, facilities, finance, workforce and clinical-operations specialists;
+- data calibration using authorized site-level inventory and consumption histories;
+- historical back-testing against demand, shortage and procurement outcomes;
+- validation of shelf life, expiry, cold chain, minimum order quantities, pack sizes, substitutions, supplier tiers, transport routes, warehouse capacity and multi-echelon transfers;
+- staffing schedules, skill mix, vacancies, absenteeism, training and wage scenarios;
+- budget allocation across payroll, procurement, utilities, maintenance and capital expenditure;
+- network-level patient transfer, referral substitution and service relocation;
+- PostgreSQL growth benchmarks, load/soak tests and backup/restore drills on target hardware;
+- institution-specific operating thresholds and acceptance.
+
+Do not promote synthetic or public-data outputs to site_calibrated or institution_validated without the separate evidence and governance gates.
+
+## 9. Next engineering increments
+
+1. Add item pack sizes, minimum order quantities, shelf life, expiry, storage conditions and receiving capacity.
+2. Add supplier and distribution network entities, multi-echelon inventory, transport lanes, supplier concentration and correlated disruption.
+3. Add service-line demand cohorts and public demographic/epidemiological source adapters with data lineage.
+4. Add staffing and equipment availability as capacity constraints, including maintenance downtime.
+5. Add capital and operating budget allocation, investment lead times and scenario optimization.
+6. Add benchmark-backed digital capacity profiles and workload traces, then connect them to MEDFLOW capacity guardrails without slowing core clinical transactions.
+
+A future optimizer should compare interventions only after cost functions, feasibility constraints, evidence quality and decision ownership are explicit. Recommendations must remain human-reviewed and must not execute operational actions.
