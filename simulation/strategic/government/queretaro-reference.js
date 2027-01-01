@@ -11,6 +11,7 @@ export const QUERETARO_STATE_REFERENCE = Object.freeze({
   eic2020To2025AnnualPrivateDwellingsGrowthRate: 0.017,
   eic2025PopulationPrivateDwellings: 2599947,
   eic2025PopulationCollectiveDwellings: 6889,
+  eic2025PopulationCollectiveDwellingsMethod: "Derived as the state total population reference (2,606,836) minus the sum of municipal EIC 2025 estimates for residents in occupied private dwellings (2,599,947); the EIC state release reports the residual as approximately 6.9 thousand people in collective dwellings.",
   eic2025MunicipalPopulationBasis: "Estimated residents in occupied private dwellings by municipality; collective-dwelling residents are included in the state total but are not allocated to municipalities in this baseline."
 });
 
