@@ -48,6 +48,7 @@ function normalizeKey(value) {
 
 function resolveMunicipality(entityValue, municipalityValue) {
   const entity = normalizeKey(entityValue).replace(/^0+/, "");
+  if (!entity) fail("MISSING_ENTITY_CODE", "A public-health record is missing its entity code");
   if (entity !== "22" && entity !== "QUERETARO" && entity !== "QUERÉTARO") {
     return { outsideState: true, municipality: null };
   }
@@ -167,6 +168,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   const records = new Map();
   const facilityIds = sourceId === "clues_annual_2025" ? new Set() : null;
   let headerIndexes = null;
+  let expectedRowWidth = 0;
   let sourceRowCount = 0;
   let includedRowCount = 0;
   let excludedOtherEntityRowCount = 0;
@@ -179,12 +181,12 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
         fail("INVALID_CSV_HEADER", "CSV contains empty or duplicate headers");
       }
       headerIndexes = resolveHeaders(header, mapping);
+      expectedRowWidth = header.length;
       continue;
     }
 
     sourceRowCount += 1;
-    if (cells.length !== Object.keys(headerIndexes).length &&
-        cells.length < Math.max(...Object.values(headerIndexes)) + 1) {
+    if (cells.length !== expectedRowWidth) {
       fail("CSV_ROW_WIDTH_MISMATCH", "A source row has fewer fields than its selected header mapping");
     }
 
