@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const STRATEGIC_SIMULATION_VERSION = "0.3.0";
+export const STRATEGIC_SIMULATION_VERSION = "0.4.0";
 
 const SUPPLY_CATEGORIES = new Set([
   "medical_consumable",
@@ -279,6 +279,7 @@ export function validateStrategicConfig(config) {
     requireNumber(resource.warningUtilization, path + ".warningUtilization", { min: 0.5, max: 1.5 });
   }
 
+  const supplyCodes = new Set(config.supplies.map(item => item.code));
   requireObject(config.equipment, "equipment");
   const equipment = config.equipment;
   requireNumber(equipment.annualMaintenanceBudgetMxn, "equipment.annualMaintenanceBudgetMxn", { min: 1 });
@@ -313,6 +314,28 @@ export function validateStrategicConfig(config) {
     requireNumber(asset.warningAvailability, path + ".warningAvailability", { min: 0.5, max: 1 });
     requireNumber(asset.replacementPriority ?? 100, path + ".replacementPriority", { min: 0, max: 1000 });
     requireNumber(asset.maintenancePriority ?? 100, path + ".maintenancePriority", { min: 0, max: 1000 });
+    requireNumber(asset.sparePartShortageDelayDaysPerRepair ?? 0,
+      path + ".sparePartShortageDelayDaysPerRepair", { min: 0, max: 365 });
+    const spareParts = asset.maintenanceSpareParts ?? [];
+    if (!Array.isArray(spareParts) || spareParts.length > 30) {
+      fail(path + ".maintenanceSpareParts", "must contain at most 30 spare-part dependencies");
+    }
+    assertUnique(spareParts, "supplyCode", path + ".maintenanceSpareParts");
+    for (const [spareIndex, sparePart] of spareParts.entries()) {
+      const sparePath = path + ".maintenanceSpareParts[" + spareIndex + "]";
+      requireObject(sparePart, sparePath);
+      requiredText(sparePart.supplyCode, sparePath + ".supplyCode");
+      if (!supplyCodes.has(sparePart.supplyCode)) {
+        fail(sparePath + ".supplyCode", "must reference an existing shared supply inventory item");
+      }
+      requireNumber(sparePart.unitsPerPreventiveMaintenance,
+        sparePath + ".unitsPerPreventiveMaintenance", { min: 0 });
+      requireNumber(sparePart.unitsPerCorrectiveRepair,
+        sparePath + ".unitsPerCorrectiveRepair", { min: 0 });
+      if (sparePart.unitsPerPreventiveMaintenance + sparePart.unitsPerCorrectiveRepair <= 0) {
+        fail(sparePath, "must consume spare units during preventive maintenance or corrective repair");
+      }
+    }
     dependencyWeights.set(asset.capacityCode,
       (dependencyWeights.get(asset.capacityCode) ?? 0) + asset.capacityDependencyWeight
     );
@@ -532,7 +555,7 @@ function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workf
   };
 }
 
-function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
+function simulateEquipmentYear(config, yearOffset, equipmentState, random, sparePartFillRates) {
   const model = config.equipment;
   const maintenanceBudgetMxn = model.annualMaintenanceBudgetMxn *
     Math.pow(1 + model.annualMaintenanceBudgetGrowthRate, yearOffset);
@@ -568,6 +591,13 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
     );
     state.replacementBacklogUnits += asset.baselineInstalledUnits * asset.annualReplacementRate;
 
+    const spareParts = asset.maintenanceSpareParts ?? [];
+    const preventiveSpareAvailability = spareParts
+      .filter(part => part.unitsPerPreventiveMaintenance > 0)
+      .reduce((minimum, part) => Math.min(minimum, sparePartFillRates.get(part.supplyCode) ?? 0), 1);
+    const correctiveSpareAvailability = spareParts
+      .filter(part => part.unitsPerCorrectiveRepair > 0)
+      .reduce((minimum, part) => Math.min(minimum, sparePartFillRates.get(part.supplyCode) ?? 0), 1);
     const maintenanceRequiredMxn = asset.baselineInstalledUnits * asset.annualMaintenanceCostPerUnitMxn;
     const maintenanceSpendMxn = Math.min(maintenanceRequiredMxn, maintenanceBudgetRemaining);
     maintenanceBudgetRemaining -= maintenanceSpendMxn;
@@ -617,10 +647,15 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
       expectedFailures + Math.sqrt(Math.max(expectedFailures, 0)) * normalRandom(random)
     ));
     const plannedMaintenanceDays = asset.baselineInstalledUnits *
-      asset.preventiveMaintenanceDaysPerUnitYear * maintenanceCoverage;
-    const uncompletedPreventiveMaintenanceDays = asset.baselineInstalledUnits *
-      asset.preventiveMaintenanceDaysPerUnitYear * (1 - maintenanceCoverage);
-    const correctiveDowntimeDays = failureCount * asset.meanTimeToRepairDays;
+      asset.preventiveMaintenanceDaysPerUnitYear * maintenanceCoverage * preventiveSpareAvailability;
+    const uncompletedPreventiveMaintenanceDays = Math.max(0,
+      asset.baselineInstalledUnits * asset.preventiveMaintenanceDaysPerUnitYear - plannedMaintenanceDays
+    );
+    const correctiveRepairsDelayed = failureCount * (1 - correctiveSpareAvailability);
+    const correctiveDowntimeDays = failureCount * (
+      asset.meanTimeToRepairDays +
+      (1 - correctiveSpareAvailability) * (asset.sparePartShortageDelayDaysPerRepair ?? 0)
+    );
     const totalAvailableAssetDays = asset.baselineInstalledUnits * 365;
     const totalDowntimeDays = Math.min(totalAvailableAssetDays,
       plannedMaintenanceDays + correctiveDowntimeDays
@@ -652,6 +687,17 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
       maintenanceSpendMxn,
       maintenanceBudgetCoverage: maintenanceCoverage,
       maintenanceBacklogMxn,
+      preventiveSpareAvailability,
+      correctiveSpareAvailability,
+      correctiveRepairsDelayed,
+      spareParts: spareParts.map(part => ({
+        supplyCode: part.supplyCode,
+        annualDemandUnits: asset.baselineInstalledUnits * (
+          part.unitsPerPreventiveMaintenance +
+          asset.annualFailuresPerUnit * part.unitsPerCorrectiveRepair
+        ),
+        fillRate: sparePartFillRates.get(part.supplyCode) ?? 0
+      })),
       replacementNeedUnits,
       replacementOrderedUnits,
       replacementDeliveredUnits: deliveredUnits + (state.immediateReplacementDeliveredUnits ?? 0),
@@ -710,6 +756,13 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
     replacementPendingUnits: totalReplacementPendingUnits,
     replacementOrderedUnits: assetRows.reduce((sum, asset) => sum + asset.replacementOrderedUnits, 0),
     replacementDeliveredUnits: assetRows.reduce((sum, asset) => sum + asset.replacementDeliveredUnits, 0),
+    preventiveSpareAvailability: installedUnits > 0
+      ? assetRows.reduce((sum, asset) => sum + asset.installedUnits * asset.preventiveSpareAvailability, 0) / installedUnits
+      : 1,
+    correctiveSpareAvailability: installedUnits > 0
+      ? assetRows.reduce((sum, asset) => sum + asset.installedUnits * asset.correctiveSpareAvailability, 0) / installedUnits
+      : 1,
+    correctiveRepairsDelayed: assetRows.reduce((sum, asset) => sum + asset.correctiveRepairsDelayed, 0),
     capacityFactors,
     assets: assetRows
   };
@@ -733,6 +786,7 @@ function simulateReplication(config, scenario, seed) {
     replacementPipeline: [],
     immediateReplacementDeliveredUnits: 0
   }]));
+  const sparePartDemandRemainder = new Map(config.supplies.map(item => [item.code, 0]));
   const itemAnnual = new Map();
   let cumulativeRecords = 0;
   let cumulativeStorageGb = config.platformCapacity.initialStorageUsedGb;
@@ -765,13 +819,15 @@ function simulateReplication(config, scenario, seed) {
         yearOffset
       ),
       supply: {
-        demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0, monthsWithStockout: 0,
+        demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0,
+        equipmentSpareDemandUnits: 0, equipmentSpareFulfilledUnits: 0, monthsWithStockout: 0,
         criticalStockoutMonths: 0, procurementSpendMxn: 0, budgetAvailableMxn: annualBudget,
         budgetConstrainedOrders: 0, failedDeliveries: 0, averageOnHandUnits: 0,
         items: new Map(config.supplies.map(item => [item.code, {
           code: item.code, label: item.label, criticality: item.criticality,
-          demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0, stockoutMonths: 0,
-          averageOnHandUnits: 0, procurementSpendMxn: 0, ordersPlaced: 0,
+          demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0,
+          equipmentSpareDemandUnits: 0, equipmentSpareFulfilledUnits: 0,
+          stockoutMonths: 0, averageOnHandUnits: 0, procurementSpendMxn: 0, ordersPlaced: 0,
           budgetConstrainedOrders: 0, failedDeliveries: 0
         }]))
       },
@@ -779,6 +835,20 @@ function simulateReplication(config, scenario, seed) {
       equipment: null,
       platform: null
     };
+
+    const annualSpareDemandByCode = new Map(config.supplies.map(item => [item.code, 0]));
+    for (const asset of config.equipmentAssets) {
+      for (const sparePart of asset.maintenanceSpareParts ?? []) {
+        const annualExpectedUnits = asset.baselineInstalledUnits * (
+          sparePart.unitsPerPreventiveMaintenance +
+          asset.annualFailuresPerUnit * sparePart.unitsPerCorrectiveRepair
+        ) * demandFactor;
+        annualSpareDemandByCode.set(
+          sparePart.supplyCode,
+          (annualSpareDemandByCode.get(sparePart.supplyCode) ?? 0) + annualExpectedUnits
+        );
+      }
+    }
 
     for (let monthInYear = 0; monthInYear < 12; monthInYear++) {
       const absoluteMonth = yearOffset * 12 + monthInYear;
@@ -814,18 +884,30 @@ function simulateReplication(config, scenario, seed) {
 
       for (const item of criticalityOrdered) {
         const itemStock = stock.get(item.code);
-        const sampledDemand = Math.max(0, Math.round(
+        const baseSampledDemand = Math.max(0, Math.round(
           item.baseMonthlyDemandUnits * Math.pow(demandFactor, item.demandElasticity) *
           Math.max(0, 1 + item.demandVolatility * normalRandom(random))
         ));
+        const accruedSpareDemand = (annualSpareDemandByCode.get(item.code) ?? 0) / 12 +
+          (sparePartDemandRemainder.get(item.code) ?? 0);
+        const equipmentSpareDemandUnits = Math.floor(accruedSpareDemand + 1e-9);
+        sparePartDemandRemainder.set(item.code, accruedSpareDemand - equipmentSpareDemandUnits);
+        const sampledDemand = baseSampledDemand + equipmentSpareDemandUnits;
         const fulfilled = Math.min(itemStock, sampledDemand);
         const shortage = Math.max(0, sampledDemand - fulfilled);
+        const equipmentSpareFulfilledUnits = sampledDemand > 0
+          ? fulfilled * equipmentSpareDemandUnits / sampledDemand
+          : 0;
         stock.set(item.code, itemStock - fulfilled);
 
         const metric = annual.supply.items.get(item.code);
         metric.demandUnits += sampledDemand;
         metric.fulfilledUnits += fulfilled;
         metric.shortageUnits += shortage;
+        metric.equipmentSpareDemandUnits += equipmentSpareDemandUnits;
+        metric.equipmentSpareFulfilledUnits += equipmentSpareFulfilledUnits;
+        annual.supply.equipmentSpareDemandUnits += equipmentSpareDemandUnits;
+        annual.supply.equipmentSpareFulfilledUnits += equipmentSpareFulfilledUnits;
         metric.averageOnHandUnits += stock.get(item.code);
         if (shortage > 0) {
           metric.stockoutMonths++;
@@ -895,7 +977,15 @@ function simulateReplication(config, scenario, seed) {
     annual.supply.budgetUtilization = annualBudget > 0
       ? annual.supply.procurementSpendMxn / annualBudget : 0;
 
-    annual.equipment = simulateEquipmentYear(config, yearOffset, equipmentState, random);
+    const sparePartFillRates = new Map([...annual.supply.items.entries()].map(([code, item]) => [
+      code,
+      item.equipmentSpareDemandUnits > 0
+        ? item.equipmentSpareFulfilledUnits / item.equipmentSpareDemandUnits
+        : 1
+    ]));
+    annual.equipment = simulateEquipmentYear(
+      config, yearOffset, equipmentState, random, sparePartFillRates
+    );
     annual.capacity = config.hospitalCapacity.map(resource => {
       const capacityGrowth = resource.annualCapacityGrowthRate + scenario.capacityGrowthBonus;
       const equipmentFactor = annual.equipment.capacityFactors.get(resource.code) ?? 1;
@@ -971,7 +1061,8 @@ function summarizeRows(rows, config, scenario) {
   return Array.from({ length: config.horizonYears }, (_, yearIndex) => {
     const replications = rows.map(replication => replication[yearIndex]);
     const supplyKeys = [
-      "demandUnits", "fulfilledUnits", "shortageUnits", "monthsWithStockout",
+      "demandUnits", "fulfilledUnits", "shortageUnits",
+      "equipmentSpareDemandUnits", "equipmentSpareFulfilledUnits", "monthsWithStockout",
       "criticalStockoutMonths", "procurementSpendMxn", "budgetAvailableMxn",
       "budgetConstrainedOrders", "failedDeliveries", "averageOnHandUnits",
       "fillRate", "budgetUtilization"
@@ -981,7 +1072,8 @@ function summarizeRows(rows, config, scenario) {
     supply.items = config.supplies.map(item => {
       const metrics = replications.map(row => row.supply.items.get(item.code));
       const keys = [
-        "demandUnits", "fulfilledUnits", "shortageUnits", "stockoutMonths",
+        "demandUnits", "fulfilledUnits", "shortageUnits",
+        "equipmentSpareDemandUnits", "equipmentSpareFulfilledUnits", "stockoutMonths",
         "averageOnHandUnits", "procurementSpendMxn", "ordersPlaced",
         "budgetConstrainedOrders", "failedDeliveries"
       ];
@@ -1010,6 +1102,7 @@ function summarizeRows(rows, config, scenario) {
     const equipmentKeys = [
       "installedUnits", "effectiveAvailableUnits", "availability", "failureCount",
       "correctiveDowntimeDays", "plannedMaintenanceDays", "uncompletedPreventiveMaintenanceDays",
+      "preventiveSpareAvailability", "correctiveSpareAvailability", "correctiveRepairsDelayed",
       "maintenanceRequiredMxn", "maintenanceSpendMxn", "maintenanceBudgetMxn",
       "maintenanceBudgetUtilization", "maintenanceBacklogMxn", "capitalReplacementBudgetMxn",
       "replacementSpendMxn", "capitalBudgetUtilization", "replacementBacklogUnits",
@@ -1024,6 +1117,7 @@ function summarizeRows(rows, config, scenario) {
       const keys = [
         "installedUnits", "effectiveAvailableUnits", "meanAgeYears", "expectedFailures",
         "failureCount", "plannedMaintenanceDays", "uncompletedPreventiveMaintenanceDays",
+        "preventiveSpareAvailability", "correctiveSpareAvailability", "correctiveRepairsDelayed",
         "correctiveDowntimeDays", "totalDowntimeDays", "availability", "maintenanceRequiredMxn",
         "maintenanceSpendMxn", "maintenanceBudgetCoverage", "maintenanceBacklogMxn",
         "replacementNeedUnits", "replacementOrderedUnits", "replacementDeliveredUnits",
@@ -1038,6 +1132,16 @@ function summarizeRows(rows, config, scenario) {
         usefulLifeYears: asset.usefulLifeYears
       };
       for (const key of keys) result[key] = summarize(metrics.map(metric => metric[key]));
+      result.spareParts = (asset.maintenanceSpareParts ?? []).map(part => {
+        const spareMetrics = metrics.map(metric =>
+          metric.spareParts.find(entry => entry.supplyCode === part.supplyCode)
+        );
+        return {
+          supplyCode: part.supplyCode,
+          annualDemandUnits: summarize(spareMetrics.map(entry => entry.annualDemandUnits)),
+          fillRate: summarize(spareMetrics.map(entry => entry.fillRate))
+        };
+      });
       return result;
     });
 
@@ -1125,6 +1229,15 @@ function summarizeRows(rows, config, scenario) {
           evidence: "p05_asset_availability_below_warning_threshold"
         });
       }
+      if (asset.preventiveSpareAvailability.p05 < 0.9 ||
+          asset.correctiveSpareAvailability.p05 < 0.9) {
+        riskFlags.push({
+          domain: "maintenance_spares",
+          code: asset.code,
+          status: "maintenance_spare_availability_below_target",
+          evidence: "p05_spare_part_fill_rate_below_90_percent"
+        });
+      }
       if (asset.replacementBacklogUnits.p95 > asset.installedUnits.p50 * 0.25) {
         riskFlags.push({
           domain: "equipment_replacement",
@@ -1197,6 +1310,7 @@ function firstBreachByDomain(years) {
     equipment: null,
     equipmentReplacement: null,
     maintenanceBudget: null,
+    maintenanceSpares: null,
     workforce: null,
     platformCapacity: null
   };
@@ -1205,7 +1319,8 @@ function firstBreachByDomain(years) {
       const domain = flag.domain === "platform_capacity" ? "platformCapacity" :
         flag.domain === "hospital_capacity" ? "hospitalCapacity" :
         flag.domain === "equipment_replacement" ? "equipmentReplacement" :
-        flag.domain === "maintenance_budget" ? "maintenanceBudget" : flag.domain;
+        flag.domain === "maintenance_budget" ? "maintenanceBudget" :
+        flag.domain === "maintenance_spares" ? "maintenanceSpares" : flag.domain;
       if (result[domain] === null) {
         result[domain] = { year: year.year, code: flag.code, status: flag.status };
       }
