@@ -59,7 +59,7 @@ The 18 municipalities are grouped as follows under the regional component used i
 - Sur: Amealco de Bonfil, Ezequiel Montes, Pedro Escobedo, San Juan del Río and Tequisquiapan.
 - Centro: Corregidora, Huimilpan, El Marqués and Querétaro.
 
-Population density is calculated as the EIC 2025 estimate for residents in occupied private dwellings divided by the municipal continental surface-area estimate in km2. The regional labels are administrative/fiscal planning categories, not health service catchments, actual hospital referral networks or evidence of travel time. They are retained for descriptive and future stratified sensitivity analyses only.
+Population density is calculated as the EIC 2025 estimate for residents in occupied private dwellings divided by the municipal continental surface-area estimate in km2. The regional labels are administrative/fiscal planning categories used in the state's municipal economic-region component (CMR), not health service catchments, actual hospital referral networks or evidence of travel time. They are retained for descriptive and future stratified sensitivity analyses only. The capacity and population CSV files both carry the municipal surface, calculated density and economic-region fields so that downstream analysis can aggregate the synthetic results by territory without implying cross-municipal patient flow.
 
 Each municipality also receives four synthetic resource-pressure dimensions:
 
@@ -120,7 +120,7 @@ The runner writes:
 
 - `projection.json`: scenario outputs, municipal nodes, population curves and limitations;
 - `annual-metrics.csv`: state-scale annual scenario metrics;
-- `municipal-capacity.csv`: municipal planning-node capacity by resource and year;
+- `municipal-capacity.csv`: municipal planning-node capacity by resource and year, with surface, density and economic-region dimensions for grouped comparisons;
 - `municipal-population.csv`: municipal demographic sensitivity curves, area, density, economic region and evidence classes;
 - `source-register.json`: source metadata, status and caveats;
 - `simulation-config.json`: full reproducible configuration;
