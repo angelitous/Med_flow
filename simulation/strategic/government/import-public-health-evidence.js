@@ -21,10 +21,13 @@ function printHelp() {
     "CONAPO municipal cohort CSV:",
     "  node simulation/strategic/government/import-public-health-evidence.js --source=conapo_municipal_projections_2020_2040 --path=./CONAPO.csv --version=2024.05.09 --mapping=./conapo-mapping.json --out=./artifacts/conapo",
     "",
-    "CLUES annual 2025 CSV:",
-    "  node simulation/strategic/government/import-public-health-evidence.js --source=clues_annual_2025 --path=./CLUES_2025.csv --version=2025-annual-close-v2026.05.12 --mapping=./clues-mapping.json --out=./artifacts/clues",
+    "CLUES monthly November 2026 XLSX:",
+    "  node simulation/strategic/government/import-public-health-evidence.js --source=clues_monthly_2026_11 --path=./ESTABLECIMIENTO_SALUD_202611.xlsx --version=2026-11 --mapping=./clues-monthly-mapping.json --out=./artifacts/clues-2026-11",
     "",
-    "The mapping JSON must name exact source headers. The importer filters state code 22 and writes municipal aggregates only.",
+    "CLUES annual 2025 CSV:",
+    "  node simulation/strategic/government/import-public-health-evidence.js --source=clues_annual_2025 --path=./CLUES_2025.csv --version=2025-annual-close-v2026.05.12 --mapping=./clues-mapping.json --out=./artifacts/clues-2025",
+    "",
+    "The mapping JSON must name exact source headers. Monthly XLSX requires headerRow and, for multi-sheet workbooks, exact sheetName. The importer filters state code 22 and writes municipal aggregates only.",
     "No source rows, facility IDs, facility names, addresses or contact fields are copied to the output.",
     "It does not connect to institutional APIs, write to the clinical Core or claim a real import until a local source file is supplied."
   ].join("\n") + "\n");
