@@ -164,7 +164,7 @@ const projection = {
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
     geographicScope: "Querétaro state; 18 municipal planning nodes",
     territorialStratification: {
-      surfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+      surfaceAreaSourceId: "INEGI_MUNICIPAL_SURFACE_2025_QRO",
       economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026",
       economicRegions: ["Sierra Gorda", "Semidesierto", "Sur", "Centro"],
       populationDensityMethod: "municipal EIC 2025 private-dwelling population / municipal continental surface area km2",
