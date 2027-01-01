@@ -107,7 +107,7 @@ function scalePlatformCapacity(platform, populationFactor) {
 export function buildQueretaroGovernmentConfig(template, {
   baseYear = 2025,
   horizonYears = 21,
-  annualPopulationGrowthRate = 0.015,
+  annualPopulationGrowthRate = QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
   annualAgingDemandGrowthRate = 0.004,
   annualEpidemiologicalDemandGrowthRate = 0.004,
   annualPolicyDemandAdjustmentRate = 0.001
@@ -132,13 +132,14 @@ export function buildQueretaroGovernmentConfig(template, {
       statePopulation2025TotalSourceId: "INEGI_MEXICO_EN_CIFRAS_QRO",
       municipalPopulation2025SourceId: "INEGI_EIC_2025_QRO",
       municipalityPopulation2020SourceId: "INEGI_CPV_2020_QRO",
-      municipalPopulationBasis: QUERETARO_STATE_REFERENCE.eic2025MunicipalPopulationBasis
+      municipalPopulationBasis: QUERETARO_STATE_REFERENCE.eic2025MunicipalPopulationBasis,
+      eic2020To2025AnnualPrivateDwellingsGrowthRate: QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
+      populationGrowthRateSourceId: "INEGI_EIC_2025_QRO"
     },
     syntheticAssumptions: {
       capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
-      supplyScaling: "The synthetic single-hospital supply template is scaled by municipal population relative to its 260,000-person reference population.",
-      budgetScaling: "The synthetic reference budget is scaled by state population; it is not a published government or hospital budget.",
-      annualPopulationGrowthRate,
+      supplyScaling: "The synthetic single-hospital supply template is scaled by each municipality's EIC 2025 estimate of residents in occupied private dwellings relative to its 260,000-person reference population.",
+      budgetScaling: "The synthetic reference budget is scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; it is not a published government or hospital budget.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate
