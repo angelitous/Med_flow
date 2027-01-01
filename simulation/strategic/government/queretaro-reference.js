@@ -48,7 +48,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     tabulationQueryDate: "2026-11-04",
     temporalCoverage: "EIC 2025",
     geographicCoverage: "Querétaro state and its 18 municipalities",
-    indicatorsUsed: ["municipal_population_private_dwellings_2025", "municipal_continental_surface_km2_2025", "state_private_dwellings_growth_rate_2020_2025"],
+    indicatorsUsed: ["municipal_population_private_dwellings_2025", "state_private_dwellings_growth_rate_2020_2025"],
     useStatus: "integrated_public_observation",
     caveat: "Municipal values estimate residents of occupied private dwellings. The state aggregate includes 6,889 residents in collective dwellings, which are not allocated to municipal planning nodes in this baseline."
   },
