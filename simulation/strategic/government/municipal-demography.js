@@ -60,7 +60,12 @@ export function projectQueretaroMunicipalPopulation({ baseYear = 2025, horizonYe
           annualGrowthRate,
           basePopulation: municipality.population2025Estimate,
           basePopulationType: municipality.population2025EstimateType,
-          basePopulationSourceId: municipality.population2025EstimateSourceId
+          basePopulationSourceId: municipality.population2025EstimateSourceId,
+          surfaceKm2: municipality.surfaceKm2,
+          populationDensity2025PerKm2: municipality.populationDensity2025PerKm2,
+          economicRegion: municipality.economicRegion,
+          surfaceAreaSourceId: municipality.surfaceAreaSourceId,
+          economicRegionSourceId: municipality.economicRegionSourceId
         };
       })
     }))
