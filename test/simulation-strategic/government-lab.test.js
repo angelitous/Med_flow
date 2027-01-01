@@ -50,6 +50,10 @@ test("EIC 2025 municipal estimates reconcile to the private-dwelling state unive
   assert.ok(municipalities.every(item => item.surfaceKm2 > 0 && item.populationDensity2025PerKm2 > 0));
   assert.equal(municipalities.find(item => item.code === "22001").surfaceKm2, 713.3);
   assert.equal(municipalities.find(item => item.code === "22014").economicRegion, "Centro");
+  assert.equal(municipalities.find(item => item.code === "22001").surfaceAreaSourceId, "INEGI_MUNICIPAL_SURFACE_2025_QRO");
+  assert.equal(municipalities.find(item => item.code === "22001").economicRegionSourceId, "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026");
+  assert.ok(GOVERNMENT_SIMULATION_SOURCES.some(source => source.id === "INEGI_MUNICIPAL_SURFACE_2025_QRO"));
+  assert.ok(GOVERNMENT_SIMULATION_SOURCES.some(source => source.id === "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026"));
   assert.deepEqual(
     Object.fromEntries([...new Set(municipalities.map(item => item.economicRegion))]
       .sort()
