@@ -3,10 +3,6 @@ import { validateStrategicConfig } from "./engine.js";
 
 export const MAINTENANCE_WORK_ORDER_VERSION = "0.1.0";
 
-function round(value) {
-  return Number(value.toFixed(6));
-}
-
 function numberAt(distribution, key, fallback = 0) {
   const value = distribution?.[key];
   return Number.isFinite(value) ? value : fallback;
