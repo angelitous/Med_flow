@@ -612,7 +612,7 @@ function simulateReplication(config, scenario, seed) {
 }
 
 function summarizeRows(rows, config, scenario) {
-  return rows.map((_, yearIndex) => {
+  return Array.from({ length: config.horizonYears }, (_, yearIndex) => {
     const replications = rows.map(replication => replication[yearIndex]);
     const supplyKeys = [
       "demandUnits", "fulfilledUnits", "shortageUnits", "monthsWithStockout",
