@@ -74,7 +74,7 @@ test("municipal population sensitivity scenarios retain source and assumption di
   assert.equal(scenarios[0].years[0].municipalities[0].basePopulationSourceId, "INEGI_EIC_2025_QRO");
   assert.equal(scenarios[0].evidenceClass, "observed_state_level_rate_applied_as_sensitivity");
   assert.equal(scenarios[0].years[1].municipalities[0].annualGrowthRate, 0.017);
-  assert.match(scenarios[0].description, /not an official projection/);
+  assert.match(scenarios[0].description, /not a municipality-specific growth estimate or official projection/);
 });
 
 test("the government configuration runs through the existing strategic engine without changing operational workflows", () => {
