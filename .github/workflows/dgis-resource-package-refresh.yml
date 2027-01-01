@@ -11,6 +11,7 @@ on:
       - "simulation/strategic/government/dgis-resource-package.js"
       - "simulation/strategic/government/inspect-dgis-resource-package.js"
       - "simulation/strategic/government/xlsx-worksheet.js"
+      - "ops/dgis-public-data-monitor/**"
   schedule:
     # 07:23 America/Mexico_City (UTC-6), monthly; offset avoids top-of-hour load.
     - cron: "23 13 1 * *"
