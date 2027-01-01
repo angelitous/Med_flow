@@ -19,6 +19,27 @@ export const PINNED_DGIS_SOURCES = Object.freeze([
     revision: "2026.09.29",
     url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Recursos_Secretaria_Salud_2025.zip?V=2026.09.29",
     institutionalUniverse: "SSA_AND_IMSS_BIENESTAR_ONLY"
+  },
+  {
+    id: "dgis_resource_catalogues",
+    fileName: "Catalogos_Recursos.zip",
+    revision: "2025.06.12",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Catalogos_Recursos.zip?V=2025.06.12",
+    institutionalUniverse: "REFERENCE_CATALOGUES"
+  },
+  {
+    id: "dgis_resource_descriptors",
+    fileName: "Descriptores_Recursos.xlsx",
+    revision: "2025.09.08",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Descriptores_Recursos.xlsx?V=2025.09.08",
+    institutionalUniverse: "REFERENCE_DESCRIPTORS"
+  },
+  {
+    id: "dgis_clues_annual_2025",
+    fileName: "CLUES_2025.csv",
+    revision: "2026.05.12",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/CLUES_2025.csv?V=2026.05.12",
+    institutionalUniverse: "ESTABLISHMENT_REGISTRY_ANNUAL_2025"
   }
 ]);
 
