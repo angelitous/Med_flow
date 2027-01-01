@@ -4,7 +4,7 @@ import {
   validateStrategicConfig
 } from "./engine.js";
 
-export const STRATEGIC_SENSITIVITY_VERSION = "0.2.0";
+export const STRATEGIC_SENSITIVITY_VERSION = "0.3.0";
 
 const FACTORS = Object.freeze([
   {
@@ -222,6 +222,106 @@ const FACTORS = Object.freeze([
       const multiplier = baselineMean > 0 ? (baselineMean + delta) / baselineMean : 1;
       for (const role of config.workforce.roles) role.annualHiringCapacityFte *= multiplier;
     }
+  },
+  {
+    id: "annual_maintenance_budget_growth_rate",
+    label: "Annual maintenance-budget growth",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: -0.5,
+    max: 0.5,
+    read: config => config.equipment.annualMaintenanceBudgetGrowthRate,
+    mutate: (config, delta) => { config.equipment.annualMaintenanceBudgetGrowthRate += delta; }
+  },
+  {
+    id: "annual_capital_replacement_budget_growth_rate",
+    label: "Annual capital-replacement budget growth",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: -0.5,
+    max: 0.5,
+    read: config => config.equipment.annualCapitalReplacementBudgetGrowthRate,
+    mutate: (config, delta) => { config.equipment.annualCapitalReplacementBudgetGrowthRate += delta; }
+  },
+  {
+    id: "initial_maintenance_budget",
+    label: "Initial annual maintenance-budget envelope",
+    unit: "relative_percent",
+    delta: config => config.equipment.annualMaintenanceBudgetMxn * 0.1,
+    min: 1,
+    max: Number.POSITIVE_INFINITY,
+    read: config => config.equipment.annualMaintenanceBudgetMxn,
+    mutate: (config, delta) => { config.equipment.annualMaintenanceBudgetMxn += delta; }
+  },
+  {
+    id: "initial_capital_replacement_budget",
+    label: "Initial annual capital-replacement budget",
+    unit: "relative_percent",
+    delta: config => config.equipment.annualCapitalReplacementBudgetMxn * 0.1,
+    min: 1,
+    max: Number.POSITIVE_INFINITY,
+    read: config => config.equipment.annualCapitalReplacementBudgetMxn,
+    mutate: (config, delta) => { config.equipment.annualCapitalReplacementBudgetMxn += delta; }
+  },
+  {
+    id: "mean_equipment_failure_rate",
+    label: "Mean annual equipment failures per asset",
+    unit: "relative_percent",
+    delta: config => mean(config.equipmentAssets.map(asset => asset.annualFailuresPerUnit)) * 0.1,
+    min: 0,
+    max: Number.POSITIVE_INFINITY,
+    read: config => mean(config.equipmentAssets.map(asset => asset.annualFailuresPerUnit)),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) asset.annualFailuresPerUnit = Math.max(0, asset.annualFailuresPerUnit + delta);
+    }
+  },
+  {
+    id: "mean_equipment_repair_time_days",
+    label: "Mean equipment repair time",
+    unit: "days",
+    delta: 0.5,
+    min: 0,
+    max: 365,
+    read: config => mean(config.equipmentAssets.map(asset => asset.meanTimeToRepairDays)),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) asset.meanTimeToRepairDays = clamp(asset.meanTimeToRepairDays + delta, 0, 365);
+    }
+  },
+  {
+    id: "preventive_maintenance_days_per_unit_year",
+    label: "Annual planned maintenance days per asset",
+    unit: "days",
+    delta: 1,
+    min: 0,
+    max: 120,
+    read: config => mean(config.equipmentAssets.map(asset => asset.preventiveMaintenanceDaysPerUnitYear)),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) asset.preventiveMaintenanceDaysPerUnitYear = clamp(asset.preventiveMaintenanceDaysPerUnitYear + delta, 0, 120);
+    }
+  },
+  {
+    id: "annual_equipment_replacement_rate",
+    label: "Annual fleet renewal rate",
+    unit: "percentage_points",
+    delta: 0.01,
+    min: 0,
+    max: 0.5,
+    read: config => mean(config.equipmentAssets.map(asset => asset.annualReplacementRate)),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) asset.annualReplacementRate = clamp(asset.annualReplacementRate + delta, 0, 0.5);
+    }
+  },
+  {
+    id: "mean_equipment_useful_life_years",
+    label: "Mean equipment useful life",
+    unit: "years",
+    delta: 1,
+    min: 1,
+    max: 60,
+    read: config => mean(config.equipmentAssets.map(asset => asset.usefulLifeYears)),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) asset.usefulLifeYears = clamp(asset.usefulLifeYears + delta, 1, 60);
+    }
   }
 ]);
 
@@ -244,7 +344,16 @@ export const STRATEGIC_SENSITIVITY_METRICS = Object.freeze([
   { id: "workforce_vacancy_rate_p95", label: "Funded-position vacancy rate", unit: "ratio" },
   { id: "payroll_spend_mxn_p95", label: "Annual payroll spend", unit: "MXN_per_year" },
   { id: "payroll_budget_utilization_p95", label: "Payroll-budget utilization", unit: "ratio" },
-  { id: "roles_at_workforce_warning_threshold", label: "Staffing roles at warning threshold", unit: "roles" }
+  { id: "roles_at_workforce_warning_threshold", label: "Staffing roles at warning threshold", unit: "roles" },
+  { id: "equipment_availability_p05", label: "Weighted equipment availability", unit: "ratio" },
+  { id: "equipment_failure_count_p95", label: "Annual equipment failure events", unit: "failures_per_year" },
+  { id: "equipment_corrective_downtime_days_p95", label: "Corrective equipment downtime", unit: "asset_days_per_year" },
+  { id: "equipment_maintenance_budget_utilization_p95", label: "Required maintenance-budget utilization", unit: "ratio" },
+  { id: "equipment_maintenance_backlog_mxn_p95", label: "Unfunded annual preventive maintenance", unit: "MXN_per_year" },
+  { id: "equipment_capital_budget_utilization_p95", label: "Capital replacement-budget utilization", unit: "ratio" },
+  { id: "equipment_replacement_backlog_units_p95", label: "Asset-equivalent replacement backlog", unit: "asset_equivalents" },
+  { id: "equipment_groups_below_availability_target", label: "Equipment groups below availability target", unit: "asset_groups" },
+  { id: "maximum_equipment_mean_age_years_p95", label: "Maximum mean equipment age", unit: "years" }
 ]);
 
 function mean(values) {
@@ -290,7 +399,20 @@ function extractMetrics(year) {
     payroll_budget_utilization_p95: year.workforce.payrollBudgetUtilization.p95,
     roles_at_workforce_warning_threshold: year.workforce.roles.filter(
       role => role.utilization.p95 >= role.warningUtilization
-    ).length
+    ).length,
+    equipment_availability_p05: year.equipment.availability.p05,
+    equipment_failure_count_p95: year.equipment.failureCount.p95,
+    equipment_corrective_downtime_days_p95: year.equipment.correctiveDowntimeDays.p95,
+    equipment_maintenance_budget_utilization_p95: year.equipment.maintenanceBudgetUtilization.p95,
+    equipment_maintenance_backlog_mxn_p95: year.equipment.maintenanceBacklogMxn.p95,
+    equipment_capital_budget_utilization_p95: year.equipment.capitalBudgetUtilization.p95,
+    equipment_replacement_backlog_units_p95: year.equipment.replacementBacklogUnits.p95,
+    equipment_groups_below_availability_target: year.equipment.assets.filter(
+      asset => asset.availability.p05 < asset.warningAvailability
+    ).length,
+    maximum_equipment_mean_age_years_p95: year.equipment.assets.length > 0
+      ? Math.max(...year.equipment.assets.map(asset => asset.meanAgeYears.p95))
+      : null
   };
 }
 
