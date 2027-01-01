@@ -455,6 +455,7 @@ export async function importDgisResourcePackage({
       workbookSheetName = workbookResult.sheetName;
     } else {
       if (selection.sheetName) fail("DGIS_RESOURCE_CSV_SHEET_NOT_ALLOWED", "CSV selections cannot specify sheetName");
+      if (selection.headerRow !== 1) fail("DGIS_RESOURCE_CSV_HEADER_ROW", "CSV resource selections must use headerRow=1");
       const iterator = parseCsvRecords(Readable.from([entryBuffer]));
       let header = null;
       const generator = (async function* () {
