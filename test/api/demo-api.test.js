@@ -33,7 +33,7 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  assert.equal(dataSourceResponse.status,200,"the demo must expose its data-source registry");
  const dataSourcePayload=await dataSourceResponse.json();
  assert.equal(dataSourcePayload.data.connectedSources,0,"registered metadata must not be represented as a live connection");
- assert.equal(dataSourcePayload.data.sources.length,14);
+ assert.equal(dataSourcePayload.data.sources.length,16);
  assert.ok(dataSourcePayload.data.sources.every(source=>source.connectionStatus==="NOT_CONNECTED"));
  assert.ok(dataSourcePayload.data.sources.every(source=>source.clinicalCoreWritebackAllowed===false));
  const mimicSource=await fetch(base+"/api/data-sources/mimic_iv").then(r=>r.json());
