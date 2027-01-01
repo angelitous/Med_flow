@@ -129,7 +129,8 @@ for (const scenario of result.scenarios) {
 
 const populationHeaders = [
   "scenario", "year", "municipality_code", "municipality", "population",
-  "annual_growth_rate", "base_population_2025_private_dwellings", "base_population_type", "base_population_source_id", "evidence_class"
+  "annual_growth_rate", "base_population_2025_private_dwellings", "base_population_type", "base_population_source_id",
+  "surface_km2", "population_density_2025_per_km2", "economic_region", "surface_area_source_id", "economic_region_source_id", "evidence_class"
 ];
 const populationRows = [];
 for (const scenario of municipalPopulationScenarios) {
@@ -145,6 +146,11 @@ for (const scenario of municipalPopulationScenarios) {
         municipality.basePopulation,
         municipality.basePopulationType,
         municipality.basePopulationSourceId,
+        municipality.surfaceKm2,
+        municipality.populationDensity2025PerKm2,
+        municipality.economicRegion,
+        municipality.surfaceAreaSourceId,
+        municipality.economicRegionSourceId,
         scenario.evidenceClass
       ]);
     }
@@ -157,6 +163,13 @@ const projection = {
     ...result.metadata,
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
     geographicScope: "Querétaro state; 18 municipal planning nodes",
+    territorialStratification: {
+      surfaceAreaSourceId: "INEGI_EIC_2025_QRO",
+      economicRegionSourceId: "QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026",
+      economicRegions: ["Sierra Gorda", "Semidesierto", "Sur", "Centro"],
+      populationDensityMethod: "municipal EIC 2025 private-dwelling population / municipal continental surface area km2",
+      caution: "Economic regions are administrative fiscal-planning groupings, not hospital catchments or validated referral networks."
+    },
     projectionInterval: config.baseYear + "–" + (config.baseYear + config.horizonYears - 1),
     populationReference: {
       referenceDate: QUERETARO_STATE_REFERENCE.eic2025ReferenceDate,
@@ -175,6 +188,7 @@ const projection = {
     "Municipal planning nodes and capacity profiles are hypothetical aggregates, not a directory or count of existing hospitals.",
     "The EIC 2020–2025 growth rate is a state-level estimate applied uniformly to municipalities as a sensitivity, not a municipality-specific growth estimate. The 2010–2020 municipal rates are also extrapolated only as sensitivity experiments; neither is a forward official projection or CONAPO forecast.",
     "Population trajectories, service demand, capacity coefficients, supplies and budget are not yet jointly calibrated to DGIS, CONAPO, institutional or audited fiscal data.",
+    "Economic regions are administrative fiscal-planning groupings only; they are not hospital catchments or validated referral networks.",
     "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas, facility staffing or real hospital locations."
   ],
   municipalPlanningNodes: config.municipalPlanningNodes,
@@ -207,11 +221,12 @@ const manifest = {
     municipalBasis: populationBasisNote
   },
   evidenceBoundary: {
-    observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 EIC municipal estimates for residents in occupied private dwellings", "2025 state-level 1.7% annual average private-dwelling population growth rate", "2025 state total and collective-dwelling population"],
+    observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 EIC municipal estimates for residents in occupied private dwellings", "2025 municipal continental surface area", "2025 state-level 1.7% annual average private-dwelling population growth rate", "2025 state total and collective-dwelling population", "municipal economic-region classification in the 2026 Querétaro legislative annex"],
     derivedParameters: [
       QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellingsMethod,
       "State-level EIC 2020–2025 growth rate applied uniformly to municipal baselines for sensitivity",
-      "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity"
+      "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity",
+      "Municipal population density calculated as 2025 EIC private-dwelling population divided by municipal continental surface area"
     ],
     syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement budget", "future population and service-demand scenarios", "digital workload and capacity scaling"],
     institutionalValidation: "not_assessed",
