@@ -175,7 +175,7 @@ test("DGIS resource package inspector records ZIP inventory and workbook sheet s
       extractedAt
     });
     assert.equal(result.status, "PACKAGE_INSPECTED_NOT_IMPORTED");
-    assert.equal(result.source.institutionalUniverse, "SECTOR_PUBLIC_AND_PRIVATE_AS_PUBLISHED");
+    assert.equal(result.source.institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
     assert.equal(result.provenance.fileCount, 2);
     assert.equal(result.provenance.workbookCount, 1);
     assert.equal(result.governance.dataRowsImported, false);
@@ -284,7 +284,7 @@ test("DGIS importer preserves state-level aggregates rather than allocating them
     });
     assert.equal(result.manifest.coverage.municipalityCount, 0);
     assert.equal(result.manifest.coverage.stateLevelAggregateRows, 2);
-    assert.match(result.outputCsv, /state,22,,2025/);
+    assert.match(result.outputCsv, /state,22,,,2025/);
     assert.equal(result.manifest.evidence.noMunicipalAllocationOfStateRows, true);
   });
 });
