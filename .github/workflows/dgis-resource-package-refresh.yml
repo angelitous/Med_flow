@@ -68,6 +68,25 @@ jobs:
           process.stdout.write(JSON.stringify(sources, null, 2) + "\n");
           NODE
 
+      - name: Diagnose official first-party TLS endpoints (verified TLS only)
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import ssl
+          from urllib.request import urlopen
+
+          endpoints = {
+              "dgis_www": "https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html",
+              "dgis_apex": "https://dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html",
+              "sinaiscap": "https://sinaiscap.salud.gob.mx/DGIS/",
+          }
+          for name, url in endpoints.items():
+              try:
+                  with urlopen(url, timeout=15) as response:
+                      print(f"{name}: verified_tls=success status={response.status} final_host={response.url.split('/')[2]}")
+              except (OSError, ssl.SSLError) as error:
+                  print(f"{name}: verified_tls=failed error_type={type(error).__name__} detail={error}")
+          PY
       - name: Detect an official DGIS release or URL change
         id: release-drift
         env:
