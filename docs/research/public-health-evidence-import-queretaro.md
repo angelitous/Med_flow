@@ -1,6 +1,6 @@
 # MEDFLOW — Public Health Evidence Ingestion for Querétaro
 
-**Status:** local evidence-import prototype; tested with synthetic CSV fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
+**Status:** local evidence-import prototype; tested with synthetic CSV and XLSX fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
 **Data plane:** RESEARCH_STAGING.  
 **Outputs:** municipality-level research aggregates only. No institutional import, clinical Core writeback or automated model-training permission is granted.
 
