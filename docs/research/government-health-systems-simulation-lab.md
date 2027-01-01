@@ -38,7 +38,7 @@ The source register includes dataset dates, geographic coverage, data status and
 
 ## 3. Geographic reference and population universe
 
-The 2020 census recorded 2,368,467 residents in Querétaro. The 2025 EIC municipal estimates for residents in occupied private dwellings sum to 2,599,947 across the 18 municipalities. The EIC state release reports a state total of 2,606,836, including 6,889 residents in collective dwellings.
+The 2020 census recorded 2,368,467 residents in Querétaro. The 2025 EIC municipal estimates for residents in occupied private dwellings sum to 2,599,947 across the 18 municipalities. INEGI's state aggregate population reference for 2025 is 2,606,836. The 6,889-person difference is calculated as the state total minus the municipal private-dwelling subtotal; it is consistent with the EIC state release's rounded report of about 6.9 thousand residents in collective dwellings.
 
 The municipal planning nodes therefore use the EIC 2025 estimate for residents in occupied private dwellings. The additional 6,889 residents in collective dwellings remain at state level and are not allocated to municipalities in this baseline. This avoids silently mixing two different population universes.
 
