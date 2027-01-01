@@ -1,6 +1,6 @@
 # MEDFLOW Government Health Systems Simulation Lab — Querétaro v0.1
 
-**Status:** engineering research prototype; public-data-seeded and synthetic; not a state health-system forecast and not institutionally validated.  
+**Status:** engineering research prototype; based on public demographic estimates and synthetic operating assumptions; not a state health-system forecast and not institutionally validated.  
 **Implementation:** `simulation/strategic/government/`; uses the existing isolated strategic simulation engine.  
 **Planning horizon:** 2025–2045 (21 annual observations, 20 elapsed years).
 
@@ -16,40 +16,35 @@ The lab does not connect to operational hospital workflows, place orders, assign
 
 Every input is assigned to one of three evidence classes:
 
-1. **Observed public reference:** census population by municipality in 2020; published 2010–2020 municipal annual average population growth rates; and the state-level population reference for 2025 published in INEGI México en Cifras (reference updated 2026-06-01).
-2. **Derived estimate:** each municipality's 2025 population allocation. It is calculated by multiplying the state-level 2025 reference by each municipality's share of the state's 2020 census population. The largest-remainder allocation reconciles the 18 integer estimates exactly to the state total. These values are not official municipal 2025 counts.
-3. **Synthetic scenario assumptions:** hypothetical resource capacities, utilization starting points, supply consumption rates, opening stocks, supplier reliability, lead times, procurement budget, inflation, demand growth, digital workload and future policy shocks.
+1. **Observed public statistical estimates:** 2020 municipal census populations and 2010–2020 municipal annual average growth rates; 2025 municipal estimates for residents in occupied private dwellings from the INEGI Encuesta Intercensal 2025 (EIC); and the EIC 2025 state population total.
+2. **Derived parameters:** annualized 2020–2025 municipal growth rates calculated from the 2020 census and 2025 EIC municipal estimates. These rates are sensitivity parameters, not official forward projections.
+3. **Synthetic scenario assumptions:** hypothetical resource capacities, utilization starting points, supply consumption rates, opening stocks, supplier reliability, lead times, procurement budget, inflation, future policy shocks and MEDFLOW workload/capacity.
 
-The model classification `public_data_seeded_synthetic` means the configuration combines public observations with synthetic inputs. It must not be interpreted as calibrated, site-calibrated or institutionally validated.
+The model classification `public_data_seeded_synthetic` means a configuration combines public observations with synthetic inputs. It must not be interpreted as calibrated, site-calibrated or institutionally validated.
 
 ### 2.1 Integrated public references
 
 | Source ID | Data used | Status |
 |---|---|---|
-| INEGI_CPV_2020_QRO | 18 municipal population values (2020) and annual average population growth (2010–2020) | Integrated |
-| INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population reference for 2025 | Integrated |
+| INEGI_EIC_2025_QRO | 2025 municipal population estimates for residents in occupied private dwellings | Integrated |
+| INEGI_CPV_2020_QRO | 2020 municipal census population and 2010–2020 municipal average annual growth | Integrated |
+| INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population total for 2025 | Integrated |
 | INEGI_GEO_CATALOG | Municipal geo-statistical keys | Geographic crosswalk |
 | DGIS_SINBA_CUBES | Establishments, resources, discharges and services | Candidate; not yet imported |
 | CONAPO_POPULATION_PROJECTIONS | Demographic projection vintage, age structure and migration | Candidate; dataset/vintage must be selected |
 | SHCP_TRANSPARENCIA_PRESUPUESTARIA | Budget and investment context | Candidate; not used as hospital budget |
 
-Source URLs and data caveats are stored in `queretaro-reference.js` and exported as `source-register.json`.
+The source register includes dataset dates, geographic coverage, data status and caveats. Municipal values were taken from INEGI EIC 2025 pre-tabulated results (consultation dated 2026-11-04), reproduced in an annex to the Querétaro State Congress Gazette dated 2026-12-12. The source register links both the INEGI programme and the supporting publication.
 
-## 3. Geographic reference and municipal allocation
+## 3. Geographic reference and population universe
 
-The official 2020 municipal populations sum to 2,368,467. The INEGI state-level 2025 reference is 2,606,836. Because the latter source is a state aggregate, the prototype does not label the proportional municipal allocation as observed data.
+The 2020 census recorded 2,368,467 residents in Querétaro. The 2025 EIC municipal estimates for residents in occupied private dwellings sum to 2,599,947 across the 18 municipalities. The EIC state release reports a state total of 2,606,836, including 6,889 residents in collective dwellings.
 
-Allocation rule:
+The municipal planning nodes therefore use the EIC 2025 estimate for residents in occupied private dwellings. The additional 6,889 residents in collective dwellings remain at state level and are not allocated to municipalities in this baseline. This avoids silently mixing two different population universes.
 
-```text
-municipal_share_2020 = municipal_population_2020 / state_population_2020
-municipal_population_2025_estimate =
-  municipal_share_2020 * state_population_reference_2025
-```
+These municipal figures are survey estimates, not a full census enumeration. The EIC 2025 uses a sample and publishes estimates for municipal domains. They are more suitable than a proportional reallocation of the 2020 census because they incorporate the EIC 2025 municipal distribution, including significant differences between municipal growth trajectories.
 
-Integer values use the largest-remainder method so that the municipal estimates reconcile exactly to 2,606,836. The output retains the label `derived_estimate_not_official_municipal_count`.
-
-Do not use this allocation as an official population estimate or an administrative planning denominator without replacing it with an approved municipality-level projection or dataset.
+The state-level EIC release identifies a 2025 reference date of 15 October 2025 and reports publication on 22 September 2026. The 2025 municipal totals are retained with the evidence label `official_eic2025_estimate_private_dwellings`; the 2020–2025 annualized growth rates are labeled derived parameters.
 
 ## 4. Municipal planning nodes and hypothetical capacity profiles
 
@@ -60,19 +55,22 @@ Each municipality receives one synthetic planning node and four resource-pressur
 - laboratory tests per month; and
 - sterilization cycles per month.
 
-Node tiers are assigned by explicit 2020 population cutoffs: small (<60,000), regional (60,000–199,999), and large (>=200,000). These are modeling tiers, not INEGI or health-sector classifications.
+Node tiers are assigned by explicit 2025 EIC population thresholds: small (<60,000), regional (60,000–199,999), and large (>=200,000). These are modeling tiers, not INEGI or health-sector classifications.
 
 The tier coefficients and initial utilization are hypothetical parameters in `QUERETARO_SYNTHETIC_CAPACITY_PROFILES`. They do not represent real beds, rooms, tests, sterilizers, staff or facility capacity. The first objective is to test model behavior, output traceability and sensitivity. Before policy interpretation, the coefficients need sensitivity ranges and calibration to official resource data or institutionally supplied measurements.
 
-The synthetic hospital's supply template is scaled to each municipality relative to its 260,000-person reference population. Supply units and the statewide procurement budget therefore remain synthetic. The output labels MXN because the engine's contract uses that unit, but the amount is not an official budget appropriation or expenditure.
+The synthetic hospital's supply template is scaled to each municipality relative to its EIC 2025 private-dwelling population and the 260,000-person synthetic reference. Supply units and the statewide procurement budget therefore remain synthetic. The output labels MXN because the engine's contract uses that unit, but the amount is not an official budget appropriation or expenditure.
 
 ## 5. Population sensitivity experiments
 
-Three independent municipal demographic trajectories are exported:
+Four independent municipal demographic trajectories are exported:
 
-- `historical_trend_continuation`: applies each municipality's observed 2010–2020 annual average growth rate to later years. This is a sensitivity test, not a forecast.
+- `eic_2020_2025_trend_continuation`: annualizes the change from 2020 census to 2025 EIC estimates and extends that rate as a sensitivity test. This is not an official projection.
+- `census_2010_2020_trend_continuation`: extends each municipality's observed 2010–2020 average annual growth rate as a sensitivity test.
 - `uniform_moderate_growth`: applies a common 1.0% annual assumption.
-- `spatial_concentration_stress`: applies 2.2%, 1.2% and 0.4% annual rates to large, regional and small population tiers, respectively. This is a synthetic stress scenario.
+- `spatial_concentration_stress`: applies 2.2%, 1.2% and 0.4% annual rates to large, regional and small population tiers, respectively. These are synthetic assumptions.
+
+The first two scenarios derive rates from two distinct public observation periods. They are not CONAPO forecasts. The latter two are synthetic stress/assumption scenarios.
 
 These curves are reported separately from the strategic capacity engine's statewide demand scenarios. The current build does not yet reconcile each municipal demographic curve into a municipality-specific epidemiological, utilization and capacity model. Do not imply that it does.
 
@@ -110,7 +108,7 @@ The runner writes:
 - `projection.json`: scenario outputs, municipal nodes, population curves and limitations;
 - `annual-metrics.csv`: state-scale annual scenario metrics;
 - `municipal-capacity.csv`: municipal planning-node capacity by resource and year;
-- `municipal-population.csv`: municipal demographic sensitivity curves;
+- `municipal-population.csv`: municipal demographic sensitivity curves and evidence classes;
 - `source-register.json`: source metadata, status and caveats;
 - `simulation-config.json`: full reproducible configuration;
 - `reproduction-manifest.json`: seed, replications, input hash, source IDs and output checksums.
@@ -121,7 +119,7 @@ Identical configuration and seed produce identical simulation values. Generation
 
 The prototype does not yet model:
 
-- municipality-level official projections by age cohort;
+- municipality-level population projections by age cohort;
 - actual establishment locations, counts, functional status or institutional ownership;
 - service catchment areas, travel times, referral and patient-transfer flows;
 - actual staffing rosters, skill mix, vacancies, shifts or absenteeism;
@@ -131,10 +129,13 @@ The prototype does not yet model:
 - local epidemiology linked to service-line demand;
 - measured MEDFLOW workload and on-premises hardware benchmarks.
 
-Before presenting numerical results as evidence for a government decision, the project requires public-source extraction with dataset vintage and methodology, historical back-testing, sensitivity/uncertainty analysis, independent model review, and eventually site calibration under a data-sharing agreement. A presentation may demonstrate the method and hypothetical results, but must label them as a research prototype and must not present the simulated capacity or budget values as conditions observed in Querétaro.
+Before presenting numerical results as evidence for a government decision, the project requires further public-source extraction with dataset vintage and methodology, historical back-testing, sensitivity/uncertainty analysis, independent model review, and eventually site calibration under a data-sharing agreement. A presentation may demonstrate the method and hypothetical results, but must label them as a research prototype and must not present the simulated capacity or budget values as conditions observed in Querétaro.
 
 ## 9. Official references
 
+- INEGI, *Encuesta Intercensal 2025 — Querétaro*, published 2026-09-22: https://www.inegi.org.mx/programas/eic/2025/#tabulados
+- INEGI, *Resultados EIC 2025 — Querétaro*, state release: https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ei/EIC2025-def_QRO.pdf
+- Querétaro State Congress Gazette, 2026-12-12, annex reproducing municipal estimates from INEGI EIC 2025 pre-tabulated results queried 2026-11-04: https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59
 - INEGI, *Principales resultados del Censo de Población y Vivienda 2020: Querétaro*: https://inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/nueva_estruc/702825198282.pdf
 - INEGI, *México en Cifras — Querétaro*: https://www.inegi.org.mx/app/areasgeograficas/?ag=22
 - INEGI, *Catálogo Único de Claves Geoestadísticas*: https://www.inegi.org.mx/servicios/catalogounico.html
