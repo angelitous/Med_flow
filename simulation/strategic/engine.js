@@ -732,7 +732,8 @@ function firstBreachByDomain(years) {
   };
   for (const year of years) {
     for (const flag of year.riskFlags) {
-      const domain = flag.domain === "platform_capacity" ? "platformCapacity" : flag.domain;
+      const domain = flag.domain === "platform_capacity" ? "platformCapacity" :
+        flag.domain === "hospital_capacity" ? "hospitalCapacity" : flag.domain;
       if (result[domain] === null) {
         result[domain] = { year: year.year, code: flag.code, status: flag.status };
       }
