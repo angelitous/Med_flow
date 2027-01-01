@@ -1,17 +1,18 @@
 # MEDFLOW — Public Health Evidence Ingestion for Querétaro
 
-**Status:** local evidence-import prototype; tested with synthetic CSV and XLSX fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
+**Status:** local evidence-import prototype; tested with synthetic CSV, XLSX and nested ZIP fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
 **Data plane:** RESEARCH_STAGING.  
 **Outputs:** municipality-level research aggregates only. No institutional import, clinical Core writeback or automated model-training permission is granted.
 
 ## 1. Purpose
 
-This increment registers official government datasets that can support a future health-system demand and capacity model, and provides a local evidence importer for three pinned releases across two source families (CSV and XLSX):
+This increment registers official government datasets that can support a future health-system demand and capacity model, and provides offline local import paths for five pinned releases across CSV, XLSX and ZIP:
 
 - CONAPO municipal age/sex reconstruction and projections, 1990–2040.
 - The annual 2025 CLUES CSV and monthly November 2026 CLUES XLSX establishment snapshots.
+- DGIS Resources in Health Sectorial 2025 and SSA/IMSS-Bienestar 2025 ZIP packages, kept as separate institutional universes.
 
-The importer is deliberately offline. It does not call government APIs, download files, submit credentials or publish raw records. Monthly CLUES XLSX parsing is implemented locally with bounded OOXML/ZIP handling; no real monthly workbook has been ingested in this branch. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
+The importers are deliberately offline. They do not call government APIs, download files, submit credentials or publish raw records. CLUES monthly XLSX parsing and DGIS resource ZIP inspection/import are implemented locally with bounded OOXML/ZIP handling and operator-supplied mappings; no real monthly workbook or DGIS ZIP has been ingested in this branch. Operators acquire and pin the official files separately, provide a header mapping reviewed against the actual data dictionary, and execute a local transformation.
 
 The new import command is:
 
@@ -70,8 +71,8 @@ Every mapped source-column header must match the downloaded CSV/XLSX exactly. Th
 |---|---|---|---|---|
 | `clues_monthly_2026_11` | Monthly CLUES cut November 2026 | XLSX | Facility-registry reconciliation and change detection | Local XLSX parser and aggregate importer implemented; source bytes not yet ingested |
 | `clues_annual_2025` | Annual 2025 closing, file revision 2026-05-12 | CSV | Municipal establishment baseline by institution, type and operating status | CSV importer implemented; source bytes not yet ingested |
-| `dgis_resources_sectorial_2025` | Sector resource release 2025, revision 2026-09-23 | ZIP | Physical, human, material and financial resource reference | Registered; workbook extraction/mapping pending |
-| `dgis_resources_ssa_imb_2025` | SSA and IMSS-Bienestar 2025 resource release, revision 2026-09-29 | ZIP | Resources for that institutional universe only | Registered; workbook extraction/mapping pending |
+| `dgis_resources_sectorial_2025` | Sector resource release 2025, revision 2026-09-23 | ZIP | Physical, human, material and financial resource reference | ZIP inspector and explicit XLSX/CSV aggregate importer implemented; source bytes not yet ingested |
+| `dgis_resources_ssa_imb_2025` | SSA and IMSS-Bienestar 2025 resource release, revision 2026-09-29 | ZIP | Resources for that institutional universe only | ZIP inspector and explicit XLSX/CSV aggregate importer implemented; source bytes not yet ingested |
 | `conapo_municipal_projections_2020_2040` | CONAPO municipal reconstruction/projection vintage published 2024-05-09 | CSV | Municipal age-sex cohorts and demographic sensitivity through 2040 | CSV importer implemented; source bytes not yet ingested |
 
 ### 2.1 CLUES source distinction
@@ -83,6 +84,68 @@ The annual CLUES 2025 CSV and monthly November 2026 XLSX are separate pinned sna
 For the annual CSV, the importer requires explicit mappings for entity code, municipality code, facility identifier, institution, facility type and operating status. It counts unique facility identifiers and groups them by municipality/institution/type/status. The operator must explicitly supply the list of exact status values considered operational. Every other status remains a separate category.
 
 The loader discards CLUES identifiers, names, addresses and contact fields. They are never included in the aggregate CSV or manifest.
+
+### 2.2 DGIS resource package ingestion
+
+The DGIS open-data index lists separate 2025 resource packages: **Recursos en Salud Sectorial 2025 (1.52 MB, release revision 2026-09-23)** and **Recursos en Salud de la Secretaría de Salud y Servicios de Salud OPD IMSS-BIENESTAR 2025 (621 KB, revision 2026-09-29)**. It also publishes separate resource catalogues and descriptors. The package identities are intentionally separate in the MEDFLOW source catalogue. The DGIS page also notes 10,417 CLUES generated for transferred IMSS-Bienestar establishments and the same number of state-service CLUES deactivated; this is a material warning against naive longitudinal joins.
+
+Official index and descriptor references:
+- DGIS open-data resource index: https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html
+- Resource catalog ZIP (revision 2025-06-12): https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Catalogos_Recursos.zip?V=2025.06.12
+- Resource descriptors XLSX (revision 2025-09-08): https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Descriptores_Recursos.xlsx?V=2025.09.08
+
+First inspect the locally downloaded archive. Example for the sectorial package:
+
+```bash
+npm run simulation:government:resources:inspect -- \
+  --source=dgis_resources_sectorial_2025 \
+  --path=./private-source/Recursos_Salud_Sectorial_2025.zip \
+  --version=2026-09-23 \
+  --out=./artifacts/dgis-sectorial-inspection
+```
+
+For the SSA/IMSS-Bienestar package, use source ID `dgis_resources_ssa_imb_2025`, the corresponding local ZIP and version `2026-09-29`. The inspection manifest records ZIP entry names, sizes, compression, checksums for inspected entries, XLSX visible sheet names/dimensions/row counts and CSV headers. It does not import resource values or assign meaning to workbook names.
+
+After reviewing the inspection output and the official DGIS descriptors, prepare an explicit mapping. The following is a semantic template, **not a claim about the actual workbook headers or sheet layout**:
+
+```json
+{
+  "selections": [
+    {
+      "entry": "[exact archive entry path from inspection]",
+      "sheetName": "[exact visible worksheet name]",
+      "headerRow": 1,
+      "entityCode": "[exact entity-code header]",
+      "municipalityCode": "[exact municipality-code header, omit for state-only data]",
+      "fixedYear": 2025,
+      "institution": "[exact institution header]",
+      "fixedResourceFamily": "physical_resources",
+      "resourceName": "[exact resource-label header]",
+      "quantity": "[exact numeric-measure header]",
+      "unit": "[exact unit header]",
+      "status": "[exact status header, when present]",
+      "facilityId": "[exact CLUES header, when present]"
+    }
+  ]
+}
+```
+
+The mapping requires exactly one of `year` or `fixedYear`, one of `institution` or `fixedInstitution`, one of `resourceFamily` or `fixedResourceFamily`, and one of `unit` or `fixedUnit`. Resource-family values must map to one of `physical_resources`, `human_resources`, `material_resources`, `medical_equipment` or `financial_resources`. Each selected table must have exact headers and, for XLSX, an exact sheet/header-row selection. CSV uses `headerRow: 1`.
+
+Run the mapped import:
+
+```bash
+npm run simulation:government:resources:import -- \
+  --source=dgis_resources_sectorial_2025 \
+  --path=./private-source/Recursos_Salud_Sectorial_2025.zip \
+  --version=2026-09-23 \
+  --mapping=./private-source/dgis-sectorial-mapping.json \
+  --out=./artifacts/dgis-sectorial-queretaro
+```
+
+A separate mapping and output directory are required for the SSA/IMSS-Bienestar package. Outputs aggregate by geography, year, institution, resource family/name, unit and status. CLUES is used only transiently when explicitly mapped for duplicate checks and unique-establishment counting; identifiers are not exported. State-level rows remain state-level and are never allocated to municipalities.
+
+The adapter does not infer full-time equivalents, available beds, equipment operability, staffing by shift, financial deflators, denominators or service availability. It does not reconcile the institutional transfer crosswalk, combine the two 2025 package universes, calibrate the strategic model or write to PISET/clinical Core. Review the DGIS descriptors, reference year, geography, units, institutional scope and source-specific definitions before using the aggregates.
 
 ## 3. CONAPO municipal demographic source
 
