@@ -70,7 +70,7 @@ Four independent municipal demographic trajectories are exported:
 - `uniform_moderate_growth`: applies a common 1.0% annual assumption.
 - `spatial_concentration_stress`: applies 2.2%, 1.2% and 0.4% annual rates to large, regional and small population tiers, respectively. These are synthetic assumptions.
 
-The first scenario uses a state-level EIC rate uniformly across municipal baselines; the second uses municipality-specific historical Census 2010–2020 rates. Neither is a municipal forward forecast or a CONAPO projection. The latter two are synthetic stress/assumption scenarios.
+The first scenario uses a state-level EIC rate uniformly across municipal baselines. The second applies municipality-specific 2010–2020 Census total-population rates to an EIC 2025 private-dwelling baseline; because these vintages have different population universes, this is a deliberately qualified sensitivity test, not a strictly comparable growth series. Neither is a municipal forward forecast or a CONAPO projection. The latter two are synthetic stress/assumption scenarios.
 
 These curves are reported separately from the strategic capacity engine's statewide demand scenarios. The current build does not yet reconcile each municipal demographic curve into a municipality-specific epidemiological, utilization and capacity model. Do not imply that it does.
 
