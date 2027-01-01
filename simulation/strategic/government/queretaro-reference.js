@@ -116,7 +116,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     geographicCoverage: "National; state, municipality and locality",
     indicatorsUsed: ["health_establishment_registry", "institution", "facility_type", "operating_status"],
     format: "CSV",
-    useStatus: "downloadable_public_reference_not_yet_ingested",
+    useStatus: "downloadable_public_reference_importer_ready_not_yet_ingested",
     caveat: "Nominal facility registry; importer retains municipal aggregates only and does not retain facility keys, names, addresses or responsible-person contacts."
   },
   {
@@ -152,7 +152,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     geographicCoverage: "National; institutional and geographic coverage varies by workbook",
     indicatorsUsed: ["physical_resources", "human_resources", "medical_equipment", "financial_resources"],
     format: "ZIP",
-    useStatus: "downloadable_public_aggregate_not_yet_ingested",
+    useStatus: "downloadable_public_aggregate_importer_ready_not_yet_ingested",
     caveat: "This is not the complete sector-wide universe. Reconcile institution transfers and CLUES keys before longitudinal comparison."
   },
   {
@@ -180,7 +180,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     indicatorsUsed: ["municipal_population_projection", "municipal_sex_age_structure", "demographic_reconstruction"],
     format: "CSV",
     publishedLicense: "Creative Commons Attribution 4.0 International",
-    useStatus: "downloadable_pinned_release_not_yet_ingested",
+    useStatus: "downloadable_pinned_release_importer_ready_not_yet_ingested",
     caveat: "The historical reconstruction is modeled, not raw annual census observation. Future years are projections. Keep this demographic universe separate from INEGI EIC 2025 private-dwelling estimates until reference-date and population-universe reconciliation is documented."
   },
   {
