@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const STRATEGIC_SIMULATION_VERSION = "0.1.0";
+export const STRATEGIC_SIMULATION_VERSION = "0.2.0";
 
 const SUPPLY_CATEGORIES = new Set([
   "medical_consumable",
@@ -279,6 +279,38 @@ export function validateStrategicConfig(config) {
     requireNumber(resource.warningUtilization, path + ".warningUtilization", { min: 0.5, max: 1.5 });
   }
 
+  requireObject(config.workforce, "workforce");
+  const workforce = config.workforce;
+  requireNumber(workforce.annualPayrollBudgetMxn, "workforce.annualPayrollBudgetMxn", { min: 1 });
+  requireRate(workforce.annualPayrollBudgetGrowthRate, "workforce.annualPayrollBudgetGrowthRate", -0.5, 0.5);
+  requireRate(workforce.annualWageInflationRate, "workforce.annualWageInflationRate", -0.1, 0.8);
+  if (!Array.isArray(workforce.roles) || workforce.roles.length === 0 || workforce.roles.length > 100) {
+    fail("workforce.roles", "must contain between 1 and 100 staffing roles");
+  }
+  assertUnique(workforce.roles, "code", "workforce.roles");
+  for (const [index, role] of workforce.roles.entries()) {
+    const path = "workforce.roles[" + index + "]";
+    requireObject(role, path);
+    requiredText(role.code, path + ".code");
+    requiredText(role.label, path + ".label");
+    requireNumber(role.baselineFundedFte, path + ".baselineFundedFte", { min: 0, exclusiveMin: true });
+    requireNumber(role.baselineFilledFte, path + ".baselineFilledFte", { min: 0 });
+    if (role.baselineFilledFte > role.baselineFundedFte) {
+      fail(path, "baselineFilledFte cannot exceed baselineFundedFte");
+    }
+    requireNumber(role.baselineDemandFte, path + ".baselineDemandFte", { min: 0, exclusiveMin: true });
+    requireNumber(role.annualHiringCapacityFte, path + ".annualHiringCapacityFte");
+    requireRate(role.annualHiringCapacityGrowthRate, path + ".annualHiringCapacityGrowthRate", -0.2, 1);
+    requireNumber(role.annualAttritionRate, path + ".annualAttritionRate", { min: 0, max: 0.5 });
+    requireNumber(role.annualAttritionStdDev, path + ".annualAttritionStdDev", { min: 0, max: 0.25 });
+    requireNumber(role.monthlyAbsenceRate, path + ".monthlyAbsenceRate", { min: 0, max: 0.5 });
+    requireNumber(role.monthlyAbsenceStdDev, path + ".monthlyAbsenceStdDev", { min: 0, max: 0.25 });
+    requireRate(role.annualCapacityGrowthRate, path + ".annualCapacityGrowthRate", -0.25, 0.5);
+    requireNumber(role.demandElasticity, path + ".demandElasticity", { min: 0, max: 3 });
+    requireNumber(role.monthlySalaryMxn, path + ".monthlySalaryMxn", { min: 0, exclusiveMin: true });
+    requireNumber(role.warningUtilization, path + ".warningUtilization", { min: 0.5, max: 1.5 });
+  }
+
   requireObject(config.platformCapacity, "platformCapacity");
   const platform = config.platformCapacity;
   for (const key of [
@@ -376,6 +408,83 @@ function scenarioDemandGrowth(config, scenario) {
     scenario.epidemiologyGrowthAdd + scenario.policyDemandAdd;
 }
 
+function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workforceState, random) {
+  const model = config.workforce;
+  const payrollBudgetMxn = model.annualPayrollBudgetMxn *
+    Math.pow(1 + model.annualPayrollBudgetGrowthRate, yearOffset) * scenario.budgetMultiplier;
+  const wageFactor = Math.pow(1 + model.annualWageInflationRate, yearOffset);
+  const roles = model.roles.map(role => {
+    const openingFilledFte = workforceState.get(role.code);
+    const attritionRate = Math.max(0, Math.min(1,
+      role.annualAttritionRate + role.annualAttritionStdDev * normalRandom(random)
+    ));
+    const leaversFte = openingFilledFte * attritionRate;
+    const retainedFte = Math.max(0, openingFilledFte - leaversFte);
+    const capacityGrowth = role.annualCapacityGrowthRate + scenario.capacityGrowthBonus;
+    const fundedFte = role.baselineFundedFte * Math.pow(1 + capacityGrowth, yearOffset);
+    const hiringCapacityFte = role.annualHiringCapacityFte *
+      Math.pow(1 + role.annualHiringCapacityGrowthRate, yearOffset);
+    const hiresFte = Math.min(Math.max(0, fundedFte - retainedFte), hiringCapacityFte);
+    const endingFilledFte = retainedFte + hiresFte;
+    const averageFilledFte = (openingFilledFte + endingFilledFte) / 2;
+    const absenceRate = Math.max(0, Math.min(0.75,
+      role.monthlyAbsenceRate + role.monthlyAbsenceStdDev * normalRandom(random)
+    ));
+    const availableFte = averageFilledFte * (1 - absenceRate);
+    const demandFte = role.baselineDemandFte * Math.pow(demandFactor, role.demandElasticity);
+    const utilization = availableFte > 0 ? demandFte / availableFte : Number.POSITIVE_INFINITY;
+    const payrollCostMxn = averageFilledFte * role.monthlySalaryMxn * 12 * wageFactor;
+    const vacancyFte = Math.max(0, fundedFte - endingFilledFte);
+    workforceState.set(role.code, endingFilledFte);
+    return {
+      code: role.code,
+      label: role.label,
+      municipalityCode: role.municipalityCode ?? null,
+      municipalityName: role.municipalityName ?? null,
+      warningUtilization: role.warningUtilization,
+      openingFilledFte,
+      fundedFte,
+      filledFte: endingFilledFte,
+      averageFilledFte,
+      availableFte,
+      demandFte,
+      utilization,
+      gapFte: Math.max(0, demandFte - availableFte),
+      vacancyFte,
+      vacancyRate: fundedFte > 0 ? vacancyFte / fundedFte : 0,
+      leaversFte,
+      hiresFte,
+      attritionRate,
+      absenceRate,
+      payrollCostMxn
+    };
+  });
+  const total = key => roles.reduce((sum, role) => sum + role[key], 0);
+  const payrollSpendMxn = total("payrollCostMxn");
+  const demandFte = total("demandFte");
+  const availableFte = total("availableFte");
+  const fundedFte = total("fundedFte");
+  const filledFte = total("filledFte");
+  const vacancyFte = total("vacancyFte");
+  return {
+    demandFte,
+    availableFte,
+    fundedFte,
+    filledFte,
+    vacancyFte,
+    vacancyRate: fundedFte > 0 ? vacancyFte / fundedFte : 0,
+    gapFte: Math.max(0, demandFte - availableFte),
+    utilization: availableFte > 0 ? demandFte / availableFte : Number.POSITIVE_INFINITY,
+    payrollSpendMxn,
+    payrollBudgetMxn,
+    payrollBudgetUtilization: payrollBudgetMxn > 0 ? payrollSpendMxn / payrollBudgetMxn : Number.POSITIVE_INFINITY,
+    payrollBudgetGapMxn: Math.max(0, payrollSpendMxn - payrollBudgetMxn),
+    leaversFte: total("leaversFte"),
+    hiresFte: total("hiresFte"),
+    roles
+  };
+}
+
 function leadTimeMonths(item, scenario, random) {
   const sampled = item.averageLeadTimeMonths +
     item.leadTimeStdDevMonths * normalRandom(random);
@@ -387,6 +496,7 @@ function simulateReplication(config, scenario, seed) {
   const random = createSeededRandom(seed);
   const stock = new Map(config.supplies.map(item => [item.code, item.initialOnHandUnits]));
   const pipeline = new Map(config.supplies.map(item => [item.code, []]));
+  const workforceState = new Map(config.workforce.roles.map(role => [role.code, role.baselineFilledFte]));
   const itemAnnual = new Map();
   let cumulativeRecords = 0;
   let cumulativeStorageGb = config.platformCapacity.initialStorageUsedGb;
@@ -564,6 +674,10 @@ function simulateReplication(config, scenario, seed) {
       };
     });
 
+    annual.workforce = simulateWorkforceYear(
+      config, scenario, yearOffset, demandFactor, workforceState, random
+    );
+
     const platform = config.platformCapacity;
     const recordDomains = platform.recordDomains.map(domain => {
       const domainGrowth = domain.annualGrowthRate + demandGrowth * domain.activityElasticity;
@@ -651,6 +765,33 @@ function summarizeRows(rows, config, scenario) {
       };
     });
 
+    const workforceKeys = [
+      "demandFte", "availableFte", "fundedFte", "filledFte", "vacancyFte",
+      "vacancyRate", "gapFte", "utilization", "payrollSpendMxn", "payrollBudgetMxn",
+      "payrollBudgetUtilization", "payrollBudgetGapMxn", "leaversFte", "hiresFte"
+    ];
+    const workforce = {};
+    for (const key of workforceKeys) {
+      workforce[key] = summarize(replications.map(row => row.workforce[key]));
+    }
+    workforce.roles = config.workforce.roles.map(role => {
+      const metrics = replications.map(row => row.workforce.roles.find(item => item.code === role.code));
+      const keys = [
+        "openingFilledFte", "fundedFte", "filledFte", "averageFilledFte", "availableFte",
+        "demandFte", "utilization", "gapFte", "vacancyFte", "vacancyRate",
+        "leaversFte", "hiresFte", "attritionRate", "absenceRate", "payrollCostMxn"
+      ];
+      const result = {
+        code: role.code,
+        label: role.label,
+        municipalityCode: role.municipalityCode ?? null,
+        municipalityName: role.municipalityName ?? null,
+        warningUtilization: role.warningUtilization
+      };
+      for (const key of keys) result[key] = summarize(metrics.map(metric => metric[key]));
+      return result;
+    });
+
     const platformKeys = [
       "annualRecords", "cumulativeRecords", "annualStorageGb", "storageUsedGb",
       "storageCapacityGb", "storageUtilization", "peakWritesPerSecond",
@@ -699,6 +840,25 @@ function summarizeRows(rows, config, scenario) {
         });
       }
     }
+    for (const role of workforce.roles) {
+      if (role.utilization.p95 >= role.warningUtilization) {
+        riskFlags.push({
+          domain: "workforce",
+          code: role.code,
+          status: role.utilization.p95 >= 1 ? "staffing_capacity_exceeded" : "staffing_capacity_pressure",
+          evidence: "p95_staffing_utilization_at_or_above_warning_threshold"
+        });
+      }
+    }
+    if (workforce.payrollBudgetUtilization.p95 > 1) {
+      riskFlags.push({
+        domain: "workforce",
+        code: "payroll-budget",
+        status: "payroll_budget_exceeded",
+        evidence: "p95_payroll_spend_exceeds_annual_payroll_budget"
+      });
+    }
+
     for (const [key, label, value] of [
       ["storageUtilization", "storage", platform.storageUtilization.p95],
       ["writeUtilization", "write_throughput", platform.writeUtilization.p95],
@@ -719,6 +879,7 @@ function summarizeRows(rows, config, scenario) {
       estimatedPopulation: summarize(replications.map(row => row.estimatedPopulation)),
       supply,
       hospitalCapacity: capacity,
+      workforce,
       platform,
       riskFlags
     };
@@ -729,6 +890,7 @@ function firstBreachByDomain(years) {
   const result = {
     supply: null,
     hospitalCapacity: null,
+    workforce: null,
     platformCapacity: null
   };
   for (const year of years) {
