@@ -19,6 +19,7 @@ const CRITICALITY_RANK = { critical: 0, essential: 1, routine: 2 };
 const DATA_CLASSIFICATIONS = new Set([
   "synthetic_only",
   "public_data_baseline",
+  "public_data_seeded_synthetic",
   "site_calibrated",
   "institution_validated"
 ]);
