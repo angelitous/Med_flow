@@ -236,13 +236,14 @@ function resolveWorksheetPath(target) {
 }
 
 function xmlText(xml) {
-  // This helper receives the contents of an already selected XML text node.
-  // Raw '<' is not legal in XML character data; reject it instead of attempting
-  // to strip tags with a regex that could leave malformed markup behind.
-  if (xml.includes("<")) {
-    fail("XLSX_INVALID_XML_TEXT", "XLSX text node contains an unescaped markup delimiter");
+  // Decode character references before checking the value. Checking only the
+  // raw XML would allow entity-encoded markup such as &lt;script&gt; through.
+  // Public evidence cell values are data, not embedded HTML/XML fragments.
+  const decoded = decodeXml(xml);
+  if (decoded.includes("<")) {
+    fail("XLSX_INVALID_XML_TEXT", "XLSX text node contains a raw or entity-encoded markup delimiter");
   }
-  return decodeXml(xml);
+  return decoded;
 }
 
 function extractSharedStrings(buffer, entries) {
