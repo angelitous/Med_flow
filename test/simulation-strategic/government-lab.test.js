@@ -10,7 +10,7 @@ import { runStrategicSimulation } from "../../simulation/strategic/engine.js";
 import { buildQueretaroGovernmentConfig } from "../../simulation/strategic/government/queretaro-config.js";
 import { projectQueretaroMunicipalPopulation } from "../../simulation/strategic/government/municipal-demography.js";
 import {
-  allocateMunicipalPopulation2025,
+  getMunicipalPopulationEIC2025,
   GOVERNMENT_SIMULATION_SOURCES,
   QUERETARO_MUNICIPALITIES,
   QUERETARO_STATE_REFERENCE
@@ -21,7 +21,7 @@ const templateUrl = new URL("../../simulation/strategic/fixtures/synthetic-hospi
 const template = JSON.parse(await readFile(templateUrl, "utf8"));
 const runnerPath = fileURLToPath(new URL("../../simulation/strategic/government/run-queretaro-lab.js", import.meta.url));
 
-test("public municipal reference contains all 18 INEGI municipal keys and reconciles to the 2020 state total", () => {
+test("public municipal reference contains all 18 INEGI municipal keys and reconciles to the 2020 census total", () => {
   assert.equal(QUERETARO_MUNICIPALITIES.length, 18);
   assert.equal(new Set(QUERETARO_MUNICIPALITIES.map(item => item.code)).size, 18);
   assert.equal(
@@ -31,16 +31,22 @@ test("public municipal reference contains all 18 INEGI municipal keys and reconc
   assert.equal(GOVERNMENT_SIMULATION_SOURCES.some(source => source.id === "INEGI_CPV_2020_QRO"), true);
 });
 
-test("2025 municipal allocations reconcile exactly but remain explicitly derived estimates", () => {
-  const municipalities = allocateMunicipalPopulation2025();
+test("EIC 2025 municipal estimates reconcile to the private-dwelling state universe", () => {
+  const municipalities = getMunicipalPopulationEIC2025();
   assert.equal(municipalities.length, 18);
   assert.equal(
     municipalities.reduce((sum, item) => sum + item.population2025Estimate, 0),
+    QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings
+  );
+  assert.equal(
+    QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings +
+      QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellings,
     QUERETARO_STATE_REFERENCE.latestStatePopulationReference
   );
   assert.ok(municipalities.every(item =>
-    item.population2025EstimateType === "derived_estimate_not_official_municipal_count"
+    item.population2025EstimateType === "official_eic2025_estimate_private_dwellings"
   ));
+  assert.equal(municipalities.find(item => item.code === "22011").population2025Estimate, 327130);
 });
 
 test("government config builds 18 synthetic nodes, bounded supply resources and source-mixed classification", () => {
@@ -59,10 +65,12 @@ test("municipal population sensitivity scenarios retain source and assumption di
   const scenarios = projectQueretaroMunicipalPopulation({ baseYear: 2025, horizonYears: 3 });
   assert.deepEqual(
     scenarios.map(scenario => scenario.id),
-    ["historical_trend_continuation", "uniform_moderate_growth", "spatial_concentration_stress"]
+    ["eic_2020_2025_trend_continuation", "census_2010_2020_trend_continuation", "uniform_moderate_growth", "spatial_concentration_stress"]
   );
   assert.equal(scenarios[0].years[0].municipalities.length, 18);
-  assert.equal(scenarios[0].years[0].municipalities[0].population, allocateMunicipalPopulation2025()[0].population2025Estimate);
+  assert.equal(scenarios[0].years[0].municipalities[0].population, getMunicipalPopulationEIC2025()[0].population2025Estimate);
+  assert.equal(scenarios[0].years[0].municipalities[0].basePopulationSourceId, "INEGI_EIC_2025_QRO");
+  assert.equal(scenarios[0].evidenceClass, "derived_rate_from_public_observations");
   assert.match(scenarios[0].description, /not an official projection/);
 });
 
@@ -105,11 +113,13 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(projection.municipalPlanningNodes.length, 18);
     assert.equal(manifest.evidenceBoundary.institutionalValidation, "not_assessed");
     assert.equal(manifest.evidenceBoundary.siteCalibration, "not_performed");
-    assert.equal(manifest.municipalReference.municipal2025PopulationType, "derived_estimate_not_official_municipal_count");
+    assert.equal(manifest.municipalReference.municipal2025PopulationType, "official_eic2025_estimate_private_dwellings");
+    assert.equal(manifest.municipalReference.eic2025PopulationPrivateDwellings, 2599947);
+    assert.equal(manifest.municipalReference.eic2025PopulationCollectiveDwellings, 6889);
     assert.equal(Object.keys(manifest.outputSha256).length, 6);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
-    assert.equal(populationCsv.trim().split(/\r?\n/).length, 3 * 2 * 18 + 1);
+    assert.equal(populationCsv.trim().split(/\r?\n/).length, 4 * 2 * 18 + 1);
     assert.equal(JSON.parse(sourceText).length, GOVERNMENT_SIMULATION_SOURCES.length);
   } finally {
     await rm(outputDir, { recursive: true, force: true });
