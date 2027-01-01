@@ -66,4 +66,4 @@ An isolated monitor subproject now lives at `ops/dgis-public-data-monitor/` and 
 
 This is a scheduled availability/release monitor only. Worker source is tracked in the MEDFLOW feature branch, but GitHub does not automatically deploy it; code changes require an explicit Worker redeployment. A separate GitHub repository was not created because the connected GitHub interface in this session does not expose repository-creation operations. The isolated subproject and deployed Worker provide the auxiliary scheduler without changing `main`.
 
-The existing GitHub Actions acquisition/inspection workflow still requires the DGIS TLS issue to be resolved before ZIP acquisition. The Worker does not bypass that trust check or trigger the importer.
+The existing GitHub Actions acquisition/inspection workflow still requires the DGIS TLS issue to be resolved before ZIP acquisition. The Worker does not bypass that trust check or trigger the importer. A temporary per-minute execution test did not produce a verifiable telemetry invocation; the monthly Cron schedule was restored and a live source check is still unconfirmed.
