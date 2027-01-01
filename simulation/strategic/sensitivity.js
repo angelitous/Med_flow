@@ -237,7 +237,7 @@ export function runStrategicSensitivityAnalysis(configInput, {
   seed = 20270101,
   replications = 10,
   scenarioIds = ["baseline", "combined_stress"],
-  checkpointsYears = [5, 10, 15, 20],
+  checkpointsYears = null,
   sourceCommit = "not-provided",
   generatedAt = null
 } = {}) {
@@ -255,9 +255,21 @@ export function runStrategicSensitivityAnalysis(configInput, {
     throw new RangeError("checkpointsYears must contain unique integer offsets within the configured horizon");
   }
 
-  const checkpointOffsets = [...checkpointsYears].sort((a, b) => a - b);
+  const requestedCheckpoints = checkpointsYears ??
+    [5, 10, 15, 20].filter(offset => offset <= config.horizonYears);
+  const effectiveCheckpoints = requestedCheckpoints.length > 0
+    ? requestedCheckpoints
+    : [config.horizonYears];
+  if (!Array.isArray(effectiveCheckpoints) || effectiveCheckpoints.length === 0 ||
+      effectiveCheckpoints.some(value => !Number.isInteger(value) || value < 1 || value > config.horizonYears) ||
+      new Set(effectiveCheckpoints).size !== effectiveCheckpoints.length) {
+    throw new RangeError("checkpointsYears must contain unique integer offsets within the configured horizon");
+  }
+
+  const checkpointOffsets = [...effectiveCheckpoints].sort((a, b) => a - b);
   const checkpointCalendarYears = checkpointOffsets.map(offset => config.baseYear + offset - 1);
   const outputScenarios = [];
+  let baseConfigSha256 = null;
 
   for (const scenarioId of scenarioIds) {
     const runOptions = {
@@ -268,6 +280,7 @@ export function runStrategicSensitivityAnalysis(configInput, {
       generatedAt
     };
     const baselineResult = runStrategicSimulation(config, runOptions);
+    baseConfigSha256 ??= baselineResult.metadata.configSha256;
     const baselineByYear = new Map(checkpointCalendarYears.map(year => [
       year,
       getYearMetrics(baselineResult, year)
@@ -379,9 +392,7 @@ export function runStrategicSensitivityAnalysis(configInput, {
       scenarioIds,
       factorCount: FACTORS.length,
       metricCount: STRATEGIC_SENSITIVITY_METRICS.length,
-      configSha256: outputScenarios[0]?.baseline ? runStrategicSimulation(config, {
-        seed, replications, scenarioIds: [scenarioIds[0]], sourceCommit, generatedAt
-      }).metadata.configSha256 : null,
+      configSha256: baseConfigSha256,
       sourceCommit,
       generatedAt
     },
