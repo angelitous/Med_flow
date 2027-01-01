@@ -90,10 +90,24 @@ function resolveQuerétaroGeography(entityValue, municipalityValue) {
   if (!entityCode && rawEntity && ["QUERETARO", "QUERÉTARO"].includes(normalizeKey(rawEntity))) {
     entityCode = "22";
   }
-  if (entityCode.length === 5 && !rawMunicipality) {
-    rawMunicipality = entityCode.slice(2);
-    entityCode = entityCode.slice(0, 2);
+  if (entityCode.length === 5) {
+    const embeddedEntityCode = entityCode.slice(0, 2);
+    const embeddedMunicipalityCode = entityCode.slice(2);
+    if (rawMunicipality) {
+      const municipalityMatches = /^\d{5}$/.test(rawMunicipality)
+        ? rawMunicipality === entityCode
+        : /^\d{1,3}$/.test(rawMunicipality) && rawMunicipality.padStart(3, "0") === embeddedMunicipalityCode;
+      if (!municipalityMatches) {
+        fail("RESOURCE_GEOGRAPHY_MISMATCH", "Five-digit entity/municipality key does not agree with the separate municipality field");
+      }
+    }
+    rawMunicipality = rawMunicipality || embeddedMunicipalityCode;
+    entityCode = embeddedEntityCode;
   }
+  if (!entityCode && /^\d{5}$/.test(rawMunicipality)) {
+    entityCode = rawMunicipality.slice(0, 2);
+  }
+  if (!entityCode) fail("RESOURCE_ENTITY_CODE_MISSING", "Resource row is missing its entity code");
   if (entityCode.length > 2) entityCode = entityCode.slice(0, 2);
 
   if (entityCode !== "22") {
