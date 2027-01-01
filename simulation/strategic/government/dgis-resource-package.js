@@ -630,7 +630,6 @@ export async function importDgisResourcePackage({
     row.resourceName, row.quantity, row.unit, row.status, row.sourceEntry, row.sourceSheet,
     row.sourceRecordCount, row.uniqueEstablishmentCount
   ]));
-  const archiveHash = sha256(buffer);
   const manifest = buildPackageManifest({
     source, sourceVersion, archiveHash, stat, mapping, selectionMetadata,
     includedRows, excludedRows, outputRows, outputCsv, extractedAt
