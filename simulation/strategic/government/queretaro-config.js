@@ -110,6 +110,8 @@ function createMunicipalEquipment(municipal, equipmentTemplates, referencePopula
         ...structuredClone(part),
         supplyCode: "QRO-" + municipal.code + "-" + part.supplyCode
       })),
+      technicianRoleCode: "QRO-" + municipal.code + "-" +
+        (asset.technicianRoleCode ?? "biomedical-maintenance-technicians"),
       evidenceType: "synthetic_asset_equivalent_not_observed_inventory",
       municipalityCode: municipal.code,
       municipalityName: municipal.name,
@@ -171,7 +173,7 @@ export function buildQueretaroGovernmentConfig(template, {
   config.metadata = {
     ...config.metadata,
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
-    configurationVersion: "queretaro-government-network-v0.4",
+    configurationVersion: "queretaro-government-network-v0.5",
     dataClassification: "public_data_seeded_synthetic",
     geography: "Querétaro, 18 municipal planning nodes",
     populationReference: {
@@ -198,6 +200,7 @@ export function buildQueretaroGovernmentConfig(template, {
       workforceScaling: "Synthetic filled/FTE demand, funded positions and hiring capacity are distributed by municipal private-dwelling population; salary, absence, attrition and hiring-rate assumptions are not observed Querétaro workforce data.",
       equipmentLifecycle: "Asset-equivalent counts, age, failure rates, repair time, preventive maintenance, replacement cycles and maintenance/capital budgets are synthetic planning assumptions, distributed by municipal population; they are not equipment-register observations, service contracts, maintenance work orders or audited budgets.",
       maintenanceSpareParts: "Four synthetic critical spare-part families share the same municipal procurement inventory as other supplies; their demand, lead times and stock availability are illustrative, not a hospital engineering bill of materials or observed consumption.",
+      maintenanceWorkOrders: "Preventive windows, productive technician hours, repair labour and role assignments are synthetic planning assumptions; scheduled rows are fractional work-order equivalents, not actual CMMS instructions.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate

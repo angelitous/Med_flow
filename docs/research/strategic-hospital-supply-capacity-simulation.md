@@ -269,3 +269,16 @@ This coupling is an annual planning approximation: expected spare demand uses th
 
 The model does not initiate preventive maintenance, repair requests, replacement purchases or asset write-offs. It only reports scenario pressure. Before institutional use, calibrate against a legally authorized equipment register, asset acquisition dates, uptime/service history, work orders, repair and preventive-maintenance records, vendor SLAs, critical spare consumption and approved capital/maintenance budgets. Validate equipment-to-service capacity weights with engineering and clinical operations.
 
+## 13. Maintenance work-order planning layer (v0.1)
+
+The new `simulation/strategic/maintenance-work-orders.js` derives a reproducible planning calendar from annual equipment, spare-fill and workforce projections. It creates two planning batch types for each equipment group and year:
+
+- **Preventive batches:** expected asset-equivalent tasks placed in declared calendar windows (the synthetic reference uses quarterly windows).
+- **Corrective batches:** expected failure-related repair work distributed uniformly across months because the equipment engine reports annual failure distributions, not dated failure events.
+
+Each batch includes new and carryover work-order equivalents, work blocked by maintenance-budget or spare-part availability, required technician hours, projected technician capacity, completed equivalents, remaining queue, priority, technician role and evidence classification. Annual technician capacity is derived from projected available FTE multiplied by the role's annual productive-hours assumption. Within each role, the planner allocates annual capacity by priority and places corrective work before preventive work at equal priority. Uncompleted technician-constrained equivalents carry into the next planning year.
+
+The Querétaro laboratory exports `maintenance-work-orders.csv`, `maintenance-work-order-calendar.csv` and `maintenance-work-order-summary.csv`. Municipal equipment groups reference a municipality-prefixed synthetic biomedical-maintenance-technician planning role.
+
+**Important model boundary:** this v0.1 layer is a post-simulation planning calculation. Its technician queue/backlog does not feed back into equipment uptime in this version; monthly corrective due dates are uniformly distributed assumptions. It does not create records in MEDFLOW's operational `operations.maintenance_requests` domain, assign a real person, dispatch a vendor or close a task with evidence. Output rows are fractional asset-equivalent planning batches, not actual CMMS work orders or maintenance instructions.
+

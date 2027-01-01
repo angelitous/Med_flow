@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runStrategicSimulation } from "../engine.js";
+import { buildMaintenanceWorkOrderSchedule } from "../maintenance-work-orders.js";
 import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
 import { projectQueretaroMunicipalPopulation } from "./municipal-demography.js";
 import { GOVERNMENT_SIMULATION_SOURCES, QUERETARO_STATE_REFERENCE } from "./queretaro-reference.js";
@@ -59,6 +60,7 @@ const result = runStrategicSimulation(config, {
   scenarioIds,
   sourceCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided"
 });
+const maintenancePlan = buildMaintenanceWorkOrderSchedule(config, result);
 const municipalPopulationScenarios = projectQueretaroMunicipalPopulation({
   baseYear: config.baseYear,
   horizonYears: config.horizonYears
@@ -114,6 +116,57 @@ const equipmentHeaders = [
   "capacity_dependency_weight", "warning_availability", "risk_status", "evidence_type"
 ];
 const equipmentRows = [];
+const workOrderHeaders = [
+  "work_order_batch_id", "scenario", "year", "work_order_type", "equipment_code",
+  "equipment_label", "capacity_code", "municipality_code", "municipality",
+  "technician_role_code", "technician_role_label", "priority", "preventive_schedule_months",
+  "new_required_work_order_equivalents", "new_eligible_work_order_equivalents",
+  "carryover_work_order_equivalents", "blocked_by_budget_or_spares_equivalents",
+  "work_order_equivalents_to_execute", "completed_work_order_equivalents",
+  "queued_work_order_equivalents", "technician_hours_required", "technician_hours_completed",
+  "technician_hours_backlog", "technician_hours_capacity_for_role", "technician_utilization_for_role",
+  "completion_rate", "maintenance_budget_coverage", "spare_availability", "evidence_type"
+];
+const workOrderRows = maintenancePlan.batches.map(row => [
+  row.workOrderBatchId, row.scenarioId, row.year, row.workOrderType, row.equipmentCode,
+  row.equipmentLabel, row.capacityCode, row.municipalityCode, row.municipalityName,
+  row.technicianRoleCode, row.technicianRoleLabel, row.priority, row.preventiveScheduleMonths,
+  row.newRequiredWorkOrderEquivalents, row.newEligibleWorkOrderEquivalents,
+  row.carryoverWorkOrderEquivalents, row.blockedByBudgetOrSparesEquivalents,
+  row.workOrderEquivalentsToExecute, row.completedWorkOrderEquivalents,
+  row.queuedWorkOrderEquivalents, row.technicianHoursRequired, row.technicianHoursCompleted,
+  row.technicianHoursBacklog, row.technicianHoursCapacityForRole, row.technicianUtilizationForRole,
+  row.completionRate, row.maintenanceBudgetCoverage, row.spareAvailability, row.evidenceType
+]);
+const workOrderCalendarHeaders = [
+  "work_order_calendar_id", "work_order_batch_id", "scenario", "year", "month", "due_basis",
+  "work_order_type", "equipment_code", "equipment_label", "municipality_code", "municipality",
+  "technician_role_code", "priority", "required_work_order_equivalents",
+  "blocked_by_budget_or_spares_equivalents", "completed_work_order_equivalents",
+  "year_end_queued_work_order_equivalents", "technician_hours_required",
+  "technician_hours_completed", "completion_rate", "maintenance_budget_coverage",
+  "spare_availability", "evidence_type"
+];
+const workOrderCalendarRows = maintenancePlan.calendar.map(row => [
+  row.workOrderCalendarId, row.workOrderBatchId, row.scenarioId, row.year, row.month, row.dueBasis,
+  row.workOrderType, row.equipmentCode, row.equipmentLabel, row.municipalityCode, row.municipalityName,
+  row.technicianRoleCode, row.priority, row.requiredWorkOrderEquivalents,
+  row.blockedByBudgetOrSparesEquivalents, row.completedWorkOrderEquivalents,
+  row.yearEndQueuedWorkOrderEquivalents, row.technicianHoursRequired, row.technicianHoursCompleted,
+  row.completionRate, row.maintenanceBudgetCoverage, row.spareAvailability, row.evidenceType
+]);
+const workOrderSummaryHeaders = [
+  "scenario", "year", "technician_role_code", "technician_role_label",
+  "available_technician_hours", "used_technician_hours", "unused_technician_hours",
+  "required_work_order_equivalents", "completed_work_order_equivalents",
+  "queued_work_order_equivalents", "blocked_by_budget_or_spares_equivalents", "technician_utilization"
+];
+const workOrderSummaryRows = maintenancePlan.annualSummary.map(row => [
+  row.scenarioId, row.year, row.technicianRoleCode, row.technicianRoleLabel,
+  row.availableTechnicianHours, row.usedTechnicianHours, row.unusedTechnicianHours,
+  row.requiredWorkOrderEquivalents, row.completedWorkOrderEquivalents,
+  row.queuedWorkOrderEquivalents, row.blockedByBudgetOrSparesEquivalents, row.technicianUtilization
+]);
 
 for (const scenario of result.scenarios) {
   for (const year of scenario.years) {
@@ -324,6 +377,10 @@ const projection = {
   ],
   municipalPlanningNodes: config.municipalPlanningNodes,
   municipalPopulationScenarios,
+  maintenanceWorkOrderPlan: {
+    metadata: maintenancePlan.metadata,
+    annualSummary: maintenancePlan.annualSummary
+  },
   simulationScenarios: result.scenarios
 };
 
@@ -371,6 +428,9 @@ const manifest = {
     "municipal-population.csv",
     "workforce-capacity.csv",
     "equipment-condition.csv",
+    "maintenance-work-orders.csv",
+    "maintenance-work-order-calendar.csv",
+    "maintenance-work-order-summary.csv",
     "source-register.json",
     "simulation-config.json",
     "reproduction-manifest.json"
@@ -387,6 +447,9 @@ const filesToWrite = {
   "municipal-population.csv": writeCsv(populationHeaders, populationRows),
   "workforce-capacity.csv": writeCsv(workforceHeaders, workforceRows),
   "equipment-condition.csv": writeCsv(equipmentHeaders, equipmentRows),
+  "maintenance-work-orders.csv": writeCsv(workOrderHeaders, workOrderRows),
+  "maintenance-work-order-calendar.csv": writeCsv(workOrderCalendarHeaders, workOrderCalendarRows),
+  "maintenance-work-order-summary.csv": writeCsv(workOrderSummaryHeaders, workOrderSummaryRows),
   "source-register.json": JSON.stringify(GOVERNMENT_SIMULATION_SOURCES, null, 2) + "\n",
   "simulation-config.json": JSON.stringify(config, null, 2) + "\n"
 };
@@ -407,6 +470,8 @@ console.log(JSON.stringify({
   capacityResources: config.hospitalCapacity.length,
   workforceRoles: config.workforce.roles.length,
   equipmentAssetGroups: config.equipmentAssets.length,
+  maintenanceWorkOrderBatches: maintenancePlan.batches.length,
+  maintenanceWorkOrderCalendarRows: maintenancePlan.calendar.length,
   scenarios: result.scenarios.map(scenario => ({
     id: scenario.id,
     firstBreach: scenario.firstBreach,

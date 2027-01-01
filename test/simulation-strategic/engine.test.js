@@ -14,7 +14,7 @@ test("validates the synthetic hospital configuration and excludes medication inv
   const validated = validateStrategicConfig(fixture);
   assert.equal(validated.metadata.dataClassification, "synthetic_only");
   assert.equal(validated.supplies.length, 11);
-  assert.equal(validated.workforce.roles.length, 4);
+  assert.equal(validated.workforce.roles.length, 5);
   assert.equal(validated.equipmentAssets.length, 4);
   assert.ok(validated.equipmentAssets.every(asset => asset.capacityCode));
   assert.ok(validated.workforce.roles.every(role => role.baselineFilledFte <= role.baselineFundedFte));

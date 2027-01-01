@@ -1,7 +1,7 @@
 {
   "metadata": {
     "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
-    "configurationVersion": "strategic-synthetic-reference-v0.4",
+    "configurationVersion": "strategic-synthetic-reference-v0.5",
     "dataClassification": "synthetic_only"
   },
   "baseYear": 2027,
@@ -344,7 +344,8 @@
         "annualCapacityGrowthRate": 0.025,
         "demandElasticity": 1.1,
         "monthlySalaryMxn": 38000,
-        "warningUtilization": 0.9
+        "warningUtilization": 0.9,
+        "annualProductiveHoursPerFte": 1450
       },
       {
         "code": "nursing",
@@ -361,7 +362,8 @@
         "annualCapacityGrowthRate": 0.03,
         "demandElasticity": 1.05,
         "monthlySalaryMxn": 18000,
-        "warningUtilization": 0.9
+        "warningUtilization": 0.9,
+        "annualProductiveHoursPerFte": 1450
       },
       {
         "code": "allied-health",
@@ -378,7 +380,8 @@
         "annualCapacityGrowthRate": 0.025,
         "demandElasticity": 1.05,
         "monthlySalaryMxn": 22500,
-        "warningUtilization": 0.9
+        "warningUtilization": 0.9,
+        "annualProductiveHoursPerFte": 1450
       },
       {
         "code": "support-services",
@@ -395,7 +398,26 @@
         "annualCapacityGrowthRate": 0.02,
         "demandElasticity": 0.9,
         "monthlySalaryMxn": 14500,
-        "warningUtilization": 0.92
+        "warningUtilization": 0.92,
+        "annualProductiveHoursPerFte": 1450
+      },
+      {
+        "code": "biomedical-maintenance-technicians",
+        "label": "Biomedical engineering and equipment maintenance technicians FTE",
+        "baselineFundedFte": 4,
+        "baselineFilledFte": 3.5,
+        "baselineDemandFte": 3.2,
+        "annualHiringCapacityFte": 0.8,
+        "annualHiringCapacityGrowthRate": 0.02,
+        "annualAttritionRate": 0.06,
+        "annualAttritionStdDev": 0.01,
+        "monthlyAbsenceRate": 0.055,
+        "monthlyAbsenceStdDev": 0.01,
+        "annualCapacityGrowthRate": 0.025,
+        "demandElasticity": 0.2,
+        "monthlySalaryMxn": 23500,
+        "warningUtilization": 0.9,
+        "annualProductiveHoursPerFte": 1450
       }
     ]
   },
@@ -403,7 +425,8 @@
     "annualMaintenanceBudgetMxn": 5500000,
     "annualMaintenanceBudgetGrowthRate": 0.02,
     "annualCapitalReplacementBudgetMxn": 6500000,
-    "annualCapitalReplacementBudgetGrowthRate": 0.025
+    "annualCapitalReplacementBudgetGrowthRate": 0.025,
+    "defaultTechnicianRoleCode": "biomedical-maintenance-technicians"
   },
   "equipmentAssets": [
     {
@@ -432,7 +455,18 @@
           "unitsPerCorrectiveRepair": 1
         }
       ],
-      "sparePartShortageDelayDaysPerRepair": 7
+      "sparePartShortageDelayDaysPerRepair": 7,
+      "technicianRoleCode": "biomedical-maintenance-technicians",
+      "preventiveMaintenanceFrequencyPerYear": 4,
+      "preventiveMaintenanceMonths": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "workOrderPriority": 1,
+      "preventiveMaintenanceTechnicianHoursPerOrder": 1.5,
+      "correctiveRepairTechnicianHoursPerFailure": 4
     },
     {
       "code": "OR-ANESTHESIA-SYSTEMS",
@@ -460,7 +494,18 @@
           "unitsPerCorrectiveRepair": 1
         }
       ],
-      "sparePartShortageDelayDaysPerRepair": 14
+      "sparePartShortageDelayDaysPerRepair": 14,
+      "technicianRoleCode": "biomedical-maintenance-technicians",
+      "preventiveMaintenanceFrequencyPerYear": 4,
+      "preventiveMaintenanceMonths": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "workOrderPriority": 1,
+      "preventiveMaintenanceTechnicianHoursPerOrder": 6,
+      "correctiveRepairTechnicianHoursPerFailure": 10
     },
     {
       "code": "LAB-ANALYZER-SYSTEMS",
@@ -488,7 +533,18 @@
           "unitsPerCorrectiveRepair": 1
         }
       ],
-      "sparePartShortageDelayDaysPerRepair": 10
+      "sparePartShortageDelayDaysPerRepair": 10,
+      "technicianRoleCode": "biomedical-maintenance-technicians",
+      "preventiveMaintenanceFrequencyPerYear": 4,
+      "preventiveMaintenanceMonths": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "workOrderPriority": 1,
+      "preventiveMaintenanceTechnicianHoursPerOrder": 4,
+      "correctiveRepairTechnicianHoursPerFailure": 8
     },
     {
       "code": "STERILIZATION-SYSTEMS",
@@ -516,7 +572,18 @@
           "unitsPerCorrectiveRepair": 1
         }
       ],
-      "sparePartShortageDelayDaysPerRepair": 14
+      "sparePartShortageDelayDaysPerRepair": 14,
+      "technicianRoleCode": "biomedical-maintenance-technicians",
+      "preventiveMaintenanceFrequencyPerYear": 4,
+      "preventiveMaintenanceMonths": [
+        3,
+        6,
+        9,
+        12
+      ],
+      "workOrderPriority": 1,
+      "preventiveMaintenanceTechnicianHoursPerOrder": 4,
+      "correctiveRepairTechnicianHoursPerFailure": 8
     }
   ]
 }

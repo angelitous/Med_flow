@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const STRATEGIC_SIMULATION_VERSION = "0.4.0";
+export const STRATEGIC_SIMULATION_VERSION = "0.5.0";
 
 const SUPPLY_CATEGORIES = new Set([
   "medical_consumable",
@@ -316,6 +316,21 @@ export function validateStrategicConfig(config) {
     requireNumber(asset.maintenancePriority ?? 100, path + ".maintenancePriority", { min: 0, max: 1000 });
     requireNumber(asset.sparePartShortageDelayDaysPerRepair ?? 0,
       path + ".sparePartShortageDelayDaysPerRepair", { min: 0, max: 365 });
+    const preventiveFrequency = asset.preventiveMaintenanceFrequencyPerYear ?? 4;
+    requireNumber(preventiveFrequency, path + ".preventiveMaintenanceFrequencyPerYear", { min: 1, max: 12 });
+    if (!Number.isInteger(preventiveFrequency)) fail(path + ".preventiveMaintenanceFrequencyPerYear", "must be an integer");
+    const preventiveMonths = asset.preventiveMaintenanceMonths ?? [3, 6, 9, 12];
+    if (!Array.isArray(preventiveMonths) || preventiveMonths.length !== preventiveFrequency ||
+        preventiveMonths.some(month => !Number.isInteger(month) || month < 1 || month > 12) ||
+        new Set(preventiveMonths).size !== preventiveMonths.length) {
+      fail(path + ".preventiveMaintenanceMonths", "must contain unique calendar months matching preventiveMaintenanceFrequencyPerYear");
+    }
+    requireNumber(asset.preventiveMaintenanceTechnicianHoursPerOrder ?? 2,
+      path + ".preventiveMaintenanceTechnicianHoursPerOrder", { min: 0, max: 500 });
+    requireNumber(asset.correctiveRepairTechnicianHoursPerFailure ?? 6,
+      path + ".correctiveRepairTechnicianHoursPerFailure", { min: 0, max: 1000 });
+    requireNumber(asset.workOrderPriority ?? asset.maintenancePriority ?? 100,
+      path + ".workOrderPriority", { min: 0, max: 1000 });
     const spareParts = asset.maintenanceSpareParts ?? [];
     if (!Array.isArray(spareParts) || spareParts.length > 30) {
       fail(path + ".maintenanceSpareParts", "must contain at most 30 spare-part dependencies");
@@ -374,6 +389,16 @@ export function validateStrategicConfig(config) {
     requireNumber(role.demandElasticity, path + ".demandElasticity", { min: 0, max: 3 });
     requireNumber(role.monthlySalaryMxn, path + ".monthlySalaryMxn", { min: 0, exclusiveMin: true });
     requireNumber(role.warningUtilization, path + ".warningUtilization", { min: 0.5, max: 1.5 });
+    requireNumber(role.annualProductiveHoursPerFte ?? 1450,
+      path + ".annualProductiveHoursPerFte", { min: 1, max: 3000 });
+  }
+  const workforceRoleCodes = new Set(workforce.roles.map(role => role.code));
+  for (const asset of config.equipmentAssets) {
+    const technicianRoleCode = asset.technicianRoleCode ?? equipment.defaultTechnicianRoleCode;
+    requiredText(technicianRoleCode, "equipmentAssets." + asset.code + ".technicianRoleCode");
+    if (!workforceRoleCodes.has(technicianRoleCode)) {
+      fail("equipmentAssets." + asset.code + ".technicianRoleCode", "must reference a declared workforce role");
+    }
   }
 
   requireObject(config.platformCapacity, "platformCapacity");
