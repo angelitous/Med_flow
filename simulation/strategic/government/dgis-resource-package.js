@@ -443,6 +443,7 @@ export async function importDgisResourcePackage({
     let headerRow;
     let workbookSheetName = null;
     let csvIndexes = null;
+    let csvHeaderWidth = null;
     const entryBuffer = extractZipArchiveEntryBuffer(buffer, selection.entry);
     const entryHash = sha256(entryBuffer);
     if (extension === "xlsx") {
@@ -458,8 +459,7 @@ export async function importDgisResourcePackage({
       if (selection.headerRow !== 1) fail("DGIS_RESOURCE_CSV_HEADER_ROW", "CSV resource selections must use headerRow=1");
       const iterator = parseCsvRecords(Readable.from([entryBuffer]));
       let header = null;
-      let csvHeaderWidth = null;
-      const generator = (async function* () => {
+      const generator = (async function* () {
         for await (const cells of iterator) {
           if (header === null) {
             header = cells.map((value, index) => index === 0 ? value.replace(/^\uFEFF/, "").trim() : value.trim());
