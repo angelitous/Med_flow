@@ -14,7 +14,7 @@ export const MUNICIPAL_POPULATION_SCENARIOS = Object.freeze([
   {
     id: "census_2010_2020_trend_continuation",
     label: "Continuation of 2010–2020 census municipal trend",
-    description: "Extends each municipality's observed 2010–2020 annual average growth rate as a sensitivity test; it is not an official projection.",
+    description: "Extrapolates municipality-specific 2010–2020 Census total-population growth rates onto the EIC 2025 private-dwelling baseline; this cross-universe combination is a sensitivity test only, not a strictly comparable growth series or official projection.",
     growthRateFor: municipality => municipality.populationGrowth2010To2020Rate,
     evidenceClass: "derived_from_public_municipal_observations"
   },
