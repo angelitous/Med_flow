@@ -906,6 +906,7 @@ function simulateReplication(config, scenario, seed) {
         code: resource.code,
         label: resource.label,
         warningUtilization: resource.warningUtilization,
+        equipmentAvailabilityFactor: equipmentFactor,
         capacityUnits,
         demandUnits,
         utilization: capacityUnits > 0 ? demandUnits / capacityUnits : Number.POSITIVE_INFINITY,
@@ -997,6 +998,7 @@ function summarizeRows(rows, config, scenario) {
         code: resource.code,
         label: resource.label,
         warningUtilization: resource.warningUtilization,
+        equipmentAvailabilityFactor: summarize(metrics.map(metric => metric.equipmentAvailabilityFactor)),
         demandUnits: summarize(metrics.map(metric => metric.demandUnits)),
         capacityUnits: summarize(metrics.map(metric => metric.capacityUnits)),
         utilization: summarize(metrics.map(metric => metric.utilization)),
@@ -1201,7 +1203,8 @@ function firstBreachByDomain(years) {
     for (const flag of year.riskFlags) {
       const domain = flag.domain === "platform_capacity" ? "platformCapacity" :
         flag.domain === "hospital_capacity" ? "hospitalCapacity" :
-        flag.domain === "equipment_replacement" ? "equipmentReplacement" : flag.domain;
+        flag.domain === "equipment_replacement" ? "equipmentReplacement" :
+        flag.domain === "maintenance_budget" ? "maintenanceBudget" : flag.domain;
       if (result[domain] === null) {
         result[domain] = { year: year.year, code: flag.code, status: flag.status };
       }
