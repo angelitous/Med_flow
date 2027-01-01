@@ -2,7 +2,7 @@
 
 **Status:** local evidence-import prototype; tested with synthetic CSV, XLSX and nested ZIP fixtures only. No real CLUES, DGIS resource or CONAPO source file is committed to this repository.  
 **Data plane:** RESEARCH_STAGING.  
-**Outputs:** municipality-level research aggregates only. No institutional import, clinical Core writeback or automated model-training permission is granted.
+**Outputs:** source-geography research aggregates (state or municipality, as published) and municipal cohort/facility summaries. No institutional import, clinical Core writeback or automated model-training permission is granted.
 
 ## 1. Purpose
 
