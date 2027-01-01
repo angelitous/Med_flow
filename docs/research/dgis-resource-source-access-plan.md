@@ -40,7 +40,18 @@ The public resource cubes described by SINBA list historical coverage:
 
 Use this for historical context and triangulation only, not as a replacement for the 2025 source packages.
 
-### 3. SINERHIAS operational data access
+### 3. Public demand and demographic inputs for the simulator
+
+Official SINBA dynamic cubes: https://sinba.salud.gob.mx/CubosDinamicos
+
+The public page reports:
+- Hospital discharges (egresos): SSA series through 2023 definitive; OPD IMSS-Bienestar 2024 and 2025 definitive; 2026 preliminary. Sector-wide morbidity series includes definitive years through 2024 and preliminary 2025–2026.
+- Emergency visits (urgencias): SSA 2007–2023 definitive; OPD IMSS-Bienestar included from 2024, with 2025 annual figures and 2026 preliminary.
+- CONAPO population projections by age/sex/geography, including population projections 1970–2050 and municipal projections by entitlement status 2018–2028.
+
+These series can seed the demand side of the capacity model before access to internal hospital transactions is granted. Preserve institution, year, definitive/preliminary status and reporting coverage; do not treat preliminary and final series as equivalent.
+
+### 4. SINERHIAS operational data access
 
 Official subsystem page: https://sinba.salud.gob.mx/SSASINERHIAS
 
@@ -50,7 +61,7 @@ The page exposes authenticated login areas for SINERHIAS documents, quality inde
 
 This is not evidence that MEDFLOW has access. Credentials or an institutional data-sharing agreement are required for protected reports.
 
-### 4. CLUES identity discontinuity
+### 5. CLUES identity discontinuity
 
 The DGIS 2025 closure page documents the transfer of 10,417 establishments to IMSS-Bienestar, creation of new CLUES with the `IMB` acronym and retirement of the same number of state-service CLUES.
 
