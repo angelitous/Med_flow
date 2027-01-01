@@ -128,7 +128,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     geographicCoverage: "National; state, municipality and locality",
     indicatorsUsed: ["health_establishment_registry", "institution", "facility_type", "operating_status"],
     format: "XLSX",
-    useStatus: "downloadable_current_reference_not_yet_ingested",
+    useStatus: "downloadable_current_reference_importer_ready_not_yet_ingested",
     caveat: "More current than the annual CSV. A bounded offline XLSX importer is implemented, but no source workbook has yet been ingested; an explicit sheet/header/column mapping is required."
   },
   {
@@ -140,7 +140,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     geographicCoverage: "National; institution and geography dimensions vary by workbook",
     indicatorsUsed: ["physical_resources", "human_resources", "medical_equipment", "financial_resources"],
     format: "ZIP",
-    useStatus: "downloadable_public_aggregate_not_yet_ingested",
+    useStatus: "downloadable_public_aggregate_importer_ready_not_yet_ingested",
     caveat: "Check institution, year and definition coverage. Installed counts are not proof of functional capacity, available beds or effective staff."
   },
   {
