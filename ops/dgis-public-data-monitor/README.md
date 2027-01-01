@@ -36,6 +36,9 @@ Cron: `23 13 1 * *` (07:23, America/Mexico_City; Cloudflare Cron runs in UTC).
 - Persistent invocation logs: enabled; query-string redaction: enabled.
 - `workers.dev` public subdomain: disabled. No public diagnostic route is deployed.
 - A temporary per-minute smoke-test schedule did not produce a verifiable telemetry invocation; the monthly schedule was restored. A live execution has not yet been confirmed.
+- A GitHub-hosted Ubuntu 26.04 runner independently reproduced `SSL: CERTIFICATE_VERIFY_FAILED: EE certificate key too weak` for both `www.dgis.salud.gob.mx` and `dgis.salud.gob.mx` using default verified TLS.
+- The same strict-TLS probe returned HTTP 200 from `sinaiscap.salud.gob.mx`; this is a separate secondary dashboard and is not accepted as a substitute for the DGIS 2025 packages.
+- The DGIS acquisition workflow therefore fails closed before ZIP download and package inspection. No certificate bypass or weakened OpenSSL security level is permitted.
 - First scheduled run after deployment: 2027-02-01 at 07:23 Mexico City time.
 
 The current deployment was uploaded from this tracked `worker.js` source (Git blob `cec16cbaa36707ae02c6197c72300bc1c42553a0`). The deployed monitor now checks five DGIS links: two annual resource ZIPs, the catalogue ZIP, descriptor workbook and annual CLUES 2025 CSV. Future source changes must be explicitly redeployed; this GitHub workflow does not deploy Worker code automatically.
