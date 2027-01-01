@@ -432,7 +432,9 @@ function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workf
     ));
     const availableFte = averageFilledFte * (1 - absenceRate);
     const demandFte = role.baselineDemandFte * Math.pow(demandFactor, role.demandElasticity);
-    const utilization = availableFte > 0 ? demandFte / availableFte : Number.POSITIVE_INFINITY;
+    // Keep the ratio finite so p95 aggregation does not discard a zero-staffing
+    // role; the very large value intentionally surfaces a hard capacity breach.
+    const utilization = demandFte > 0 ? demandFte / Math.max(availableFte, 1e-6) : 0;
     const payrollCostMxn = averageFilledFte * role.monthlySalaryMxn * 12 * wageFactor;
     const vacancyFte = Math.max(0, fundedFte - endingFilledFte);
     workforceState.set(role.code, endingFilledFte);
@@ -474,7 +476,7 @@ function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workf
     vacancyFte,
     vacancyRate: fundedFte > 0 ? vacancyFte / fundedFte : 0,
     gapFte: Math.max(0, demandFte - availableFte),
-    utilization: availableFte > 0 ? demandFte / availableFte : Number.POSITIVE_INFINITY,
+    utilization: demandFte > 0 ? demandFte / Math.max(availableFte, 1e-6) : 0,
     payrollSpendMxn,
     payrollBudgetMxn,
     payrollBudgetUtilization: payrollBudgetMxn > 0 ? payrollSpendMxn / payrollBudgetMxn : Number.POSITIVE_INFINITY,
