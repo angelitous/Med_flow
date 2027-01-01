@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { parseCsvRecords } from "../../../src/data-sources/versioned-dataset.js";
@@ -218,10 +217,6 @@ function resolveHeaderIndexes(headers, selection) {
   return result;
 }
 
-function getCell(cells, indexes, field) {
-  return normalizeText(cells[indexes[field]]);
-}
-
 function aggregateRows(rows) {
   const sorted = [...rows.values()].sort((a, b) => {
     const left = [
@@ -256,15 +251,6 @@ async function assertPackageInput({ sourceId, inputPath, sourceVersion }) {
   return { source, stat };
 }
 
-function readWorkbookSelection(buffer, selection) {
-  const entryBuffer = extractZipArchiveEntryBuffer(buffer, selection.entry);
-  const parsed = parseXlsxWorksheetBuffer(entryBuffer, {
-    sheetName: selection.sheetName,
-    headerRow: selection.headerRow
-  });
-  return { ...parsed, entrySha256: sha256(entryBuffer), entryBytes: entryBuffer.length };
-}
-
 function buildPackageManifest({ source, sourceVersion, archiveHash, stat, mapping, selectionMetadata, includedRows, excludedRows, outputRows, outputCsv, extractedAt }) {
   const municipalityCodes = [...new Set(outputRows
     .filter(row => row.geographyLevel === "municipality")
@@ -293,8 +279,8 @@ function buildPackageManifest({ source, sourceVersion, archiveHash, stat, mappin
       archiveBytes: stat.size,
       mappingSha256: sha256(canonicalJson(mapping)),
       mappingType: "explicit_per_workbook_and_sheet_column_mapping_no_header_guessing",
-      selectedWorkbookCount: selectionMetadata.length,
-      selectedRows: selectionMetadata,
+      selectedTableCount: selectionMetadata.length,
+      selectedTables: selectionMetadata,
       includedQuerétaroRowCount: includedRows,
       excludedOtherEntityRowCount: excludedRows,
       outputRowCount: outputRows.length
@@ -456,7 +442,7 @@ export async function importDgisResourcePackage({
     let records;
     let headerRow;
     let workbookSheetName = null;
-    let entryBuffer = extractZipArchiveEntryBuffer(buffer, selection.entry);
+    const entryBuffer = extractZipArchiveEntryBuffer(buffer, selection.entry);
     const entryHash = sha256(entryBuffer);
     if (extension === "xlsx") {
       const workbookResult = parseXlsxWorksheetBuffer(entryBuffer, {
@@ -470,6 +456,7 @@ export async function importDgisResourcePackage({
       if (selection.sheetName) fail("DGIS_RESOURCE_CSV_SHEET_NOT_ALLOWED", "CSV selections cannot specify sheetName");
       const iterator = parseCsvRecords(Readable.from([entryBuffer]));
       let header = null;
+      let csvIndexes = null;
       const generator = (async function* () {
         for await (const cells of iterator) {
           if (header === null) {
@@ -487,7 +474,7 @@ export async function importDgisResourcePackage({
       })();
       const first = await generator.next();
       if (first.done || !first.value.__header) fail("DGIS_RESOURCE_CSV_HEADER_MISSING", "Selected CSV does not contain a header");
-      const indexes = first.value.indexes;
+      csvIndexes = first.value.indexes;
       records = (async function* () {
         while (true) {
           const next = await generator.next();
@@ -504,8 +491,7 @@ export async function importDgisResourcePackage({
         entrySha256: entryHash,
         entryBytes: entryBuffer.length
       });
-      // Resolve field indexes outside the loop while preserving the streaming record iterator.
-      selection.__resolvedIndexes = indexes;
+      // Preserve the exact header indexes outside the streaming row iterator.
     }
 
     if (extension === "xlsx") {
@@ -525,7 +511,7 @@ export async function importDgisResourcePackage({
     }
 
     let headers = null;
-    let indexes = extension === "csv" ? selection.__resolvedIndexes : null;
+    let indexes = extension === "csv" ? csvIndexes : null;
     let rowCount = 0;
     const facilityKeys = new Set();
 
@@ -607,6 +593,7 @@ export async function importDgisResourcePackage({
         sourceEntry: selection.entry,
         sourceSheet: workbookSheetName ?? "",
         sourceRecordCount: 0,
+        facilityIdMapped: indexes.facilityId !== undefined,
         establishmentIds: new Set()
       };
       aggregate.quantity += quantity;
@@ -620,7 +607,6 @@ export async function importDgisResourcePackage({
       fail("DGIS_RESOURCE_WORKSHEET_EMPTY", "Selected workbook worksheet contains no data records after the configured header");
     }
     if (rowCount < 1) fail("DGIS_RESOURCE_SELECTION_EMPTY", "Selected DGIS workbook/sheet contains no data records");
-    if (extension === "csv") delete selection.__resolvedIndexes;
     const metadata = selectionMetadata.find(item => item.archiveEntry === selection.entry &&
       item.sheetName === (workbookSheetName ?? null));
     if (metadata) metadata.sourceRowsRead = rowCount;
@@ -629,7 +615,7 @@ export async function importDgisResourcePackage({
   if (includedRows < 1) fail("DGIS_RESOURCE_NO_QUERETARO_ROWS", "No Querétaro records were found in the selected DGIS resource tables");
   const outputRows = aggregateRows(aggregates).map(row => ({
     ...row,
-    uniqueEstablishmentCount: row.establishmentIds.size
+    uniqueEstablishmentCount: row.facilityIdMapped ? row.establishmentIds.size : null
   }));
   const outputHeaders = [
     "source_id", "institutional_universe", "geography_level", "entity_code",
