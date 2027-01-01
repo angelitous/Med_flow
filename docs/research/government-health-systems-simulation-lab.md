@@ -22,21 +22,32 @@ Every input is assigned to one of three evidence classes:
 
 The model classification `public_data_seeded_synthetic` means a configuration combines public observations with synthetic inputs. It must not be interpreted as calibrated, site-calibrated or institutionally validated.
 
-### 2.1 Integrated public references
+### 2.1 Integrated references and registered evidence feeds
 
 | Source ID | Data used | Status |
 |---|---|---|
-| INEGI_EIC_2025_QRO | 2025 municipal population estimates for residents in occupied private dwellings | Integrated |
-| INEGI_MUNICIPAL_SURFACE_2025_QRO | Municipal continental surface area (km2) | Integrated; reproduced in the state legislative annex |
+| INEGI_EIC_2025_QRO | 2025 municipal population estimates for residents in occupied private dwellings | Integrated public observation |
+| INEGI_MUNICIPAL_SURFACE_2025_QRO | Municipal continental surface area (km2) | Integrated public reference |
 | QRO_ECONOMIC_REGIONS_LEGISLATIVE_2026 | Four municipal economic-region labels used in the state fiscal-allocation model | Integrated administrative classification |
-| INEGI_CPV_2020_QRO | 2020 municipal census population and 2010–2020 municipal average annual growth | Integrated |
-| INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population total for 2025 | Integrated |
-| INEGI_GEO_CATALOG | Municipal geo-statistical keys | Geographic crosswalk |
-| DGIS_SINBA_CUBES | Establishments, resources, discharges and services | Candidate; not yet imported |
-| CONAPO_POPULATION_PROJECTIONS | Demographic projection vintage, age structure and migration | Candidate; dataset/vintage must be selected |
+| INEGI_CPV_2020_QRO | 2020 municipal census population and 2010–2020 municipal average annual growth | Integrated historical reference |
+| INEGI_MEXICO_EN_CIFRAS_QRO | State aggregate population total for 2025 | Integrated state reference |
+| DGIS_CLUES_ANNUAL_2025 | Annual CLUES establishment register, 2025 closing | Registered; CSV importer implemented; no live source file ingested |
+| DGIS_CLUES_MONTHLY_2026_11 | November 2026 monthly CLUES workbook | Registered; XLSX parser not implemented |
+| DGIS_RESOURCES_SECTORIAL_2025 | Sector-wide physical, human, material and financial resources | Registered; ZIP/workbook importer pending |
+| DGIS_RESOURCES_SSA_IMSSB_2025 | SSA and IMSS-Bienestar resources | Registered separately; ZIP/workbook importer pending |
+| CONAPO_MUNICIPAL_PROJECTIONS_2020_2040 | Municipal reconstruction 1990–2020 and age-sex projections 2021–2040 | Registered; wide-CSV importer implemented; no live source file ingested |
+| DGIS_SINBA_CUBES | Hospital discharges, resources and morbidity cubes | Registered historical/product-specific references; not yet imported into this lab |
 | SHCP_TRANSPARENCIA_PRESUPUESTARIA | Budget and investment context | Candidate; not used as hospital budget |
 
-The source register includes dataset dates, geographic coverage, data status and caveats. Municipal values were taken from INEGI EIC 2025 pre-tabulated results (consultation dated 2026-11-04), reproduced in an annex to the Querétaro State Congress Gazette dated 2026-12-12. The source register links both the INEGI programme and the supporting publication.
+The source register records dataset dates, geographic coverage, file revision and limitations. Municipal EIC 2025 estimates and territorial attributes are already embedded as public reference values. The newer CLUES, DGIS and CONAPO feeds are registered with explicit source versions and importer boundaries, but registration is not ingestion: no real government CSV, XLSX or ZIP bytes have yet been loaded into the lab.
+
+Municipal population values were taken from INEGI EIC 2025 pre-tabulated results (consultation dated 2026-11-04), reproduced in an annex to the Querétaro State Congress Gazette dated 2026-12-12. The source register links the INEGI programme and supporting publication.
+
+### 2.2 Public-health evidence import boundary
+
+The local evidence command is `npm run simulation:government:evidence`. It currently supports the annual 2025 CLUES CSV and the CONAPO municipal age-sex CSV. The CONAPO source is wide: one municipality/year/sex row with 18 age-group columns and a reported total; the importer expands the age columns and reconciles their sum to the total. The monthly CLUES November 2026 workbook and DGIS ZIP files are registered but not parsed.
+
+The importer emits separate municipality-level evidence CSVs and a SHA-256 provenance manifest. It filters to Querétaro's 18 municipal keys, discloses incomplete coverage, discards facility-level identifiers/contact/address fields, and does not write into PISET, PostgreSQL clinical tables or the strategic engine. The output is a research evidence artifact, not institutional calibration.
 
 ## 3. Geographic reference and population universe
 
@@ -75,6 +86,8 @@ The tier coefficients and initial utilization are hypothetical parameters in `QU
 The synthetic hospital's supply template is scaled to each municipality relative to its EIC 2025 private-dwelling population and the 260,000-person synthetic reference. Supply units and the statewide procurement budget therefore remain synthetic. The output labels MXN because the engine's contract uses that unit, but the amount is not an official budget appropriation or expenditure.
 
 ## 5. Population sensitivity experiments
+
+CONAPO's pinned 2024 municipal reconstruction/projection release is now registered as a separate public evidence source. Its 1990–2020 history and 2021–2040 projections by sex and quinquennial age group are not yet used in the strategic engine. When a real local CSV is staged, use the separate output and reconcile its municipality keys, reference date and population universe against EIC 2025 before constructing age-specific demand curves.
 
 Four independent municipal demographic trajectories are exported:
 
@@ -154,5 +167,6 @@ Before presenting numerical results as evidence for a government decision, the p
 - INEGI, *México en Cifras — Querétaro*: https://www.inegi.org.mx/app/areasgeograficas/?ag=22
 - INEGI, *Catálogo Único de Claves Geoestadísticas*: https://www.inegi.org.mx/servicios/catalogounico.html
 - Secretaría de Salud / DGIS, *SINBA Cubos dinámicos*: https://sinba.salud.gob.mx/cubosdinamicos
-- CONAPO: https://www.gob.mx/conapo
+- CONAPO, *Reconstrucción y proyecciones de la población de los municipios de México 1990–2040* (vintage 2024): https://www.gob.mx/conapo/documentos/reconstruccion-y-proyecciones-de-la-poblacion-de-los-municipios-de-mexico-1990-2040
+- CONAPO municipal CSV resource (datos.gob.mx; CC BY 4.0): https://www.datos.gob.mx/dataset/proyecciones-de-poblacion/resource/3c3092be-583e-4490-8c23-67ef9a64b198
 - SHCP, *Transparencia Presupuestaria*: https://www.transparenciapresupuestaria.gob.mx/
