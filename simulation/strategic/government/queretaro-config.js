@@ -165,7 +165,7 @@ export function buildQueretaroGovernmentConfig(template, {
     syntheticAssumptions: {
       capacityProfiles: "All municipal service capacities are hypothetical planning parameters; they do not describe existing hospitals, beds, staff or equipment.",
       supplyScaling: "The synthetic single-hospital supply template is scaled by each municipality's EIC 2025 estimate of residents in occupied private dwellings relative to its 260,000-person reference population.",
-      budgetScaling: "The synthetic reference procurement and payroll budgets are scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; neither is a published government or hospital budget.",
+      budgetScaling: "The synthetic reference procurement and payroll budgets are scaled by the sum of the 18 EIC 2025 municipal estimates for residents in occupied private dwellings; these scaled amounts are not a published government or hospital budget.",
       workforceScaling: "Synthetic filled/FTE demand, funded positions and hiring capacity are distributed by municipal private-dwelling population; salary, absence, attrition and hiring-rate assumptions are not observed Querétaro workforce data.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
