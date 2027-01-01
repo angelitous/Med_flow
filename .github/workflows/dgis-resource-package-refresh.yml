@@ -1,6 +1,16 @@
 name: dgis-resource-package-refresh
 
 on:
+  push:
+    branches:
+      - feat/strategic-supply-capacity-simulation-integration-20270101
+      - integration/medflow-platform-train-20261223
+    paths:
+      - ".github/workflows/dgis-resource-package-refresh.yml"
+      - "src/data-sources/catalog.js"
+      - "simulation/strategic/government/dgis-resource-package.js"
+      - "simulation/strategic/government/inspect-dgis-resource-package.js"
+      - "simulation/strategic/government/xlsx-worksheet.js"
   schedule:
     # 07:23 America/Mexico_City (UTC-6), monthly; offset avoids top-of-hour load.
     - cron: "23 13 1 * *"
