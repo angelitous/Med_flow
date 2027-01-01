@@ -17,7 +17,7 @@ The lab does not connect to operational hospital workflows, place orders, assign
 Every input is assigned to one of three evidence classes:
 
 1. **Observed public statistical estimates:** 2020 municipal census populations and 2010–2020 municipal annual average growth rates; 2025 municipal estimates for residents in occupied private dwellings from the INEGI Encuesta Intercensal 2025 (EIC); and the EIC 2025 state population total.
-2. **Derived parameters:** annualized 2020–2025 municipal growth rates calculated from the 2020 census and 2025 EIC municipal estimates. These rates are sensitivity parameters, not official forward projections.
+2. **Derived scenario transformations:** the EIC-reported state-level 1.7% annual average growth rate for residents in occupied private dwellings is applied uniformly across municipal baselines as a sensitivity, not as a municipal growth estimate. Historical 2010–2020 municipal rates are also extrapolated onto the 2025 EIC baseline only for sensitivity testing.
 3. **Synthetic scenario assumptions:** hypothetical resource capacities, utilization starting points, supply consumption rates, opening stocks, supplier reliability, lead times, procurement budget, inflation, future policy shocks and MEDFLOW workload/capacity.
 
 The model classification `public_data_seeded_synthetic` means a configuration combines public observations with synthetic inputs. It must not be interpreted as calibrated, site-calibrated or institutionally validated.
@@ -65,12 +65,12 @@ The synthetic hospital's supply template is scaled to each municipality relative
 
 Four independent municipal demographic trajectories are exported:
 
-- `eic_2020_2025_trend_continuation`: annualizes the change from 2020 census to 2025 EIC estimates and extends that rate as a sensitivity test. This is not an official projection.
+- `eic_state_2020_2025_rate_continuation`: applies the EIC-reported 1.7% annual average growth rate for residents in occupied private dwellings at state level to all municipal baselines as a common sensitivity. It is not a municipality-specific growth estimate or official projection.
 - `census_2010_2020_trend_continuation`: extends each municipality's observed 2010–2020 average annual growth rate as a sensitivity test.
 - `uniform_moderate_growth`: applies a common 1.0% annual assumption.
 - `spatial_concentration_stress`: applies 2.2%, 1.2% and 0.4% annual rates to large, regional and small population tiers, respectively. These are synthetic assumptions.
 
-The first two scenarios derive rates from two distinct public observation periods. They are not CONAPO forecasts. The latter two are synthetic stress/assumption scenarios.
+The first scenario uses a state-level EIC rate uniformly across municipal baselines; the second uses municipality-specific historical Census 2010–2020 rates. Neither is a municipal forward forecast or a CONAPO projection. The latter two are synthetic stress/assumption scenarios.
 
 These curves are reported separately from the strategic capacity engine's statewide demand scenarios. The current build does not yet reconcile each municipal demographic curve into a municipality-specific epidemiological, utilization and capacity model. Do not imply that it does.
 
