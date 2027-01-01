@@ -208,7 +208,11 @@ const manifest = {
   },
   evidenceBoundary: {
     observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 EIC municipal estimates for residents in occupied private dwellings", "2025 state-level 1.7% annual average private-dwelling population growth rate", "2025 state total and collective-dwelling population"],
-    derivedParameters: ["state-level EIC 2020–2025 growth rate applied uniformly to municipal baselines for sensitivity", "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity"],
+    derivedParameters: [
+      QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellingsMethod,
+      "State-level EIC 2020–2025 growth rate applied uniformly to municipal baselines for sensitivity",
+      "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity"
+    ],
     syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement budget", "future population and service-demand scenarios", "digital workload and capacity scaling"],
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed"
