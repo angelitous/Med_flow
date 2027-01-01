@@ -61,7 +61,7 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     geographicCoverage: "Querétaro state and its 18 municipalities",
     indicatorsUsed: ["municipal_population_2020", "municipal_population_growth_2010_2020"],
     useStatus: "integrated_public_observation",
-    caveat: "Historical census reference. The 2010–2020 growth rates are not official forecasts."
+    caveat: "Historical municipal total-population reference. These rates are not official forecasts and are not directly comparable to EIC 2025 private-dwelling estimates; extrapolating them onto the EIC baseline is labeled as sensitivity only."
   },
   {
     id: "INEGI_MEXICO_EN_CIFRAS_QRO",
