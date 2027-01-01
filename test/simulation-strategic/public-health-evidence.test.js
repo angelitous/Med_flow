@@ -5,24 +5,55 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { importQueretaroPublicHealthEvidence } from "../../simulation/strategic/government/public-health-evidence.js";
 
+const AGE_GROUPS = [
+  "00-04", "05-09", "10-14", "15-19", "20-24", "25-29",
+  "30-34", "35-39", "40-44", "45-49", "50-54", "55-59",
+  "60-64", "65-69", "70-74", "75-79", "80-84", "85+"
+];
+const AGE_HEADERS = [
+  "pob_00_04", "pob_05_09", "pob_10_14", "pob_15_19", "pob_20_24", "pob_25_29",
+  "pob_30_34", "pob_35_39", "pob_40_44", "pob_45_49", "pob_50_54", "pob_55_59",
+  "pob_60_64", "pob_65_69", "pob_70_74", "pob_75_79", "pob_80_84", "pob_85_mm"
+];
+const extractedAt = "2027-01-01T12:00:00.000Z";
+
 async function withDirectory(callback) {
   const directory = await mkdtemp(join(tmpdir(), "medflow-public-health-evidence-"));
   try { await callback(directory); }
   finally { await rm(directory, { recursive: true, force: true }); }
 }
 
-const extractedAt = "2027-01-01T12:00:00.000Z";
+function conapoMapping(overrides = {}) {
+  return {
+    municipalityCode: "cvegeo",
+    year: "ano",
+    sex: "sexo",
+    totalPopulation: "pob_total",
+    populationUnit: "persons",
+    ageColumns: Object.fromEntries(AGE_GROUPS.map((ageGroup, index) => [ageGroup, AGE_HEADERS[index]])),
+    ...overrides
+  };
+}
 
-test("CONAPO municipal age-sex cohorts stream to municipal aggregates with reconstruction/projection status", async () => {
+function wideConapoRow({ municipalityCode, year, sex, firstAgePopulation = 100, totalPopulation = firstAgePopulation }) {
+  const values = AGE_HEADERS.map((_, index) => index === 0 ? firstAgePopulation : 0);
+  return [municipalityCode, year, sex, ...values, totalPopulation, "not-retained"].join(",");
+}
+
+const conapoHeader = [
+  "cvegeo", "ano", "sexo", ...AGE_HEADERS, "pob_total", "descripcion"
+].join(",");
+
+test("CONAPO wide municipal age-sex records stream to 18 cohort rows with reconciled totals", async () => {
   await withDirectory(async directory => {
     const inputPath = join(directory, "conapo.csv");
     await writeFile(inputPath, [
-      "ENT,MUN,ANIO,SEXO,GRUPO_EDAD,POB,DESCRIPCION",
-      "22,014,2020,Hombres,0 a 4,100,not-retained",
-      "22,014,2020,Mujeres,0 a 4,110,not-retained",
-      "22,001,2040,Hombres,85 y más,150,not-retained",
-      "22,001,2040,Mujeres,85 y más,170,not-retained",
-      "11,001,2040,Hombres,85 y más,999,outside-state"
+      conapoHeader,
+      wideConapoRow({ municipalityCode: "22014", year: 2020, sex: "HOMBRES", firstAgePopulation: 100, totalPopulation: 100 }),
+      wideConapoRow({ municipalityCode: "22014", year: 2020, sex: "MUJERES", firstAgePopulation: 110, totalPopulation: 110 }),
+      wideConapoRow({ municipalityCode: "22001", year: 2040, sex: "HOMBRES", firstAgePopulation: 150, totalPopulation: 150 }),
+      wideConapoRow({ municipalityCode: "22001", year: 2040, sex: "MUJERES", firstAgePopulation: 170, totalPopulation: 170 }),
+      wideConapoRow({ municipalityCode: "11001", year: 2040, sex: "HOMBRES", firstAgePopulation: 999, totalPopulation: 999 })
     ].join("\n") + "\n");
     const result = await importQueretaroPublicHealthEvidence({
       sourceId: "conapo_municipal_projections_2020_2040",
@@ -30,27 +61,24 @@ test("CONAPO municipal age-sex cohorts stream to municipal aggregates with recon
       sourceVersion: "2024.05.09",
       outputDir: join(directory, "output"),
       extractedAt,
-      mapping: {
-        entityCode: "ENT",
-        municipalityCode: "MUN",
-        year: "ANIO",
-        sex: "SEXO",
-        ageGroup: "GRUPO_EDAD",
-        population: "POB",
-        populationUnit: "persons"
-      }
+      mapping: conapoMapping()
     });
     const rows = result.outputCsv.trim().split(/\r?\n/);
-    assert.equal(rows.length, 5);
-    assert.match(rows[0], /municipality_code.*year.*sex.*age_group.*population.*evidence_type/);
+    assert.equal(rows.length, 4 * 18 + 1);
+    assert.match(rows[0], /municipality_code.*year.*sex.*age_group.*population.*reported_total_population.*evidence_type/);
     assert.match(result.outputCsv, /historical_demographic_reconstruction/);
     assert.match(result.outputCsv, /official_demographic_projection/);
+    assert.match(result.outputCsv, /00-04,100,100,historical_demographic_reconstruction/);
+    assert.match(result.outputCsv, /85\+,0,100,historical_demographic_reconstruction/);
     assert.equal(result.manifest.provenance.sourceRowCount, 5);
     assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 4);
     assert.equal(result.manifest.provenance.excludedOtherEntityRowCount, 1);
+    assert.equal(result.manifest.provenance.outputRowCount, 72);
     assert.equal(result.manifest.coverage.municipalityCount, 2);
     assert.equal(result.manifest.coverage.completeEighteenMunicipalityCoverage, false);
     assert.equal(result.manifest.evidence.populationUnit, "persons");
+    assert.equal(result.manifest.evidence.reconciledMunicipalityYearSexRecords, 4);
+    assert.deepEqual(result.manifest.evidence.ageGroups, AGE_GROUPS);
     assert.equal(result.manifest.governance.rawRowsRetained, false);
     assert.equal(result.manifest.governance.institutionalImportAllowed, false);
     assert.equal(result.manifest.governance.clinicalCoreWritebackAllowed, false);
@@ -103,18 +131,15 @@ test("CLUES annual snapshot emits municipal facility counts and discards names, 
   });
 });
 
-test("CONAPO loader rejects duplicate cohort cells and unsupported population units", async () => {
+test("CONAPO loader rejects duplicate municipality-year-sex records and unsupported population units", async () => {
   await withDirectory(async directory => {
     const inputPath = join(directory, "duplicate.csv");
     await writeFile(inputPath, [
-      "E,M,Y,S,A,P",
-      "22,001,2025,M,0-4,100",
-      "22,001,2025,M,0-4,101"
+      conapoHeader,
+      wideConapoRow({ municipalityCode: "22001", year: 2025, sex: "HOMBRES", firstAgePopulation: 100, totalPopulation: 100 }),
+      wideConapoRow({ municipalityCode: "22001", year: 2025, sex: "HOMBRES", firstAgePopulation: 101, totalPopulation: 101 })
     ].join("\n"));
-    const mapping = {
-      entityCode: "E", municipalityCode: "M", year: "Y",
-      sex: "S", ageGroup: "A", population: "P", populationUnit: "persons"
-    };
+    const mapping = conapoMapping();
     await assert.rejects(importQueretaroPublicHealthEvidence({
       sourceId: "conapo_municipal_projections_2020_2040", inputPath,
       sourceVersion: "2024.05.09", outputDir: join(directory, "out"),
@@ -125,6 +150,21 @@ test("CONAPO loader rejects duplicate cohort cells and unsupported population un
       sourceVersion: "2024.05.09", outputDir: join(directory, "out"),
       extractedAt, mapping: { ...mapping, populationUnit: "unknown" }
     }), { code: "POPULATION_UNIT_REQUIRED" });
+  });
+});
+
+test("CONAPO loader rejects cohort totals that do not reconcile to reported population", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "non-reconciled.csv");
+    await writeFile(inputPath, [
+      conapoHeader,
+      wideConapoRow({ municipalityCode: "22001", year: 2025, sex: "MUJERES", firstAgePopulation: 100, totalPopulation: 101 })
+    ].join("\n"));
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "conapo_municipal_projections_2020_2040", inputPath,
+      sourceVersion: "2024.05.09", outputDir: join(directory, "out"),
+      extractedAt, mapping: conapoMapping()
+    }), { code: "DEMOGRAPHIC_TOTAL_MISMATCH" });
   });
 });
 
@@ -152,11 +192,16 @@ test("CLUES loader rejects duplicated facility keys and does not silently infer 
 test("evidence importer requires explicit source headers and refuses the unparsed XLSX monthly CLUES snapshot", async () => {
   await withDirectory(async directory => {
     const inputPath = join(directory, "conapo.csv");
-    await writeFile(inputPath, "E,M,Y,S,A,P\n22,001,2040,M,85+,1\n");
+    await writeFile(inputPath, [conapoHeader, wideConapoRow({
+      municipalityCode: "22001", year: 2040, sex: "HOMBRES", firstAgePopulation: 1, totalPopulation: 1
+    })].join("\n"));
     await assert.rejects(importQueretaroPublicHealthEvidence({
       sourceId: "conapo_municipal_projections_2020_2040", inputPath,
       sourceVersion: "2024.05.09", outputDir: join(directory, "out"),
-      extractedAt, mapping: { entityCode: "UNKNOWN", municipalityCode: "M", year: "Y", sex: "S", ageGroup: "A", population: "P", populationUnit: "persons" }
+      extractedAt,
+      mapping: conapoMapping({
+        municipalityCode: "UNKNOWN_MUNICIPALITY_HEADER"
+      })
     }), { code: "MAPPED_COLUMN_NOT_FOUND" });
     const xlsxPath = join(directory, "clues.xlsx");
     await writeFile(xlsxPath, "synthetic placeholder");
