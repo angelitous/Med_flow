@@ -143,9 +143,11 @@ const DATA_SOURCES = [
     maxPackageBytes: 536870912,
     referencePeriod: "2025 sector-wide resource reporting",
     latestKnownPublicationRevision: "2026-09-23",
+    institutionalUniverse: "SECTOR_PUBLIC_AND_PRIVATE_AS_PUBLISHED",
     intendedUse: "Reference physical, human, material and financial health resources by published institutional/geographic dimensions.",
     limitations: [
       "The annual file is a resource report, not a live inventory or current staffing roster.",
+      "The package is imported under a sector-wide institutional universe. Do not pool it with SSA/IMSS-Bienestar-only tables without documented identity and period reconciliation.",
       "The source page notes SEDENA and SEMAR data are from 2014 in the multi-year series; check institutional-year coverage before comparisons.",
       "Staffing and equipment counts do not establish effective FTE, equipment functionality, shift coverage or available capacity.",
       "Do not merge sector-wide and SSA/IMSS-Bienestar-specific universes without explicit institution crosswalks."
@@ -170,9 +172,11 @@ const DATA_SOURCES = [
     maxPackageBytes: 536870912,
     referencePeriod: "2025 SSA and IMSS-Bienestar resource reporting",
     latestKnownPublicationRevision: "2026-09-29",
+    institutionalUniverse: "SSA_AND_IMSS_BIENESTAR_ONLY",
     intendedUse: "Resource baseline for the SSA/IMSS-Bienestar institutional universe only.",
     limitations: [
       "Do not interpret this file as the complete sector-wide public/private health system.",
+      "The package is imported under a separate SSA/IMSS-Bienestar institutional universe. Do not treat it as sector-wide or combine it with the sector package as if the universes were disjoint.",
       "The 2024–2025 institutional transition and transfer of establishments to IMSS-Bienestar requires CLUES and institutional-key crosswalks before longitudinal trend analysis.",
       "The file is not a live inventory or proof of functional equipment, available beds, staffing by shift or deployed services."
     ],
