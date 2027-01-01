@@ -61,9 +61,22 @@ An isolated monitor subproject now lives at `ops/dgis-public-data-monitor/` and 
 - First scheduled execution after deployment: 2027-02-01 at 07:23 Mexico City time.
 - Persisted Worker invocation logs are enabled.
 - GitHub tests: `node --test ops/dgis-public-data-monitor/worker.test.js`; the push-triggered test workflow completed successfully.
-- The monitor checks the DGIS index for exact pinned ZIP names, URLs and revisions. It separately checks the SINAISCAP dashboard and records its displayed estimate cutoff; SINAISCAP is not treated as a replacement package.
+- The monitor checks the DGIS index for exact pinned names, URLs and revisions for both 2025 resource ZIPs, Catalogos_Recursos.zip, Descriptores_Recursos.xlsx and CLUES_2025.csv. It separately checks the SINAISCAP dashboard and records its displayed estimate cutoff; SINAISCAP is not treated as a replacement package. The official DGIS page lists all five resources, but actual package retrieval and schema inspection remain unverified until the TLS issue is resolved.
 - It never downloads ZIPs, stores source rows, changes release pins, imports aggregates, or writes to institutional/clinical Core.
 
 This is a scheduled availability/release monitor only. Worker source is tracked in the MEDFLOW feature branch, but GitHub does not automatically deploy it; code changes require an explicit Worker redeployment. A separate GitHub repository was not created because the connected GitHub interface in this session does not expose repository-creation operations. The isolated subproject and deployed Worker provide the auxiliary scheduler without changing `main`.
 
 The existing GitHub Actions acquisition/inspection workflow still requires the DGIS TLS issue to be resolved before ZIP acquisition. The Worker does not bypass that trust check or trigger the importer. A temporary per-minute execution test did not produce a verifiable telemetry invocation; the monthly Cron schedule was restored and a live source check is still unconfirmed.
+
+
+## Additional official 2025 references verified from the DGIS index (2027-01-01)
+
+The official DGIS open-data index (https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html) lists:
+
+- Sector-wide resources 2025: Recursos_Salud_Sectorial_2025.zip?V=2026.09.23.
+- SSA and IMSS-Bienestar resources 2025: Recursos_Secretaria_Salud_2025.zip?V=2026.09.29.
+- Resource catalogue: Catalogos_Recursos.zip?V=2025.06.12.
+- Resource descriptors: Descriptores_Recursos.xlsx?V=2025.09.08.
+- Annual CLUES 2025: CLUES_2025.csv?V=2026.05.12.
+
+The DGIS page states that the transfer process across 23 states generated 10,417 CLUES using the IMB acronym and deactivated the same number of CLUES previously associated with state health services. This is a high-impact institutional crosswalk issue for longitudinal analysis: MEDFLOW must distinguish identifier migration from actual establishment openings/closures and avoid counting both old and new identifiers as separate facilities. This published note is context only; it does not substitute for inspecting the CSV and its official descriptors.
