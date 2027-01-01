@@ -207,8 +207,11 @@ export function validateStrategicConfig(config) {
   if (!DATA_CLASSIFICATIONS.has(config.metadata.dataClassification)) {
     fail("metadata.dataClassification", "unsupported evidence classification");
   }
-  if (config.metadata.dataClassification === "institution_validated" && config.metadata.validationEvidence !== "documented") {
-    fail("metadata.validationEvidence", "institution_validated requires documented validation evidence");
+  if (config.metadata.dataClassification === "institution_validated") {
+    fail("metadata.dataClassification", "institutional validation is an external governance outcome and cannot be asserted by a simulation configuration");
+  }
+  if (config.metadata.dataClassification === "site_calibrated") {
+    requiredText(config.metadata.calibrationEvidenceReference, "metadata.calibrationEvidenceReference");
   }
 
   requireNumber(config.baseYear, "baseYear", { min: 2000, max: 2200 });
@@ -311,6 +314,13 @@ export function validateStrategicConfig(config) {
     requireRate(domain.annualGrowthRate, path + ".annualGrowthRate", -0.5, 1);
     requireNumber(domain.activityElasticity, path + ".activityElasticity", { min: 0, max: 3 });
     requireNumber(domain.averageRecordBytes, path + ".averageRecordBytes", { min: 1, max: 100000000 });
+    const minimumDemandGrowth = config.demography.annualPopulationGrowthRate +
+      config.demography.annualAgingDemandGrowthRate +
+      config.epidemiology.annualServiceDemandGrowthRate +
+      config.policy.annualServiceDemandAdjustmentRate;
+    if (domain.annualGrowthRate + minimumDemandGrowth * domain.activityElasticity <= -0.95) {
+      fail(path, "combined annual record growth must remain above -95%");
+    }
   }
 
   return structuredClone(config);
@@ -403,6 +413,10 @@ function simulateReplication(config, scenario, seed) {
 
     const annual = {
       year,
+      estimatedPopulation: config.demography.population * Math.pow(
+        1 + config.demography.annualPopulationGrowthRate + scenario.populationGrowthAdd,
+        yearOffset
+      ),
       supply: {
         demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0, monthsWithStockout: 0,
         criticalStockoutMonths: 0, procurementSpendMxn: 0, budgetAvailableMxn: annualBudget,
@@ -666,6 +680,14 @@ function summarizeRows(rows, config, scenario) {
         evidence: "p95_stockout_months_gt_zero"
       });
     }
+    if (supply.budgetConstrainedOrders.p95 > 0) {
+      riskFlags.push({
+        domain: "supply",
+        code: "procurement-budget",
+        status: "procurement_budget_constrained",
+        evidence: "p95_budget_constrained_orders_gt_zero"
+      });
+    }
     for (const resource of capacity) {
       if (resource.utilization.p95 >= resource.warningUtilization) {
         riskFlags.push({
@@ -693,6 +715,7 @@ function summarizeRows(rows, config, scenario) {
 
     return {
       year: replications[0].year,
+      estimatedPopulation: summarize(replications.map(row => row.estimatedPopulation)),
       supply,
       hospitalCapacity: capacity,
       platform,
