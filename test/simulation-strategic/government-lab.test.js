@@ -91,7 +91,7 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
     role.municipalityCode && role.baselineFilledFte <= role.baselineFundedFte
   ));
   assert.equal(new Set(config.hospitalCapacity.map(item => item.code)).size, 72);
-  assert.equal(new Set(config.supplies.map(item => item.code)).size, 126);
+  assert.equal(new Set(config.supplies.map(item => item.code)).size, 198);
   assert.ok(config.hospitalCapacity.every(item => item.evidenceType === "synthetic_assumption_not_observed_capacity"));
   assert.ok(config.metadata.syntheticAssumptions.budgetScaling.includes("not a published"));
 });
