@@ -410,8 +410,11 @@ function scenarioDemandGrowth(config, scenario) {
 
 function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workforceState, random) {
   const model = config.workforce;
+  // Procurement budget shocks do not implicitly rewrite the payroll envelope.
+  // Workforce fiscal assumptions are controlled by the separate payroll inputs
+  // and the workforce-specific sensitivity factors.
   const payrollBudgetMxn = model.annualPayrollBudgetMxn *
-    Math.pow(1 + model.annualPayrollBudgetGrowthRate, yearOffset) * scenario.budgetMultiplier;
+    Math.pow(1 + model.annualPayrollBudgetGrowthRate, yearOffset);
   const wageFactor = Math.pow(1 + model.annualWageInflationRate, yearOffset);
   const roles = model.roles.map(role => {
     const openingFilledFte = workforceState.get(role.code);
