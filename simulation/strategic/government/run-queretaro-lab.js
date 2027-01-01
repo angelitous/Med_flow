@@ -164,6 +164,7 @@ const projection = {
       statePopulationTotal2025: QUERETARO_STATE_REFERENCE.latestStatePopulationReference,
       statePopulationPrivateDwellings2025: QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings,
       statePopulationCollectiveDwellings2025: QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellings,
+      stateAnnualPrivateDwellingsGrowthRate2020To2025: QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
       municipalBasis: populationBasisNote
     },
     outputClassification: "public_data_seeded_synthetic_scenario_not_an_official_forecast"
@@ -172,7 +173,7 @@ const projection = {
     ...result.limitations,
     "Municipal baseline populations are INEGI EIC 2025 estimates for residents in occupied private dwellings; the additional 6,889 residents in collective dwellings are included only in the state total and are not assigned to municipal nodes.",
     "Municipal planning nodes and capacity profiles are hypothetical aggregates, not a directory or count of existing hospitals.",
-    "Both 2010–2020 census trend continuation and 2020–2025 EIC-derived annualized growth continuation are sensitivity experiments, not official demographic projections or CONAPO forecasts.",
+    "The EIC 2020–2025 growth rate is a state-level estimate applied uniformly to municipalities as a sensitivity, not a municipality-specific growth estimate. The 2010–2020 municipal rates are also extrapolated only as sensitivity experiments; neither is a forward official projection or CONAPO forecast.",
     "Population trajectories, service demand, capacity coefficients, supplies and budget are not yet jointly calibrated to DGIS, CONAPO, institutional or audited fiscal data.",
     "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas, facility staffing or real hospital locations."
   ],
@@ -200,13 +201,14 @@ const manifest = {
     statePopulationReferenceTotal: QUERETARO_STATE_REFERENCE.latestStatePopulationReference,
     eic2025PopulationPrivateDwellings: QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings,
     eic2025PopulationCollectiveDwellings: QUERETARO_STATE_REFERENCE.eic2025PopulationCollectiveDwellings,
+    stateAnnualPrivateDwellingsGrowthRate2020To2025: QUERETARO_STATE_REFERENCE.eic2020To2025AnnualPrivateDwellingsGrowthRate,
     municipal2025PopulationType: "official_eic2025_estimate_private_dwellings",
     municipal2025SourceId: "INEGI_EIC_2025_QRO",
     municipalBasis: populationBasisNote
   },
   evidenceBoundary: {
-    observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 EIC municipal estimates for residents in occupied private dwellings", "2025 state total and collective-dwelling population"],
-    derivedEstimates: ["2020–2025 municipal compound annual growth rates computed from EIC estimates and 2020 census populations for sensitivity testing"],
+    observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 EIC municipal estimates for residents in occupied private dwellings", "2025 state-level 1.7% annual average private-dwelling population growth rate", "2025 state total and collective-dwelling population"],
+    derivedParameters: ["state-level EIC 2020–2025 growth rate applied uniformly to municipal baselines for sensitivity", "2010–2020 municipal growth rates extrapolated from each municipality's 2025 EIC baseline for sensitivity"],
     syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement budget", "future population and service-demand scenarios", "digital workload and capacity scaling"],
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed"
