@@ -442,6 +442,7 @@ export async function importDgisResourcePackage({
     let records;
     let headerRow;
     let workbookSheetName = null;
+    let csvIndexes = null;
     const entryBuffer = extractZipArchiveEntryBuffer(buffer, selection.entry);
     const entryHash = sha256(entryBuffer);
     if (extension === "xlsx") {
@@ -456,7 +457,6 @@ export async function importDgisResourcePackage({
       if (selection.sheetName) fail("DGIS_RESOURCE_CSV_SHEET_NOT_ALLOWED", "CSV selections cannot specify sheetName");
       const iterator = parseCsvRecords(Readable.from([entryBuffer]));
       let header = null;
-      let csvIndexes = null;
       const generator = (async function* () {
         for await (const cells of iterator) {
           if (header === null) {
