@@ -288,3 +288,22 @@ The supply engine supports an optional maintenance-spare procurement earmark. It
 
 This enables scenario analysis to distinguish “there is enough aggregate purchasing power” from “the procurement policy actually reserves money for critical maintenance parts”. Spare parts continue to use the same inventory, supplier pipeline, delivery retries, storage limits and item-level stock; the earmark does not create duplicate stock or charge the purchase again to maintenance services.
 
+
+
+## 15. Discrete incremental-budget allocation optimizer (v0.1)
+
+The new `simulation/strategic/budget-optimizer.js` evaluates a fixed additional annual budget across three interventions: maintenance-service funding, capital replacement and a ring-fenced maintenance-spare procurement sub-envelope. A finite simplex grid is enumerated at a declared step size (0.25 produces 15 portfolios; 0.50 produces 6). Every candidate receives the same seed, replication count, scenario set and checkpoint years.
+
+The score is a weighted stress index: equipment-availability shortfall (30%), preventive-spare shortfall (15%), corrective-spare shortfall (20%), maintenance backlog relative to required maintenance (15%), replacement backlog relative to installed asset-equivalents (10%) and corrective downtime relative to annual installed asset-days (10%). Candidates are ranked by worst-case score over selected scenario/checkpoint combinations, then mean score, followed by a stable candidate-ID tie-break. The score consumes p05 availability/spare rates and p95 backlogs/downtime.
+
+The optimizer conserves the incremental annual envelope to the cent. A maintenance-spare increment raises total procurement budget and its ring-fenced sub-envelope by the same amount, leaving the general procurement pool unchanged. The other two interventions raise their respective service-maintenance and capital-replacement budgets. Payroll assumptions are not changed.
+
+Run a reproducible analysis:
+
+~~~bash
+npm run simulation:government:budget-optimize -- --budget=25000000 --years=21 --seed=20270101 --replications=3 --step=0.25 --scenarios=supplier_disruption,combined_stress --out=./artifacts/queretaro-budget-optimization
+~~~
+
+The runner writes `budget-optimization.json`, `budget-allocation-ranking.csv` and `reproduction-manifest.json` with input and output hashes. The budget is nominal MXN per year; the parameter is not an inflation-adjusted present value or a multi-year appropriation model.
+
+**Decision boundary:** this finite grid is not a global optimum, causal estimate, official budget recommendation or validated economic utility function. Score weights require review by public-finance, hospital engineering, procurement and clinical-operations specialists. Querétaro capacities, equipment, supplies, workforce and budget profiles remain public-data-seeded synthetic assumptions. No purchases, work orders, payroll changes or operational database writes are made.
