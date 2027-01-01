@@ -247,7 +247,7 @@ test("equipment maintenance and repairs consume the same shared spare inventory 
   assert.ok(noPartsEquipment.correctiveDowntimeDays.p50 > stockedEquipment.correctiveDowntimeDays.p50);
   assert.ok(noPartsEquipment.availability.p50 < stockedEquipment.availability.p50);
   assert.ok(noParts.riskFlags.some(flag => flag.domain === "maintenance_spares"));
-  assert.equal(noParts.firstBreach.maintenanceSpares.year, config.baseYear);
+  assert.equal(noParts.firstBreach.maintenanceSpares.year, createConfig(0).baseYear);
 });
 
 test("equipment spare-part dependencies must reference a declared shared supply item", () => {
