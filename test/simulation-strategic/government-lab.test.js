@@ -75,6 +75,11 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
   assert.equal(config.hospitalCapacity.length, 72);
   assert.equal(config.supplies.length, 126);
   assert.equal(config.workforce.roles.length, 72);
+  assert.equal(config.equipmentAssets.length, 72);
+  assert.ok(config.equipmentAssets.every(asset =>
+    asset.evidenceType === "synthetic_asset_equivalent_not_observed_inventory" &&
+    config.hospitalCapacity.some(resource => resource.code === asset.capacityCode)
+  ));
   assert.ok(config.workforce.roles.every(role =>
     role.evidenceType === "synthetic_assumption_not_observed_staffing" &&
     role.municipalityCode && role.baselineFilledFte <= role.baselineFundedFte
@@ -112,6 +117,7 @@ test("the government configuration runs through the existing strategic engine wi
   assert.equal(result.scenarios.length, 2);
   assert.equal(result.scenarios[0].years.length, 2);
   assert.equal(result.scenarios[0].years[0].hospitalCapacity.length, 72);
+  assert.equal(result.scenarios[0].years[0].equipment.assets.length, 72);
   assert.notEqual(result.scenarios[0].firstBreach, undefined);
 });
 
@@ -126,13 +132,14 @@ test("government lab CLI emits an auditable bundle without asserting institution
       "--scenarios=baseline,combined_stress",
       "--out=" + outputDir
     ], { timeout: 60000 });
-    const [projectionText, manifestText, csv, capacityCsv, populationCsv, workforceCsv, sourceText] = await Promise.all([
+    const [projectionText, manifestText, csv, capacityCsv, populationCsv, workforceCsv, equipmentCsv, sourceText] = await Promise.all([
       readFile(join(outputDir, "projection.json"), "utf8"),
       readFile(join(outputDir, "reproduction-manifest.json"), "utf8"),
       readFile(join(outputDir, "annual-metrics.csv"), "utf8"),
       readFile(join(outputDir, "municipal-capacity.csv"), "utf8"),
       readFile(join(outputDir, "municipal-population.csv"), "utf8"),
       readFile(join(outputDir, "workforce-capacity.csv"), "utf8"),
+      readFile(join(outputDir, "equipment-condition.csv"), "utf8"),
       readFile(join(outputDir, "source-register.json"), "utf8")
     ]);
     const projection = JSON.parse(projectionText);
@@ -145,10 +152,13 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(manifest.municipalReference.eic2025PopulationPrivateDwellings, 2599947);
     assert.equal(manifest.municipalReference.eic2025PopulationCollectiveDwellings, 6889);
     assert.ok(manifest.evidenceBoundary.derivedParameters.some(value => value.includes("state total population reference")));
-    assert.equal(Object.keys(manifest.outputSha256).length, 7);
+    assert.equal(Object.keys(manifest.outputSha256).length, 8);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
     assert.equal(workforceCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
+    assert.equal(equipmentCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
+    assert.match(equipmentCsv.split(/\r?\n/)[0], /asset_code.*availability_p05.*corrective_downtime_days_p95.*replacement_backlog_asset_equivalents_p95/);
+    assert.match(equipmentCsv, /synthetic_asset_equivalent_not_observed_inventory/);
     assert.match(workforceCsv.split(/\r?\n/)[0], /municipality_code.*role_code.*payroll_cost_mxn_p95/);
     assert.match(workforceCsv, /physicians|nursing|allied-health|support-services/);
     assert.match(capacityCsv.split(/\r?\n/)[0], /municipal_surface_km2.*population_density_2025_per_km2.*economic_region/);
