@@ -297,7 +297,7 @@ test("CLUES loader rejects duplicated facility keys and does not silently infer 
   });
 });
 
-test("evidence importer requires explicit source headers and refuses the unparsed XLSX monthly CLUES snapshot", async () => {
+test("evidence importer requires explicit source headers and source-specific file formats", async () => {
   await withDirectory(async directory => {
     const inputPath = join(directory, "conapo.csv");
     await writeFile(inputPath, [conapoHeader, wideConapoRow({
@@ -311,13 +311,13 @@ test("evidence importer requires explicit source headers and refuses the unparse
         municipalityCode: "UNKNOWN_MUNICIPALITY_HEADER"
       })
     }), { code: "MAPPED_COLUMN_NOT_FOUND" });
-    const xlsxPath = join(directory, "clues.xlsx");
-    await writeFile(xlsxPath, "synthetic placeholder");
+    const csvPath = join(directory, "clues-monthly.csv");
+    await writeFile(csvPath, "synthetic placeholder");
     await assert.rejects(importQueretaroPublicHealthEvidence({
-      sourceId: "clues_monthly_2026_11", inputPath: xlsxPath,
+      sourceId: "clues_monthly_2026_11", inputPath: csvPath,
       sourceVersion: "2026-11", outputDir: join(directory, "out"),
       extractedAt, mapping: {}
-    }), { code: "UNSUPPORTED_PUBLIC_EVIDENCE_SOURCE" });
+    }), { code: "XLSX_INPUT_REQUIRED" });
   });
 });
 
