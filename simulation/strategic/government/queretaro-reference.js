@@ -6,31 +6,50 @@ export const QUERETARO_STATE_REFERENCE = Object.freeze({
   latestStatePopulationReferenceYear: 2025,
   latestStatePopulationReference: 2606836,
   latestStatePopulationReferenceUpdatedAt: "2026-06-01",
-  municipal2025AllocationMethod: "2020 municipal census shares proportionally allocated to the 2025 state-level reference; this is a derived estimate, not an official municipal count."
+  eic2025ReferenceDate: "2025-10-15",
+  eic2025PublicationDate: "2026-09-22",
+  eic2025PopulationPrivateDwellings: 2599947,
+  eic2025PopulationCollectiveDwellings: 6889,
+  eic2025MunicipalPopulationBasis: "Estimated residents in occupied private dwellings by municipality; collective-dwelling residents are included in the state total but are not allocated to municipalities in this baseline."
 });
 
 export const QUERETARO_MUNICIPALITIES = Object.freeze([
-  { code: "22001", municipalityCode: "001", name: "Amealco de Bonfil", population2020: 66841, annualGrowth2010To2020Pct: 0.7 },
-  { code: "22002", municipalityCode: "002", name: "Pinal de Amoles", population2020: 27365, annualGrowth2010To2020Pct: 0.1 },
-  { code: "22003", municipalityCode: "003", name: "Arroyo Seco", population2020: 13142, annualGrowth2010To2020Pct: 0.2 },
-  { code: "22004", municipalityCode: "004", name: "Cadereyta de Montes", population2020: 69075, annualGrowth2010To2020Pct: 0.8 },
-  { code: "22005", municipalityCode: "005", name: "Colón", population2020: 67121, annualGrowth2010To2020Pct: 1.5 },
-  { code: "22006", municipalityCode: "006", name: "Corregidora", population2020: 212567, annualGrowth2010To2020Pct: 4.1 },
-  { code: "22007", municipalityCode: "007", name: "Ezequiel Montes", population2020: 45141, annualGrowth2010To2020Pct: 1.7 },
-  { code: "22008", municipalityCode: "008", name: "Huimilpan", population2020: 36808, annualGrowth2010To2020Pct: 0.4 },
-  { code: "22009", municipalityCode: "009", name: "Jalpan de Serra", population2020: 27343, annualGrowth2010To2020Pct: 0.7 },
-  { code: "22010", municipalityCode: "010", name: "Landa de Matamoros", population2020: 18794, annualGrowth2010To2020Pct: -0.6 },
-  { code: "22011", municipalityCode: "011", name: "El Marqués", population2020: 231668, annualGrowth2010To2020Pct: 7.3 },
-  { code: "22012", municipalityCode: "012", name: "Pedro Escobedo", population2020: 77404, annualGrowth2010To2020Pct: 2.0 },
-  { code: "22013", municipalityCode: "013", name: "Peñamiller", population2020: 19141, annualGrowth2010To2020Pct: 0.4 },
-  { code: "22014", municipalityCode: "014", name: "Querétaro", population2020: 1049777, annualGrowth2010To2020Pct: 2.8 },
-  { code: "22015", municipalityCode: "015", name: "San Joaquín", population2020: 8359, annualGrowth2010To2020Pct: -0.6 },
-  { code: "22016", municipalityCode: "016", name: "San Juan del Río", population2020: 297804, annualGrowth2010To2020Pct: 2.2 },
-  { code: "22017", municipalityCode: "017", name: "Tequisquiapan", population2020: 72201, annualGrowth2010To2020Pct: 1.3 },
-  { code: "22018", municipalityCode: "018", name: "Tolimán", population2020: 27916, annualGrowth2010To2020Pct: 0.6 }
+  { code: "22001", municipalityCode: "001", name: "Amealco de Bonfil", population2020: 66841, population2025PrivateDwellings: 72991, annualGrowth2010To2020Pct: 0.7 },
+  { code: "22002", municipalityCode: "002", name: "Pinal de Amoles", population2020: 27365, population2025PrivateDwellings: 23498, annualGrowth2010To2020Pct: 0.1 },
+  { code: "22003", municipalityCode: "003", name: "Arroyo Seco", population2020: 13142, population2025PrivateDwellings: 12680, annualGrowth2010To2020Pct: 0.2 },
+  { code: "22004", municipalityCode: "004", name: "Cadereyta de Montes", population2020: 69075, population2025PrivateDwellings: 69396, annualGrowth2010To2020Pct: 0.8 },
+  { code: "22005", municipalityCode: "005", name: "Colón", population2020: 67121, population2025PrivateDwellings: 74622, annualGrowth2010To2020Pct: 1.5 },
+  { code: "22006", municipalityCode: "006", name: "Corregidora", population2020: 212567, population2025PrivateDwellings: 242362, annualGrowth2010To2020Pct: 4.1 },
+  { code: "22007", municipalityCode: "007", name: "Ezequiel Montes", population2020: 45141, population2025PrivateDwellings: 52896, annualGrowth2010To2020Pct: 1.7 },
+  { code: "22008", municipalityCode: "008", name: "Huimilpan", population2020: 36808, population2025PrivateDwellings: 39496, annualGrowth2010To2020Pct: 0.4 },
+  { code: "22009", municipalityCode: "009", name: "Jalpan de Serra", population2020: 27343, population2025PrivateDwellings: 27760, annualGrowth2010To2020Pct: 0.7 },
+  { code: "22010", municipalityCode: "010", name: "Landa de Matamoros", population2020: 18794, population2025PrivateDwellings: 18347, annualGrowth2010To2020Pct: -0.6 },
+  { code: "22011", municipalityCode: "011", name: "El Marqués", population2020: 231668, population2025PrivateDwellings: 327130, annualGrowth2010To2020Pct: 7.3 },
+  { code: "22012", municipalityCode: "012", name: "Pedro Escobedo", population2020: 77404, population2025PrivateDwellings: 80686, annualGrowth2010To2020Pct: 2.0 },
+  { code: "22013", municipalityCode: "013", name: "Peñamiller", population2020: 19141, population2025PrivateDwellings: 20142, annualGrowth2010To2020Pct: 0.4 },
+  { code: "22014", municipalityCode: "014", name: "Querétaro", population2020: 1049777, population2025PrivateDwellings: 1091777, annualGrowth2010To2020Pct: 2.8 },
+  { code: "22015", municipalityCode: "015", name: "San Joaquín", population2020: 8359, population2025PrivateDwellings: 8778, annualGrowth2010To2020Pct: -0.6 },
+  { code: "22016", municipalityCode: "016", name: "San Juan del Río", population2020: 297804, population2025PrivateDwellings: 323961, annualGrowth2010To2020Pct: 2.2 },
+  { code: "22017", municipalityCode: "017", name: "Tequisquiapan", population2020: 72201, population2025PrivateDwellings: 84432, annualGrowth2010To2020Pct: 1.3 },
+  { code: "22018", municipalityCode: "018", name: "Tolimán", population2020: 27916, population2025PrivateDwellings: 28993, annualGrowth2010To2020Pct: 0.6 }
 ]);
 
 export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
+  {
+    id: "INEGI_EIC_2025_QRO",
+    steward: "INEGI",
+    title: "Encuesta Intercensal 2025 — municipal population estimates for Querétaro",
+    url: "https://www.inegi.org.mx/programas/eic/2025/#tabulados",
+    supportingPublicationUrl: "https://site.legislaturaqueretaro.gob.mx/CloudPLQ/SerPar/Gacetas/G062_TI_61.pdf#page=59",
+    publicationDate: "2026-09-22",
+    referenceDate: "2025-10-15",
+    tabulationQueryDate: "2026-11-04",
+    temporalCoverage: "EIC 2025",
+    geographicCoverage: "Querétaro state and its 18 municipalities",
+    indicatorsUsed: ["municipal_population_private_dwellings_2025"],
+    useStatus: "integrated_public_observation",
+    caveat: "Municipal values estimate residents of occupied private dwellings. The state aggregate includes 6,889 residents in collective dwellings, which are not allocated to municipal planning nodes in this baseline."
+  },
   {
     id: "INEGI_CPV_2020_QRO",
     steward: "INEGI",
@@ -49,9 +68,9 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     url: "https://www.inegi.org.mx/app/areasgeograficas/?ag=22",
     temporalCoverage: "State population reference year 2025",
     geographicCoverage: "Querétaro state aggregate",
-    indicatorsUsed: ["state_population_2025"],
+    indicatorsUsed: ["state_population_2025_total"],
     useStatus: "integrated_public_observation",
-    caveat: "The state-level 2025 total is not treated as an observed 2025 population count for each municipality."
+    caveat: "The state total of 2,606,836 includes 2,599,947 residents in occupied private dwellings and 6,889 residents in collective dwellings; see the EIC 2025 state release."
   },
   {
     id: "INEGI_GEO_CATALOG",
@@ -99,31 +118,16 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
   }
 ]);
 
-export function allocateMunicipalPopulation2025() {
-  const stateTotal = QUERETARO_STATE_REFERENCE.latestStatePopulationReference;
-  const censusTotal = QUERETARO_STATE_REFERENCE.censusPopulation;
-  const raw = QUERETARO_MUNICIPALITIES.map(municipality => {
-    const exact = stateTotal * municipality.population2020 / censusTotal;
-    return {
-      ...municipality,
-      populationShare2020: municipality.population2020 / censusTotal,
-      population2025Estimate: Math.floor(exact),
-      allocationRemainder: exact - Math.floor(exact)
-    };
-  });
-  let remaining = stateTotal - raw.reduce((sum, item) => sum + item.population2025Estimate, 0);
-  const ranked = [...raw].sort((a, b) =>
-    b.allocationRemainder - a.allocationRemainder || a.code.localeCompare(b.code)
-  );
-  for (let index = 0; index < remaining; index++) {
-    ranked[index].population2025Estimate++;
-  }
-  const remainderByCode = new Map(ranked.map(item => [item.code, item.population2025Estimate]));
-  return raw.map(({ allocationRemainder, ...item }) => ({
-    ...item,
-    population2025Estimate: remainderByCode.get(item.code),
-    population2025EstimateType: "derived_estimate_not_official_municipal_count",
-    allocationMethod: QUERETARO_STATE_REFERENCE.municipal2025AllocationMethod,
-    populationGrowth2010To2020Rate: item.annualGrowth2010To2020Pct / 100
+export function getMunicipalPopulationEIC2025() {
+  return QUERETARO_MUNICIPALITIES.map(municipality => ({
+    ...municipality,
+    population2025Estimate: municipality.population2025PrivateDwellings,
+    population2025EstimateType: "official_eic2025_estimate_private_dwellings",
+    population2025EstimateSourceId: "INEGI_EIC_2025_QRO",
+    populationGrowth2010To2020Rate: municipality.annualGrowth2010To2020Pct / 100,
+    populationGrowth2020To2025Rate: Math.pow(
+      municipality.population2025PrivateDwellings / municipality.population2020,
+      1 / 5
+    ) - 1
   }));
 }
