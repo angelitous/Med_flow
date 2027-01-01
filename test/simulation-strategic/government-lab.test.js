@@ -47,12 +47,25 @@ test("EIC 2025 municipal estimates reconcile to the private-dwelling state unive
     item.population2025EstimateType === "official_eic2025_estimate_private_dwellings"
   ));
   assert.equal(municipalities.find(item => item.code === "22011").population2025Estimate, 327130);
+  assert.ok(municipalities.every(item => item.surfaceKm2 > 0 && item.populationDensity2025PerKm2 > 0));
+  assert.equal(municipalities.find(item => item.code === "22001").surfaceKm2, 713.3);
+  assert.equal(municipalities.find(item => item.code === "22014").economicRegion, "Centro");
+  assert.deepEqual(
+    Object.fromEntries([...new Set(municipalities.map(item => item.economicRegion))]
+      .sort()
+      .map(region => [region, municipalities.filter(item => item.economicRegion === region).length])),
+    { "Centro": 4, "Semidesierto": 5, "Sierra Gorda": 4, "Sur": 5 }
+  );
 });
 
 test("government config builds 18 synthetic nodes, bounded supply resources and source-mixed classification", () => {
   const config = buildQueretaroGovernmentConfig(template, { horizonYears: 3 });
   assert.equal(config.metadata.dataClassification, "public_data_seeded_synthetic");
   assert.equal(config.municipalPlanningNodes.length, 18);
+  assert.ok(config.municipalPlanningNodes.every(item =>
+    item.surfaceKm2 > 0 && item.populationDensity2025PerKm2 > 0 && item.economicRegion
+  ));
+  assert.equal(config.municipalPlanningNodes.find(item => item.code === "22014").economicRegion, "Centro");
   assert.equal(config.demography.population, 2599947);
   assert.equal(config.demography.annualPopulationGrowthRate, 0.017);
   assert.equal(config.hospitalCapacity.length, 72);
@@ -74,6 +87,8 @@ test("municipal population sensitivity scenarios retain source and assumption di
   assert.equal(scenarios[0].years[0].municipalities[0].basePopulationSourceId, "INEGI_EIC_2025_QRO");
   assert.equal(scenarios[0].evidenceClass, "observed_state_level_rate_applied_as_sensitivity");
   assert.equal(scenarios[0].years[1].municipalities[0].annualGrowthRate, 0.017);
+  assert.equal(scenarios[0].years[0].municipalities[0].surfaceKm2, 713.3);
+  assert.equal(scenarios[0].years[0].municipalities[0].economicRegion, "Sur");
   assert.match(scenarios[0].description, /not a municipality-specific growth estimate or official projection/);
 });
 
@@ -125,6 +140,8 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
     assert.equal(populationCsv.trim().split(/\r?\n/).length, 4 * 2 * 18 + 1);
     assert.equal(JSON.parse(sourceText).length, GOVERNMENT_SIMULATION_SOURCES.length);
+    assert.match(populationCsv.split(/\r?\n/)[0], /surface_km2.*population_density_2025_per_km2.*economic_region/);
+    assert.match(populationCsv, /Sierra Gorda|Semidesierto|Sur|Centro/);
   } finally {
     await rm(outputDir, { recursive: true, force: true });
   }
