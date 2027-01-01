@@ -193,7 +193,7 @@ jobs:
 
               with destination.open("rb") as package:
                   signature = package.read(4)
-              if signature not in (b"PK\\x03\\x04", b"PK\\x05\\x06", b"PK\\x07\\x08"):
+              if signature not in (b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"):
                   raise SystemExit(filename + " is not a ZIP archive")
 
               manifest.append({
