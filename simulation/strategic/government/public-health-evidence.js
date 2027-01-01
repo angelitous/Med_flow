@@ -351,13 +351,7 @@ export async function importQueretaroPublicHealthEvidence({
 }) {
   if (typeof outputDir !== "string" || !outputDir.trim()) fail("OUTPUT_DIRECTORY_REQUIRED", "A separate output directory is required");
   const result = await readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, extractedAt });
-  const manifest = {
-    ...result.manifest,
-    outputs: [
-      ...result.manifest.outputs,
-      { fileName: "public-health-evidence-manifest.json", sha256: sha256(JSON.stringify(result.manifest)) }
-    ]
-  };
+  const manifest = result.manifest;
   return {
     outputName: result.outputName,
     outputCsv: result.outputCsv,
