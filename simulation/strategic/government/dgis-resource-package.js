@@ -458,7 +458,8 @@ export async function importDgisResourcePackage({
       if (selection.headerRow !== 1) fail("DGIS_RESOURCE_CSV_HEADER_ROW", "CSV resource selections must use headerRow=1");
       const iterator = parseCsvRecords(Readable.from([entryBuffer]));
       let header = null;
-      const generator = (async function* () {
+      let csvHeaderWidth = null;
+      const generator = (async function* () => {
         for await (const cells of iterator) {
           if (header === null) {
             header = cells.map((value, index) => index === 0 ? value.replace(/^\uFEFF/, "").trim() : value.trim());
@@ -466,6 +467,7 @@ export async function importDgisResourcePackage({
                 new Set(header.map(normalizeKey)).size !== header.length) {
               fail("DGIS_RESOURCE_CSV_HEADER_INVALID", "Selected CSV has empty or duplicate headers");
             }
+            csvHeaderWidth = header.length;
             const indexes = resolveHeaderIndexes(header, selection);
             yield { __header: true, indexes };
           } else {
@@ -517,6 +519,9 @@ export async function importDgisResourcePackage({
     const facilityKeys = new Set();
 
     for await (const cells of records) {
+      if (extension === "csv" && cells.length !== csvHeaderWidth) {
+        fail("DGIS_RESOURCE_CSV_ROW_WIDTH", "Selected CSV row width does not match its header");
+      }
       if (headers === null && extension === "xlsx") {
         headers = cells.map((value, index) => index === 0 ? String(value).replace(/^\uFEFF/, "").trim() : String(value).trim());
         if (!headers.length || headers.some(value => !value) ||
