@@ -32,7 +32,7 @@ test("rejects unsupported horizon, duplicate resources and unsubstantiated insti
 
   const unsubstantiated = structuredClone(fixture);
   unsubstantiated.metadata.dataClassification = "institution_validated";
-  assert.throws(() => validateStrategicConfig(unsubstantiated), /documented validation evidence/);
+  assert.throws(() => validateStrategicConfig(unsubstantiated), /external governance outcome/);
 });
 
 test("same configuration and seed produce byte-for-byte equivalent scenario results", () => {
@@ -53,6 +53,7 @@ test("projects annual hospital demand, supply demand and cumulative platform rec
   assert.equal(years.length, 14);
   assert.equal(years[0].year, 2027);
   assert.equal(years.at(-1).year, 2040);
+  assert.ok(years.at(-1).estimatedPopulation.p50 > years[0].estimatedPopulation.p50);
   assert.ok(years.at(-1).supply.demandUnits.p50 > years[0].supply.demandUnits.p50);
   assert.ok(years.at(-1).platform.cumulativeRecords.p50 > years[0].platform.cumulativeRecords.p50);
   assert.ok(years.at(-1).platform.storageUsedGb.p50 > years[0].platform.storageUsedGb.p50);
