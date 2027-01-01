@@ -4,7 +4,7 @@ import {
   validateStrategicConfig
 } from "./engine.js";
 
-export const STRATEGIC_SENSITIVITY_VERSION = "0.3.0";
+export const STRATEGIC_SENSITIVITY_VERSION = "0.4.0";
 
 const FACTORS = Object.freeze([
   {
@@ -322,6 +322,66 @@ const FACTORS = Object.freeze([
     mutate: (config, delta) => {
       for (const asset of config.equipmentAssets) asset.usefulLifeYears = clamp(asset.usefulLifeYears + delta, 1, 60);
     }
+  },
+  {
+    id: "maintenance_spare_supplier_reliability",
+    label: "Mean maintenance-spare supplier reliability",
+    unit: "probability_points",
+    delta: 0.05,
+    min: 0,
+    max: 1,
+    read: config => mean(config.supplies.filter(item => item.category === "maintenance_spare").map(item => item.supplierReliability)),
+    mutate: (config, delta) => {
+      for (const item of config.supplies.filter(entry => entry.category === "maintenance_spare")) {
+        item.supplierReliability = clamp(item.supplierReliability + delta, 0, 1);
+      }
+    }
+  },
+  {
+    id: "maintenance_spare_initial_stock_units",
+    label: "Mean initial maintenance-spare inventory",
+    unit: "units",
+    delta: config => mean(config.supplies.filter(item => item.category === "maintenance_spare").map(item => item.initialOnHandUnits)) * 0.1,
+    min: 0,
+    max: Number.POSITIVE_INFINITY,
+    read: config => mean(config.supplies.filter(item => item.category === "maintenance_spare").map(item => item.initialOnHandUnits)),
+    mutate: (config, delta) => {
+      for (const item of config.supplies.filter(entry => entry.category === "maintenance_spare")) {
+        item.initialOnHandUnits = Math.max(0, item.initialOnHandUnits + delta);
+      }
+    }
+  },
+  {
+    id: "maintenance_spare_lead_time_months",
+    label: "Mean maintenance-spare replenishment lead time",
+    unit: "months",
+    delta: 0.5,
+    min: 0,
+    max: 24,
+    read: config => mean(config.supplies.filter(item => item.category === "maintenance_spare").map(item => item.averageLeadTimeMonths)),
+    mutate: (config, delta) => {
+      for (const item of config.supplies.filter(entry => entry.category === "maintenance_spare")) {
+        item.averageLeadTimeMonths = clamp(item.averageLeadTimeMonths + delta, 0, 24);
+      }
+    }
+  },
+  {
+    id: "maintenance_spare_repair_demand",
+    label: "Mean spare units required per corrective repair",
+    unit: "units_per_repair",
+    delta: 0.1,
+    min: 0,
+    max: 100,
+    read: config => mean(config.equipmentAssets.flatMap(asset =>
+      (asset.maintenanceSpareParts ?? []).map(part => part.unitsPerCorrectiveRepair)
+    )),
+    mutate: (config, delta) => {
+      for (const asset of config.equipmentAssets) {
+        for (const part of asset.maintenanceSpareParts ?? []) {
+          part.unitsPerCorrectiveRepair = clamp(part.unitsPerCorrectiveRepair + delta, 0, 100);
+        }
+      }
+    }
   }
 ]);
 
@@ -353,7 +413,11 @@ export const STRATEGIC_SENSITIVITY_METRICS = Object.freeze([
   { id: "equipment_capital_budget_utilization_p95", label: "Capital replacement-budget utilization", unit: "ratio" },
   { id: "equipment_replacement_backlog_units_p95", label: "Asset-equivalent replacement backlog", unit: "asset_equivalents" },
   { id: "equipment_groups_below_availability_target", label: "Equipment groups below availability target", unit: "asset_groups" },
-  { id: "maximum_equipment_mean_age_years_p95", label: "Maximum mean equipment age", unit: "years" }
+  { id: "maximum_equipment_mean_age_years_p95", label: "Maximum mean equipment age", unit: "years" },
+  { id: "preventive_spare_availability_p05", label: "Preventive-maintenance spare availability", unit: "ratio" },
+  { id: "corrective_spare_availability_p05", label: "Corrective-repair spare availability", unit: "ratio" },
+  { id: "corrective_repairs_delayed_p95", label: "Corrective repairs delayed by missing parts", unit: "repairs_per_year" },
+  { id: "maintenance_spare_items_with_stockout_risk", label: "Maintenance-spare items with stockout risk", unit: "items" }
 ]);
 
 function mean(values) {
@@ -412,7 +476,13 @@ function extractMetrics(year) {
     ).length,
     maximum_equipment_mean_age_years_p95: year.equipment.assets.length > 0
       ? Math.max(...year.equipment.assets.map(asset => asset.meanAgeYears.p95))
-      : null
+      : null,
+    preventive_spare_availability_p05: year.equipment.preventiveSpareAvailability.p05,
+    corrective_spare_availability_p05: year.equipment.correctiveSpareAvailability.p05,
+    corrective_repairs_delayed_p95: year.equipment.correctiveRepairsDelayed.p95,
+    maintenance_spare_items_with_stockout_risk: year.supply.items.filter(item =>
+      item.equipmentSpareDemandUnits.p50 > 0 && item.stockoutMonths.p95 > 0
+    ).length
   };
 }
 
