@@ -38,12 +38,12 @@ test("one-factor-at-a-time sensitivity is deterministic and does not mutate its 
   assert.deepEqual(config, original);
   assert.equal(first.metadata.method, "one_factor_at_a_time");
   assert.equal(first.metadata.dataClassification, "synthetic_only");
-  assert.equal(first.metadata.factorCount, 28);
-  assert.equal(first.metadata.metricCount, 28);
+  assert.equal(first.metadata.factorCount, 32);
+  assert.equal(first.metadata.metricCount, 32);
   assert.equal(first.scenarios.length, 1);
-  assert.equal(first.scenarios[0].factors.length, 28);
+  assert.equal(first.scenarios[0].factors.length, 32);
   assert.equal(first.scenarios[0].factors[0].checkpoints[0].year, 2031);
-  assert.equal(first.scenarios[0].rankings.length, 28);
+  assert.equal(first.scenarios[0].rankings.length, 32);
   assert.ok(first.scenarios[0].factors.every(factor =>
     factor.lowConfigSha256.length === 64 && factor.highConfigSha256.length === 64
   ));
@@ -87,7 +87,11 @@ test("sensitivity catalog includes public-policy, fiscal, supply and digital dri
     "mean_equipment_repair_time_days",
     "preventive_maintenance_days_per_unit_year",
     "annual_equipment_replacement_rate",
-    "mean_equipment_useful_life_years"
+    "mean_equipment_useful_life_years",
+    "maintenance_spare_supplier_reliability",
+    "maintenance_spare_initial_stock_units",
+    "maintenance_spare_lead_time_months",
+    "maintenance_spare_repair_demand"
   ]) {
     assert.ok(ids.includes(id), "missing sensitivity factor: " + id);
   }
@@ -106,6 +110,12 @@ test("sensitivity catalog includes public-policy, fiscal, supply and digital dri
   const repairTime = result.scenarios[0].factors.find(factor => factor.id === "mean_equipment_repair_time_days");
   assert.ok(repairTime.lowValue < repairTime.baseValue);
   assert.ok(repairTime.highValue > repairTime.baseValue);
+  const spareStock = result.scenarios[0].factors.find(factor => factor.id === "maintenance_spare_initial_stock_units");
+  assert.ok(spareStock.lowValue < spareStock.baseValue);
+  assert.ok(spareStock.highValue > spareStock.baseValue);
+  const spareReliability = result.scenarios[0].factors.find(factor => factor.id === "maintenance_spare_supplier_reliability");
+  assert.ok(spareReliability.lowValue < spareReliability.baseValue);
+  assert.ok(spareReliability.highValue > spareReliability.baseValue);
 });
 
 test("sensitivity rejects invalid checkpoint offsets and duplicate scenario identifiers", () => {
@@ -152,14 +162,14 @@ test("Querétaro sensitivity runner writes a provenance manifest and a flattened
     assert.equal(result.metadata.method, "one_factor_at_a_time");
     assert.equal(result.metadata.dataClassification, "public_data_seeded_synthetic");
     assert.equal(result.scenarios.length, 1);
-    assert.equal(result.scenarios[0].factors.length, 28);
+    assert.equal(result.scenarios[0].factors.length, 32);
     assert.equal(result.scenarios[0].factors[0].checkpoints[0].year, 2029);
     assert.equal(manifest.evidenceBoundary.institutionalValidation, "not_assessed");
     assert.equal(manifest.evidenceBoundary.institutionalWritebackAllowed, false);
     assert.equal(manifest.evidenceBoundary.clinicalCoreWritebackAllowed, false);
     assert.equal(manifest.outputSha256["sensitivity-analysis.json"], sha256(jsonText));
     assert.equal(manifest.outputSha256["sensitivity-tornado.csv"], sha256(csvText));
-    assert.equal(csvText.trim().split(/\r?\n/).length, 28 * 28 + 1);
+    assert.equal(csvText.trim().split(/\r?\n/).length, 32 * 32 + 1);
     assert.match(csvText.split(/\r?\n/)[0], /scenario,years_from_base,year,factor_id/);
   } finally {
     await rm(outputDir, { recursive: true, force: true });
