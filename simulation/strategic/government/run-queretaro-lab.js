@@ -1,0 +1,246 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runStrategicSimulation } from "../engine.js";
+import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
+import { projectQueretaroMunicipalPopulation } from "./municipal-demography.js";
+import { GOVERNMENT_SIMULATION_SOURCES, QUERETARO_STATE_REFERENCE } from "./queretaro-reference.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
+
+function parseArgs(argv) {
+  const args = new Map();
+  for (const argument of argv) {
+    const match = /^--([a-z-]+)=(.*)$/.exec(argument);
+    if (!match) throw new Error("Invalid argument: " + argument);
+    if (args.has(match[1])) throw new Error("Duplicate argument: --" + match[1]);
+    args.set(match[1], match[2]);
+  }
+  return args;
+}
+
+function numberArgument(args, key, fallback) {
+  if (!args.has(key)) return fallback;
+  const value = Number(args.get(key));
+  if (!Number.isFinite(value)) throw new Error("--" + key + " must be numeric");
+  return value;
+}
+
+function csvValue(value) {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  return /[",\n\r]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+function writeCsv(headers, rows) {
+  return [headers, ...rows].map(row => row.map(csvValue).join(",")).join("\n") + "\n";
+}
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+const args = parseArgs(process.argv.slice(2));
+const seed = numberArgument(args, "seed", 20270101);
+const replications = numberArgument(args, "replications", 30);
+const horizonYears = numberArgument(args, "years", 21);
+const outputDir = resolve(args.get("out") ?? resolve(process.cwd(), "artifacts/medflow-government-queretaro"));
+const template = JSON.parse(await readFile(templatePath, "utf8"));
+const config = buildQueretaroGovernmentConfig(template, { horizonYears });
+const scenarioIds = args.has("scenarios")
+  ? args.get("scenarios").split(",").map(value => value.trim()).filter(Boolean)
+  : undefined;
+
+const result = runStrategicSimulation(config, {
+  seed,
+  replications,
+  scenarioIds,
+  sourceCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided"
+});
+const municipalPopulationScenarios = projectQueretaroMunicipalPopulation({
+  baseYear: config.baseYear,
+  horizonYears: config.horizonYears
+});
+
+const capacityByCode = new Map(config.hospitalCapacity.map(resource => [resource.code, resource]));
+const annualHeaders = [
+  "scenario", "year", "estimated_state_population_p50",
+  "supply_demand_units_p50", "supply_shortage_units_p95", "supply_fill_rate_p05",
+  "critical_stockout_months_p95", "procurement_spend_mxn_p95",
+  "worst_municipal_capacity_utilization_p95", "total_municipal_capacity_gap_units_p95",
+  "platform_storage_utilization_p95", "platform_write_utilization_p95",
+  "platform_concurrent_utilization_p95", "risk_flags"
+];
+const annualRows = [];
+const capacityHeaders = [
+  "scenario", "year", "municipality_code", "municipality",
+  "synthetic_profile_id", "resource_code", "resource_label", "capacity_unit",
+  "demand_p50", "capacity_p50", "utilization_p50", "utilization_p95",
+  "gap_units_p50", "gap_units_p95", "warning_utilization", "risk_status"
+];
+const capacityRows = [];
+
+for (const scenario of result.scenarios) {
+  for (const year of scenario.years) {
+    const worstUtilization = Math.max(...year.hospitalCapacity.map(resource => resource.utilization.p95));
+    const totalGap = year.hospitalCapacity.reduce((sum, resource) => sum + resource.gapUnits.p95, 0);
+    annualRows.push([
+      scenario.id,
+      year.year,
+      year.estimatedPopulation.p50,
+      year.supply.demandUnits.p50,
+      year.supply.shortageUnits.p95,
+      year.supply.fillRate.p05,
+      year.supply.criticalStockoutMonths.p95,
+      year.supply.procurementSpendMxn.p95,
+      worstUtilization,
+      totalGap,
+      year.platform.storageUtilization.p95,
+      year.platform.writeUtilization.p95,
+      year.platform.concurrentUtilization.p95,
+      year.riskFlags.map(flag => flag.domain + ":" + flag.code + ":" + flag.status).join("|")
+    ]);
+
+    for (const resource of year.hospitalCapacity) {
+      const source = capacityByCode.get(resource.code);
+      capacityRows.push([
+        scenario.id,
+        year.year,
+        source.municipalCode,
+        source.municipalName,
+        source.syntheticProfileId,
+        resource.code,
+        resource.label,
+        source.capacityUnit,
+        resource.demandUnits.p50,
+        resource.capacityUnits.p50,
+        resource.utilization.p50,
+        resource.utilization.p95,
+        resource.gapUnits.p50,
+        resource.gapUnits.p95,
+        resource.warningUtilization,
+        year.riskFlags.find(flag => flag.domain === "hospital_capacity" && flag.code === resource.code)?.status ?? "within_threshold"
+      ]);
+    }
+  }
+}
+
+const populationHeaders = [
+  "scenario", "year", "municipality_code", "municipality", "population",
+  "annual_growth_rate", "base_population_2025", "base_population_type"
+];
+const populationRows = [];
+for (const scenario of municipalPopulationScenarios) {
+  for (const year of scenario.years) {
+    for (const municipality of year.municipalities) {
+      populationRows.push([
+        scenario.id,
+        year.year,
+        municipality.code,
+        municipality.name,
+        municipality.population,
+        municipality.annualGrowthRate,
+        municipality.basePopulation,
+        municipality.basePopulationType
+      ]);
+    }
+  }
+}
+
+const populationMethodNote = QUERETARO_STATE_REFERENCE.municipal2025AllocationMethod;
+const projection = {
+  metadata: {
+    ...result.metadata,
+    modelName: "MEDFLOW Government Health Systems Simulation Lab",
+    geographicScope: "Querétaro state; 18 municipal planning nodes",
+    projectionInterval: config.baseYear + "–" + (config.baseYear + config.horizonYears - 1),
+    population2025AllocationMethod: populationMethodNote,
+    outputClassification: "public_data_seeded_synthetic_scenario_not_an_official_forecast"
+  },
+  limitations: [
+    ...result.limitations,
+    "The 2025 municipal populations are derived estimates allocated using 2020 census municipal shares; they are not official municipal-level 2025 counts.",
+    "Municipal planning nodes and capacity profiles are hypothetical aggregates, not a directory or count of existing hospitals.",
+    "The 2010–2020 municipal growth continuation is a sensitivity experiment, not a CONAPO projection.",
+    "Population trajectories, service demand, capacity coefficients, supplies and budget are not yet jointly calibrated to DGIS, CONAPO, institutional or audited fiscal data.",
+    "Municipal service nodes do not yet model inter-municipal patient flows, referral networks, travel time, catchment areas, facility staffing or real hospital locations."
+  ],
+  municipalPlanningNodes: config.municipalPlanningNodes,
+  municipalPopulationScenarios,
+  simulationScenarios: result.scenarios
+};
+
+const manifest = {
+  status: "research_prototype_public_data_seeded_synthetic",
+  modelName: projection.metadata.modelName,
+  modelVersion: result.metadata.modelVersion,
+  configurationVersion: config.metadata.configurationVersion,
+  dataClassification: config.metadata.dataClassification,
+  seed,
+  replications,
+  baseYear: config.baseYear,
+  horizonYears: config.horizonYears,
+  sourceCommit: result.metadata.sourceCommit,
+  configSha256: result.metadata.configSha256,
+  municipalReference: {
+    censusYear: QUERETARO_STATE_REFERENCE.censusYear,
+    censusPopulation: QUERETARO_STATE_REFERENCE.censusPopulation,
+    statePopulationReferenceYear: QUERETARO_STATE_REFERENCE.latestStatePopulationReferenceYear,
+    statePopulationReference: QUERETARO_STATE_REFERENCE.latestStatePopulationReference,
+    municipal2025PopulationType: "derived_estimate_not_official_municipal_count",
+    allocationMethod: populationMethodNote
+  },
+  evidenceBoundary: {
+    observedPublicData: ["2020 municipal census population", "2010–2020 municipal annual average growth rates", "2025 state-level population reference"],
+    derivedEstimates: ["2025 municipal allocation using 2020 population shares"],
+    syntheticAssumptions: ["municipal capacity profiles", "supply rates and stock parameters", "procurement budget", "future population and service-demand scenarios", "digital workload and capacity scaling"],
+    institutionalValidation: "not_assessed",
+    siteCalibration: "not_performed"
+  },
+  sources: GOVERNMENT_SIMULATION_SOURCES.map(source => ({ id: source.id, url: source.url, useStatus: source.useStatus })),
+  outputFiles: [
+    "projection.json",
+    "annual-metrics.csv",
+    "municipal-capacity.csv",
+    "municipal-population.csv",
+    "source-register.json",
+    "simulation-config.json",
+    "reproduction-manifest.json"
+  ],
+  generatedAt: new Date().toISOString(),
+  nodeVersion: process.version
+};
+
+await mkdir(outputDir, { recursive: true });
+const filesToWrite = {
+  "projection.json": JSON.stringify(projection, null, 2) + "\n",
+  "annual-metrics.csv": writeCsv(annualHeaders, annualRows),
+  "municipal-capacity.csv": writeCsv(capacityHeaders, capacityRows),
+  "municipal-population.csv": writeCsv(populationHeaders, populationRows),
+  "source-register.json": JSON.stringify(GOVERNMENT_SIMULATION_SOURCES, null, 2) + "\n",
+  "simulation-config.json": JSON.stringify(config, null, 2) + "\n"
+};
+manifest.outputSha256 = Object.fromEntries(
+  Object.entries(filesToWrite).map(([name, content]) => [name, sha256(content)])
+);
+filesToWrite["reproduction-manifest.json"] = JSON.stringify(manifest, null, 2) + "\n";
+await Promise.all(Object.entries(filesToWrite).map(([name, content]) =>
+  writeFile(resolve(outputDir, name), content)
+));
+
+console.log(JSON.stringify({
+  outputDir,
+  dataClassification: config.metadata.dataClassification,
+  configurationVersion: config.metadata.configurationVersion,
+  municipalities: config.municipalPlanningNodes.length,
+  supplies: config.supplies.length,
+  capacityResources: config.hospitalCapacity.length,
+  scenarios: result.scenarios.map(scenario => ({
+    id: scenario.id,
+    firstBreach: scenario.firstBreach,
+    yearsWithRisk: scenario.years.filter(year => year.riskFlags.length > 0).map(year => year.year)
+  })),
+  institutionalValidation: "not_assessed"
+}, null, 2));
