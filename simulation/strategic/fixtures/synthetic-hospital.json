@@ -1,7 +1,7 @@
 {
   "metadata": {
     "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
-    "configurationVersion": "strategic-synthetic-reference-v0.2",
+    "configurationVersion": "strategic-synthetic-reference-v0.3",
     "dataClassification": "synthetic_only"
   },
   "baseYear": 2027,
@@ -325,5 +325,93 @@
         "warningUtilization": 0.92
       }
     ]
-  }
+  },
+  "equipment": {
+    "annualMaintenanceBudgetMxn": 5500000,
+    "annualMaintenanceBudgetGrowthRate": 0.02,
+    "annualCapitalReplacementBudgetMxn": 6500000,
+    "annualCapitalReplacementBudgetGrowthRate": 0.025
+  },
+  "equipmentAssets": [
+    {
+      "code": "BED-MECHANICAL-SYSTEMS",
+      "label": "Mechanical bed and patient-support systems",
+      "capacityCode": "INPATIENT-BED-DAYS",
+      "baselineInstalledUnits": 250,
+      "initialMeanAgeYears": 6,
+      "usefulLifeYears": 14,
+      "annualFailuresPerUnit": 0.1,
+      "ageRelatedFailureRatePerYear": 0.12,
+      "meanTimeToRepairDays": 1.2,
+      "preventiveMaintenanceDaysPerUnitYear": 4,
+      "annualReplacementRate": 0.06,
+      "replacementLeadTimeMonths": 6,
+      "replacementUnitCostMxn": 180000,
+      "annualMaintenanceCostPerUnitMxn": 8000,
+      "capacityDependencyWeight": 0.2,
+      "warningAvailability": 0.97,
+      "replacementPriority": 1,
+      "maintenancePriority": 1
+    },
+    {
+      "code": "OR-ANESTHESIA-SYSTEMS",
+      "label": "Operating-room anesthesia and support systems",
+      "capacityCode": "OPERATING-ROOM-MINUTES",
+      "baselineInstalledUnits": 16,
+      "initialMeanAgeYears": 8,
+      "usefulLifeYears": 11,
+      "annualFailuresPerUnit": 0.7,
+      "ageRelatedFailureRatePerYear": 0.18,
+      "meanTimeToRepairDays": 2,
+      "preventiveMaintenanceDaysPerUnitYear": 12,
+      "annualReplacementRate": 0.1,
+      "replacementLeadTimeMonths": 8,
+      "replacementUnitCostMxn": 450000,
+      "annualMaintenanceCostPerUnitMxn": 45000,
+      "capacityDependencyWeight": 0.35,
+      "warningAvailability": 0.95,
+      "replacementPriority": 1,
+      "maintenancePriority": 1
+    },
+    {
+      "code": "LAB-ANALYZER-SYSTEMS",
+      "label": "Laboratory analyzer and diagnostic equipment",
+      "capacityCode": "LABORATORY-TESTS",
+      "baselineInstalledUnits": 12,
+      "initialMeanAgeYears": 5,
+      "usefulLifeYears": 9,
+      "annualFailuresPerUnit": 0.6,
+      "ageRelatedFailureRatePerYear": 0.15,
+      "meanTimeToRepairDays": 1.5,
+      "preventiveMaintenanceDaysPerUnitYear": 8,
+      "annualReplacementRate": 0.1,
+      "replacementLeadTimeMonths": 4,
+      "replacementUnitCostMxn": 650000,
+      "annualMaintenanceCostPerUnitMxn": 40000,
+      "capacityDependencyWeight": 0.3,
+      "warningAvailability": 0.96,
+      "replacementPriority": 1,
+      "maintenancePriority": 1
+    },
+    {
+      "code": "STERILIZATION-SYSTEMS",
+      "label": "Sterilization and reprocessing equipment",
+      "capacityCode": "STERILIZATION-CYCLES",
+      "baselineInstalledUnits": 8,
+      "initialMeanAgeYears": 7,
+      "usefulLifeYears": 11,
+      "annualFailuresPerUnit": 0.5,
+      "ageRelatedFailureRatePerYear": 0.16,
+      "meanTimeToRepairDays": 2,
+      "preventiveMaintenanceDaysPerUnitYear": 10,
+      "annualReplacementRate": 0.1,
+      "replacementLeadTimeMonths": 6,
+      "replacementUnitCostMxn": 520000,
+      "annualMaintenanceCostPerUnitMxn": 35000,
+      "capacityDependencyWeight": 0.4,
+      "warningAvailability": 0.96,
+      "replacementPriority": 1,
+      "maintenancePriority": 1
+    }
+  ]
 }
