@@ -61,7 +61,9 @@ The loader discards CLUES identifiers, names, addresses and contact fields. They
 
 The registered dataset provides municipal population reconstruction for 1990–2020 and projections for 2021–2040, by sex and quinquennial age groups through 85+. The retrieved datos.gob.mx record reports a 34.9 MiB CSV resource, Creative Commons Attribution 4.0 and metadata updated 2025-10-27. CONAPO describes the 1990–2020 historical series as a demographic reconstruction and the 2021–2040 period as projections.
 
-The importer preserves the distinction in every output row:
+The data are wide rather than long: one source row represents a municipality, year and sex, with 18 quinquennial age-group columns and a reported total population. The importer expands those 18 columns into one row per cohort and validates that their sum reconciles to the reported total within a small numeric tolerance.
+
+The importer preserves the distinction in every output cohort row:
 
 - years 1990–2020: `historical_demographic_reconstruction`;
 - years 2021–2040: `official_demographic_projection`.
@@ -70,27 +72,47 @@ The source vintage and checksum must be pinned for any analytic run. The importe
 
 ### 3.1 Example column-mapping template
 
-Create a local JSON file after inspecting the downloaded CSV header and the CONAPO data descriptor:
+The CONAPO file descriptor and public schema documentation identify a wide layout with fields equivalent to `cvegeo`, `ano`, `sexo`, `pob_00_04` through `pob_85_mm`, and `pob_total`. Verify the actual downloaded header and dictionary before using the template; exact headers are operator-supplied:
 
 ```json
 {
-  "entityCode": "REPLACE_WITH_EXACT_ENTITY_HEADER",
-  "municipalityCode": "REPLACE_WITH_EXACT_MUNICIPALITY_HEADER",
-  "year": "REPLACE_WITH_EXACT_YEAR_HEADER",
-  "sex": "REPLACE_WITH_EXACT_SEX_HEADER",
-  "ageGroup": "REPLACE_WITH_EXACT_AGE_GROUP_HEADER",
-  "population": "REPLACE_WITH_EXACT_POPULATION_HEADER",
-  "populationUnit": "persons"
+  "municipalityCode": "cvegeo",
+  "year": "ano",
+  "sex": "sexo",
+  "totalPopulation": "pob_total",
+  "populationUnit": "persons",
+  "ageColumns": {
+    "00-04": "pob_00_04",
+    "05-09": "pob_05_09",
+    "10-14": "pob_10_14",
+    "15-19": "pob_15_19",
+    "20-24": "pob_20_24",
+    "25-29": "pob_25_29",
+    "30-34": "pob_30_34",
+    "35-39": "pob_35_39",
+    "40-44": "pob_40_44",
+    "45-49": "pob_45_49",
+    "50-54": "pob_50_54",
+    "55-59": "pob_55_59",
+    "60-64": "pob_60_64",
+    "65-69": "pob_65_69",
+    "70-74": "pob_70_74",
+    "75-79": "pob_75_79",
+    "80-84": "pob_80_84",
+    "85+": "pob_85_mm"
+  }
 }
 ```
 
-Set `populationUnit` to `persons` or `thousands` according to the source descriptor. The importer rejects an unspecified unit. This avoids a thousand-fold error caused by assuming the source's scale.
+The five-digit `cvegeo` field contains both state and municipality keys; when it is available and verified in the file, a separate `entityCode` mapping is not needed. If the source extract instead contains only a three-digit municipality key, supply its separate entity-code column. The loader rejects mismatching entity/municipality prefixes.
+
+Set `populationUnit` to `persons` or `thousands` according to the source descriptor. All 18 age columns and the total-population column are mandatory; missing cohorts are not silently treated as zero. The importer rejects an unspecified unit and rejects rows whose cohort sum does not reconcile to the reported total.
 
 ### 3.2 EIC 2025 is not automatically replaced or rescaled
 
 The Government Simulation Lab currently uses INEGI EIC 2025 municipal estimates for residents in occupied private dwellings as one baseline. CONAPO's 2024 municipal reconstruction/projection is a separate demographic product, with its own methodology, reference dates and population universe.
 
-The loader exports CONAPO municipal age-sex cohorts to a separate evidence file. It does **not** rescale those cohorts to the EIC municipal totals, replace EIC 2025 values, or combine both sources in the strategic engine. Such reconciliation requires a documented method for reference-date differences, total population versus private-dwelling universe, municipality-code equivalence and cohort definitions.
+The loader exports CONAPO municipal age-sex cohorts to a separate evidence file. It uses the wide municipality-year-sex source row, expands 18 age columns and verifies the reported total. It does **not** rescale those cohorts to the EIC municipal totals, replace EIC 2025 values, or combine both sources in the strategic engine. Such reconciliation requires a documented method for reference-date differences, total population versus private-dwelling universe, municipality-code equivalence and cohort definitions.
 
 ## 4. Mapping template for CLUES annual 2025
 
