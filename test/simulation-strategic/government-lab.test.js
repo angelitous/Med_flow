@@ -53,6 +53,8 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
   const config = buildQueretaroGovernmentConfig(template, { horizonYears: 3 });
   assert.equal(config.metadata.dataClassification, "public_data_seeded_synthetic");
   assert.equal(config.municipalPlanningNodes.length, 18);
+  assert.equal(config.demography.population, 2599947);
+  assert.equal(config.demography.annualPopulationGrowthRate, 0.017);
   assert.equal(config.hospitalCapacity.length, 72);
   assert.equal(config.supplies.length, 126);
   assert.equal(new Set(config.hospitalCapacity.map(item => item.code)).size, 72);
@@ -117,6 +119,7 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(manifest.municipalReference.municipal2025PopulationType, "official_eic2025_estimate_private_dwellings");
     assert.equal(manifest.municipalReference.eic2025PopulationPrivateDwellings, 2599947);
     assert.equal(manifest.municipalReference.eic2025PopulationCollectiveDwellings, 6889);
+    assert.ok(manifest.evidenceBoundary.derivedParameters.some(value => value.includes("state total population reference")));
     assert.equal(Object.keys(manifest.outputSha256).length, 6);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
