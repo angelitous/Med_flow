@@ -108,6 +108,54 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     caveat: "The four regional labels are used only as a territorial stratification variable. They are not health service catchments, hospital referral regions or evidence of actual travel connectivity."
   },
   {
+    id: "DGIS_CLUES_ANNUAL_2025",
+    steward: "Dirección General de Información en Salud",
+    title: "CLUES annual closing 2025 (CSV revision 2026-05-12)",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/CLUES_2025.csv?V=2026.05.12",
+    temporalCoverage: "2025-12-31 annual closing",
+    geographicCoverage: "National; state, municipality and locality",
+    indicatorsUsed: ["health_establishment_registry", "institution", "facility_type", "operating_status"],
+    format: "CSV",
+    useStatus: "downloadable_public_reference_not_yet_ingested",
+    caveat: "Nominal facility registry; importer retains municipal aggregates only and does not retain facility keys, names, addresses or responsible-person contacts."
+  },
+  {
+    id: "DGIS_CLUES_MONTHLY_2026_11",
+    steward: "Dirección General de Información en Salud",
+    title: "CLUES monthly establishment snapshot 2026-11 (XLSX)",
+    url: "https://gobi.salud.gob.mx/historico_clues/ESTABLECIMIENTO_SALUD_202611.xlsx?v=1.1",
+    temporalCoverage: "November 2026 monthly cut",
+    geographicCoverage: "National; state, municipality and locality",
+    indicatorsUsed: ["health_establishment_registry", "institution", "facility_type", "operating_status"],
+    format: "XLSX",
+    useStatus: "downloadable_current_reference_not_yet_ingested",
+    caveat: "More current than the annual CSV, but XLSX transformation is not implemented in the first local evidence importer."
+  },
+  {
+    id: "DGIS_RESOURCES_SECTORIAL_2025",
+    steward: "Dirección General de Información en Salud",
+    title: "Recursos en Salud Sectorial 2025 (ZIP revision 2026-09-23)",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Recursos_Salud_Sectorial_2025.zip?V=2026.09.23",
+    temporalCoverage: "2025 sector-wide resource reporting",
+    geographicCoverage: "National; institution and geography dimensions vary by workbook",
+    indicatorsUsed: ["physical_resources", "human_resources", "medical_equipment", "financial_resources"],
+    format: "ZIP",
+    useStatus: "downloadable_public_aggregate_not_yet_ingested",
+    caveat: "Check institution, year and definition coverage. Installed counts are not proof of functional capacity, available beds or effective staff."
+  },
+  {
+    id: "DGIS_RESOURCES_SSA_IMSSB_2025",
+    steward: "Dirección General de Información en Salud",
+    title: "Recursos en Salud SSA e IMSS-Bienestar 2025 (ZIP revision 2026-09-29)",
+    url: "https://www.dgis.salud.gob.mx/descargas/datosabiertos/recursosSalud/Recursos_Secretaria_Salud_2025.zip?V=2026.09.29",
+    temporalCoverage: "2025 SSA and IMSS-Bienestar resource reporting",
+    geographicCoverage: "National; institutional and geographic coverage varies by workbook",
+    indicatorsUsed: ["physical_resources", "human_resources", "medical_equipment", "financial_resources"],
+    format: "ZIP",
+    useStatus: "downloadable_public_aggregate_not_yet_ingested",
+    caveat: "This is not the complete sector-wide universe. Reconcile institution transfers and CLUES keys before longitudinal comparison."
+  },
+  {
     id: "DGIS_SINBA_CUBES",
     steward: "Secretaría de Salud / DGIS",
     title: "SINBA Cubos dinámicos: establecimientos, recursos, egresos y servicios",
@@ -119,15 +167,21 @@ export const GOVERNMENT_SIMULATION_SOURCES = Object.freeze([
     caveat: "No DGIS values are embedded in this initial fixture. Validate data vintage, institutional coverage, definitions and missingness before use."
   },
   {
-    id: "CONAPO_POPULATION_PROJECTIONS",
-    steward: "CONAPO",
-    title: "Consejo Nacional de Población: demographic projections",
-    url: "https://www.gob.mx/conapo",
-    temporalCoverage: "Must be selected from the latest published projection vintage",
-    geographicCoverage: "Dataset-dependent",
-    indicatorsUsed: ["population_projection", "age_structure", "migration"],
-    useStatus: "candidate_source_pending_dataset_selection",
-    caveat: "Do not infer projection values from portal summaries. Pin a downloadable dataset, vintage, methodology and geographic granularity before integrating."
+    id: "CONAPO_MUNICIPAL_PROJECTIONS_2020_2040",
+    steward: "Secretaría General del Consejo Nacional de Población",
+    title: "Reconstrucción y proyecciones de la población de los municipios de México 1990–2040 (vintage 2024)",
+    url: "https://www.datos.gob.mx/dataset/proyecciones-de-poblacion/resource/3c3092be-583e-4490-8c23-67ef9a64b198",
+    supportingDocumentationUrl: "https://www.gob.mx/conapo/documentos/reconstruccion-y-proyecciones-de-la-poblacion-de-los-municipios-de-mexico-1990-2040",
+    publicationDate: "2024-05-09",
+    dataRevision: "2024-05-11",
+    metadataUpdatedAt: "2025-10-27",
+    temporalCoverage: "Historical reconstruction 1990–2020; projections 2021–2040",
+    geographicCoverage: "2,475 municipalities; municipality, sex and quinquennial age groups through 85+",
+    indicatorsUsed: ["municipal_population_projection", "municipal_sex_age_structure", "demographic_reconstruction"],
+    format: "CSV",
+    publishedLicense: "Creative Commons Attribution 4.0 International",
+    useStatus: "downloadable_pinned_release_not_yet_ingested",
+    caveat: "The historical reconstruction is modeled, not raw annual census observation. Future years are projections. Keep this demographic universe separate from INEGI EIC 2025 private-dwelling estimates until reference-date and population-universe reconciliation is documented."
   },
   {
     id: "SHCP_TRANSPARENCIA_PRESUPUESTARIA",
