@@ -3,23 +3,40 @@ import assert from "node:assert/strict";
 import { buildDataSourceRegistry, getDataSourceCatalog, getDataSourceDefinition } from "../../src/data-sources/catalog.js";
 import { createDataSourceService } from "../../src/data-sources/service.js";
 
-test("catalog registers synthetic, Mexican public, survey, restricted and reusable sample sources", () => {
+test("catalog registers public health, demographic, synthetic, survey and restricted sources", () => {
   const catalog = getDataSourceCatalog();
   const ids = catalog.map(source => source.id);
   assert.deepEqual(ids, [
-    "synthea", "dgis_hospital_discharges", "dgis_resources", "ensanut",
-    "mimic_iv", "eicu_crd", "eicu_demo", "cms_synpuf", "ohdsi_eunomia"
+    "synthea",
+    "dgis_hospital_discharges",
+    "dgis_resources",
+    "clues_annual_2025",
+    "clues_monthly_2026_11",
+    "dgis_resources_sectorial_2025",
+    "dgis_resources_ssa_imb_2025",
+    "conapo_municipal_projections_2020_2040",
+    "ensanut",
+    "mimic_iv",
+    "eicu_crd",
+    "eicu_demo",
+    "cms_synpuf",
+    "ohdsi_eunomia"
   ]);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(catalog.find(source => source.id === "mimic_iv").accessClass, "CREDENTIALLED_RESEARCH");
   assert.equal(catalog.find(source => source.id === "eicu_demo").accessClass, "PUBLIC_RESEARCH_SAMPLE");
   assert.equal(catalog.find(source => source.id === "dgis_resources").dataPlane, "RESEARCH_STAGING");
+  assert.equal(catalog.find(source => source.id === "clues_annual_2025").referencePeriod, "2025-12-31 annual establishment closing");
+  assert.equal(catalog.find(source => source.id === "clues_monthly_2026_11").supportedFormats.includes("XLSX"), true);
+  assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
+  assert.equal(catalog.find(source => source.id === "dgis_resources_ssa_imb_2025").referencePeriod, "2025 SSA and IMSS-Bienestar resource reporting");
+  assert.equal(catalog.find(source => source.id === "conapo_municipal_projections_2020_2040").licenseReviewStatus, "CC_BY_4_0_ATTRIBUTION_REQUIRED");
 });
 
 test("registry does not claim unconnected sources or clinical Core eligibility", () => {
   const registry = buildDataSourceRegistry();
   assert.equal(registry.connectedSources, 0);
-  assert.equal(registry.sources.length, 9);
+  assert.equal(registry.sources.length, 14);
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
@@ -37,7 +54,14 @@ test("read-only data-source service exposes catalog and details but rejects writ
   const service = createDataSourceService();
   const registry = service.handle("GET", "/api/data-sources");
   assert.equal(registry.status, 200);
-  assert.equal(registry.data.sources.length, 9);
+  assert.equal(registry.data.sources.length, 14);
+  const clues = service.handle("GET", "/api/data-sources/clues_monthly_2026_11");
+  assert.equal(clues.status, 200);
+  assert.equal(clues.data.connectionStatus, "NOT_CONNECTED");
+  assert.equal(clues.data.institutionalImportAllowed, false);
+  const conapo = service.handle("GET", "/api/data-sources/conapo_municipal_projections_2020_2040");
+  assert.equal(conapo.status, 200);
+  assert.equal(conapo.data.licenseReviewStatus, "CC_BY_4_0_ATTRIBUTION_REQUIRED");
   const detail = service.handle("GET", "/api/data-sources/mimic_iv");
   assert.equal(detail.status, 200);
   assert.equal(detail.data.accessStatus, "CREDENTIALS_AND_DUA_REQUIRED");
