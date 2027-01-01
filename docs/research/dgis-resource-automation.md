@@ -1,0 +1,48 @@
+# DGIS resource-package refresh automation
+
+## Purpose
+
+The `.github/workflows/dgis-resource-package-refresh.yml` workflow automates retrieval and structural inspection of the two pinned DGIS 2025 resource packages:
+
+- `dgis_resources_sectorial_2025`
+- `dgis_resources_ssa_imb_2025`
+
+The official DGIS index is the source of truth for publication links:
+https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html
+
+## Execution
+
+- Scheduled on the first day of each month at 07:23 in `America/Mexico_City` (UTC-6).
+- Also exposes `workflow_dispatch` for a controlled manual run.
+- Uses GitHub-hosted Ubuntu runners, Node.js 22 and the repository lockfile.
+- The schedule runs only when this workflow exists on the repository's default branch. This pull request targets the integration branch, so scheduling is not active until the workflow is promoted through the normal integration path to the default branch.
+
+## Pipeline
+
+1. Read the exact URLs, release revisions, institutional universes and byte limits from `src/data-sources/catalog.js`; do not maintain a second version registry in the workflow.
+2. Fetch the official DGIS index and compare the published links with the pinned source URLs.
+3. If either link is missing, duplicated, redirected outside the approved host, or has a different URL/revision, stop before downloading. The run summary records release drift for deliberate review.
+4. Download the two pinned ZIP packages from `www.dgis.salud.gob.mx` over HTTPS. Enforce the catalog size limit and calculate SHA-256.
+5. Run the existing hardened `simulation:government:resources:inspect` CLI against each package.
+6. Upload only the JSON inspection reports and checksum manifest as a 14-day GitHub Actions artifact.
+7. Delete the downloaded ZIPs from the ephemeral runner.
+
+## Governance boundaries
+
+- The workflow does not commit ZIP files, source rows, or derived aggregates to Git.
+- The original ZIPs are not uploaded as Actions artifacts.
+- No credentials, PHI, facility names, addresses or contact data are requested.
+- A release change never updates the pinned registry automatically.
+- This workflow performs acquisition and structural inspection only. It does not import resource measures, update institutional records, write to MEDFLOW Clinical Core, or train models.
+- A separate reviewed mapping is still required for each selected workbook/sheet. Exact source headers, sheet names, geography keys, institutional universe and units must be confirmed from an actual downloaded package and its official descriptors before the import CLI is enabled in an automated run.
+- Reuse/redistribution terms must be reviewed for the exact DGIS files before publishing derived outputs beyond the restricted research workflow.
+
+## Operator procedure
+
+1. Open the repository's **Actions** tab.
+2. Select **dgis-resource-package-refresh** and start a manual run after the workflow is present on the default branch.
+3. Review the job summary for release drift and source checksums.
+4. Download the `dgis-resource-inspection-<run-id>` artifact and review worksheet names, dimensions, CSV headers and the provenance manifest.
+5. Update an import mapping only after verifying the corresponding DGIS descriptor/catalog entry. Keep sector-wide and SSA/IMSS-Bienestar universes distinct.
+
+A failed link check or ZIP inspection is a stop condition, not a reason to infer a new schema.
