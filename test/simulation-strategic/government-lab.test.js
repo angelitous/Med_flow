@@ -73,12 +73,18 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
   assert.equal(config.demography.population, 2599947);
   assert.equal(config.demography.annualPopulationGrowthRate, 0.017);
   assert.equal(config.hospitalCapacity.length, 72);
-  assert.equal(config.supplies.length, 126);
+  assert.equal(config.supplies.length, 198);
   assert.equal(config.workforce.roles.length, 72);
   assert.equal(config.equipmentAssets.length, 72);
   assert.ok(config.equipmentAssets.every(asset =>
     asset.evidenceType === "synthetic_asset_equivalent_not_observed_inventory" &&
     config.hospitalCapacity.some(resource => resource.code === asset.capacityCode)
+  ));
+  assert.ok(config.equipmentAssets.every(asset =>
+    asset.maintenanceSpareParts.length > 0 &&
+    asset.maintenanceSpareParts.every(part =>
+      config.supplies.some(item => item.code === part.supplyCode && item.category === "maintenance_spare")
+    )
   ));
   assert.ok(config.workforce.roles.every(role =>
     role.evidenceType === "synthetic_assumption_not_observed_staffing" &&
