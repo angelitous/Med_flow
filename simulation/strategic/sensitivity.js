@@ -249,12 +249,6 @@ export function runStrategicSensitivityAnalysis(configInput, {
   if (new Set(scenarioIds).size !== scenarioIds.length) {
     throw new TypeError("scenarioIds must not contain duplicates");
   }
-  if (!Array.isArray(checkpointsYears) || checkpointsYears.length === 0 ||
-      checkpointsYears.some(value => !Number.isInteger(value) || value < 1 || value > config.horizonYears) ||
-      new Set(checkpointsYears).size !== checkpointsYears.length) {
-    throw new RangeError("checkpointsYears must contain unique integer offsets within the configured horizon");
-  }
-
   const requestedCheckpoints = checkpointsYears ??
     [5, 10, 15, 20].filter(offset => offset <= config.horizonYears);
   const effectiveCheckpoints = requestedCheckpoints.length > 0
