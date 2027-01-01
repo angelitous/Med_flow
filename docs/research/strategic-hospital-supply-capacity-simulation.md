@@ -151,7 +151,7 @@ The output directory defaults to simulation/strategic/output/. Output artifacts 
 
 ## 8. Verification and validation boundaries
 
-**Code verification in v0.2:** input validation, duplicate resource rejection, deterministic replay, annual projections, procurement budget constraints, workforce/paid-FTE projections, vacancies, attrition, absence, recruitment caps, separate payroll-budget pressure, scenario catalog coverage and first-risk-year behavior.
+**Code verification in v0.3:** input validation, duplicate resource rejection, deterministic replay, annual projections, procurement and payroll budget separation, workforce FTE/vacancy/attrition/absence/recruitment, equipment availability, maintenance budget coverage, age-related failure pressure, downtime, delayed replacement pipeline, equipment-linked physical-capacity factors and first-risk-year behavior.
 
 **Not yet completed:**
 
@@ -160,7 +160,7 @@ The output directory defaults to simulation/strategic/output/. Output artifacts 
 - historical back-testing against demand, shortage and procurement outcomes;
 - validation of shelf life, expiry, cold chain, minimum order quantities, pack sizes, substitutions, supplier tiers, transport routes, warehouse capacity and multi-echelon transfers;
 - hospital roster validation, shifts, skill mix, contract type, leave, training, overtime and collective agreements;
-- equipment-specific uptime, service/maintenance schedules, mean-time-to-repair, asset age and replacement planning;
+- site calibration of equipment uptime, maintenance schedules, mean-time-to-repair, asset age and replacement planning; the current model is only an annualized synthetic fleet abstraction;
 - a full operating/capital budget model across payroll, procurement, utilities, maintenance and investment; payroll is currently modeled separately, while other non-procurement cost categories remain open;
 - network-level patient transfer, referral substitution and service relocation;
 - PostgreSQL growth benchmarks, load/soak tests and backup/restore drills on target hardware;
@@ -170,18 +170,19 @@ Do not promote synthetic or public-data outputs to site_calibrated or institutio
 
 ## 9. Next engineering increments
 
-1. Add item pack sizes, minimum order quantities, shelf life, expiry, storage conditions and receiving capacity.
+1. Add item pack sizes, minimum order quantities, shelf life, expiry, storage conditions, receiving capacity and verified maintenance-spare dependencies.
 2. Add supplier and distribution network entities, multi-echelon inventory, transport lanes, supplier concentration and correlated disruption.
 3. Add service-line demand cohorts and public demographic/epidemiological source adapters with data lineage.
-4. Extend the synthetic workforce model to shift schedules, skill mix, contract types, training and overtime, then add equipment uptime/maintenance as a separate constraint.
-5. Add non-payroll operating and capital budget allocation, investment lead times and scenario optimization.
-6. Add benchmark-backed digital capacity profiles and workload traces, then connect them to MEDFLOW capacity guardrails without slowing core clinical transactions.
+4. Extend the synthetic workforce model to shift schedules, skill mix, contract types, training and overtime.
+5. Calibrate equipment fleet/maintenance assumptions against an authorized asset register, work orders, uptime logs, vendor SLAs and repair histories; then add serial-level age cohorts, critical spare dependencies, preventive-maintenance calendars and asset replacement optimization.
+6. Add non-payroll operating and capital budget allocation, investment lead times and scenario optimization.
+7. Add benchmark-backed digital capacity profiles and workload traces, then connect them to MEDFLOW capacity guardrails without slowing core clinical transactions.
 
 A future optimizer should compare interventions only after cost functions, feasibility constraints, evidence quality and decision ownership are explicit. Recommendations must remain human-reviewed and must not execute operational actions.
 
-## 10. One-factor-at-a-time sensitivity analysis (v0.2)
+## 10. One-factor-at-a-time sensitivity analysis (v0.3)
 
-The separate `simulation/strategic/sensitivity.js` module perturbs 19 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
+The separate `simulation/strategic/sensitivity.js` module perturbs 28 declared parameters independently around the same validated configuration. For every selected scenario it runs a base case, a lower case and a higher case per parameter. The seed, replication count and scenario remain fixed across each comparison. This makes the result reproducible and helps reduce Monte Carlo noise; it does not make the parameter deltas empirical estimates.
 
 | Parameter | Low/high perturbation around the configured value |
 |---|---:|
@@ -204,8 +205,17 @@ The separate `simulation/strategic/sensitivity.js` module perturbs 19 declared p
 | Mean annual staff attrition | ±1.0 percentage point |
 | Mean monthly staff absence | ±1.0 percentage point |
 | Mean annual hiring capacity | ±10% |
+| Annual maintenance-budget growth | ±1.0 percentage point |
+| Annual capital-replacement-budget growth | ±1.0 percentage point |
+| Initial maintenance-budget envelope | ±10% |
+| Initial capital-replacement-budget envelope | ±10% |
+| Mean annual equipment failures per asset | ±10% relative |
+| Mean repair time | ±0.5 days |
+| Preventive-maintenance days per asset/year | ±1 day |
+| Annual fleet renewal rate | ±1 percentage point |
+| Mean useful equipment life | ±1 year |
 
-For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 19 metrics covering population, critical-item fill and stockout risk, procurement spend and budget utilization, physical-resource saturation, digital storage/write/concurrency saturation, risk flags, available workforce, staffing gap and utilization, funded-position vacancy rate, payroll cost and payroll-budget utilization, and staffing roles at warning threshold.
+For each checkpoint (5, 10, 15 and 20 years from the selected base year, where included in the configured horizon), the analysis reports 28 metrics covering population, critical-item fill and stockout risk, procurement spend and budget utilization, physical-resource saturation, digital storage/write/concurrency saturation, risk flags, available workforce, staffing gap and utilization, funded-position vacancy rate, payroll cost and payroll-budget utilization, staffing roles at warning threshold, weighted equipment availability, failure events, corrective downtime, maintenance-budget utilization and backlog, capital replacement-budget utilization, asset-equivalent replacement backlog, equipment groups below availability target and maximum mean equipment age.
 
 The tornado ranking sorts parameters by the absolute difference between their high and low cases for each metric/checkpoint. A large range means the selected model output is sensitive to that input under the chosen configuration; it does not establish causality or the probability of either outcome. This method does not measure interactions between simultaneous changes. The existing combined-stress scenario remains a separate joint-stress test.
 
@@ -230,4 +240,24 @@ The Querétaro builder distributes the synthetic role groups across the 18 munic
 **Evidence boundary:** all role counts, funded/filled/demand FTE, recruitment limits, attrition, absence, salaries and payroll budgets are synthetic assumptions. They are not DGIS workforce observations, IMSS-Bienestar rosters, active staffing records, funded vacancies, shift rosters or observed institutional payroll. The current model does not yet represent named staff, skill credentials, shift coverage, leave calendars, training, overtime, labor agreements, individual contracts or facility-level staffing. It also does not impose a hard payroll budget constraint on recruitment; it reports the budget pressure separately for review.
 
 The remaining validation sequence is to acquire and legally review official workforce aggregates, map definitions and reference periods, calibrate municipal and facility-level staffing models with authorized data, then validate service-specific skill mix and shift coverage with the institution before promoting any result beyond `public_data_seeded_synthetic`.
+
+## 12. Synthetic equipment uptime, maintenance and replacement model (v0.3)
+
+The engine models equipment as asset groups linked to a declared physical-capacity resource. The synthetic reference configuration includes four groups: mechanical bed/patient-support systems, operating-room anesthesia/support systems, laboratory analyzers and sterilization/reprocessing systems. Each group declares installed asset-equivalents, mean fleet age, useful life, annual failures per asset, age-related failure multiplier, mean time to repair, planned-maintenance days per asset-year, annual renewal rate, replacement lead time, replacement unit cost, annual maintenance cost, capacity dependency weight and availability warning threshold.
+
+For each simulated year and replication the engine:
+1. advances the aggregate fleet age and processes replacement orders whose lead-time bucket has elapsed;
+2. accrues the annual renewal target, carries replacement backlog and places new orders subject to the separate capital-replacement budget;
+3. allocates the maintenance budget in declared priority order, computes preventive-maintenance coverage and records the unfunded maintenance backlog;
+4. samples annual failures, estimates corrective downtime from failure count × mean repair time, and combines this with funded preventive-maintenance downtime;
+5. estimates asset availability and effective available asset-equivalents; and
+6. reduces only the linked physical-resource capacity by the configured equipment dependency weight and unavailable share.
+
+The model reports annual failure events, mean fleet age, planned and corrective downtime, availability p05/p50, effective assets, maintenance cost required/spend/coverage/backlog, replacement orders/deliveries/pending/backlog and capital replacement spend/budget utilization. The Querétaro runner adds `equipment-condition.csv`, with municipality, economic region, equipment group, linked capacity resource, availability, failure, downtime, maintenance and replacement metrics. `municipal-capacity.csv` also reports the equipment availability factor used to scale each resource's usable capacity.
+
+**Budget separation:** equipment maintenance and capital replacement have dedicated envelopes, growth rates and outputs. They are not implicitly cut by the procurement `budget_squeeze` scenario. The existing procurement budget, workforce payroll budget, equipment maintenance budget and capital replacement budget remain separate fiscal dimensions.
+
+**Evidence boundary:** all asset counts, ages, useful lives, failures, repair times, maintenance coverage, replacement rates, lead times and budgets in the reference fixture are synthetic planning controls. Querétaro node counts are fractional asset-equivalents scaled by municipal EIC 2025 private-dwelling population. These are not real equipment inventory counts, CLUES asset registers, service contracts, maintenance work orders, uptime logs, vendor service-level agreements or audited budgets. The model has no serial-level asset cohorts, parts-level dependency network, work-order queue, shift-level downtime, component condition monitoring, repair vendor assignment or exact procurement contract. Annualized replacement buckets are deliberately coarse.
+
+The model does not initiate preventive maintenance, repair requests, replacement purchases or asset write-offs. It only reports scenario pressure. Before institutional use, calibrate against a legally authorized equipment register, asset acquisition dates, uptime/service history, work orders, repair and preventive-maintenance records, vendor SLAs, critical spare consumption and approved capital/maintenance budgets. Validate equipment-to-service capacity weights with engineering and clinical operations.
 
