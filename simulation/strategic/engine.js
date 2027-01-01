@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const STRATEGIC_SIMULATION_VERSION = "0.2.0";
+export const STRATEGIC_SIMULATION_VERSION = "0.3.0";
 
 const SUPPLY_CATEGORIES = new Set([
   "medical_consumable",
@@ -279,6 +279,48 @@ export function validateStrategicConfig(config) {
     requireNumber(resource.warningUtilization, path + ".warningUtilization", { min: 0.5, max: 1.5 });
   }
 
+  requireObject(config.equipment, "equipment");
+  const equipment = config.equipment;
+  requireNumber(equipment.annualMaintenanceBudgetMxn, "equipment.annualMaintenanceBudgetMxn", { min: 1 });
+  requireRate(equipment.annualMaintenanceBudgetGrowthRate, "equipment.annualMaintenanceBudgetGrowthRate", -0.5, 0.5);
+  requireNumber(equipment.annualCapitalReplacementBudgetMxn, "equipment.annualCapitalReplacementBudgetMxn", { min: 1 });
+  requireRate(equipment.annualCapitalReplacementBudgetGrowthRate, "equipment.annualCapitalReplacementBudgetGrowthRate", -0.5, 0.5);
+  if (!Array.isArray(config.equipmentAssets) || config.equipmentAssets.length === 0 || config.equipmentAssets.length > 500) {
+    fail("equipmentAssets", "must contain between 1 and 500 equipment groups");
+  }
+  assertUnique(config.equipmentAssets, "code", "equipmentAssets");
+  const capacityCodes = new Set(config.hospitalCapacity.map(resource => resource.code));
+  const dependencyWeights = new Map();
+  for (const [index, asset] of config.equipmentAssets.entries()) {
+    const path = "equipmentAssets[" + index + "]";
+    requireObject(asset, path);
+    requiredText(asset.code, path + ".code");
+    requiredText(asset.label, path + ".label");
+    requiredText(asset.capacityCode, path + ".capacityCode");
+    if (!capacityCodes.has(asset.capacityCode)) fail(path + ".capacityCode", "must reference a declared hospitalCapacity code");
+    requireNumber(asset.baselineInstalledUnits, path + ".baselineInstalledUnits", { min: 0, exclusiveMin: true });
+    requireNumber(asset.initialMeanAgeYears, path + ".initialMeanAgeYears", { min: 0, max: 80 });
+    requireNumber(asset.usefulLifeYears, path + ".usefulLifeYears", { min: 1, max: 60 });
+    requireNumber(asset.annualFailuresPerUnit, path + ".annualFailuresPerUnit", { min: 0, max: 20 });
+    requireNumber(asset.ageRelatedFailureRatePerYear, path + ".ageRelatedFailureRatePerYear", { min: 0, max: 1 });
+    requireNumber(asset.meanTimeToRepairDays, path + ".meanTimeToRepairDays", { min: 0, max: 365 });
+    requireNumber(asset.preventiveMaintenanceDaysPerUnitYear, path + ".preventiveMaintenanceDaysPerUnitYear", { min: 0, max: 120 });
+    requireNumber(asset.annualReplacementRate, path + ".annualReplacementRate", { min: 0, max: 0.5 });
+    requireNumber(asset.replacementLeadTimeMonths, path + ".replacementLeadTimeMonths", { min: 0, max: 120 });
+    requireNumber(asset.replacementUnitCostMxn, path + ".replacementUnitCostMxn", { min: 0, exclusiveMin: true });
+    requireNumber(asset.annualMaintenanceCostPerUnitMxn, path + ".annualMaintenanceCostPerUnitMxn", { min: 0 });
+    requireNumber(asset.capacityDependencyWeight, path + ".capacityDependencyWeight", { min: 0, max: 1 });
+    requireNumber(asset.warningAvailability, path + ".warningAvailability", { min: 0.5, max: 1 });
+    requireNumber(asset.replacementPriority ?? 100, path + ".replacementPriority", { min: 0, max: 1000 });
+    requireNumber(asset.maintenancePriority ?? 100, path + ".maintenancePriority", { min: 0, max: 1000 });
+    dependencyWeights.set(asset.capacityCode,
+      (dependencyWeights.get(asset.capacityCode) ?? 0) + asset.capacityDependencyWeight
+    );
+  }
+  for (const [capacityCode, weight] of dependencyWeights) {
+    if (weight > 1) fail("equipmentAssets", "capacityDependencyWeight values for " + capacityCode + " cannot sum above 1");
+  }
+
   requireObject(config.workforce, "workforce");
   const workforce = config.workforce;
   requireNumber(workforce.annualPayrollBudgetMxn, "workforce.annualPayrollBudgetMxn", { min: 1 });
@@ -490,6 +532,184 @@ function simulateWorkforceYear(config, scenario, yearOffset, demandFactor, workf
   };
 }
 
+function simulateEquipmentYear(config, yearOffset, equipmentState, random) {
+  const model = config.equipment;
+  const maintenanceBudgetMxn = model.annualMaintenanceBudgetMxn *
+    Math.pow(1 + model.annualMaintenanceBudgetGrowthRate, yearOffset);
+  const capitalBudgetMxn = model.annualCapitalReplacementBudgetMxn *
+    Math.pow(1 + model.annualCapitalReplacementBudgetGrowthRate, yearOffset);
+
+  let maintenanceBudgetRemaining = maintenanceBudgetMxn;
+  let capitalBudgetRemaining = capitalBudgetMxn;
+  const orderedAssets = [...config.equipmentAssets].sort((left, right) =>
+    (left.maintenancePriority ?? 100) - (right.maintenancePriority ?? 100) ||
+    left.code.localeCompare(right.code)
+  );
+  const assetResults = new Map();
+
+  for (const asset of orderedAssets) {
+    const state = equipmentState.get(asset.code);
+    let dueQuantity = 0;
+    const pending = [];
+    for (const order of state.replacementPipeline) {
+      if (order.dueYearOffset <= yearOffset) dueQuantity += order.quantity;
+      else pending.push(order);
+    }
+    state.replacementPipeline = pending;
+    const deliveredUnits = Math.min(asset.baselineInstalledUnits, dueQuantity);
+    const deferredDueUnits = Math.max(0, dueQuantity - deliveredUnits);
+    if (deferredDueUnits > 0) {
+      state.replacementPipeline.push({ quantity: deferredDueUnits, dueYearOffset: yearOffset + 1 });
+    }
+    state.replacementBacklogUnits = Math.max(0, state.replacementBacklogUnits - deliveredUnits);
+    state.meanAgeYears = Math.max(0,
+      (state.meanAgeYears + 1) * (1 - deliveredUnits / asset.baselineInstalledUnits)
+    );
+    state.replacementBacklogUnits += asset.baselineInstalledUnits * asset.annualReplacementRate;
+
+    const maintenanceRequiredMxn = asset.baselineInstalledUnits * asset.annualMaintenanceCostPerUnitMxn;
+    const maintenanceSpendMxn = Math.min(maintenanceRequiredMxn, maintenanceBudgetRemaining);
+    maintenanceBudgetRemaining -= maintenanceSpendMxn;
+    const maintenanceCoverage = maintenanceRequiredMxn > 0
+      ? maintenanceSpendMxn / maintenanceRequiredMxn : 1;
+    const maintenanceBacklogMxn = Math.max(0, maintenanceRequiredMxn - maintenanceSpendMxn);
+    const maintenanceBacklogRate = maintenanceRequiredMxn > 0
+      ? maintenanceBacklogMxn / maintenanceRequiredMxn : 0;
+
+    const replacementPendingUnits = state.replacementPipeline.reduce((sum, order) => sum + order.quantity, 0);
+    const replacementNeedUnits = Math.max(0, state.replacementBacklogUnits - replacementPendingUnits);
+    const affordableReplacementUnits = Math.floor(
+      capitalBudgetRemaining / asset.replacementUnitCostMxn
+    );
+    const replacementOrderedUnits = Math.min(replacementNeedUnits, affordableReplacementUnits);
+    const replacementSpendMxn = replacementOrderedUnits * asset.replacementUnitCostMxn;
+    capitalBudgetRemaining -= replacementSpendMxn;
+    if (replacementOrderedUnits > 0) {
+      if (asset.replacementLeadTimeMonths === 0) {
+        const immediateDelivery = Math.min(replacementOrderedUnits, asset.baselineInstalledUnits - deliveredUnits);
+        state.replacementBacklogUnits = Math.max(0, state.replacementBacklogUnits - immediateDelivery);
+        state.meanAgeYears = Math.max(0,
+          state.meanAgeYears * (1 - immediateDelivery / asset.baselineInstalledUnits)
+        );
+        state.immediateReplacementDeliveredUnits = immediateDelivery;
+      } else {
+        state.replacementPipeline.push({
+          quantity: replacementOrderedUnits,
+          dueYearOffset: yearOffset + Math.ceil(asset.replacementLeadTimeMonths / 12)
+        });
+      }
+    }
+
+    const ageFractionBeyondPlanning = Math.max(0,
+      state.meanAgeYears / asset.usefulLifeYears - 0.75
+    );
+    const failureMultiplier = 1 +
+      ageFractionBeyondPlanning * asset.ageRelatedFailureRatePerYear * 4 +
+      maintenanceBacklogRate * 1.5;
+    const expectedFailures = asset.baselineInstalledUnits *
+      asset.annualFailuresPerUnit * failureMultiplier;
+    const failureCount = Math.max(0, Math.round(
+      expectedFailures + Math.sqrt(Math.max(expectedFailures, 0)) * normalRandom(random)
+    ));
+    const plannedMaintenanceDays = asset.baselineInstalledUnits *
+      asset.preventiveMaintenanceDaysPerUnitYear * maintenanceCoverage;
+    const uncompletedPreventiveMaintenanceDays = asset.baselineInstalledUnits *
+      asset.preventiveMaintenanceDaysPerUnitYear * (1 - maintenanceCoverage);
+    const correctiveDowntimeDays = failureCount * asset.meanTimeToRepairDays;
+    const totalAvailableAssetDays = asset.baselineInstalledUnits * 365;
+    const totalDowntimeDays = Math.min(totalAvailableAssetDays,
+      plannedMaintenanceDays + correctiveDowntimeDays
+    );
+    const availability = totalAvailableAssetDays > 0
+      ? Math.max(0, 1 - totalDowntimeDays / totalAvailableAssetDays)
+      : 0;
+    const effectiveAvailableUnits = asset.baselineInstalledUnits * availability;
+    const pendingAfterOrders = state.replacementPipeline.reduce((sum, order) => sum + order.quantity, 0);
+
+    assetResults.set(asset.code, {
+      code: asset.code,
+      label: asset.label,
+      capacityCode: asset.capacityCode,
+      capacityDependencyWeight: asset.capacityDependencyWeight,
+      warningAvailability: asset.warningAvailability,
+      installedUnits: asset.baselineInstalledUnits,
+      effectiveAvailableUnits,
+      meanAgeYears: state.meanAgeYears,
+      usefulLifeYears: asset.usefulLifeYears,
+      expectedFailures,
+      failureCount,
+      plannedMaintenanceDays,
+      uncompletedPreventiveMaintenanceDays,
+      correctiveDowntimeDays,
+      totalDowntimeDays,
+      availability,
+      maintenanceRequiredMxn,
+      maintenanceSpendMxn,
+      maintenanceBudgetCoverage: maintenanceCoverage,
+      maintenanceBacklogMxn,
+      replacementNeedUnits,
+      replacementOrderedUnits,
+      replacementDeliveredUnits: deliveredUnits + (state.immediateReplacementDeliveredUnits ?? 0),
+      replacementBacklogUnits: state.replacementBacklogUnits,
+      replacementPendingUnits: pendingAfterOrders,
+      replacementSpendMxn,
+      replacementPriority: asset.replacementPriority ?? 100,
+      maintenancePriority: asset.maintenancePriority ?? 100
+    });
+    state.immediateReplacementDeliveredUnits = 0;
+  }
+
+  const capacityFactors = new Map();
+  for (const capacity of config.hospitalCapacity) {
+    const dependent = config.equipmentAssets.filter(asset => asset.capacityCode === capacity.code);
+    const unavailableShare = dependent.reduce((sum, asset) => {
+      const result = assetResults.get(asset.code);
+      return sum + asset.capacityDependencyWeight * (1 - result.availability);
+    }, 0);
+    capacityFactors.set(capacity.code, Math.max(0, 1 - unavailableShare));
+  }
+
+  const assetRows = [...assetResults.values()];
+  const installedUnits = assetRows.reduce((sum, asset) => sum + asset.installedUnits, 0);
+  const effectiveAvailableUnits = assetRows.reduce((sum, asset) => sum + asset.effectiveAvailableUnits, 0);
+  const maintenanceRequiredMxn = assetRows.reduce((sum, asset) => sum + asset.maintenanceRequiredMxn, 0);
+  const maintenanceSpendMxn = assetRows.reduce((sum, asset) => sum + asset.maintenanceSpendMxn, 0);
+  const replacementSpendMxn = assetRows.reduce((sum, asset) => sum + asset.replacementSpendMxn, 0);
+  const maintenanceBudgetUtilization = maintenanceBudgetMxn > 0
+    ? maintenanceSpendMxn / maintenanceBudgetMxn : Number.POSITIVE_INFINITY;
+  const capitalBudgetUtilization = capitalBudgetMxn > 0
+    ? replacementSpendMxn / capitalBudgetMxn : Number.POSITIVE_INFINITY;
+  const totalFailureCount = assetRows.reduce((sum, asset) => sum + asset.failureCount, 0);
+  const totalCorrectiveDowntimeDays = assetRows.reduce((sum, asset) => sum + asset.correctiveDowntimeDays, 0);
+  const totalPlannedMaintenanceDays = assetRows.reduce((sum, asset) => sum + asset.plannedMaintenanceDays, 0);
+  const totalUncompletedPreventiveMaintenanceDays = assetRows.reduce((sum, asset) => sum + asset.uncompletedPreventiveMaintenanceDays, 0);
+  const totalReplacementBacklogUnits = assetRows.reduce((sum, asset) => sum + asset.replacementBacklogUnits, 0);
+  const totalReplacementPendingUnits = assetRows.reduce((sum, asset) => sum + asset.replacementPendingUnits, 0);
+  return {
+    installedUnits,
+    effectiveAvailableUnits,
+    availability: installedUnits > 0 ? effectiveAvailableUnits / installedUnits : 1,
+    failureCount: totalFailureCount,
+    correctiveDowntimeDays: totalCorrectiveDowntimeDays,
+    plannedMaintenanceDays: totalPlannedMaintenanceDays,
+    uncompletedPreventiveMaintenanceDays: totalUncompletedPreventiveMaintenanceDays,
+    maintenanceRequiredMxn,
+    maintenanceSpendMxn,
+    maintenanceBudgetMxn,
+    maintenanceBudgetUtilization,
+    maintenanceBacklogMxn: Math.max(0, maintenanceRequiredMxn - maintenanceSpendMxn),
+    capitalReplacementBudgetMxn: capitalBudgetMxn,
+    replacementSpendMxn,
+    capitalBudgetUtilization,
+    replacementBacklogUnits: totalReplacementBacklogUnits,
+    replacementPendingUnits: totalReplacementPendingUnits,
+    replacementOrderedUnits: assetRows.reduce((sum, asset) => sum + asset.replacementOrderedUnits, 0),
+    replacementDeliveredUnits: assetRows.reduce((sum, asset) => sum + asset.replacementDeliveredUnits, 0),
+    capacityFactors,
+    assets: assetRows
+  };
+}
+
 function leadTimeMonths(item, scenario, random) {
   const sampled = item.averageLeadTimeMonths +
     item.leadTimeStdDevMonths * normalRandom(random);
@@ -502,6 +722,12 @@ function simulateReplication(config, scenario, seed) {
   const stock = new Map(config.supplies.map(item => [item.code, item.initialOnHandUnits]));
   const pipeline = new Map(config.supplies.map(item => [item.code, []]));
   const workforceState = new Map(config.workforce.roles.map(role => [role.code, role.baselineFilledFte]));
+  const equipmentState = new Map(config.equipmentAssets.map(asset => [asset.code, {
+    meanAgeYears: asset.initialMeanAgeYears,
+    replacementBacklogUnits: 0,
+    replacementPipeline: [],
+    immediateReplacementDeliveredUnits: 0
+  }]));
   const itemAnnual = new Map();
   let cumulativeRecords = 0;
   let cumulativeStorageGb = config.platformCapacity.initialStorageUsedGb;
@@ -545,6 +771,7 @@ function simulateReplication(config, scenario, seed) {
         }]))
       },
       capacity: [],
+      equipment: null,
       platform: null
     };
 
@@ -663,9 +890,12 @@ function simulateReplication(config, scenario, seed) {
     annual.supply.budgetUtilization = annualBudget > 0
       ? annual.supply.procurementSpendMxn / annualBudget : 0;
 
+    annual.equipment = simulateEquipmentYear(config, yearOffset, equipmentState, random);
     annual.capacity = config.hospitalCapacity.map(resource => {
       const capacityGrowth = resource.annualCapacityGrowthRate + scenario.capacityGrowthBonus;
-      const capacityUnits = resource.baselineCapacityUnits * Math.pow(1 + capacityGrowth, yearOffset);
+      const equipmentFactor = annual.equipment.capacityFactors.get(resource.code) ?? 1;
+      const capacityUnits = resource.baselineCapacityUnits *
+        Math.pow(1 + capacityGrowth, yearOffset) * equipmentFactor;
       const demandUnits = resource.baselineDemandUnits *
         Math.pow(demandFactor, resource.demandElasticity);
       return {
@@ -770,6 +1000,40 @@ function summarizeRows(rows, config, scenario) {
       };
     });
 
+    const equipmentKeys = [
+      "installedUnits", "effectiveAvailableUnits", "availability", "failureCount",
+      "correctiveDowntimeDays", "plannedMaintenanceDays", "uncompletedPreventiveMaintenanceDays",
+      "maintenanceRequiredMxn", "maintenanceSpendMxn", "maintenanceBudgetMxn",
+      "maintenanceBudgetUtilization", "maintenanceBacklogMxn", "capitalReplacementBudgetMxn",
+      "replacementSpendMxn", "capitalBudgetUtilization", "replacementBacklogUnits",
+      "replacementPendingUnits", "replacementOrderedUnits", "replacementDeliveredUnits"
+    ];
+    const equipment = {};
+    for (const key of equipmentKeys) {
+      equipment[key] = summarize(replications.map(row => row.equipment[key]));
+    }
+    equipment.assets = config.equipmentAssets.map(asset => {
+      const metrics = replications.map(row => row.equipment.assets.find(item => item.code === asset.code));
+      const keys = [
+        "installedUnits", "effectiveAvailableUnits", "meanAgeYears", "expectedFailures",
+        "failureCount", "plannedMaintenanceDays", "uncompletedPreventiveMaintenanceDays",
+        "correctiveDowntimeDays", "totalDowntimeDays", "availability", "maintenanceRequiredMxn",
+        "maintenanceSpendMxn", "maintenanceBudgetCoverage", "maintenanceBacklogMxn",
+        "replacementNeedUnits", "replacementOrderedUnits", "replacementDeliveredUnits",
+        "replacementBacklogUnits", "replacementPendingUnits", "replacementSpendMxn"
+      ];
+      const result = {
+        code: asset.code,
+        label: asset.label,
+        capacityCode: asset.capacityCode,
+        capacityDependencyWeight: asset.capacityDependencyWeight,
+        warningAvailability: asset.warningAvailability,
+        usefulLifeYears: asset.usefulLifeYears
+      };
+      for (const key of keys) result[key] = summarize(metrics.map(metric => metric[key]));
+      return result;
+    });
+
     const workforceKeys = [
       "demandFte", "availableFte", "fundedFte", "filledFte", "vacancyFte",
       "vacancyRate", "gapFte", "utilization", "payrollSpendMxn", "payrollBudgetMxn",
@@ -845,6 +1109,33 @@ function summarizeRows(rows, config, scenario) {
         });
       }
     }
+    for (const asset of equipment.assets) {
+      if (asset.availability.p05 < asset.warningAvailability) {
+        riskFlags.push({
+          domain: "equipment",
+          code: asset.code,
+          status: asset.availability.p05 < 0.8 ? "equipment_availability_critical" : "equipment_availability_below_target",
+          evidence: "p05_asset_availability_below_warning_threshold"
+        });
+      }
+      if (asset.replacementBacklogUnits.p95 > asset.installedUnits.p50 * 0.25) {
+        riskFlags.push({
+          domain: "equipment_replacement",
+          code: asset.code,
+          status: "replacement_backlog_above_quarter_of_installed_base",
+          evidence: "p95_replacement_backlog_gt_25_percent_installed_assets"
+        });
+      }
+    }
+    if (equipment.maintenanceBudgetUtilization.p95 > 1) {
+      riskFlags.push({
+        domain: "maintenance_budget",
+        code: "annual-maintenance-budget",
+        status: "maintenance_budget_exceeded",
+        evidence: "p95_required_maintenance_spend_exceeds_budget"
+      });
+    }
+
     for (const role of workforce.roles) {
       if (role.utilization.p95 >= role.warningUtilization) {
         riskFlags.push({
@@ -884,6 +1175,7 @@ function summarizeRows(rows, config, scenario) {
       estimatedPopulation: summarize(replications.map(row => row.estimatedPopulation)),
       supply,
       hospitalCapacity: capacity,
+      equipment,
       workforce,
       platform,
       riskFlags
@@ -895,13 +1187,17 @@ function firstBreachByDomain(years) {
   const result = {
     supply: null,
     hospitalCapacity: null,
+    equipment: null,
+    equipmentReplacement: null,
+    maintenanceBudget: null,
     workforce: null,
     platformCapacity: null
   };
   for (const year of years) {
     for (const flag of year.riskFlags) {
       const domain = flag.domain === "platform_capacity" ? "platformCapacity" :
-        flag.domain === "hospital_capacity" ? "hospitalCapacity" : flag.domain;
+        flag.domain === "hospital_capacity" ? "hospitalCapacity" :
+        flag.domain === "equipment_replacement" ? "equipmentReplacement" : flag.domain;
       if (result[domain] === null) {
         result[domain] = { year: year.year, code: flag.code, status: flag.status };
       }
@@ -973,6 +1269,8 @@ export function runStrategicSimulation(configInput, {
       "Scenario deltas and default fixture inputs are exploratory synthetic assumptions, not calibrated forecasts.",
       "Supply availability uses a simplified monthly inventory and replenishment abstraction; contracts, minimum order quantities, expiry, cold-chain, transport capacity and supplier networks require later modeling.",
       "Hospital capacity indicators are resource-level demand/capacity ratios, not validated staffing schedules or patient-flow predictions.",
+      "Equipment uptime, failure frequency, preventive maintenance, repair time and replacement budgets are exploratory annual fleet-level assumptions; they are not asset-register observations, maintenance work orders or service-history data.",
+      "Equipment replacement is modeled as annual aggregate renewal with annualized lead-time buckets; serial-level age cohorts, parts-level maintenance dependencies, shift-by-shift downtime and vendor service contracts are not represented.",
       "Platform capacity is an analytical projection; only reproducible benchmarks on the target on-premises hardware can establish actual MEDFLOW limits.",
       "No institutional, clinical, procurement or budget action is executed by this simulation."
     ],
