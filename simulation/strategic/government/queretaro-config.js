@@ -176,7 +176,6 @@ export function buildQueretaroGovernmentConfig(template, {
       population2025EstimateSourceId: municipal.population2025EstimateSourceId,
       population2025EstimateBasis: "residents_in_occupied_private_dwellings",
       populationGrowth2010To2020Rate: municipal.populationGrowth2010To2020Rate,
-      populationGrowth2020To2025Rate: municipal.populationGrowth2020To2025Rate,
       syntheticProfileId,
       syntheticProfileLabel: profile.label,
       populationTierThresholds: "small < 60,000; regional 60,000–199,999; large >= 200,000 (scenario grouping, not official classification)"
