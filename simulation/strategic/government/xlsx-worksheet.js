@@ -200,7 +200,7 @@ export function inspectZipArchiveBuffer(buffer) {
     compressionRatio: entry.compressedSize === 0
       ? (entry.uncompressedSize === 0 ? 1 : null)
       : Number((entry.uncompressedSize / entry.compressedSize).toFixed(2)),
-    crc32: entry.crc.toString(16).padStart(8, "0")
+    declaredCrc32: entry.crc.toString(16).padStart(8, "0")
   }));
 }
 
