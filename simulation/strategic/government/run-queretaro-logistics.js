@@ -111,24 +111,28 @@ const routeHeaders = [
   "from_node_id", "to_node_id", "economic_region", "municipality_code",
   "distance_km_synthetic", "estimated_transit_hours_synthetic",
   "monthly_demand_load_units", "monthly_transported_load_units",
-  "monthly_capacity_load_units", "utilization", "backlog_load_units", "evidence_type"
+  "monthly_capacity_load_units", "utilization", "backlog_load_units",
+  "monthly_hub_queue_load_units", "hub_dispatch_capacity_load_units", "evidence_type"
 ];
 const routeRows = logistics.routeFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.routeId, row.routeType,
   row.fromNodeId, row.toNodeId, row.economicRegion, row.municipalityCode,
   row.distanceKm, row.estimatedTransitHours, row.monthlyDemandLoadUnits,
   row.monthlyTransportedLoadUnits, row.monthlyCapacityLoadUnits,
-  row.utilization, row.backlogLoadUnits, row.evidenceType
+  row.utilization, row.backlogLoadUnits,
+  row.monthlyHubQueueLoadUnits ?? 0, row.hubDispatchCapacityLoadUnits ?? null, row.evidenceType
 ]);
 const regionalHeaders = [
   "base_scenario", "logistics_scenario", "year", "economic_region",
   "monthly_demand_load_units", "monthly_delivered_load_units",
-  "monthly_shortfall_load_units", "primary_route_utilization",
+  "monthly_shortfall_load_units", "monthly_hub_queue_load_units",
+  "hub_dispatch_capacity_load_units", "primary_route_utilization",
   "hub_utilization", "regional_service_ratio", "evidence_type"
 ];
 const regionalRows = logistics.regionalFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.economicRegion,
   row.monthlyDemandLoadUnits, row.monthlyDeliveredLoadUnits, row.monthlyShortfallLoadUnits,
+  row.monthlyHubQueueLoadUnits, row.hubDispatchCapacityLoadUnits,
   row.primaryRouteUtilization, row.hubUtilization, row.regionalServiceRatio, row.evidenceType
 ]);
 const municipalHeaders = [
