@@ -418,6 +418,7 @@ export function importInventoryHistory({
   }
 
   let normalizedReceiptEvents = null;
+  let receiptImportSummary = null;
   if (detailedReceiptRows !== null) {
     const receiptsByOrder = new Map();
     const uniqueReceiptRefs = new Set();
@@ -511,7 +512,7 @@ export function importInventoryHistory({
       left.receivedAt.localeCompare(right.receivedAt) ||
       left.receiptRef.localeCompare(right.receiptRef)
     );
-    var receiptImportSummary = {
+    receiptImportSummary = {
       receiptEventRows: normalizedReceiptEvents.length,
       ordersWithReceiptEvents: ordersWithReceipts,
       reconciledProcurementOrders: reconciledOrders
