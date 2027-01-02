@@ -34,20 +34,57 @@ const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
 const expectedNotFound = http.expectedStatuses(404);
 
 export function setup() {
-  const response = http.get(base + "/api/synthetic-operations/hospitals", {
-    headers: { "x-demo-role": "admissions" },
-    tags: { probe: "synthetic-operations-setup" }
+  const headers = { "x-demo-role": "admissions" };
+  const hospitalResponse = http.get(base + "/api/synthetic-operations/hospitals", {
+    headers, tags: { probe: "synthetic-operations-setup" }
   });
-  const ok = check(response, {
+  const hospitalOk = check(hospitalResponse, {
     "persistent synthetic hospitals are available": result =>
       result.status === 200 && result.body.includes("SYNTHETIC_ONLY")
   });
-  if (!ok) throw new Error("Persistent synthetic hospital registry is unavailable to the load test.");
-  const payload = response.json("data");
-  if (!Array.isArray(payload) || payload.length !== 3 || !payload[0]?.services?.length) {
-    throw new Error("Expected three synthetic hospitals with a service model.");
+  if (!hospitalOk) throw new Error("Persistent synthetic hospital registry is unavailable to the load test.");
+  const hospitals = hospitalResponse.json("data");
+  if (!Array.isArray(hospitals) || hospitals.length !== 3) throw new Error("Expected the three-hospital synthetic network.");
+
+  const bedResponse = http.get(base + "/api/synthetic-operations/beds", {
+    headers, tags: { probe: "synthetic-operations-capacity-setup" }
+  });
+  const bedsOk = check(bedResponse, {
+    "persistent synthetic bed inventory is available": result =>
+      result.status === 200 && result.body.includes("SYNTHETIC_ONLY")
+  });
+  if (!bedsOk) throw new Error("Persistent synthetic bed inventory is unavailable to the load test.");
+  const beds = bedResponse.json("data");
+  if (!Array.isArray(beds) || beds.length === 0) throw new Error("The synthetic network has no bed inventory.");
+
+  const hospitalById = new Map(hospitals.map(hospital => [hospital.id, hospital]));
+  const availableByService = new Map();
+  for (const bed of beds) {
+    if (bed.status !== "available") continue;
+    const key = bed.hospital_id + "::" + bed.service_id;
+    const current = availableByService.get(key) || {
+      hospitalId: bed.hospital_id, serviceId: bed.service_id,
+      serviceCode: bed.service_code, availableBeds: 0
+    };
+    current.availableBeds += 1;
+    availableByService.set(key, current);
   }
-  return { hospitalId: payload[0].id, serviceId: payload[0].services[0].id };
+  const candidates = [...availableByService.values()]
+    .filter(candidate => candidate.serviceCode !== "ICU")
+    .filter(candidate => hospitalById.get(candidate.hospitalId)?.services
+      .some(service => service.id === candidate.serviceId))
+    .sort((left, right) => right.availableBeds - left.availableBeds
+      || left.hospitalId.localeCompare(right.hospitalId)
+      || left.serviceId.localeCompare(right.serviceId));
+  const selected = candidates[0];
+  if (!selected || selected.availableBeds < 50) {
+    throw new Error("The 50-VU admission profile requires a non-ICU synthetic service with at least 50 initially available beds.");
+  }
+  console.log("k6 selected synthetic service:", JSON.stringify({
+    hospitalId: selected.hospitalId, serviceId: selected.serviceId,
+    serviceCode: selected.serviceCode, availableBedsAtSetup: selected.availableBeds
+  }));
+  return selected;
 }
 
 export default function (data) {
