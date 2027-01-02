@@ -43,7 +43,7 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const planningInvalid=await fetch(base+"/api/strategic-planning/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({configPath:"/etc/passwd"})});
  assert.equal(planningInvalid.status,400,"the strategic planning API must reject arbitrary configuration paths");
  
- const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,health.data.syntheticOperationsPersistence==="dedicated-postgresql-schema"?"mixed-volatile-and-postgresql-demo":"volatile-memory");
+ const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,health.data.syntheticOperationsPersistence==="dedicated-postgresql-schema"?"postgresql-canonical-operational-state":"not-configured");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
  const dataSourceResponse=await fetch(base+"/api/data-sources");
@@ -61,7 +61,7 @@ test("demo API enforces role scope and supports task state updates",async t=>{
 
  assert.equal(manifest.data.environment,"DEMO");
  assert.equal(manifest.data.deployment.sharedLocalServer,true);
- assert.equal(manifest.data.workspaces.hospitalOperations.legacyVolatileData.patientRecords,4);
+ assert.equal(manifest.data.workspaces.hospitalOperations.legacyVolatileData.enabled,false);
  assert.equal(manifest.data.workspaces.hospitalOperations.sourceOfTruth,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  assert.equal(manifest.data.workspaces.hospitalOperations.persistence,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"postgresql-dedicated-synthetic-schema":"not_configured");
  assert.equal(manifest.data.workspaces.piset.operationalProjection,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"/api/piset/overview":"not_connected");
@@ -69,13 +69,14 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  assert.equal(manifest.data.workspaces.workforce.rosterEndpoint,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"/api/synthetic-operations/workforce":null);
  assert.equal(manifest.data.integration.dashboardWorkforceSource,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  assert.equal(manifest.data.workspaces.syntheticHospital.modeledBeds,1240);
- assert.equal(manifest.data.integration.sharedPatientRegistry,false);
- assert.equal(manifest.data.integration.sharedOperationalState,false);
+ assert.equal(manifest.data.integration.sharedPatientRegistry,Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL));
+ assert.equal(manifest.data.integration.sharedOperationalState,Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL));
+ assert.equal(manifest.data.integration.legacyVolatileEndpointsRemain.length,0);
  assert.equal(manifest.data.integration.coordinatedDemoReset,false);
- assert.equal(manifest.data.integration.persistentOperationsReset,"not_included_in_legacy-demo-reset");
+ assert.equal(manifest.data.integration.persistentOperationsReset,"preserved_by_scenario_reset");
  assert.equal(manifest.data.integration.dashboardPatientCensusSource,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?"synthetic_demo":"not_configured");
  const denied=await fetch(base+"/api/beds",{headers:{"x-demo-role":"pharmacy"}});assert.equal(denied.status,403);
- const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,200);
+ const allowed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});assert.equal(allowed.status,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?200:503);
  const pharmacy=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"pharmacy"}});assert.equal(pharmacy.status,200);
  const legacyWorkforce=await fetch(base+"/api/workspaces/workforce",{headers:{"x-demo-role":"director"}});
  assert.equal(legacyWorkforce.status,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?410:503);
@@ -92,76 +93,30 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   assert.ok(workforcePayload.data.totals.plannedPositions>workforcePayload.data.totals.assignedPositions);
  }
  const pharmacyDenied=await fetch(base+"/api/workspaces/pharmacy",{headers:{"x-demo-role":"doctor"}});assert.equal(pharmacyDenied.status,403);
- const update=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"in_progress",note:"test"})});assert.equal(update.status,200);
- const task=await update.json();assert.equal(task.data.status,"in_progress");
- const invalid=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"completed",clinical_signoff:true})});assert.equal(invalid.status,400);
+ const legacyTaskUpdate=await fetch(base+"/api/tasks/TASK-001",{method:"PATCH",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({status:"in_progress",note:"legacy volatile"})});
+ assert.equal(legacyTaskUpdate.status,404,"legacy non-UUID task IDs must not mutate a volatile task copy");
  const resetResponse=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
  assert.equal(resetResponse.status,200);
  const resetPayload=await resetResponse.json();assert.equal(resetPayload.data.reset,true);
- assert.deepEqual(resetPayload.data.workspaces,["hospitalOperations","syntheticHospital"]);
- const restoredTask=await fetch(base+"/api/tasks",{headers:{"x-demo-role":"director"}}).then(r=>r.json());
- assert.equal(restoredTask.data.find(item=>item.id==="TASK-001").status,"open");
- const restoredPatient=await fetch(base+"/api/patients",{headers:{"x-demo-role":"director"}}).then(r=>r.json());
- assert.equal(restoredPatient.data.find(item=>item.id==="DEMO-003").status,"Admisión pendiente");
+ assert.deepEqual(resetPayload.data.workspaces,["syntheticHospitalScenarios"]);
+ assert.equal(resetPayload.data.operationalRecordsPreserved,true);
+ const legacyAdmission=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:"{}"});
+ assert.equal(legacyAdmission.status,410);
+ assert.equal((await legacyAdmission.json()).error.canonicalEndpoint,"/api/synthetic-operations/journeys");
+ const legacyPatient=await fetch(base+"/api/patients",{headers:{"x-demo-role":"director"}});
+ assert.equal(legacyPatient.status,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?200:503);
+ const legacyBed=await fetch(base+"/api/beds",{headers:{"x-demo-role":"nurse"}});
+ assert.equal(legacyBed.status,process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL?200:503);
  const restoredCampus=await fetch(base+"/api/synthetic-hospital/overview").then(r=>r.json());
  assert.equal(restoredCampus.data.historyCount,0);
  assert.equal(restoredCampus.data.latestRun,null);
  const resetWithParameters=await fetch(base+"/api/demo/reset",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scope:"clinical"})});
  assert.equal(resetWithParameters.status,400,"global demo reset must reject unknown parameters");
 
- const structuredSource={
-  target_patient_id:"DEMO-003",patient_reference:"DEMO-003",synthetic:true,
-  fields:{
-   name:{value:"Paciente DEMO-003",source:{system:"DEMO-HIS",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}},
-   age:{value:37,source:{system:"DEMO-HIS",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}},
-   service:{value:"Urgencias",source:{system:"DEMO-ADT",record_id:"SRC-DEMO-003",version:"v1",observed_at:"2026-12-17T00:00:00Z"}}
-  }
- };
- const sourceDenied=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:JSON.stringify(structuredSource)});
- assert.equal(sourceDenied.status,403,"clinical role alone does not grant admission-source review");
- const sourceMismatch=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...structuredSource,patient_reference:"DEMO-004"})});
- assert.equal(sourceMismatch.status,409,"source identity must match the operator-selected record exactly");
- const nonSynthetic=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...structuredSource,synthetic:false})});
- assert.equal(nonSynthetic.status,400,"this demo adapter accepts synthetic packages only");
- const previewResponse=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(structuredSource)});
- assert.equal(previewResponse.status,200);
- const preview=await previewResponse.json();
- assert.equal(preview.data.review_state,"pending_human_review");
- assert.equal(preview.data.fields[0].comparison,"match");
- assert.equal(preview.data.fields[0].review_status,"candidate");
- assert.equal(preview.data.fields[2].provenance.source_system,"DEMO-ADT");
- const discrepantSource=structuredClone(structuredSource);
- discrepantSource.fields.service.value="Medicina Interna";
- const discrepancyResponse=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(discrepantSource)});
- assert.equal(discrepancyResponse.status,200);
- const discrepancy=await discrepancyResponse.json();
- assert.equal(discrepancy.data.fields.find(f=>f.field==="service").comparison,"discrepancy");
- const beforeAdmission=await fetch(base+"/api/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
- assert.equal(beforeAdmission.data.find(p=>p.id==="DEMO-003").name,"Paciente DEMO-003","preview must not mutate the patient registry");
- const admissionPayload={
-  patient_id:"DEMO-003",bed_id:"U-203",admission_type:"urgent",origin:"emergency",
-  identity_confirmed:true,destination_confirmed:true,administrative_data_confirmed:true
- };
- const doctorDenied=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"doctor"},body:JSON.stringify(admissionPayload)});
- assert.equal(doctorDenied.status,403,"clinical read access does not grant admission allocation authority");
- const missingReview=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...admissionPayload,identity_confirmed:false})});
- assert.equal(missingReview.status,400,"all human review acknowledgements are required");
- const wrongService=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({...admissionPayload,bed_id:"B-102"})});
- assert.equal(wrongService.status,409,"the intake form cannot allocate a bed outside the episode service");
- const admission=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(admissionPayload)});
- assert.equal(admission.status,201);
- const result=await admission.json();
- assert.equal(result.data.patient.id,"DEMO-003");
- assert.equal(result.data.patient.bed,"U-203");
- assert.equal(result.data.bed.status,"occupied");
- assert.equal(result.data.autofill_source,"padrón institucional sintético");
- const duplicate=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify(admissionPayload)});
- assert.equal(duplicate.status,409,"a second command must not admit the same pending patient twice");
- const census=await fetch(base+"/api/beds",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
- assert.equal(census.data.find(b=>b.id==="U-203").status,"occupied");
- const updatedPatients=await fetch(base+"/api/patients",{headers:{"x-demo-role":"admissions"}}).then(r=>r.json());
- assert.equal(updatedPatients.data.find(p=>p.id==="DEMO-003").status,"Hospitalizada");
-
+ const legacyIntake=await fetch(base+"/api/intake/import-preview",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:"{}"});
+ assert.equal(legacyIntake.status,410,"legacy in-memory intake preview must be disabled");
+ const wrongLegacyAdmission=await fetch(base+"/api/admissions",{method:"POST",headers:{"content-type":"application/json","x-demo-role":"admissions"},body:JSON.stringify({patient_id:"DEMO-003",bed_id:"U-203",identity_confirmed:true,destination_confirmed:true,administrative_data_confirmed:true})});
+ assert.equal(wrongLegacyAdmission.status,410,"admission must use the canonical persisted journey API");
  const healthSystemOverview=await fetch(base+"/api/health-system/overview").then(r=>r.json());
  assert.equal(healthSystemOverview.classification,"PUBLIC_SOURCE_REGISTRY");
  assert.equal(healthSystemOverview.data.municipalityCount,18);
