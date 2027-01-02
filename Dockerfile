@@ -12,7 +12,10 @@ COPY public ./public
 COPY contracts ./contracts
 COPY db ./db
 COPY scripts ./scripts
-COPY simulation ./simulation
+COPY simulation/strategic/engine.js ./simulation/strategic/engine.js
+COPY simulation/strategic/government/queretaro-config.js ./simulation/strategic/government/queretaro-config.js
+COPY simulation/strategic/government/queretaro-reference.js ./simulation/strategic/government/queretaro-reference.js
+COPY simulation/strategic/fixtures/synthetic-hospital.json ./simulation/strategic/fixtures/synthetic-hospital.json
 
 # Distroless Node 26 on Debian 13, running as its built-in nonroot user.
 FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
@@ -30,7 +33,10 @@ COPY --from=build --chown=65532:65532 /app/public ./public
 COPY --from=build --chown=65532:65532 /app/contracts ./contracts
 COPY --from=build --chown=65532:65532 /app/db ./db
 COPY --from=build --chown=65532:65532 /app/scripts ./scripts
-COPY --from=build --chown=65532:65532 /app/simulation ./simulation
+COPY --from=build --chown=65532:65532 /app/simulation/strategic/engine.js ./simulation/strategic/engine.js
+COPY --from=build --chown=65532:65532 /app/simulation/strategic/government/queretaro-config.js ./simulation/strategic/government/queretaro-config.js
+COPY --from=build --chown=65532:65532 /app/simulation/strategic/government/queretaro-reference.js ./simulation/strategic/government/queretaro-reference.js
+COPY --from=build --chown=65532:65532 /app/simulation/strategic/fixtures/synthetic-hospital.json ./simulation/strategic/fixtures/synthetic-hospital.json
 
 EXPOSE 4173
 
