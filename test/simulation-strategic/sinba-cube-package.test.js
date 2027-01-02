@@ -164,7 +164,7 @@ function makeContract({ sourceText, dictionaryText, descriptorText, universeText
         semanticType: "additive_flow",
         aggregationRule: "sum_mutually_exclusive_detail_rows",
         valueColumn: "VALOR",
-        mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+        mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
         excludeSubtotalRows: true,
         subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL", "TOTAL GENERAL"] }
       }
@@ -373,7 +373,7 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
       aggregationRule: "select_latest_month_in_period",
       valueColumn: "VALOR",
       snapshotMonth: 2,
-      mutuallyExclusiveDimensions: ["facilityId", "institution", "serviceLine"],
+      mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
       excludeSubtotalRows: true,
       subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
     };
@@ -434,7 +434,7 @@ test("rate outputs recompute the aggregate ratio from numerator and denominator 
       denominatorVariableCode: "ELIGIBLE",
       numeratorColumn: "NUMERADOR",
       denominatorColumn: "DENOMINADOR",
-      mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+      mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
       excludeSubtotalRows: true,
       subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
     };

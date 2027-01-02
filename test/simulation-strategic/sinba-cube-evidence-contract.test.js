@@ -47,7 +47,7 @@ function validSisContract(overrides = {}) {
         semanticType: "additive_flow",
         aggregationRule: "sum_mutually_exclusive_detail_rows",
         valueColumn: "VALOR",
-        mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+        mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
         excludeSubtotalRows: true,
         subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL", "TOTAL GENERAL"] }
       }
@@ -210,7 +210,7 @@ function validEgresosSliceContract(overrides = {}) {
         semanticType: "additive_flow",
         aggregationRule: "sum_mutually_exclusive_detail_rows",
         valueColumn: "VALOR",
-        mutuallyExclusiveDimensions: ["facilityId", "institution"],
+        mutuallyExclusiveDimensions: ["facilityId", "institution", "year"],
         excludeSubtotalRows: true,
         subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
       }
@@ -264,7 +264,7 @@ test("every SINBA measure semantic requires an exact mapped non-duplicate row gr
     aggregationRule: "select_latest_month_in_period",
     valueColumn: "VALOR",
     snapshotMonth: 12,
-    mutuallyExclusiveDimensions: ["facilityId", "institution", "serviceLine"],
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
     excludeSubtotalRows: true,
     subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
@@ -292,4 +292,13 @@ test("every SINBA measure semantic requires an exact mapped non-duplicate row gr
   const duplicateRateGrain = structuredClone(rate);
   duplicateRateGrain.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "facilityId"];
   assert.throws(() => validateSinbaCubeEvidenceContract(duplicateRateGrain), { code: "SINBA_CONTRACT_ARRAY_DUPLICATE" });
+});
+
+test("measure row grain must exactly match the mapped detail dimensions", () => {
+  const missingYear = validSisContract();
+  missingYear.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "institution", "month", "serviceLine"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(missingYear), { code: "SINBA_CONTRACT_MEASURE_GRAIN_MISMATCH" });
+  const extraDimension = validSisContract();
+  extraDimension.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "institution", "year", "month", "serviceLine", "sex"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(extraDimension), { code: "SINBA_CONTRACT_MEASURE_GRAIN_MISMATCH" });
 });

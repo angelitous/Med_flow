@@ -76,7 +76,7 @@ The values in angle brackets are placeholders, not source header names. Replace 
 
 ## Step 2 — create the SINBA contract JSON
 
-The contract must record the exact source registry ID, revision, period, publication label, validation caveat, product/institution slice (where required), institutional universe, expected institution codes, expected months, geography, exact field mappings, measure semantics and file evidence hashes.
+The contract must record the exact source registry ID, revision, period, publication label, validation caveat, product/institution slice (where required), institutional universe, expected institution codes, expected months, geography, exact field mappings, measure semantics and file evidence hashes. The measure's mutually exclusive row-grain dimensions must exactly match all mapped detail dimensions other than entity and geography.
 
 A monthly SIS additive-flow contract has this shape (column names below are placeholders and must be replaced with the exact headers from the export and dictionary):
 
@@ -118,7 +118,7 @@ A monthly SIS additive-flow contract has this shape (column names below are plac
       "semanticType": "additive_flow",
       "aggregationRule": "sum_mutually_exclusive_detail_rows",
       "valueColumn": "<exact-numeric-value-header>",
-      "mutuallyExclusiveDimensions": ["facilityId", "institution", "month", "serviceLine"],
+      "mutuallyExclusiveDimensions": ["facilityId", "institution", "year", "month", "serviceLine"],
       "excludeSubtotalRows": true,
       "subtotalExclusion": {
         "column": "<exact-row-type-or-level-header>",

@@ -127,7 +127,7 @@ function validateSubtotalExclusion(measure) {
   return { column, values };
 }
 
-function validateMeasure(measure, cadence, mappedDimensionKeys, expectedMonths) {
+function validateMeasure(measure, cadence, mappedDimensionKeys, requiredRowGrainDimensions, expectedMonths) {
   requireObject(measure, "mapping.measure");
   const variableCode = requireText(measure.variableCode, "mapping.measure.variableCode");
   const unit = requireText(measure.unit, "mapping.measure.unit");
@@ -142,6 +142,12 @@ function validateMeasure(measure, cadence, mappedDimensionKeys, expectedMonths) 
     if (!mappedDimensionKeys.has(dimension)) {
       fail("SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED", "Every measure grain dimension must have an exact source-header mapping");
     }
+  }
+  const requiredGrain = [...requiredRowGrainDimensions].sort();
+  const declaredGrain = [...dimensions].sort();
+  if (requiredGrain.length !== declaredGrain.length ||
+      requiredGrain.some((dimension, index) => dimension !== declaredGrain[index])) {
+    fail("SINBA_CONTRACT_MEASURE_GRAIN_MISMATCH", "mutuallyExclusiveDimensions must exactly match all mapped detail-row dimensions except entity and geography");
   }
   const common = {
     variableCode, unit, semanticType, aggregationRule,
@@ -310,7 +316,16 @@ export function validateSinbaCubeEvidenceContract(input) {
   requireDimensionMappings(input.mapping.dimensions, cadence, geographyLevel);
   const institutionAliases = validateInstitutionAliases(input.mapping.institutionAliases, expectedInstitutionCodes);
   const mappingDimensions = input.mapping.dimensions;
-  const measure = validateMeasure(input.mapping.measure, cadence, new Set(Object.keys(mappingDimensions)), expectedMonths);
+  const mappedDimensionKeys = new Set(Object.keys(mappingDimensions));
+  const requiredRowGrainDimensions = Object.keys(mappingDimensions)
+    .filter(key => !["entityCode", "geographyCode"].includes(key));
+  const measure = validateMeasure(
+    input.mapping.measure,
+    cadence,
+    mappedDimensionKeys,
+    requiredRowGrainDimensions,
+    expectedMonths
+  );
   if (geographyLevel === "MEDICAL_UNIT" && !measure.mutuallyExclusiveDimensions?.includes("facilityId") &&
       ["additive_flow", "non_additive_snapshot", "rate_or_ratio"].includes(measure.semanticType)) {
     fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit additive measures must include facilityId in their mutually exclusive row dimensions");
