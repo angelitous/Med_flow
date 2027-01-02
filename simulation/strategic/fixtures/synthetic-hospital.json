@@ -1,7 +1,7 @@
 {
   "metadata": {
     "modelName": "MEDFLOW Strategic Hospital Supply and Capacity Simulation",
-    "configurationVersion": "strategic-synthetic-reference-v0.5",
+    "configurationVersion": "strategic-synthetic-reference-v0.6",
     "dataClassification": "synthetic_only"
   },
   "baseYear": 2027,
@@ -39,7 +39,13 @@
       "demandVolatility": 0.12,
       "demandElasticity": 1.1,
       "unitCostMxn": 185,
-      "maxDeliveryRetries": 2
+      "maxDeliveryRetries": 2,
+      "packageSizeUnits": 10,
+      "minimumOrderQuantityUnits": 100,
+      "shelfLifeMonths": 36,
+      "initialStockRemainingShelfLifeMonths": 24,
+      "remainingShelfLifeOnReceiptMonths": 30,
+      "maxReceivingUnitsPerMonth": 2000
     },
     {
       "code": "PPE",
@@ -57,7 +63,13 @@
       "demandVolatility": 0.18,
       "demandElasticity": 1,
       "unitCostMxn": 8.5,
-      "maxDeliveryRetries": 2
+      "maxDeliveryRetries": 2,
+      "packageSizeUnits": 100,
+      "minimumOrderQuantityUnits": 1000,
+      "shelfLifeMonths": 60,
+      "initialStockRemainingShelfLifeMonths": 30,
+      "remainingShelfLifeOnReceiptMonths": 48,
+      "maxReceivingUnitsPerMonth": 12000
     },
     {
       "code": "LAB-REAGENTS",
@@ -75,7 +87,13 @@
       "demandVolatility": 0.15,
       "demandElasticity": 1.15,
       "unitCostMxn": 42,
-      "maxDeliveryRetries": 2
+      "maxDeliveryRetries": 2,
+      "packageSizeUnits": 10,
+      "minimumOrderQuantityUnits": 100,
+      "shelfLifeMonths": 24,
+      "initialStockRemainingShelfLifeMonths": 12,
+      "remainingShelfLifeOnReceiptMonths": 18,
+      "maxReceivingUnitsPerMonth": 8000
     },
     {
       "code": "CLEANING",

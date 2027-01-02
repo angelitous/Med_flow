@@ -164,6 +164,7 @@ test("government lab CLI emits an auditable bundle without asserting institution
     assert.equal(Object.keys(manifest.outputSha256).length, 11);
     assert.equal(csv.trim().split(/\r?\n/).length, 5);
     assert.match(csv.split(/\r?\n/)[0], /general_procurement_budget_available_mxn_p50.*maintenance_spare_budget_available_mxn_p50.*general_procurement_spend_mxn_p95.*maintenance_spare_procurement_spend_mxn_p95.*general_procurement_budget_utilization_p95.*maintenance_spare_budget_utilization_p95/);
+    assert.match(csv.split(/\r?\n/)[0], /supply_expired_units_p95.*supply_received_units_p50.*supply_delivery_deferred_unit_months_p95/);
     assert.equal(capacityCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);
     assert.equal(workforceCsv.trim().split(/\r?\n/).length, 2 * 2 * 90 + 1);
     assert.equal(equipmentCsv.trim().split(/\r?\n/).length, 2 * 2 * 72 + 1);

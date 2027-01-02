@@ -39,6 +39,134 @@ test("rejects unsupported horizon, duplicate resources and unsubstantiated insti
   assert.throws(() => validateStrategicConfig(unsubstantiated), /external governance outcome/);
 });
 
+test("FEFO consumes the lot with the earliest expiry before older stock", () => {
+  const config = structuredClone(fixture);
+  config.horizonYears = 1;
+  config.supplies = [{
+    code: "FEFO-TEST",
+    label: "Synthetic perishable laboratory item",
+    category: "laboratory_consumable",
+    criticality: "critical",
+    baseMonthlyDemandUnits: 2,
+    initialOnHandUnits: 10,
+    reorderPointUnits: 10,
+    orderQuantityUnits: 2,
+    maxStorageUnits: 50,
+    averageLeadTimeMonths: 1,
+    leadTimeStdDevMonths: 0,
+    supplierReliability: 1,
+    demandVolatility: 0,
+    demandElasticity: 1,
+    unitCostMxn: 10,
+    maxDeliveryRetries: 0,
+    packageSizeUnits: 2,
+    minimumOrderQuantityUnits: 2,
+    shelfLifeMonths: 24,
+    initialStockRemainingShelfLifeMonths: 12,
+    remainingShelfLifeOnReceiptMonths: 1,
+    maxReceivingUnitsPerMonth: 2
+  }];
+  config.equipmentAssets = config.equipmentAssets.map(asset => ({
+    ...asset, maintenanceSpareParts: []
+  }));
+  const result = runStrategicSimulation(config, {
+    seed: 12, replications: 1, scenarioIds: ["baseline"]
+  });
+  const item = result.scenarios[0].years[0].supply.items.find(row => row.code === "FEFO-TEST");
+  assert.ok(item.receivedUnits.p50 > 0);
+  assert.equal(item.expiredUnits.p50, 0);
+});
+
+test("inventory lots expire when shelf life elapses and expired units cannot fulfill demand", () => {
+  const config = structuredClone(fixture);
+  config.horizonYears = 1;
+  config.supplies = [{
+    code: "EXPIRY-TEST",
+    label: "Synthetic short-dated consumable",
+    category: "medical_consumable",
+    criticality: "critical",
+    baseMonthlyDemandUnits: 1,
+    initialOnHandUnits: 10,
+    reorderPointUnits: 0,
+    orderQuantityUnits: 1,
+    maxStorageUnits: 100,
+    averageLeadTimeMonths: 1,
+    leadTimeStdDevMonths: 0,
+    supplierReliability: 1,
+    demandVolatility: 0,
+    demandElasticity: 1,
+    unitCostMxn: 10,
+    maxDeliveryRetries: 0,
+    shelfLifeMonths: 12,
+    initialStockRemainingShelfLifeMonths: 1,
+    remainingShelfLifeOnReceiptMonths: 6
+  }];
+  config.equipmentAssets = config.equipmentAssets.map(asset => ({
+    ...asset, maintenanceSpareParts: []
+  }));
+  const result = runStrategicSimulation(config, {
+    seed: 13, replications: 1, scenarioIds: ["baseline"]
+  });
+  const year = result.scenarios[0].years[0];
+  const item = year.supply.items.find(row => row.code === "EXPIRY-TEST");
+  assert.equal(item.expiredUnits.p50, 9);
+  assert.ok(year.supply.expiredUnits.p50 >= 9);
+  assert.ok(item.shortageUnits.p50 > 0);
+});
+
+test("package multiples, MOQ and monthly receiving caps constrain partial receipts without resampling supplier delivery", () => {
+  const config = structuredClone(fixture);
+  config.horizonYears = 1;
+  config.supplies = [{
+    code: "PACK-RECEIVE-TEST",
+    label: "Synthetic packaged consumable",
+    category: "medical_consumable",
+    criticality: "critical",
+    baseMonthlyDemandUnits: 1,
+    initialOnHandUnits: 1,
+    reorderPointUnits: 8,
+    orderQuantityUnits: 13,
+    maxStorageUnits: 100,
+    averageLeadTimeMonths: 1,
+    leadTimeStdDevMonths: 0,
+    supplierReliability: 1,
+    demandVolatility: 0,
+    demandElasticity: 1,
+    unitCostMxn: 10,
+    maxDeliveryRetries: 0,
+    packageSizeUnits: 6,
+    minimumOrderQuantityUnits: 12,
+    maxReceivingUnitsPerMonth: 6
+  }];
+  config.equipmentAssets = config.equipmentAssets.map(asset => ({
+    ...asset, maintenanceSpareParts: []
+  }));
+  const result = runStrategicSimulation(config, {
+    seed: 14, replications: 1, scenarioIds: ["baseline"]
+  });
+  const item = result.scenarios[0].years[0].supply.items.find(row => row.code === "PACK-RECEIVE-TEST");
+  assert.equal(item.orderedUnits.p50, 12);
+  assert.equal(item.receivedUnits.p50, 12);
+  assert.ok(item.peakMonthlyReceiptsUnits.p95 <= 6);
+  assert.ok(item.deliveryDeferredUnitMonths.p50 > 0);
+  assert.equal(item.orderedUnits.p50 % 6, 0);
+});
+
+test("rejects invalid packaging, MOQ and incomplete shelf-life declarations", () => {
+  const invalidPack = structuredClone(fixture);
+  invalidPack.supplies[0].packageSizeUnits = 0;
+  assert.throws(() => validateStrategicConfig(invalidPack), /packageSizeUnits/);
+
+  const invalidMinimum = structuredClone(fixture);
+  invalidMinimum.supplies[0].packageSizeUnits = 6;
+  invalidMinimum.supplies[0].minimumOrderQuantityUnits = 13;
+  assert.throws(() => validateStrategicConfig(invalidMinimum), /multiple of packageSizeUnits/);
+
+  const incompleteShelfLife = structuredClone(fixture);
+  incompleteShelfLife.supplies[0].shelfLifeMonths = 24;
+  assert.throws(() => validateStrategicConfig(incompleteShelfLife), /must be configured together/);
+});
+
 test("same configuration and seed produce byte-for-byte equivalent scenario results", () => {
   const options = { seed: 20270101, replications: 8, scenarioIds: ["baseline", "supplier_disruption"] };
   const first = runStrategicSimulation(fixture, options);

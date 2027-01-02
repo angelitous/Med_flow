@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const STRATEGIC_SIMULATION_VERSION = "0.5.0";
+export const STRATEGIC_SIMULATION_VERSION = "0.6.0";
 
 const SUPPLY_CATEGORIES = new Set([
   "medical_consumable",
@@ -270,6 +270,43 @@ export function validateStrategicConfig(config) {
     requireNumber(item.unitCostMxn, path + ".unitCostMxn", { min: 0, exclusiveMin: true });
     requireNumber(item.maxDeliveryRetries, path + ".maxDeliveryRetries", { min: 0, max: 5 });
     if (!Number.isInteger(item.maxDeliveryRetries)) fail(path + ".maxDeliveryRetries", "must be an integer");
+
+    const packageSizeUnits = item.packageSizeUnits ?? 1;
+    const minimumOrderQuantityUnits = item.minimumOrderQuantityUnits ?? packageSizeUnits;
+    requireNumber(packageSizeUnits, path + ".packageSizeUnits", { min: 1 });
+    if (!Number.isInteger(packageSizeUnits)) fail(path + ".packageSizeUnits", "must be a positive integer");
+    requireNumber(minimumOrderQuantityUnits, path + ".minimumOrderQuantityUnits", { min: 1 });
+    if (!Number.isInteger(minimumOrderQuantityUnits) ||
+        minimumOrderQuantityUnits % packageSizeUnits !== 0) {
+      fail(path + ".minimumOrderQuantityUnits", "must be a positive integer multiple of packageSizeUnits");
+    }
+    if (minimumOrderQuantityUnits > item.maxStorageUnits) {
+      fail(path + ".minimumOrderQuantityUnits", "cannot exceed maxStorageUnits");
+    }
+    if (item.maxReceivingUnitsPerMonth !== undefined) {
+      requireNumber(item.maxReceivingUnitsPerMonth, path + ".maxReceivingUnitsPerMonth");
+    }
+
+    const shelfLifeFields = [
+      item.shelfLifeMonths,
+      item.initialStockRemainingShelfLifeMonths,
+      item.remainingShelfLifeOnReceiptMonths
+    ];
+    if (shelfLifeFields.some(value => value !== undefined)) {
+      if (shelfLifeFields.some(value => value === undefined)) {
+        fail(path + ".shelfLifeMonths",
+          "shelfLifeMonths, initialStockRemainingShelfLifeMonths and remainingShelfLifeOnReceiptMonths must be configured together");
+      }
+      requireNumber(item.shelfLifeMonths, path + ".shelfLifeMonths", { min: 0, exclusiveMin: true });
+      requireNumber(item.initialStockRemainingShelfLifeMonths,
+        path + ".initialStockRemainingShelfLifeMonths", { min: 0, exclusiveMin: true });
+      requireNumber(item.remainingShelfLifeOnReceiptMonths,
+        path + ".remainingShelfLifeOnReceiptMonths", { min: 0, exclusiveMin: true });
+      if (item.initialStockRemainingShelfLifeMonths > item.shelfLifeMonths ||
+          item.remainingShelfLifeOnReceiptMonths > item.shelfLifeMonths) {
+        fail(path + ".shelfLifeMonths", "remaining shelf-life assumptions cannot exceed total shelfLifeMonths");
+      }
+    }
   }
 
   if (!Array.isArray(config.hospitalCapacity) || config.hospitalCapacity.length === 0 || config.hospitalCapacity.length > 100) {
@@ -802,6 +839,40 @@ function simulateEquipmentYear(config, yearOffset, equipmentState, random, spare
   };
 }
 
+function expireInventoryLots(lots, absoluteMonth) {
+  let expiredUnits = 0;
+  const retained = [];
+  for (const lot of lots) {
+    if (lot.expiresAtMonth <= absoluteMonth) expiredUnits += lot.quantity;
+    else if (lot.quantity > 1e-9) retained.push(lot);
+  }
+  lots.splice(0, lots.length, ...retained);
+  return expiredUnits;
+}
+
+function consumeInventoryLots(lots, requestedUnits) {
+  const orderedLots = [...lots].sort((a, b) =>
+    a.expiresAtMonth - b.expiresAtMonth ||
+    a.receivedMonth - b.receivedMonth ||
+    a.lotId.localeCompare(b.lotId)
+  );
+  let remaining = requestedUnits;
+  for (const lot of orderedLots) {
+    if (remaining <= 1e-9) break;
+    const consumed = Math.min(lot.quantity, remaining);
+    lot.quantity -= consumed;
+    remaining -= consumed;
+  }
+  for (let index = lots.length - 1; index >= 0; index--) {
+    if (lots[index].quantity <= 1e-9) lots.splice(index, 1);
+  }
+  return requestedUnits - remaining;
+}
+
+function packageFloor(units, packageSizeUnits) {
+  return Math.floor((units + 1e-9) / packageSizeUnits) * packageSizeUnits;
+}
+
 function leadTimeMonths(item, scenario, random) {
   const sampled = item.averageLeadTimeMonths +
     item.leadTimeStdDevMonths * normalRandom(random);
@@ -812,7 +883,16 @@ function leadTimeMonths(item, scenario, random) {
 function simulateReplication(config, scenario, seed) {
   const random = createSeededRandom(seed);
   const stock = new Map(config.supplies.map(item => [item.code, item.initialOnHandUnits]));
+  const inventoryLots = new Map(config.supplies.map(item => [item.code,
+    item.initialOnHandUnits > 0 ? [{
+      lotId: item.code + ":INITIAL",
+      quantity: item.initialOnHandUnits,
+      receivedMonth: 0,
+      expiresAtMonth: item.initialStockRemainingShelfLifeMonths ?? Number.POSITIVE_INFINITY
+    }] : []
+  ]));
   const pipeline = new Map(config.supplies.map(item => [item.code, []]));
+  const orderSequenceByCode = new Map(config.supplies.map(item => [item.code, 0]));
   const workforceState = new Map(config.workforce.roles.map(role => [role.code, role.baselineFilledFte]));
   const equipmentState = new Map(config.equipmentAssets.map(asset => [asset.code, {
     meanAgeYears: asset.initialMeanAgeYears,
@@ -871,11 +951,20 @@ function simulateReplication(config, scenario, seed) {
         generalBudgetUtilization: 0,
         sparePartsBudgetUtilization: 0,
         budgetConstrainedOrders: 0, failedDeliveries: 0, averageOnHandUnits: 0,
+        receivedUnits: 0,
+        expiredUnits: 0,
+        deliveryDeferredUnitMonths: 0,
         items: new Map(config.supplies.map(item => [item.code, {
           code: item.code, label: item.label, criticality: item.criticality,
+          packageSizeUnits: item.packageSizeUnits ?? 1,
+          minimumOrderQuantityUnits: item.minimumOrderQuantityUnits ?? item.packageSizeUnits ?? 1,
+          shelfLifeMonths: item.shelfLifeMonths ?? null,
+          maxReceivingUnitsPerMonth: item.maxReceivingUnitsPerMonth ?? null,
           demandUnits: 0, fulfilledUnits: 0, shortageUnits: 0,
           equipmentSpareDemandUnits: 0, equipmentSpareFulfilledUnits: 0,
           stockoutMonths: 0, averageOnHandUnits: 0, procurementSpendMxn: 0, ordersPlaced: 0,
+          orderedUnits: 0, receivedUnits: 0, expiredUnits: 0,
+          deliveryDeferredUnitMonths: 0, peakMonthlyReceiptsUnits: 0,
           budgetConstrainedOrders: 0, failedDeliveries: 0
         }]))
       },
@@ -905,8 +994,21 @@ function simulateReplication(config, scenario, seed) {
       let monthlySpareBudgetRemaining = annualSpareBudget / 12;
       let monthHadStockout = false;
       let monthHadCriticalStockout = false;
+      const monthlyReceivingRemaining = new Map(config.supplies.map(item => [
+        item.code,
+        item.maxReceivingUnitsPerMonth ?? Number.POSITIVE_INFINITY
+      ]));
+      const monthlyReceivedUnits = new Map(config.supplies.map(item => [item.code, 0]));
 
       for (const item of criticalityOrdered) {
+        const lots = inventoryLots.get(item.code);
+        const expiredUnits = expireInventoryLots(lots, absoluteMonth);
+        if (expiredUnits > 0) {
+          stock.set(item.code, Math.max(0, stock.get(item.code) - expiredUnits));
+          annual.supply.expiredUnits += expiredUnits;
+          annual.supply.items.get(item.code).expiredUnits += expiredUnits;
+        }
+
         const itemPipeline = pipeline.get(item.code);
         let pendingIndex = 0;
         while (pendingIndex < itemPipeline.length) {
@@ -915,21 +1017,64 @@ function simulateReplication(config, scenario, seed) {
             pendingIndex++;
             continue;
           }
-          if (random() <= order.deliveryReliability) {
-            const availableSpace = Math.max(0, item.maxStorageUnits - stock.get(item.code));
-            const received = Math.min(availableSpace, order.quantity);
-            stock.set(item.code, stock.get(item.code) + received);
+
+          if (!order.supplierDelivered) {
+            if (random() <= order.deliveryReliability) {
+              order.supplierDelivered = true;
+            } else if (order.retryCount < item.maxDeliveryRetries) {
+              order.retryCount++;
+              order.dueMonth = absoluteMonth + 1;
+              pendingIndex++;
+              continue;
+            } else {
+              annual.supply.failedDeliveries++;
+              annual.supply.items.get(item.code).failedDeliveries++;
+              itemPipeline.splice(pendingIndex, 1);
+              continue;
+            }
+          }
+
+          const packageSizeUnits = item.packageSizeUnits ?? 1;
+          const availableSpace = Math.max(0, item.maxStorageUnits - stock.get(item.code));
+          const receivingLimit = monthlyReceivingRemaining.get(item.code);
+          const receivableUnits = packageFloor(
+            Math.min(availableSpace, receivingLimit, order.quantity),
+            packageSizeUnits
+          );
+          if (receivableUnits > 0) {
+            lots.push({
+              lotId: order.id + ":RECEIPT:" + absoluteMonth,
+              quantity: receivableUnits,
+              receivedMonth: absoluteMonth,
+              expiresAtMonth: item.remainingShelfLifeOnReceiptMonths === undefined
+                ? Number.POSITIVE_INFINITY
+                : absoluteMonth + item.remainingShelfLifeOnReceiptMonths
+            });
+            stock.set(item.code, stock.get(item.code) + receivableUnits);
+            monthlyReceivingRemaining.set(item.code, receivingLimit - receivableUnits);
+            monthlyReceivedUnits.set(item.code, monthlyReceivedUnits.get(item.code) + receivableUnits);
+            annual.supply.receivedUnits += receivableUnits;
+            annual.supply.items.get(item.code).receivedUnits += receivableUnits;
+            order.quantity = Math.max(0, order.quantity - receivableUnits);
+          }
+
+          if (order.quantity <= 1e-9) {
             itemPipeline.splice(pendingIndex, 1);
-          } else if (order.retryCount < item.maxDeliveryRetries) {
-            order.retryCount++;
+          } else {
+            annual.supply.deliveryDeferredUnitMonths += order.quantity;
+            annual.supply.items.get(item.code).deliveryDeferredUnitMonths += order.quantity;
             order.dueMonth = absoluteMonth + 1;
             pendingIndex++;
-          } else {
-            annual.supply.failedDeliveries++;
-            annual.supply.items.get(item.code).failedDeliveries++;
-            itemPipeline.splice(pendingIndex, 1);
           }
         }
+      }
+
+      for (const item of criticalityOrdered) {
+        const metric = annual.supply.items.get(item.code);
+        metric.peakMonthlyReceiptsUnits = Math.max(
+          metric.peakMonthlyReceiptsUnits,
+          monthlyReceivedUnits.get(item.code)
+        );
       }
 
       for (const item of criticalityOrdered) {
@@ -943,12 +1088,12 @@ function simulateReplication(config, scenario, seed) {
         const equipmentSpareDemandUnits = Math.floor(accruedSpareDemand + 1e-9);
         sparePartDemandRemainder.set(item.code, accruedSpareDemand - equipmentSpareDemandUnits);
         const sampledDemand = baseSampledDemand + equipmentSpareDemandUnits;
-        const fulfilled = Math.min(itemStock, sampledDemand);
+        const fulfilled = consumeInventoryLots(inventoryLots.get(item.code), sampledDemand);
         const shortage = Math.max(0, sampledDemand - fulfilled);
         const equipmentSpareFulfilledUnits = sampledDemand > 0
           ? fulfilled * equipmentSpareDemandUnits / sampledDemand
           : 0;
-        stock.set(item.code, itemStock - fulfilled);
+        stock.set(item.code, Math.max(0, itemStock - fulfilled));
 
         const metric = annual.supply.items.get(item.code);
         metric.demandUnits += sampledDemand;
@@ -992,13 +1137,20 @@ function simulateReplication(config, scenario, seed) {
         const budgetPoolAvailable = !spareBudgetConfigured
           ? monthlyBudgetRemaining
           : isMaintenanceSpare ? monthlySpareBudgetRemaining : monthlyGeneralBudgetRemaining;
-        const affordableUnits = Math.floor(budgetPoolAvailable / unitCost);
-        const orderQuantity = Math.min(desiredOrder, affordableUnits);
-        if (orderQuantity < desiredOrder) {
+        const packageSizeUnits = item.packageSizeUnits ?? 1;
+        const minimumOrderQuantityUnits = item.minimumOrderQuantityUnits ?? packageSizeUnits;
+        const requestedOrderQuantity = Math.max(
+          minimumOrderQuantityUnits,
+          packageFloor(desiredOrder, packageSizeUnits)
+        );
+        const affordableUnits = packageFloor(budgetPoolAvailable / unitCost, packageSizeUnits);
+        const storageUnits = packageFloor(storageHeadroom, packageSizeUnits);
+        const orderQuantity = Math.min(requestedOrderQuantity, affordableUnits, storageUnits);
+        if (affordableUnits < requestedOrderQuantity) {
           annual.supply.budgetConstrainedOrders++;
           annual.supply.items.get(item.code).budgetConstrainedOrders++;
         }
-        if (orderQuantity <= 0) continue;
+        if (orderQuantity < minimumOrderQuantityUnits) continue;
 
         const disruption = random() < scenario.disruptionProbability;
         const delay = leadTimeMonths(item, { ...scenario, disruptionProbability: 0 }, random) +
@@ -1006,12 +1158,17 @@ function simulateReplication(config, scenario, seed) {
         const deliveryReliability = Math.max(0, Math.min(1,
           item.supplierReliability * scenario.supplierReliabilityMultiplier
         ));
+        const orderSequence = orderSequenceByCode.get(item.code) + 1;
+        orderSequenceByCode.set(item.code, orderSequence);
         pipeline.get(item.code).push({
+          id: item.code + ":ORDER:" + orderSequence,
           quantity: orderQuantity,
           dueMonth: absoluteMonth + delay,
           retryCount: 0,
+          supplierDelivered: false,
           deliveryReliability
         });
+        annual.supply.items.get(item.code).orderedUnits += orderQuantity;
         const spend = orderQuantity * unitCost;
         if (!spareBudgetConfigured) {
           monthlyBudgetRemaining -= spend;
@@ -1138,6 +1295,7 @@ function summarizeRows(rows, config, scenario) {
       "generalProcurementSpendMxn", "sparePartsProcurementSpendMxn",
       "generalBudgetUtilization", "sparePartsBudgetUtilization",
       "budgetConstrainedOrders", "failedDeliveries", "averageOnHandUnits",
+      "receivedUnits", "expiredUnits", "deliveryDeferredUnitMonths",
       "fillRate", "budgetUtilization"
     ];
     const supply = {};
@@ -1147,10 +1305,17 @@ function summarizeRows(rows, config, scenario) {
       const keys = [
         "demandUnits", "fulfilledUnits", "shortageUnits",
         "equipmentSpareDemandUnits", "equipmentSpareFulfilledUnits", "stockoutMonths",
-        "averageOnHandUnits", "procurementSpendMxn", "ordersPlaced",
+        "averageOnHandUnits", "procurementSpendMxn", "ordersPlaced", "orderedUnits",
+        "receivedUnits", "expiredUnits", "deliveryDeferredUnitMonths", "peakMonthlyReceiptsUnits",
         "budgetConstrainedOrders", "failedDeliveries"
       ];
-      const result = { code: item.code, label: item.label, category: item.category, criticality: item.criticality };
+      const result = {
+        code: item.code, label: item.label, category: item.category, criticality: item.criticality,
+        packageSizeUnits: item.packageSizeUnits ?? 1,
+        minimumOrderQuantityUnits: item.minimumOrderQuantityUnits ?? item.packageSizeUnits ?? 1,
+        shelfLifeMonths: item.shelfLifeMonths ?? null,
+        maxReceivingUnitsPerMonth: item.maxReceivingUnitsPerMonth ?? null
+      };
       for (const key of keys) result[key] = summarize(metrics.map(metric => metric[key]));
       result.fillRate = summarize(metrics.map(metric =>
         metric.demandUnits > 0 ? metric.fulfilledUnits / metric.demandUnits : 1
@@ -1463,7 +1628,7 @@ export function runStrategicSimulation(configInput, {
     limitations: [
       "This is a planning simulator, not an operational procurement, inventory, financial or clinical decision system.",
       "Scenario deltas and default fixture inputs are exploratory synthetic assumptions, not calibrated forecasts.",
-      "Supply availability uses a simplified monthly inventory and replenishment abstraction; contracts, minimum order quantities, expiry, cold-chain, transport capacity and supplier networks require later modeling.",
+      "Supply availability uses monthly inventory lots, deterministic FEFO consumption, declared shelf-life assumptions, package multiples, minimum order quantities and per-item receiving caps; expiry-date label heterogeneity, cold-chain excursions, shared dock labour, multi-echelon transfers and supplier contract tiers remain unmodeled.",
       "Hospital capacity indicators are resource-level demand/capacity ratios, not validated staffing schedules or patient-flow predictions.",
       "Equipment uptime, failure frequency, preventive maintenance, repair time and replacement budgets are exploratory annual fleet-level assumptions; they are not asset-register observations, maintenance work orders or service-history data.",
       "Equipment replacement is modeled as annual aggregate renewal with annualized lead-time buckets; serial-level age cohorts, parts-level maintenance dependencies, shift-by-shift downtime and vendor service contracts are not represented.",

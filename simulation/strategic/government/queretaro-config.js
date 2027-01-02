@@ -43,6 +43,29 @@ function profileForPopulation(population) {
 }
 
 function scaleSupplyItem(item, municipal, scale) {
+  const packageSizeUnits = item.packageSizeUnits === undefined
+    ? undefined
+    : Math.max(1, Math.round(item.packageSizeUnits * scale));
+  const minimumOrderQuantityUnits = item.minimumOrderQuantityUnits === undefined
+    ? undefined
+    : Math.max(
+      packageSizeUnits ?? 1,
+      Math.ceil(item.minimumOrderQuantityUnits * scale / (packageSizeUnits ?? 1)) *
+        (packageSizeUnits ?? 1)
+    );
+  const orderQuantityUnits = packageSizeUnits === undefined
+    ? item.orderQuantityUnits * scale
+    : Math.max(
+      minimumOrderQuantityUnits ?? packageSizeUnits,
+      Math.floor(item.orderQuantityUnits * scale / packageSizeUnits) * packageSizeUnits
+    );
+  const maxReceivingUnitsPerMonth = item.maxReceivingUnitsPerMonth === undefined
+    ? undefined
+    : Math.max(
+      packageSizeUnits ?? 1,
+      Math.floor(item.maxReceivingUnitsPerMonth * scale / (packageSizeUnits ?? 1)) *
+        (packageSizeUnits ?? 1)
+    );
   return {
     ...structuredClone(item),
     code: "QRO-" + municipal.code + "-" + item.code,
@@ -50,8 +73,11 @@ function scaleSupplyItem(item, municipal, scale) {
     baseMonthlyDemandUnits: item.baseMonthlyDemandUnits * scale,
     initialOnHandUnits: item.initialOnHandUnits * scale,
     reorderPointUnits: item.reorderPointUnits * scale,
-    orderQuantityUnits: item.orderQuantityUnits * scale,
-    maxStorageUnits: item.maxStorageUnits * scale
+    orderQuantityUnits,
+    maxStorageUnits: item.maxStorageUnits * scale,
+    ...(packageSizeUnits === undefined ? {} : { packageSizeUnits }),
+    ...(minimumOrderQuantityUnits === undefined ? {} : { minimumOrderQuantityUnits }),
+    ...(maxReceivingUnitsPerMonth === undefined ? {} : { maxReceivingUnitsPerMonth })
   };
 }
 
@@ -173,7 +199,7 @@ export function buildQueretaroGovernmentConfig(template, {
   config.metadata = {
     ...config.metadata,
     modelName: "MEDFLOW Government Health Systems Simulation Lab",
-    configurationVersion: "queretaro-government-network-v0.5",
+    configurationVersion: "queretaro-government-network-v0.6",
     dataClassification: "public_data_seeded_synthetic",
     geography: "Querétaro, 18 municipal planning nodes",
     populationReference: {
