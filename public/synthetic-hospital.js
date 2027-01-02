@@ -63,7 +63,7 @@ function renderDemoIntegration(manifest) {
 
 async function resetFullDemo() {
   const button = $("#reset-demo-environment");
-  if (!window.confirm("¿Reiniciar ambos espacios de demostración? Se perderán los cambios sintéticos realizados durante esta sesión.")) return;
+  if (!window.confirm("¿Restablecer los escenarios analíticos del campus? Los pacientes, camas, tareas y eventos persistidos en PostgreSQL se conservarán.")) return;
   button.disabled = true;
   const originalText = button.textContent;
   button.textContent = "Reiniciando…";
@@ -80,13 +80,17 @@ async function resetFullDemo() {
   }
 }
 
-function renderMetrics(metrics) {
+function renderMetrics(metrics, projection) {
+  const totals = projection?.overview?.totals || {};
+  const inventory = Number(totals.inventoryBeds || 0);
+  const occupied = Number(totals.occupiedBeds || 0);
+  const occupancyPct = inventory > 0 ? (occupied / inventory) * 100 : 0;
   const cards = [
-    ["Capacidad modelada", formatNumber(metrics.totalBeds), "camas sintéticas"],
-    ["Ocupación simulada", formatNumber(metrics.occupancyPct, 1) + "%", formatNumber(metrics.occupiedBeds) + " ocupadas"],
-    ["Edificios", formatNumber(metrics.buildingCount), "campus central"],
-    ["Departamentos", formatNumber(metrics.departmentCount), "servicios y soporte"],
-    ["Pacientes sintéticos", formatNumber(metrics.trackedSyntheticPatients), "episodios generados"]
+    ["Camas inventariadas", formatNumber(inventory), "PostgreSQL · synthetic_demo"],
+    ["Ocupación operativa", formatNumber(occupancyPct, 1) + "%", formatNumber(occupied) + " ocupadas"],
+    ["Hospitales", formatNumber(totals.hospitals || 0), "red operativa sintética"],
+    ["Edificios", formatNumber(metrics.buildingCount), "geometría conceptual del campus"],
+    ["Encuentros activos", formatNumber(totals.activeEncounters || 0), "registro canónico compartido"]
   ];
   $("#metrics").innerHTML = cards.map(item =>
     '<div class="metric"><small>' + escapeHtml(item[0]) + '</small><strong>' +
@@ -111,115 +115,28 @@ function compatibleBedsForPatient(patient) {
 }
 
 function renderCommandControls() {
-  const boardingPatients = state.runtimePatients.filter(patient => patient.status === "boarding");
-  const admittedPatients = state.runtimePatients.filter(patient => patient.status === "admitted" && patient.bedId);
-  const boardingSelect = $("#boarding-patient-select");
-  const dischargeSelect = $("#discharge-patient-select");
-  const selectedBoarderId = boardingSelect.value;
-  const selectedDischargeId = dischargeSelect.value;
-
-  boardingSelect.innerHTML = boardingPatients.length
-    ? boardingPatients.map(patient => '<option value="' + escapeHtml(patient.id) + '">' +
-      escapeHtml(patient.id) + ' · destino ' + escapeHtml(patient.targetDepartmentId || "sin definir") + '</option>').join("")
-    : '<option value="">No hay pacientes en boarding</option>';
-  if (boardingPatients.some(patient => patient.id === selectedBoarderId)) boardingSelect.value = selectedBoarderId;
-
-  dischargeSelect.innerHTML = admittedPatients.length
-    ? admittedPatients.map(patient => '<option value="' + escapeHtml(patient.id) + '">' +
-      escapeHtml(patient.id) + ' · cama ' + escapeHtml(patient.bedId) + '</option>').join("")
-    : '<option value="">No hay pacientes hospitalizados</option>';
-  if (admittedPatients.some(patient => patient.id === selectedDischargeId)) dischargeSelect.value = selectedDischargeId;
-
-  const boarder = boardingPatients.find(patient => patient.id === boardingSelect.value) || boardingPatients[0] || null;
-  if (boarder && !boardingSelect.value) boardingSelect.value = boarder.id;
-  const compatible = compatibleBedsForPatient(boarder);
-  const bedSelect = $("#available-bed-select");
-  bedSelect.innerHTML = compatible.length
-    ? compatible.slice(0, 120).map(bed => '<option value="' + escapeHtml(bed.id) + '">' +
-      escapeHtml(bed.id) + ' · ' + escapeHtml(bed.floorId) + '</option>').join("")
-    : '<option value="">No hay camas compatibles disponibles</option>';
-  $("#assign-bed-button").disabled = !boarder || compatible.length === 0;
-  $("#discharge-patient-button").disabled = admittedPatients.length === 0;
+  const target = $(".runtime-controls");
+  if (!target) return;
+  target.innerHTML =
+    '<div class="runtime-control-group"><div class="runtime-section-head"><h3>Coordinar una admisión, traslado o egreso</h3>' +
+    '<span>Flujo operativo canónico</span></div><p>Las acciones modifican el mismo censo PostgreSQL que consume el centro de mando. No se ejecutan comandos sobre una copia del campus.</p>' +
+    '<p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación hospitalaria durable ↗</a></p></div>' +
+    '<div class="runtime-control-group"><div class="runtime-section-head"><h3>Proyección compartida</h3><span>Solo lectura en campus</span></div>' +
+    '<p>Pacientes, camas, tareas y eventos de este panel se consultan desde synthetic_demo. La geometría y los escenarios del campus no mutan registros operativos.</p></div>';
 }
 
 async function refreshOperationalProjection() {
-  const [overview, campus, snapshot, events, tasks, patients, beds] = await Promise.all([
-    api("/api/synthetic-hospital/overview"),
-    api("/api/synthetic-hospital/campus"),
-    api("/api/synthetic-hospital/state"),
-    api("/api/synthetic-hospital/events"),
-    api("/api/synthetic-hospital/tasks"),
-    api("/api/synthetic-hospital/patients"),
-    api("/api/synthetic-hospital/beds")
-  ]);
-  state.overview = overview;
-  state.campus.bedInventory = campus.bedInventory;
-  state.runtimePatients = patients;
-  state.runtimeBeds = beds;
-  renderMetrics(overview.metrics);
-  renderOperationalState(snapshot, events, tasks);
+  const projection = await api("/api/synthetic-operations/campus-projection");
+  if (projection?.persistence !== "postgresql-dedicated-synthetic-schema") {
+    throw new Error("El campus requiere la proyección PostgreSQL canónica.");
+  }
+  state.operationalProjection = projection;
+  state.runtimePatients = projection.patients || [];
+  state.runtimeBeds = projection.beds || [];
+  renderMetrics(state.overview.metrics, projection);
+  renderOperationalState(projection.runtime, projection.events, projection.tasks);
   renderCommandControls();
   renderSelectedFloor();
-}
-
-function createCommandId(prefix) {
-  const suffix = typeof crypto !== "undefined" && crypto.randomUUID
-    ? crypto.randomUUID()
-    : String(Date.now()) + "-" + Math.random().toString(16).slice(2);
-  return prefix + "-" + suffix;
-}
-
-async function assignSelectedBed() {
-  const patientId = $("#boarding-patient-select").value;
-  const bedId = $("#available-bed-select").value;
-  const patient = state.runtimePatients.find(item => item.id === patientId);
-  const bed = state.runtimeBeds.find(item => item.id === bedId);
-  if (!patient || !bed) return;
-  try {
-    const snapshot = await api("/api/synthetic-hospital/state");
-    const result = await api("/api/synthetic-hospital/commands", {
-      method: "POST",
-      body: {
-        commandId: createCommandId("UI-BED"),
-        expectedVersion: snapshot.stateVersion,
-        type: "bed.assign",
-        actorRole: "bed_management",
-        patientId,
-        bedId,
-        departmentId: patient.targetDepartmentId
-      }
-    });
-    $("#command-feedback").className = "command-feedback success";
-    $("#command-feedback").textContent = "Cama asignada en el modelo sintético. Nueva versión: " + result.state.stateVersion;
-    await refreshOperationalProjection();
-  } catch (error) {
-    $("#command-feedback").className = "command-feedback error";
-    $("#command-feedback").textContent = error.message;
-  }
-}
-
-async function dischargeSelectedPatient() {
-  const patientId = $("#discharge-patient-select").value;
-  if (!patientId) return;
-  try {
-    const snapshot = await api("/api/synthetic-hospital/state");
-    const result = await api("/api/synthetic-hospital/commands", {
-      method: "POST",
-      body: {
-        commandId: createCommandId("UI-DISCHARGE"),
-        expectedVersion: snapshot.stateVersion,
-        type: "patient.discharge",
-        actorRole: "nursing",
-        patientId
-      }
-    });
-    $("#command-feedback").className = "command-feedback success";
-    $("#command-feedback").textContent = "Egreso sintético registrado. La cama pasa a limpieza. Nueva versión: " + result.state.stateVersion;
-    await refreshOperationalProjection();
-  } catch (error) {
-    $("#command-feedback").className = "command-feedback error";
-    $("#command-feedback").textContent = error.message;
-  }
 }
 
 function renderOperationalState(snapshot, events = [], tasks = []) {
@@ -234,20 +151,38 @@ function renderOperationalState(snapshot, events = [], tasks = []) {
     (taskStatuses.waiting || 0) + (taskStatuses.blocked || 0) + (taskStatuses.waiting_review || 0);
   const staffTotal = (snapshot.staff?.available || 0) + (snapshot.staff?.busy || 0);
   const cards = [
-    ["Llegadas", counters.arrivals || 0, "episodios en urgencias"],
-    ["Ingresos", counters.admissionsAccepted || 0, "camas asignadas"],
-    ["Boarding", patientStatuses.boarding || 0, "espera por cama"],
+    ["Encuentros activos", counters.arrivals || 0, "censo PostgreSQL"],
+    ["Camas ocupadas", counters.admissionsAccepted || 0, "asignaciones activas"],
+    ["En espera de cama", patientStatuses.boarding || 0, "sin cama asignada"],
     ["Tareas abiertas", openTasks, "pendientes o en ejecución"],
-    ["Personal ocupado", (snapshot.staff?.busy || 0) + " / " + staffTotal, "recursos sintéticos de turno"],
-    ["Diagnósticos", (counters.diagnosticsCompleted || 0) + " / " + (counters.diagnosticOrders || 0), "resultados completados / pedidos"]
+    ["Asignaciones / posiciones", (snapshot.staff?.busy || 0) + " / " + staffTotal, "workforce sintético · no FTE"],
+    ["Traslados", counters.transfers || 0, "eventos persistidos"]
   ];
   $("#runtime-metrics").innerHTML = cards.map(item =>
     '<article class="runtime-metric"><small>' + escapeHtml(item[0]) + '</small><strong>' +
     escapeHtml(item[1]) + '</strong><span>' + escapeHtml(item[2]) + '</span></article>'
   ).join("");
-  $("#runtime-version").textContent = "VERSIÓN " + formatNumber(snapshot.stateVersion) +
-    " · MIN " + formatNumber(snapshot.clockMinute);
+  const snapshotTime = snapshot.snapshotAt ? new Date(snapshot.snapshotAt).toLocaleString("es-MX") : "corte no disponible";
+  $("#runtime-version").textContent = "POSTGRESQL · " + snapshotTime;
   const eventLabels = {
+    "patient.registered": "Paciente registrado",
+    "encounter.registered": "Encuentro registrado",
+    "encounter.triaged": "Triaje registrado",
+    "encounter.service_assigned": "Servicio asignado",
+    "encounter.bed_assigned": "Cama asignada",
+    "encounter.transferred": "Traslado interhospitalario",
+    "encounter.discharged": "Egreso registrado",
+    "encounter.reviewed": "Encuentro revisado",
+    "observation.recorded": "Observación registrada",
+    "evolution.recorded": "Evolución registrada",
+    "consultation.requested": "Interconsulta solicitada",
+    "task.created": "Tarea creada",
+    "task.status_changed": "Estado de tarea actualizado",
+    "task.reassigned": "Tarea reasignada",
+    "assignment.created": "Asignación laboral creada",
+    "assignment.reassigned": "Asignación laboral reasignada",
+    "assignment.absence_recorded": "Ausencia laboral registrada",
+    "assignment.released": "Asignación laboral liberada",
     "patient.arrived": "Paciente recibido",
     "assessment.started": "Valoración iniciada",
     "assessment.completed": "Valoración completada",
@@ -354,13 +289,16 @@ function getSelectedBuilding() {
 }
 
 function getFloorInventory(floorId) {
-  return state.campus.bedInventory.find(item => item.floorId === floorId) || {
-    total: 0,
-    occupied: 0,
-    available: 0,
-    reserved: 0,
-    cleaning: 0,
-    maintenance: 0
+  const departments = floorDepartments(floorId);
+  const mapped = state.runtimeBeds.filter(bed => departments.includes(bed.serviceCode));
+  return {
+    total: mapped.length,
+    occupied: mapped.filter(bed => bed.status === "occupied").length,
+    available: mapped.filter(bed => bed.status === "available").length,
+    reserved: mapped.filter(bed => bed.status === "reserved").length,
+    cleaning: mapped.filter(bed => bed.status === "cleaning").length,
+    maintenance: mapped.filter(bed => bed.status === "maintenance").length,
+    mappingAvailable: departments.length > 0 && mapped.length > 0
   };
 }
 
@@ -400,13 +338,14 @@ function renderSelectedFloor() {
   $("#floor-detail").innerHTML =
     '<article class="floor-card"><strong>' + escapeHtml(floor.label) + '</strong>' +
     '<span>Servicios: ' + escapeHtml(services.join(" · ") || "Área de soporte") + '</span>' +
-    '<small>' + formatNumber(floor.bedCapacity) + ' camas instaladas en el modelo</small></article>' +
-    '<article class="floor-card"><strong>Estado de recursos (sintético)</strong>' +
-    '<span>' + formatNumber(inventory.occupied) + ' ocupadas · ' +
-    formatNumber(inventory.available) + ' disponibles</span>' +
-    '<small>' + formatNumber(inventory.reserved) + ' reservadas · ' +
-    formatNumber(inventory.cleaning) + ' limpieza · ' +
-    formatNumber(inventory.maintenance) + ' mantenimiento</small></article>';
+    '<small>' + formatNumber(floor.bedCapacity) + ' espacios configurados en el modelo conceptual; no son inventario real.</small></article>' +
+    '<article class="floor-card"><strong>Estado operativo · synthetic_demo</strong>' +
+    (inventory.mappingAvailable
+      ? '<span>' + formatNumber(inventory.occupied) + ' ocupadas · ' + formatNumber(inventory.available) + ' disponibles</span>' +
+        '<small>' + formatNumber(inventory.reserved) + ' reservadas · ' + formatNumber(inventory.cleaning) + ' limpieza · ' +
+        formatNumber(inventory.maintenance) + ' mantenimiento</small>'
+      : '<span>Sin correspondencia de servicio entre este piso conceptual y el catálogo operativo PostgreSQL.</span>') +
+    '</article>';
 }
 
 function renderNetwork() {
@@ -575,21 +514,16 @@ async function initialLoad() {
       api("/api/synthetic-hospital/overview"),
       api("/api/synthetic-hospital/campus"),
       api("/api/synthetic-hospital/scenarios"),
-      api("/api/synthetic-hospital/state"),
-      api("/api/synthetic-hospital/events"),
-      api("/api/synthetic-hospital/tasks"),
       api("/api/demo/manifest")
     ]);
 
     state.overview = responses[0];
     state.campus = responses[1];
     state.scenarios = responses[2];
-    renderOperationalState(responses[3], responses[4], responses[5]);
-    renderDemoIntegration(responses[6]);
+    renderDemoIntegration(responses[3]);
     state.selectedBuildingId = state.campus.buildings[0]?.id || null;
     state.selectedFloorId = state.campus.buildings[0]?.floors[0]?.id || null;
 
-    renderMetrics(state.overview.metrics);
     renderCampusScene();
     renderSelectedBuilding();
     renderNetwork();
@@ -620,9 +554,6 @@ async function initialLoad() {
       state.selectedFloorId = event.target.value;
       renderSelectedFloor();
     });
-    $("#boarding-patient-select").addEventListener("change", renderCommandControls);
-    $("#assign-bed-button").addEventListener("click", assignSelectedBed);
-    $("#discharge-patient-button").addEventListener("click", dischargeSelectedPatient);
     $("#reset-demo-environment").addEventListener("click", resetFullDemo);
 
     $("#campus-scene").addEventListener("click", event => {
