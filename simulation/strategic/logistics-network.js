@@ -458,7 +458,7 @@ function normalizeRegionalSupplyAllocationMultipliers(monthlyDemandByRegion, log
     totalLoad += load;
     weightedMultiplier += load * multiplier;
   }
-  if (totalLoad <= EPSILON || weightedMultiplier <= EPSILON) {
+  if (totalLoad <= 1e-9 || weightedMultiplier <= 1e-9) {
     throw new RangeError("Regional supply allocation normalization requires positive regional demand");
   }
   const weightedMeanMultiplier = weightedMultiplier / totalLoad;
