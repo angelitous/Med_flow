@@ -50,9 +50,9 @@ function parsePostgresRows(source) {
   for(const line of source.split(/\r?\n/).map(item=>item.trim()).filter(Boolean)) {
     if(line.startsWith("timestamp|"))continue;
     const parts=line.split("|");
-    if(parts.length!==9)throw new Error("Malformed PostgreSQL resource telemetry row.");
-    const [timestamp,maxConnections,totalConnections,activeConnections,waitingConnections,deadlocks,commits,rollbacks,databaseBytes]=parts;
-    const values=[maxConnections,totalConnections,activeConnections,waitingConnections,deadlocks,commits,rollbacks,databaseBytes].map(Number);
+    if(parts.length!==10)throw new Error("Malformed PostgreSQL resource telemetry row.");
+    const [timestamp,maxConnections,totalConnections,activeConnections,waitingConnections,lockWaitingConnections,deadlocks,commits,rollbacks,databaseBytes]=parts;
+    const values=[maxConnections,totalConnections,activeConnections,waitingConnections,lockWaitingConnections,deadlocks,commits,rollbacks,databaseBytes].map(Number);
     if(values.some(value=>!Number.isSafeInteger(value)||value<0)) {
       throw new Error("Invalid PostgreSQL numeric resource telemetry value.");
     }
@@ -62,10 +62,11 @@ function parsePostgresRows(source) {
       totalConnections:values[1],
       activeConnections:values[2],
       waitingConnections:values[3],
-      deadlocks:values[4],
-      commits:values[5],
-      rollbacks:values[6],
-      databaseBytes:values[7]
+      lockWaitingConnections:values[4],
+      deadlocks:values[5],
+      commits:values[6],
+      rollbacks:values[7],
+      databaseBytes:values[8]
     });
   }
   return rows;
@@ -172,7 +173,8 @@ export function summarizeResourceTelemetry(containerLog,postgresLog,hostLog) {
       configured_max_connections:maxConnections,
       peak_total_connections:peakConnections,
       peak_active_connections:Math.max(...postgres.map(sample=>sample.activeConnections)),
-      peak_waiting_connections:Math.max(...postgres.map(sample=>sample.waitingConnections)),
+      peak_active_waiting_connections:Math.max(...postgres.map(sample=>sample.waitingConnections)),
+      peak_lock_waiting_connections:Math.max(...postgres.map(sample=>sample.lockWaitingConnections)),
       peak_connection_utilization_percent:connectionUtilizationPercent,
       deadlocks_at_start:first.deadlocks,
       deadlocks_at_end:last.deadlocks,
