@@ -1,3 +1,5 @@
+import { optimizeRegionalRedistribution } from "./redistribution-optimizer.js";
+
 const EPSILON = 1e-9;
 const CRITICALITY_ORDER = Object.freeze({
   critical: 0,
@@ -165,7 +167,8 @@ export function simulateRegionalInventoryYear({
   year,
   initialSafetyStockDays = 14,
   targetSafetyStockDays = 7,
-  maximumHubStorageDays = 60
+  maximumHubStorageDays = 60,
+  redistributionWeights
 }) {
   if (!network || !Array.isArray(network.regionalHubs) || !Array.isArray(network.transferRoutes)) {
     throw new TypeError("network must include regionalHubs and transferRoutes");
@@ -192,10 +195,12 @@ export function simulateRegionalInventoryYear({
   requireFinite(transferCapacityFactor, "logisticsScenario.transferCapacityFactor", { min: 0 });
 
   const groups = buildMonthlyGroups(demands);
+  const groupByKey = new Map(groups.map(group => [group.key, group]));
   const regionByProduct = new Map();
   const annualDeliveredUnits = new Map();
   const monthlyInventoryFlows = [];
   const transferFlows = [];
+  const redistributionOptimizationRuns = [];
   const regionalTotals = new Map();
   const transferRoutes = new Map(network.transferRoutes.map(route => [
     route.fromRegion + "::" + route.toRegion,
@@ -414,8 +419,9 @@ export function simulateRegionalInventoryYear({
         );
       }
     }
-    const transferGroups = [...regionByProduct.entries()];
-    for (const [productKey, productRegions] of transferGroups) {
+
+    const transferCandidates = [];
+    for (const [productKey, productRegions] of regionByProduct.entries()) {
       if (productRegions.length < 2 || productRegions.some(group => !group.transferEligible)) continue;
       const targetByRegion = new Map(productRegions.map(group => [
         group.economicRegion,
@@ -448,10 +454,7 @@ export function simulateRegionalInventoryYear({
         const target = targetByRegion.get(group.economicRegion);
         const deficit = Math.max(0, target - projectedStockAtArrival);
         return { group, deficit, target };
-      }).filter(row => row.deficit > EPSILON)
-        .sort((a, b) => b.deficit / Math.max(EPSILON, b.target) -
-          a.deficit / Math.max(EPSILON, a.target) ||
-          a.group.economicRegion.localeCompare(b.group.economicRegion));
+      }).filter(row => row.deficit > EPSILON);
 
       const donorRows = productRegions.map(group => {
         const lots = state.lots.get(group.key);
@@ -476,14 +479,11 @@ export function simulateRegionalInventoryYear({
         const projectedSurplus = Math.max(0, projectedStockAtArrival - target);
         const surplus = Math.min(currentSurplus, projectedSurplus);
         return { group, surplus };
-      }).filter(row => row.surplus > EPSILON)
-        .sort((a, b) => b.surplus - a.surplus ||
-          a.group.economicRegion.localeCompare(b.group.economicRegion));
+      }).filter(row => row.surplus > EPSILON);
 
       for (const recipient of recipientRows) {
         for (const donor of donorRows) {
-          if (recipient.deficit <= EPSILON || donor.surplus <= EPSILON ||
-              recipient.group.economicRegion === donor.group.economicRegion) continue;
+          if (donor.group.economicRegion === recipient.group.economicRegion) continue;
           const route = transferRoutes.get(
             donor.group.economicRegion + "::" + recipient.group.economicRegion
           );
@@ -498,72 +498,111 @@ export function simulateRegionalInventoryYear({
           const availableRouteLoad = Math.max(0,
             (routeLoadsRemaining.get(route.id) ?? 0) * outageFactor
           );
-          const maxUnitsByRoute = availableRouteLoad / donor.group.loadUnitsPerItem;
-          const requestedTransferUnits = Math.min(
-            donor.surplus,
-            recipient.deficit,
-            maxUnitsByRoute
-          );
-          if (requestedTransferUnits <= EPSILON) continue;
-          const extraction = extractTransferLots(
-            state.lots.get(donor.group.key),
-            requestedTransferUnits,
-            arrivalMonth
-          );
-          if (extraction.movedUnits <= EPSILON) continue;
-          const movedLoadUnits = extraction.movedUnits * donor.group.loadUnitsPerItem;
-          const transferId = [
-            "SYN-TRANSFER", absoluteMonth, route.fromRegion, route.toRegion, productKey
-          ].join("-");
-          state.pendingTransfers.push({
-            transferId,
-            routeId: route.id,
-            fromRegion: donor.group.economicRegion,
-            toRegion: recipient.group.economicRegion,
+          if (availableRouteLoad <= EPSILON) continue;
+          transferCandidates.push({
+            id: [productKey, donor.group.economicRegion, recipient.group.economicRegion].join("::"),
             fromKey: donor.group.key,
             toKey: recipient.group.key,
             productKey,
-            arrivalMonth: absoluteMonth + route.leadTimeMonths,
-            lots: extraction.movedLots
-          });
-          const routeCapacityBeforeOutage = route.monthlyCapacityLoadUnits * transferCapacityFactor;
-          routeLoadsRemaining.set(route.id, Math.max(0,
-            (routeLoadsRemaining.get(route.id) ?? 0) -
-            movedLoadUnits / Math.max(EPSILON, outageFactor)
-          ));
-          donor.surplus -= extraction.movedUnits;
-          recipient.deficit -= extraction.movedUnits;
-          regionTransferOutLoad.set(donor.group.economicRegion,
-            (regionTransferOutLoad.get(donor.group.economicRegion) ?? 0) + movedLoadUnits
-          );
-          productTransferOutLoad.set(donor.group.key,
-            (productTransferOutLoad.get(donor.group.key) ?? 0) + movedLoadUnits
-          );
-          yearTransferLoadUnits += movedLoadUnits;
-          yearTransferUnits += extraction.movedUnits;
-          transferFlows.push({
-            transferId,
-            year,
-            month,
-            routeId: route.id,
             fromRegion: donor.group.economicRegion,
             toRegion: recipient.group.economicRegion,
-            productKey,
-            unitsDispatched: extraction.movedUnits,
-            loadUnitsDispatched: movedLoadUnits,
-            routeCapacityLoadUnits: routeCapacityBeforeOutage * outageFactor,
-            estimatedTransitHours: route.estimatedTransitHours,
+            criticality: recipient.group.criticality,
+            donorSurplusUnits: donor.surplus,
+            recipientDeficitUnits: recipient.deficit,
+            recipientUrgencyRatio: recipient.deficit / Math.max(EPSILON, recipient.target),
+            routeId: route.id,
+            routeCapacityLoadUnits: availableRouteLoad,
+            loadUnitsPerItem: donor.group.loadUnitsPerItem,
+            distanceKm: route.distanceKm,
+            transitHours: route.estimatedTransitHours,
+            tollMxn: route.tollMxn ?? 0,
             leadTimeMonths: route.leadTimeMonths,
-            arrivalYear: year + Math.floor((month + route.leadTimeMonths - 1) / 12),
-            arrivalMonth: ((month + route.leadTimeMonths - 1) % 12) + 1,
-            expiryMonthAbsolute: (() => {
-              const value = Math.min(...extraction.movedLots.map(lot => lot.expiryMonth));
-              return Number.isFinite(value) ? value : null;
-            })(),
-            evidenceType: "synthetic_same_sku_lateral_transfer_not_observed"
+            outageFactor,
+            routeCapacityBeforeOutage: route.monthlyCapacityLoadUnits * transferCapacityFactor,
+            routePreference: route.routePreference ?? "synthetic_assumption",
+            routeDataSource: route.routeDataSource ?? null,
+            routeEvidenceType: route.evidenceType
           });
         }
       }
+    }
+
+    const optimizationResult = optimizeRegionalRedistribution(transferCandidates, {
+      ...(redistributionWeights === undefined ? {} : { weights: redistributionWeights })
+    });
+    redistributionOptimizationRuns.push({
+      year,
+      month,
+      ...optimizationResult.metadata
+    });
+
+    for (const allocation of optimizationResult.allocations) {
+      const donorGroup = groupByKey.get(allocation.fromKey);
+      const recipientGroup = groupByKey.get(allocation.toKey);
+      if (!donorGroup || !recipientGroup) {
+        throw new Error("Redistribution optimizer returned an unknown regional SKU key");
+      }
+      const route = transferRoutes.get(donorGroup.economicRegion + "::" + recipientGroup.economicRegion);
+      const extraction = extractTransferLots(
+        state.lots.get(donorGroup.key),
+        allocation.units,
+        absoluteMonth + allocation.leadTimeMonths
+      );
+      if (extraction.movedUnits <= EPSILON) continue;
+      const movedLoadUnits = extraction.movedUnits * donorGroup.loadUnitsPerItem;
+      const transferId = [
+        "SIM-TRANSFER", absoluteMonth, route.fromRegion, route.toRegion, allocation.productKey
+      ].join("-");
+      state.pendingTransfers.push({
+        transferId,
+        routeId: route.id,
+        fromRegion: donorGroup.economicRegion,
+        toRegion: recipientGroup.economicRegion,
+        fromKey: donorGroup.key,
+        toKey: recipientGroup.key,
+        productKey: allocation.productKey,
+        arrivalMonth: absoluteMonth + route.leadTimeMonths,
+        lots: extraction.movedLots
+      });
+      routeLoadsRemaining.set(route.id, Math.max(0,
+        (routeLoadsRemaining.get(route.id) ?? 0) -
+        movedLoadUnits / Math.max(EPSILON, allocation.outageFactor)
+      ));
+      regionTransferOutLoad.set(donorGroup.economicRegion,
+        (regionTransferOutLoad.get(donorGroup.economicRegion) ?? 0) + movedLoadUnits
+      );
+      productTransferOutLoad.set(donorGroup.key,
+        (productTransferOutLoad.get(donorGroup.key) ?? 0) + movedLoadUnits
+      );
+      yearTransferLoadUnits += movedLoadUnits;
+      yearTransferUnits += extraction.movedUnits;
+      transferFlows.push({
+        transferId,
+        year,
+        month,
+        routeId: route.id,
+        fromRegion: donorGroup.economicRegion,
+        toRegion: recipientGroup.economicRegion,
+        productKey: allocation.productKey,
+        unitsDispatched: extraction.movedUnits,
+        loadUnitsDispatched: movedLoadUnits,
+        routeCapacityLoadUnits: allocation.routeCapacityBeforeOutage * allocation.outageFactor,
+        estimatedTransitHours: route.estimatedTransitHours,
+        distanceKm: route.distanceKm,
+        tollMxn: route.tollMxn ?? 0,
+        routePreference: route.routePreference ?? "synthetic_assumption",
+        routeDataSource: route.routeDataSource ?? null,
+        leadTimeMonths: route.leadTimeMonths,
+        arrivalYear: year + Math.floor((month + route.leadTimeMonths - 1) / 12),
+        arrivalMonth: ((month + route.leadTimeMonths - 1) % 12) + 1,
+        expiryMonthAbsolute: (() => {
+          const value = Math.min(...extraction.movedLots.map(lot => lot.expiryMonth));
+          return Number.isFinite(value) ? value : null;
+        })(),
+        optimizationObjectiveUnitValue: allocation.objectiveUnitValue,
+        optimizationObjectiveContribution: extraction.movedUnits * allocation.objectiveUnitValue,
+        evidenceType: "synthetic_same_sku_lateral_transfer_not_operational_movement"
+      });
     }
 
     for (const group of groups) {
@@ -669,6 +708,7 @@ export function simulateRegionalInventoryYear({
     itemServiceRatios,
     regionalInventoryFlows: monthlyInventoryFlows,
     transferFlows,
+    redistributionOptimizationRuns,
     regionSummaries,
     annualTransferLoadUnits: yearTransferLoadUnits,
     annualTransferUnits: yearTransferUnits,
