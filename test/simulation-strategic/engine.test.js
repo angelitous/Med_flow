@@ -124,7 +124,7 @@ test("package multiples, MOQ and monthly receiving caps constrain partial receip
     criticality: "critical",
     baseMonthlyDemandUnits: 1,
     initialOnHandUnits: 1,
-    reorderPointUnits: 8,
+    reorderPointUnits: 0,
     orderQuantityUnits: 13,
     maxStorageUnits: 100,
     averageLeadTimeMonths: 1,
