@@ -126,12 +126,12 @@ jobs:
               reason = getattr(error, "reason", error)
               if isinstance(reason, ssl.SSLCertVerificationError):
                   with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-                      output.write("drift=false\\n")
-                      output.write("tls_blocked=true\\n")
+                      output.write("drift=false\n")
+                      output.write("tls_blocked=true\n")
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                      summary.write("## DGIS release check\\n\\n")
-                      summary.write("**Acquisition blocked: verified TLS validation failed.**\\n\\n")
-                      summary.write("The runner could not authenticate the official DGIS endpoint. No release-drift conclusion was made, and no package was downloaded or imported. Certificate verification remains enabled; no weak-TLS fallback was attempted.\\n")
+                      summary.write("## DGIS release check\n\n")
+                      summary.write("**Acquisition blocked: verified TLS validation failed.**\n\n")
+                      summary.write("The runner could not authenticate the official DGIS endpoint. No release-drift conclusion was made, and no package was downloaded or imported. Certificate verification remains enabled; no weak-TLS fallback was attempted.\n")
                   print("::warning title=DGIS acquisition blocked::The official DGIS TLS certificate could not be verified by the runner; acquisition was skipped.")
                   raise SystemExit(0)
               raise
