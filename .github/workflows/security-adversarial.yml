@@ -39,6 +39,7 @@ jobs:
             printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)"
             printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)"
             printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\n' "redteam-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            printf 'MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN=%s\n' "$(openssl rand -hex 32)"
           } > deployment/demo.env
           chmod 600 deployment/demo.env
 
@@ -153,6 +154,18 @@ jobs:
           memory_available_kb="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
           printf 'cpu_count=%s\nmemory_total_kb=%s\nmemory_available_before_kb=%s\ntimestamp|load_1m|memory_available_kb\n' "$(nproc)" "$memory_total_kb" "$memory_available_kb" > security/reports/k6-user-scale-runner-host.txt
 
+          diagnostics_token="$(sed -n 's/^MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN=//p' deployment/demo.env)"
+          test "${#diagnostics_token}" = 64
+          docker run --detach --name medflow-pool-sampler \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_LOAD_DIAGNOSTICS_URL=http://medflow-demo:4173/_internal/medflow/load-diagnostics \
+            -e MEDFLOW_LOAD_DIAGNOSTICS_TOKEN="$diagnostics_token" \
+            -e MEDFLOW_POOL_DIAGNOSTICS_OUTPUT=/reports/k6-user-scale-pool-diagnostics.jsonl \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            --entrypoint node node:22-trixie-slim /scripts/pool-diagnostics-sampler.mjs
+          unset diagnostics_token
+
           docker run --rm --name medflow-k6-user-scale \
             --network medflow-security_isolated-demo \
             -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
@@ -170,7 +183,7 @@ jobs:
             printf '%s|%s|%s\n' "$timestamp" "$host_load_1m" "$host_memory_available_kb" >> security/reports/k6-user-scale-runner-host.txt
             docker stats --no-stream \
               --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.BlockIO}}' \
-              medflow-synthetic-demo medflow-synthetic-demo-db medflow-k6-user-scale 2>/dev/null \
+              medflow-synthetic-demo medflow-synthetic-demo-db medflow-k6-user-scale medflow-pool-sampler 2>/dev/null \
               | while IFS= read -r sample; do
                   printf '%s|%s\n' "$timestamp" "$sample" >> security/reports/k6-user-scale-containers.log
                 done || true
@@ -190,6 +203,8 @@ jobs:
           else
             k6_status="$?"
           fi
+          docker stop --time 10 medflow-pool-sampler >/dev/null 2>&1 || true
+          docker logs medflow-pool-sampler > security/reports/k6-user-scale-pool-sampler.log 2>&1 || true
           printf 'exit_code=%s\n' "$k6_status" >> "$GITHUB_OUTPUT"
           cat security/reports/k6-user-scale-console-summary.txt
           if [ ! -s security/reports/k6-user-scale-summary.json ]; then
@@ -223,6 +238,16 @@ jobs:
             security/reports/k6-user-scale-postgres.log \
             security/reports/k6-user-scale-runner-host.txt security/reports/k6-user-scale-resource-summary.json
 
+      - name: Summarize direct node-postgres pool queue observations
+        if: always() && steps.k6_user_scale.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node scripts/summarize-k6-pool-diagnostics.mjs \
+            security/reports/k6-user-scale-pool-diagnostics.jsonl \
+            security/reports/k6-user-scale-pool-summary.json
+
       - name: Upload synthetic security reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -235,6 +260,7 @@ jobs:
       - name: Stop and remove ephemeral environment
         if: always()
         run: |
+          docker rm -f medflow-pool-sampler >/dev/null 2>&1 || true
           if [ -f deployment/demo.env ]; then
             docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml down --volumes --remove-orphans
             rm -f deployment/demo.env
