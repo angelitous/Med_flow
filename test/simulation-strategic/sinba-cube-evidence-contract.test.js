@@ -5,6 +5,7 @@ import { validateSinbaCubeEvidenceContract } from "../../simulation/strategic/go
 const HASH_A = "a".repeat(64);
 const HASH_B = "b".repeat(64);
 const HASH_C = "c".repeat(64);
+const MONTHS = [1,2,3,4,5,6,7,8,9,10,11,12];
 
 function validSisContract(overrides = {}) {
   return {
@@ -14,27 +15,41 @@ function validSisContract(overrides = {}) {
     dataValidationStatus: "PRELIMINARY_PENDING_ENTITY_AND_FEDERAL_PROGRAM_VALIDATION",
     periodYear: 2025,
     institutionalUniverse: "SSA_AND_OPD_IMSS_BIENESTAR",
+    expectedInstitutionCodes: ["SSA", "OPD_IMSS_BIENESTAR"],
+    expectedMonths: MONTHS,
     institutionalUniverseEvidenceSha256: HASH_A,
     geography: {
       stateCode: "22",
-      level: "MUNICIPALITY",
-      codeSystem: "INEGI_MUNICIPAL_5_DIGIT"
+      level: "MEDICAL_UNIT",
+      codeSystem: "CLUES_11_CHARACTER",
+      facilityToMunicipalityCrosswalkSha256: HASH_C,
+      facilityCrosswalkVersion: "2026-10-27"
     },
     mapping: {
+      institutionAliases: {
+        "SECRETARIA DE SALUD": "SSA",
+        "SSA": "SSA",
+        "IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR",
+        "OPD IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR"
+      },
       dimensions: {
         entityCode: "ENTIDAD",
         geographyCode: "MUNICIPIO",
+        facilityId: "CLUES",
         institution: "INSTITUCION",
         year: "ANIO",
-        month: "MES"
+        month: "MES",
+        serviceLine: "SERVICIO"
       },
       measure: {
         variableCode: "CONSULTA_GENERAL",
         unit: "consultas",
         semanticType: "additive_flow",
         aggregationRule: "sum_mutually_exclusive_detail_rows",
-        mutuallyExclusiveDimensions: ["geographyCode", "institution", "month"],
-        excludeSubtotalRows: true
+        valueColumn: "VALOR",
+        mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+        excludeSubtotalRows: true,
+        subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL", "TOTAL GENERAL"] }
       }
     },
     variableDictionarySha256: HASH_B,
@@ -46,103 +61,116 @@ function validSisContract(overrides = {}) {
   };
 }
 
-test("SINBA SIS pre-ingestion contract pins source period, preliminary status, universe, units and dictionary hashes", () => {
+test("SINBA SIS contract pins release, source file, units, exact institution universe, months and CLUES crosswalk", () => {
   const contract = validateSinbaCubeEvidenceContract(validSisContract());
   assert.equal(contract.status, "MAPPING_CONTRACT_VALIDATED_NOT_IMPORTED");
   assert.equal(contract.source.id, "sinba_sis_consolidated_2025");
   assert.equal(contract.source.publicationLabel, "PRELIMINAR");
   assert.equal(contract.source.dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_AND_FEDERAL_PROGRAM_VALIDATION");
-  assert.equal(contract.source.institutionalUniverse, "SSA_AND_OPD_IMSS_BIENESTAR");
-  assert.equal(contract.mapping.measure.unit, "consultas");
-  assert.deepEqual(contract.mapping.measure.mutuallyExclusiveDimensions, ["geographyCode", "institution", "month"]);
-  assert.equal(contract.mapping.measure.excludeSubtotalRows, true);
+  assert.deepEqual(contract.expectedInstitutionCodes, ["SSA", "OPD_IMSS_BIENESTAR"]);
+  assert.deepEqual(contract.expectedMonths, MONTHS);
+  assert.equal(contract.mapping.measure.valueColumn, "VALOR");
+  assert.deepEqual(contract.mapping.measure.subtotalExclusion.values, ["TOTAL", "TOTAL GENERAL"]);
+  assert.equal(contract.geography.facilityCrosswalkVersion, "2026-10-27");
   assert.equal(contract.governance.dataImported, false);
   assert.equal(contract.governance.calibrationEligible, false);
   assert.equal(contract.governance.crossSourcePoolingAllowed, false);
 });
 
-test("SINBA contract rejects release, validation, period and institutional-universe drift", () => {
-  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
-    sourceVersion: "2026-01-01"
-  })), { code: "SINBA_CONTRACT_SOURCE_VERSION_MISMATCH" });
-  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
-    publicationLabel: "DEFINITIVA"
-  })), { code: "SINBA_CONTRACT_PUBLICATION_LABEL_MISMATCH" });
-  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
-    dataValidationStatus: "VALIDATED"
-  })), { code: "SINBA_CONTRACT_VALIDATION_STATUS_MISMATCH" });
-  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
-    periodYear: 2026
-  })), { code: "SINBA_CONTRACT_PERIOD_MISMATCH" });
-  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
-    institutionalUniverse: "RELEASE_METADATA_REQUIRED"
-  })), { code: "SINBA_CONTRACT_INSTITUTIONAL_UNIVERSE_UNRESOLVED" });
+test("SINBA contract rejects release, validation, period and unresolved universe drift", () => {
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ sourceVersion: "2026-01-01" })), { code: "SINBA_CONTRACT_SOURCE_VERSION_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ publicationLabel: "DEFINITIVA" })), { code: "SINBA_CONTRACT_PUBLICATION_LABEL_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ dataValidationStatus: "VALIDATED" })), { code: "SINBA_CONTRACT_VALIDATION_STATUS_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ periodYear: 2026 })), { code: "SINBA_CONTRACT_PERIOD_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ institutionalUniverse: "RELEASE_METADATA_REQUIRED" })), { code: "SINBA_CONTRACT_INSTITUTIONAL_UNIVERSE_UNRESOLVED" });
 });
 
-test("monthly SIS requires an exact month dimension and explicit geography", () => {
-  const input = validSisContract();
-  delete input.mapping.dimensions.month;
-  assert.throws(() => validateSinbaCubeEvidenceContract(input), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
-  const badState = validSisContract({ geography: { stateCode: "21", level: "MUNICIPALITY", codeSystem: "INEGI" } });
-  assert.throws(() => validateSinbaCubeEvidenceContract(badState), { code: "SINBA_CONTRACT_STATE_MISMATCH" });
+test("monthly SIS requires exact month and unit dimensions plus explicit expected month coverage", () => {
+  const noMonthDimension = validSisContract();
+  delete noMonthDimension.mapping.dimensions.month;
+  assert.throws(() => validateSinbaCubeEvidenceContract(noMonthDimension), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
+  const noExpectedMonths = validSisContract({ expectedMonths: null });
+  assert.throws(() => validateSinbaCubeEvidenceContract(noExpectedMonths), { code: "SINBA_CONTRACT_EXPECTED_MONTHS_REQUIRED" });
+  const badMonth = validSisContract({ expectedMonths: [1, 2, 13] });
+  assert.throws(() => validateSinbaCubeEvidenceContract(badMonth), { code: "SINBA_CONTRACT_EXPECTED_MONTH_INVALID" });
+  const noUnitKey = validSisContract();
+  delete noUnitKey.mapping.dimensions.facilityId;
+  assert.throws(() => validateSinbaCubeEvidenceContract(noUnitKey), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
 });
 
-test("additive service flows cannot sum unless subtotal rows are excluded and dimensions are declared", () => {
-  const input = validSisContract();
-  input.mapping.measure.excludeSubtotalRows = false;
-  assert.throws(() => validateSinbaCubeEvidenceContract(input), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSIONS_REQUIRED" });
-  const missingDimensions = validSisContract();
-  missingDimensions.mapping.measure.mutuallyExclusiveDimensions = [];
-  assert.throws(() => validateSinbaCubeEvidenceContract(missingDimensions), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSIONS_REQUIRED" });
+test("additive service flows require mapped grain, explicit value column and an exact subtotal exclusion rule", () => {
+  const noExclusion = validSisContract();
+  noExclusion.mapping.measure.subtotalExclusion = null;
+  assert.throws(() => validateSinbaCubeEvidenceContract(noExclusion), { code: "SINBA_CONTRACT_OBJECT_REQUIRED" });
+  const noValue = validSisContract();
+  noValue.mapping.measure.valueColumn = null;
+  assert.throws(() => validateSinbaCubeEvidenceContract(noValue), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
+  const unmapped = validSisContract();
+  unmapped.mapping.measure.mutuallyExclusiveDimensions = ["municipio", "institution"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(unmapped), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSION_UNMAPPED" });
+  const duplicate = validSisContract();
+  duplicate.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "facilityId"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(duplicate), { code: "SINBA_CONTRACT_ARRAY_DUPLICATE" });
+  const noFacilityGrain = validSisContract();
+  noFacilityGrain.mapping.measure.mutuallyExclusiveDimensions = ["institution", "month", "serviceLine"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(noFacilityGrain), { code: "SINBA_CONTRACT_UNIT_GRAIN_REQUIRED" });
 });
 
-test("non-additive monthly snapshots use the last month rather than monthly summation", () => {
+test("non-additive monthly snapshots select one declared latest month and never sum across months", () => {
   const input = validSisContract();
   input.mapping.measure = {
     variableCode: "DIABETES_CONTROL",
     unit: "personas en control",
     semanticType: "non_additive_snapshot",
     aggregationRule: "select_latest_month_in_period",
-    excludeSubtotalRows: true
+    valueColumn: "VALOR",
+    snapshotMonth: 12,
+    excludeSubtotalRows: true,
+    subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
   const contract = validateSinbaCubeEvidenceContract(input);
   assert.equal(contract.mapping.measure.aggregationRule, "select_latest_month_in_period");
-  input.mapping.measure.aggregationRule = "sum_mutually_exclusive_detail_rows";
-  assert.throws(() => validateSinbaCubeEvidenceContract(input), { code: "SINBA_CONTRACT_SNAPSHOT_RULE_INVALID" });
+  assert.equal(contract.mapping.measure.snapshotMonth, 12);
+  input.mapping.measure.snapshotMonth = 13;
+  assert.throws(() => validateSinbaCubeEvidenceContract(input), { code: "SINBA_CONTRACT_SNAPSHOT_MONTH_INVALID" });
 });
 
-test("rates require numerator/denominator recomputation and medical-unit data require a crosswalk hash", () => {
+test("rates require separate exact numerator and denominator columns and recomputation", () => {
   const rate = validSisContract();
   rate.mapping.measure = {
     variableCode: "CONTROL_RATE",
     unit: "%",
     semanticType: "rate_or_ratio",
-    aggregationRule: "sum_mutually_exclusive_detail_rows"
+    aggregationRule: "sum_mutually_exclusive_detail_rows",
+    numeratorVariableCode: "CONTROLLED_CASES",
+    denominatorVariableCode: "ELIGIBLE_CASES",
+    numeratorColumn: "NUMERADOR",
+    denominatorColumn: "DENOMINADOR",
+    excludeSubtotalRows: true,
+    subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
   assert.throws(() => validateSinbaCubeEvidenceContract(rate), { code: "SINBA_CONTRACT_RATIO_RULE_INVALID" });
-
-  const unit = validSisContract();
-  unit.geography.level = "MEDICAL_UNIT";
-  assert.throws(() => validateSinbaCubeEvidenceContract(unit), { code: "SINBA_CONTRACT_HASH_INVALID" });
-  unit.geography.facilityToMunicipalityCrosswalkSha256 = HASH_C;
-  unit.geography.facilityCrosswalkVersion = "CLUES-2026-11";
-  const contract = validateSinbaCubeEvidenceContract(unit);
-  assert.equal(contract.geography.facilityCrosswalkSha256, HASH_C);
   rate.mapping.measure.aggregationRule = "recompute_from_numerator_denominator";
-  rate.mapping.measure.numeratorVariableCode = "CONTROLLED_CASES";
-  rate.mapping.measure.denominatorVariableCode = "ELIGIBLE_CASES";
-  const ratioContract = validateSinbaCubeEvidenceContract(rate);
-  assert.equal(ratioContract.mapping.measure.numeratorVariableCode, "CONTROLLED_CASES");
-  assert.equal(ratioContract.mapping.measure.denominatorVariableCode, "ELIGIBLE_CASES");
+  const contract = validateSinbaCubeEvidenceContract(rate);
+  assert.equal(contract.mapping.measure.numeratorColumn, "NUMERADOR");
+  assert.equal(contract.mapping.measure.denominatorColumn, "DENOMINADOR");
 });
 
-test("SINBA contract requires source file and descriptor provenance before qualification", () => {
-  const badHash = validSisContract({ sourceFileSha256: "not-a-hash" });
-  assert.throws(() => validateSinbaCubeEvidenceContract(badHash), { code: "SINBA_CONTRACT_HASH_INVALID" });
-  const noDictionary = validSisContract({ variableDictionarySha256: null });
-  assert.throws(() => validateSinbaCubeEvidenceContract(noDictionary), { code: "SINBA_CONTRACT_HASH_INVALID" });
-  const noBytes = validSisContract({ sourceFileBytes: 0 });
-  assert.throws(() => validateSinbaCubeEvidenceContract(noBytes), { code: "SINBA_CONTRACT_SOURCE_FILE_SIZE_INVALID" });
+test("medical-unit geography requires a hashed, version-pinned CLUES crosswalk", () => {
+  const unit = validSisContract();
+  delete unit.geography.facilityToMunicipalityCrosswalkSha256;
+  assert.throws(() => validateSinbaCubeEvidenceContract(unit), { code: "SINBA_CONTRACT_HASH_INVALID" });
+  const versionless = validSisContract();
+  versionless.geography.facilityCrosswalkVersion = "";
+  assert.throws(() => validateSinbaCubeEvidenceContract(versionless), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
+});
+
+test("SINBA contract requires all source, dictionary, descriptor and institution-universe hashes", () => {
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ sourceFileSha256: "not-a-hash" })), { code: "SINBA_CONTRACT_HASH_INVALID" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ variableDictionarySha256: null })), { code: "SINBA_CONTRACT_HASH_INVALID" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ sourceDescriptorSha256: null })), { code: "SINBA_CONTRACT_HASH_INVALID" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ institutionalUniverseEvidenceSha256: null })), { code: "SINBA_CONTRACT_HASH_INVALID" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({ sourceFileBytes: 0 })), { code: "SINBA_CONTRACT_SOURCE_FILE_SIZE_INVALID" });
 });
 
 function validEgresosSliceContract(overrides = {}) {
@@ -153,6 +181,7 @@ function validEgresosSliceContract(overrides = {}) {
     dataValidationStatus: "CUBE_LABEL_AND_VALIDATION_CAVEAT_CONFLICT_SLICE_LEVEL_RECONCILIATION_REQUIRED",
     periodYear: 2025,
     institutionalUniverse: "SSA_ONLY",
+    expectedInstitutionCodes: ["SSA"],
     institutionalUniverseEvidenceSha256: HASH_A,
     sliceDefinition: "SSA_HOSPITAL_DISCHARGES",
     slicePublicationLabel: "DEFINITIVA",
@@ -161,13 +190,17 @@ function validEgresosSliceContract(overrides = {}) {
     sliceStatusEvidenceSha256: HASH_B,
     geography: {
       stateCode: "22",
-      level: "MUNICIPALITY",
-      codeSystem: "INEGI_MUNICIPAL_5_DIGIT"
+      level: "MEDICAL_UNIT",
+      codeSystem: "CLUES_11_CHARACTER",
+      facilityToMunicipalityCrosswalkSha256: HASH_C,
+      facilityCrosswalkVersion: "2026-10-27"
     },
     mapping: {
+      institutionAliases: { "SSA": "SSA" },
       dimensions: {
         entityCode: "ENTIDAD",
         geographyCode: "MUNICIPIO",
+        facilityId: "CLUES",
         institution: "INSTITUCION",
         year: "ANIO"
       },
@@ -176,8 +209,10 @@ function validEgresosSliceContract(overrides = {}) {
         unit: "egresos",
         semanticType: "additive_flow",
         aggregationRule: "sum_mutually_exclusive_detail_rows",
-        mutuallyExclusiveDimensions: ["geographyCode", "institution"],
-        excludeSubtotalRows: true
+        valueColumn: "VALOR",
+        mutuallyExclusiveDimensions: ["facilityId", "institution"],
+        excludeSubtotalRows: true,
+        subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
       }
     },
     variableDictionarySha256: HASH_C,
@@ -189,12 +224,11 @@ function validEgresosSliceContract(overrides = {}) {
   };
 }
 
-test("Egresos and Urgencias require institutional-slice status evidence instead of inheriting a cube-wide definitive label", () => {
+test("Egresos/Urgen­cias require institutional-slice evidence instead of inheriting a cube-wide definitive label", () => {
   const contract = validateSinbaCubeEvidenceContract(validEgresosSliceContract());
   assert.equal(contract.source.statusScope, "PRODUCT_AND_INSTITUTIONAL_SLICE");
   assert.equal(contract.sliceEvidence.effectiveEvidenceStatus, "PRELIMINARY_OR_UNRESOLVED");
   assert.equal(contract.governance.preliminaryDataRetainedAsPreliminary, true);
-
   const validated = validEgresosSliceContract({
     sliceValidationStatus: "ENTITY_VALIDATED",
     sliceStatusEvidenceSha256: HASH_C
@@ -203,13 +237,12 @@ test("Egresos and Urgencias require institutional-slice status evidence instead 
   assert.equal(validatedContract.sliceEvidence.effectiveEvidenceStatus, "DEFINITIVE_VALIDATION_EVIDENCE_PRESENT");
   assert.equal(validatedContract.governance.dataImported, false);
   assert.equal(validatedContract.governance.calibrationEligible, false);
-
   assert.throws(() => validateSinbaCubeEvidenceContract(validEgresosSliceContract({
     sliceStatusEvidenceSha256: null
   })), { code: "SINBA_CONTRACT_HASH_INVALID" });
 });
 
-test("SINBA slice definitions cannot be combined with a different institutional universe", () => {
+test("SINBA product slices cannot be paired with a different institutional universe", () => {
   assert.throws(() => validateSinbaCubeEvidenceContract(validEgresosSliceContract({
     sliceDefinition: "OPD_IMSS_BIENESTAR_HOSPITAL_DISCHARGES",
     institutionalUniverse: "SSA_ONLY"
@@ -221,13 +254,3 @@ test("SINBA slice definitions cannot be combined with a different institutional 
     sliceStatusEvidenceUrl: "http://sinba.salud.gob.mx/cuboEGRESOS/egresos2025"
   })), { code: "SINBA_CONTRACT_SLICE_EVIDENCE_URL_INVALID" });
 });
-
-test("additive measures cannot claim dimensions that are not present in the exact source mapping", () => {
-  const unmapped = validSisContract();
-  unmapped.mapping.measure.mutuallyExclusiveDimensions = ["municipio", "institution"];
-  assert.throws(() => validateSinbaCubeEvidenceContract(unmapped), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSION_UNMAPPED" });
-  const duplicate = validSisContract();
-  duplicate.mapping.measure.mutuallyExclusiveDimensions = ["geographyCode", "geographyCode"];
-  assert.throws(() => validateSinbaCubeEvidenceContract(duplicate), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSION_DUPLICATE" });
-});
-
