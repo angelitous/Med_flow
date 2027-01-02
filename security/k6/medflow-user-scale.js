@@ -94,7 +94,7 @@ export default function userSession() {
     tags: { profile: "mixed-hospital-user-population-10000", role, operation: "resolve-demo-session" }
   });
   check(session, {
-    "DEMO session resolves the assigned synthetic role (" + role + ")": response =>
+    ["DEMO session resolves the assigned synthetic role (" + role + ")": response =>
       response.status === 200 &&
       response.body.includes('"role":"' + role + '"')
   });
@@ -107,7 +107,7 @@ export default function userSession() {
   });
   const expectedType = route === "/api/piset/overview" ? '"type":"piset-overview"' : "SYNTHETIC_ONLY";
   check(response, {
-    "role-specific read workspace remains available (" + role + ")": result =>
+    ["role-specific read workspace remains available (" + role + ")": result =>
       result.status === 200 && result.body.includes(expectedType)
   });
 
@@ -118,7 +118,7 @@ export default function userSession() {
       tags: { profile: "mixed-hospital-user-population-10000", role, operation: "verify-piset-role-denial" }
     });
     check(denied, {
-      "PISET blocks roles without DEMO permission (" + role + ")": result => result.status === 403
+      ["PISET blocks roles without DEMO permission (" + role + ")": result => result.status === 403
     });
   }
 
