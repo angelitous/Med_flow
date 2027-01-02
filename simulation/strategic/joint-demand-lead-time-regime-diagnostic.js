@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 export const JOINT_DEMAND_LEAD_TIME_DIAGNOSTIC_VERSION = "0.1.0";
 const DAYS_PER_MONTH = 30.4375;
 const MIN_UPPER_TAIL_SAMPLES = 30;
+const MIN_SOURCE_TAIL_REGIMES = 5;
 
 function round(value, digits = 4) {
   const factor = 10 ** digits;
@@ -109,6 +110,7 @@ export function diagnoseJointDemandLeadTimeRegimes({
   const random = seededRandom(seedMaterial);
   const observedPeriods = sortedRegimes.map(row => row.period);
   const tailSamples = (1 - cycleServiceLevel) * simulationCount;
+  const expectedObservedUpperTailRegimes = (1 - cycleServiceLevel) * sortedRegimes.length;
   const maximumProtectionMonths = sortedRegimes.length > 0
     ? (Math.max(...sortedRegimes.map(row => row.meanCompletedLeadTimeDays)) + reviewPeriodDays) / DAYS_PER_MONTH
     : null;
@@ -154,9 +156,16 @@ export function diagnoseJointDemandLeadTimeRegimes({
   }
   const sortedProtectionDemand = Array.from(protectionDemand).sort((left, right) => left - right);
   const empiricalReorderPointUnits = Math.ceil(nearestRank(sortedProtectionDemand, cycleServiceLevel));
-  const tailResolutionAdequate = tailSamples >= MIN_UPPER_TAIL_SAMPLES;
+  const monteCarloTailResolutionAdequate = tailSamples >= MIN_UPPER_TAIL_SAMPLES;
+  const sourceTailSupportAdequate = expectedObservedUpperTailRegimes >= MIN_SOURCE_TAIL_REGIMES;
+  const tailResolutionAdequate = monteCarloTailResolutionAdequate && sourceTailSupportAdequate;
   const warnings = [];
-  if (!tailResolutionAdequate) warnings.push("joint_empirical_tail_resolution_below_minimum");
+  if (!monteCarloTailResolutionAdequate) {
+    warnings.push("joint_empirical_monte_carlo_tail_resolution_below_minimum");
+  }
+  if (!sourceTailSupportAdequate) {
+    warnings.push("joint_empirical_source_tail_support_below_minimum");
+  }
   let parametricCoverage = null;
   if (parametricReorderPointUnits !== null && parametricReorderPointUnits !== undefined) {
     let covered = 0;
@@ -188,6 +197,10 @@ export function diagnoseJointDemandLeadTimeRegimes({
     targetCycleServiceLevel: cycleServiceLevel,
     minimumUpperTailSamples: MIN_UPPER_TAIL_SAMPLES,
     expectedUpperTailSamples: round(tailSamples, 4),
+    minimumSourceUpperTailRegimes: MIN_SOURCE_TAIL_REGIMES,
+    expectedSourceUpperTailRegimes: round(expectedObservedUpperTailRegimes, 4),
+    monteCarloTailResolutionAdequate,
+    sourceTailSupportAdequate,
     tailResolutionAdequate,
     protectionDemandP50Units: Math.ceil(nearestRank(sortedProtectionDemand, 0.5)),
     protectionDemandP90Units: Math.ceil(nearestRank(sortedProtectionDemand, 0.9)),
