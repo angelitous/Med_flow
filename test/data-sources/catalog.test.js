@@ -11,6 +11,8 @@ test("catalog registers public health, demographic, synthetic, survey and restri
     "dgis_hospital_discharges",
     "sinba_egresos_2025",
     "sinba_urgencias_2025",
+    "sinba_sis_consolidated_2025",
+    "sinba_sis_consolidated_2026",
     "dgis_resources",
     "clues_annual_2025",
     "clues_monthly_2026_11",
@@ -31,6 +33,17 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   assert.equal(catalog.find(source => source.id === "sinba_egresos_2025").dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_VALIDATION");
   assert.equal(catalog.find(source => source.id === "sinba_urgencias_2025").publicationLabel, "DEFINITIVA");
   assert.equal(catalog.find(source => source.id === "sinba_urgencias_2025").institutionalUniverse, "RELEASE_METADATA_REQUIRED");
+  for (const id of ["sinba_sis_consolidated_2025", "sinba_sis_consolidated_2026"]) {
+    const source = catalog.find(item => item.id === id);
+    assert.equal(source.publicationLabel, "PRELIMINAR");
+    assert.equal(source.dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_AND_FEDERAL_PROGRAM_VALIDATION");
+    assert.equal(source.institutionalUniverse, "RELEASE_METADATA_REQUIRED");
+    assert.equal(source.measurementCadence, "MONTHLY");
+    assert.equal(source.latestKnownPublicationRevision, "2026-12-15");
+    assert.match(source.nonAdditiveMeasureRule, /never sum/i);
+  }
+  assert.equal(catalog.find(source => source.id === "sinba_sis_consolidated_2025").referencePeriod.startsWith("2025"), true);
+  assert.equal(catalog.find(source => source.id === "sinba_sis_consolidated_2026").referencePeriod.startsWith("2026"), true);
   assert.equal(catalog.find(source => source.id === "clues_annual_2025").referencePeriod, "2025-12-31 annual establishment closing");
   assert.equal(catalog.find(source => source.id === "clues_monthly_2026_11").supportedFormats.includes("XLSX"), true);
   assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
@@ -43,13 +56,15 @@ test("catalog registers public health, demographic, synthetic, survey and restri
 test("registry does not claim unconnected sources or clinical Core eligibility", () => {
   const registry = buildDataSourceRegistry();
   assert.equal(registry.connectedSources, 0);
-  assert.equal(registry.sources.length, 16);
+  assert.equal(registry.sources.length, 18);
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").connectionStatus, "NOT_CONNECTED");
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").institutionalImportAllowed, false);
   assert.equal(registry.sources.find(source => source.id === "sinba_urgencias_2025").clinicalCoreWritebackAllowed, false);
+  assert.equal(registry.sources.find(source => source.id === "sinba_sis_consolidated_2026").connectionStatus, "NOT_CONNECTED");
+  assert.equal(registry.sources.find(source => source.id === "sinba_sis_consolidated_2026").institutionalImportAllowed, false);
   assert.equal(registry.sources.find(source => source.id === "dgis_resources_sectorial_2025").institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
   assert.equal(registry.sources.find(source => source.id === "dgis_resources_ssa_imb_2025").institutionalUniverse, "SSA_AND_IMSS_BIENESTAR_ONLY");
   assert.equal(registry.sources.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
@@ -67,7 +82,11 @@ test("read-only data-source service exposes catalog and details but rejects writ
   const service = createDataSourceService();
   const registry = service.handle("GET", "/api/data-sources");
   assert.equal(registry.status, 200);
-  assert.equal(registry.data.sources.length, 16);
+  assert.equal(registry.data.sources.length, 18);
+  const sis = service.handle("GET", "/api/data-sources/sinba_sis_consolidated_2025");
+  assert.equal(sis.status, 200);
+  assert.equal(sis.data.connectionStatus, "NOT_CONNECTED");
+  assert.equal(sis.data.institutionalImportAllowed, false);
   const clues = service.handle("GET", "/api/data-sources/clues_monthly_2026_11");
   assert.equal(clues.status, 200);
   assert.equal(clues.data.connectionStatus, "NOT_CONNECTED");

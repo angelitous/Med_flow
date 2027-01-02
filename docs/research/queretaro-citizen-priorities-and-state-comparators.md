@@ -124,7 +124,7 @@ Outputs:
 - `stress-summary.csv`: end-of-horizon comparison, deltas versus the synthetic reference and first-breach indicators.
 - `reproduction-manifest.json`: seed, replications, configuration/case hashes, output hashes and source commit.
 
-All cases use common random numbers (the same seed and replication sequence) to reduce Monte Carlo noise when comparing stress configurations. This does not remove model uncertainty or make the bands empirically calibrated.
+Each case restarts the simulator with the same master seed and replication count, holding the seed schedule constant. Draw-by-draw alignment is not guaranteed when configuration-dependent branches change stochastic call paths. Treat deltas as conditional synthetic sensitivity comparisons, not paired common-random-number estimates or causal effects. This does not remove model uncertainty or calibrate the stress bands.
 
 
 
@@ -137,6 +137,44 @@ All cases use common random numbers (the same seed and replication sequence) to 
 - Obtain exact SINBA/DGIS exports and dictionaries for egresos, urgencias, morbidity, services delivered, deaths and resource census.
 - Reconcile institutional universe, CLUES, service definition, year, age, sex, diagnostic coding, denominators and preliminary/definitive status before comparing periods. In particular, institutional changes around IMSS-Bienestar must not be treated as a continuous homogeneous series without validation.
 - Keep utilization, epidemiological need and unmet-access indicators as different model inputs.
+
+
+
+### SINBA / DGIS source acquisition and calibration gates
+
+The current official source pages expose four useful cubes/snapshots for the 2025–2026 service-demand pathway:
+
+| Product | Published period / cutoff | Published label | MEDFLOW evidence treatment |
+|---|---|---|---|
+| [SINBA Egresos hospitalarios 2025](https://sinba.salud.gob.mx/cuboEGRESOS/egresos2025) | 2025; cut and publication 2026-04-01 | Page says DEFINITIVA; its note says PRELIMINARY pending federative-entity validation | Retain both statements; analytic status remains preliminary until the explicit validation caveat is cleared. |
+| [SINBA Urgencias 2025](https://sinba.salud.gob.mx/cuboURGENCIAS/urgencias2025) | 2025; cut and publication 2026-04-01 | Page says DEFINITIVA; its note says PRELIMINARY pending federative-entity validation | Same treatment; urgent visits are not unique patients, admissions or bed-days. |
+| [SIS consolidated by medical unit 2025](https://sinba.salud.gob.mx/cuboSIS/Plataforma_Consolidado_2025) | 2025; cut 2026-12-15; published December 2026 | PRELIMINAR | Monthly service observations; require exact variable dictionary and institution universe. |
+| [SIS consolidated by medical unit 2026](https://sinba.salud.gob.mx/cuboSIS/Plataforma_Consolidado_2026) | 2026 year-to-date; cut 2026-12-15; published December 2026 | PRELIMINAR | Near-current but incomplete-year signal; never compare it as a full-year total with 2025. |
+
+SINBA's own [dynamic-cube documentation](https://sinba.salud.gob.mx/CubosDinamicos) describes SIS service records as monthly and warns that specific program measures are **not additive across months** (including active family-planning users, nutrition-control cohorts, breastfeeding, people in treatment/control for diabetes, hypertension, obesity and dyslipidemia, selected infectious-disease control cohorts, Indigenous health program registers and traditional midwives). For these variables, use the last month in the selected reporting interval (December for an annual summary), not the sum of monthly values. Classify each exact variable from its pinned descriptor before aggregation.
+
+The [DGIS Resources in Health catalog](https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html) lists both the 2025 sector-wide ZIP and a separate 2025 SSA/IMSS-Bienestar ZIP. They are different institutional universes; never sum the two or assume they are disjoint. The DGIS page also describes a federalization transition: 10,417 “IMB”-prefix CLUES were generated for transferred establishments, with the same number of former state-health CLUES deactivated. That is a structural break, not 10,417 additional facilities. Do not match old/new keys by string similarity or facility name; a documented crosswalk and establishment-level validation are required before any longitudinal linkage.
+
+#### Pre-ingestion qualification contract
+
+New registry entries and `validateSinbaCubeEvidenceContract()` make the gate explicit. The contract requires:
+- exact registered cube ID, source revision, period year, publication label and validation caveat;
+- explicit institutional universe plus hashed evidence for that declaration;
+- Querétaro state code 22, a declared geography level/code system and a verified facility-to-municipality crosswalk when unit-level geography needs municipal mapping;
+- exact mapped dimension headers (including month for monthly SIS);
+- exact variable code, documented unit and semantic type (additive flow, non-additive snapshot, or rate/ratio);
+- a SHA-256 for the exported source file, the variable dictionary, descriptors and institutional-universe evidence.
+
+Aggregation rules are deterministic: additive flows may sum only mutually exclusive detail rows with subtotal/total rows excluded; non-additive monthly measures select the latest month; rates/ratios must be recomputed from numerator and denominator. Unknown semantics fail closed. The function returns `MAPPING_CONTRACT_VALIDATED_NOT_IMPORTED`; it is a pre-ingestion qualification contract, not a parser, successful import, calibration or clinical writeback.
+
+The current DGIS ZIP importer already requires exact workbook/sheet/header mappings and preserves sector-wide versus SSA/IMSS-Bienestar universes. For SINBA OWC cubes, an authorized operator must export the exact cube locally and preserve the variable dictionary/descriptors and original file. The automated import of SINBA cubes is intentionally not enabled until those exports and their exact structures are available. In this revision no SINBA cube file was downloaded or imported. Tests exercise the contract and synthetic fixtures only.
+
+Recommended acquisition sequence:
+1. Export and hash the exact official cube locally; retain the publication page, source revision, time cut, source file and descriptors together.
+2. Inspect row count, headers, dimensions, year/month coverage, state/municipality/unit key semantics, institution labels and additive/subtotal rows.
+3. Build an exact header/variable mapping and validate the pre-ingestion contract; keep one source product/institutional universe per dataset version.
+4. Import to `RESEARCH_STAGING`, reconcile Querétaro geography and CLUES only through a versioned crosswalk, then run data-quality and completeness checks.
+5. Back-test historical years against a held-out period only after data-status, coding, institutional universe and denominator continuity are verified.
 
 ### Supply, workforce and equipment
 - Use official DGIS resources and authorized state aggregates to establish bed, workforce, equipment and service capacity denominators. CLUES identifies establishments but does not prove active capacity, staffing or functional status.

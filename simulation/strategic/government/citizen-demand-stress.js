@@ -406,7 +406,9 @@ export function runCitizenDemandStressStudy(configInput, {
       baseYear: configInput.baseYear,
       horizonYears: configInput.horizonYears,
       sourceCommit,
-      randomNumberComparisonMethod: "common_random_numbers_same_seed_per_case",
+      randomNumberComparisonMethod: "same_seed_and_replication_seed_schedule_per_case",
+      drawLevelAlignmentGuaranteed: false,
+      comparisonInterpretation: "conditional_synthetic_sensitivity_comparison_not_paired_causal_estimate",
       calibrationStatus: "not_calibrated",
       noCitizenPrioritySharesUsedAsDemandMultipliers: true,
       annualDeltasReferenceCase: "citizen_demand_reference_baseline"

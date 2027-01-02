@@ -107,7 +107,9 @@ test("end-to-end stress study emits baseline plus selected stress cases and repr
   });
   assert.equal(study.cases.length, 10);
   assert.equal(study.metadata.noCitizenPrioritySharesUsedAsDemandMultipliers, true);
-  assert.equal(study.metadata.randomNumberComparisonMethod, "common_random_numbers_same_seed_per_case");
+  assert.equal(study.metadata.randomNumberComparisonMethod, "same_seed_and_replication_seed_schedule_per_case");
+  assert.equal(study.metadata.drawLevelAlignmentGuaranteed, false);
+  assert.equal(study.metadata.comparisonInterpretation, "conditional_synthetic_sensitivity_comparison_not_paired_causal_estimate");
   assert.equal(study.cases[0].caseId, "citizen_demand_reference_baseline");
   const rows = buildCitizenDemandStressCsvRows(study);
   assert.equal(rows.length, 10);
