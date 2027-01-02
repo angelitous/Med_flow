@@ -1,7 +1,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
-import { ROLE_DISTRIBUTION, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
+import { ROLE_DISTRIBUTION, ROLE_READ_PATHS, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
 
 const TARGET_VIRTUAL_USERS = 10000;
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
@@ -9,16 +9,7 @@ const roleSessionCounters = Object.fromEntries(
   ROLE_DISTRIBUTION.map(item => [item.role, new Counter("synthetic_role_iterations_" + item.role)])
 );
 
-const ROLE_READ_PATHS = Object.freeze({
-  doctor: "/api/synthetic-operations/patients",
-  nurse: "/api/synthetic-operations/beds",
-  admissions: "/api/synthetic-operations/hospitals",
-  medical_records: "/api/synthetic-operations/patients",
-  pharmacy: "/api/synthetic-operations/tasks",
-  quality: "/api/piset/overview",
-  director: "/api/piset/overview",
-  it_admin: "/api/piset/overview"
-});
+
 
 export const options = {
   scenarios: {
