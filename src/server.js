@@ -215,10 +215,12 @@ const server=http.createServer(async(req,res)=>{
       if (result) return json(res, result.status, envelope("data-source-registry", result.data));
     }
     if (url.pathname === "/api/demo/manifest") {
+      if (runtimeMode !== "demo") return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
       if (req.method !== "GET") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       return json(res, 200, envelope("demo-manifest", buildDemoManifest()));
     }
     if (url.pathname === "/api/demo/reset") {
+      if (runtimeMode !== "demo") return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
       if (req.method !== "POST") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       const command = await readBody(req);
       if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
