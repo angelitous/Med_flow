@@ -83,19 +83,26 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     );
     assert.equal(firstTaskPage.body.data.items.length, 2);
     assert.equal(firstTaskPage.body.data.pagination.hasMore, true);
-    const secondTaskPage = await service.handle(
-      "GET", "/api/synthetic-operations/tasks?limit=2&cursor=" +
-        encodeURIComponent(firstTaskPage.body.data.pagination.nextCursor),
-      undefined, "pharmacy"
-    );
-    assert.equal(secondTaskPage.body.data.items.length, 2);
+    const pagedTaskKeys = [];
+    let currentTaskPage = firstTaskPage;
+    while (true) {
+      pagedTaskKeys.push(...currentTaskPage.body.data.items.map(item => item.taskKey));
+      if (!currentTaskPage.body.data.pagination.hasMore) break;
+      currentTaskPage = await service.handle(
+        "GET", "/api/synthetic-operations/tasks?limit=2&cursor=" +
+          encodeURIComponent(currentTaskPage.body.data.pagination.nextCursor),
+        undefined, "pharmacy"
+      );
+    }
     assert.equal(
-      new Set([
-        ...firstTaskPage.body.data.items.map(item => item.taskKey),
-        ...secondTaskPage.body.data.items.map(item => item.taskKey)
-      ]).size,
-      4,
+      new Set(pagedTaskKeys).size,
+      pagedTaskKeys.length,
       "priority-ordered task pagination must not repeat a task across pages"
+    );
+    assert.equal(
+      pagedTaskKeys.length,
+      taskBoardAfterIntake.body.data.tasks.length,
+      "priority-ordered task pagination must eventually return every task"
     );
     const createdEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
     const consultationTasks=taskBoardAfterIntake.body.data.tasks.filter(task=>createdEncounterIds.has(task.encounterId)&&task.category==="consultation");

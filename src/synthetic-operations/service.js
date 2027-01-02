@@ -387,7 +387,7 @@ export function createSyntheticOperationsService({pool}) {
       : "";
     const limitClause = page ? " LIMIT $" + String(values.length) : "";
     const result = await pool.query(
-      "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at," +
+      "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.opened_at::text AS opened_at_cursor,e.admitted_at," +
       "h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name," +
       "b.bed_id,b.bed_code FROM synthetic_demo.encounters e " +
       "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id " +
@@ -400,10 +400,14 @@ export function createSyntheticOperationsService({pool}) {
       values
     );
     if (!page) return result.rows;
-    return paginateReadRows(result.rows, page.limit, row => ({
-      openedAt: new Date(row.opened_at).toISOString(),
+    const paginated = paginateReadRows(result.rows, page.limit, row => ({
+      openedAt: row.opened_at_cursor,
       encounterId: row.encounter_id
     }));
+    return {
+      items: paginated.items.map(({ opened_at_cursor, ...row }) => row),
+      pagination: paginated.pagination
+    };
   }
 
   async function bedInventory(page = null) {
@@ -1346,7 +1350,8 @@ export function createSyntheticOperationsService({pool}) {
     const result = await pool.query(
       "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
       "t.category,t.title,t.related_reference,t.encounter_id,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
-      "t.classification,t.created_at,t.updated_at " +
+      "t.classification,t.created_at,t.created_at::text AS created_at_cursor," +
+      "t.due_at::text AS due_at_cursor,t.updated_at " +
       "FROM synthetic_demo.tasks t " +
       "JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
       "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id" +
@@ -1383,14 +1388,19 @@ export function createSyntheticOperationsService({pool}) {
     if (page) {
       const statusRanks = { open: 1, in_progress: 2, blocked: 3, completed: 4, cancelled: 5 };
       const priorityRanks = { critical: 1, high: 2, normal: 3, low: 4 };
-      return paginateReadRows(tasks, page.limit, task => ({
-        statusRank: statusRanks[task.status],
-        priorityRank: priorityRanks[task.priorityCode],
-        dueAtNull: task.dueAt === null,
-        dueAtOrder: task.dueAt === null ? "infinity" : new Date(task.dueAt).toISOString(),
-        createdAt: new Date(task.createdAt).toISOString(),
-        taskKey: task.taskKey
-      }));
+      const cursorRowsByTaskKey = new Map(result.rows.map(row => [row.task_key, row]));
+      return paginateReadRows(tasks, page.limit, task => {
+        const row = cursorRowsByTaskKey.get(task.taskKey);
+        if (!row) throw new Error("Missing source row for synthetic task pagination cursor.");
+        return {
+          statusRank: statusRanks[task.status],
+          priorityRank: priorityRanks[task.priorityCode],
+          dueAtNull: row.due_at === null,
+          dueAtOrder: row.due_at_cursor ?? "infinity",
+          createdAt: row.created_at_cursor,
+          taskKey: task.taskKey
+        };
+      });
     }
 
     const counts = {
