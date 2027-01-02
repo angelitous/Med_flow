@@ -251,24 +251,28 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "logistics-municipal-flows.csv",
       "logistics-item-flows.csv",
       "logistics-supplier-risk.csv",
-      "logistics-regional-inventory.csv",
+        "logistics-regional-inventory.csv",
       "logistics-interregional-transfers.csv",
+      "logistics-transfer-optimization.csv",
+      "road-network-matrix.json",
       "reproduction-manifest.json"
     ];
     const contents = await Promise.all(names.map(name => readFile(join(outputDir, name), "utf8")));
     const projection = JSON.parse(contents[0]);
-    const manifest = JSON.parse(contents[9]);
+    const manifest = JSON.parse(contents[11]);
     assert.equal(projection.network.regionalHubs.length, 4);
     assert.equal(projection.network.municipalServicePoints.length, 18);
     assert.equal(manifest.network.centralDistributionNodes, 1);
     assert.equal(manifest.network.regionalDistributionNodes, 4);
     assert.equal(manifest.network.municipalServiceNodes, 18);
     assert.equal(manifest.network.interregionalTransferRoutes, 12);
-    assert.equal(manifest.evidenceBoundary.routeDistancesObserved, false);
+    assert.equal(manifest.evidenceBoundary.routeDistancesGpsObserved, false);
+    assert.equal(manifest.evidenceBoundary.routeMatrixDerivedFromPublicRoadNetwork, false);
+    assert.equal(manifest.evidenceBoundary.centralWarehouseLocationObserved, false);
     assert.equal(manifest.evidenceBoundary.interregionalTransfersExecuted, false);
     assert.equal(manifest.evidenceBoundary.sameSkuTransferOnly, true);
     assert.equal(manifest.evidenceBoundary.operationalOrdersOrMovementsExecuted, false);
-    assert.equal(Object.keys(manifest.outputSha256).length, 9);
+    assert.equal(Object.keys(manifest.outputSha256).length, 11);
     assert.equal(contents[1].trim().split(/\r?\n/).length, 2);
     assert.equal(contents[2].trim().split(/\r?\n/).length, 23);
     assert.equal(contents[3].trim().split(/\r?\n/).length, 5);
@@ -277,6 +281,8 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.ok(contents[6].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[7].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[8].trim().split(/\r?\n/).length >= 1);
+    assert.ok(contents[9].trim().split(/\r?\n/).length > 1);
+    assert.ok(contents[10].includes('"status": "not_supplied"'));
     for (const [name, expectedHash] of Object.entries(manifest.outputSha256)) {
       const content = await readFile(join(outputDir, name), "utf8");
       assert.equal(createHash("sha256").update(content).digest("hex"), expectedHash, name);
