@@ -181,6 +181,18 @@ function makeContract({ sourceText, dictionaryText, descriptorText, universeText
   };
 }
 
+async function setSsaOnlyUniverse(fixture) {
+  const universeText = JSON.stringify({ institutions: ["SSA"] });
+  await writeFile(fixture.universePath, universeText);
+  fixture.contract.institutionalUniverse = "SSA_ONLY";
+  fixture.contract.expectedInstitutionCodes = ["SSA"];
+  fixture.contract.institutionalUniverseEvidenceSha256 = HASH(universeText);
+  fixture.contract.mapping.institutionAliases = {
+    "SSA": "SSA",
+    "SECRETARIA DE SALUD": "SSA"
+  };
+}
+
 async function buildFixture(directory, overrides = {}) {
   const crosswalkHeaders = ["ENTIDAD", "MUNICIPIO", "CLUES", "INSTITUCION", "NOMBRE", "DIRECCION", "CONTACTO"];
   const crosswalkRows = [
@@ -383,7 +395,7 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
     await writeFile(fixture.sourcePath, source);
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
-    fixture.contract.expectedInstitutionCodes = ["SSA"];
+    await setSsaOnlyUniverse(fixture);
     fixture.contract.mapping.dimensionValueAllowlist = { serviceLine: ["DIABETES CONTROL"] };
     fixture.contract.mapping.measure = {
       variableCode: "DIABETES_CONTROL",
@@ -396,7 +408,6 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
       excludeSubtotalRows: true,
       subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
     };
-    fixture.contract.mapping.institutionAliases = { "SSA": "SSA" };
     const result = await importSinbaCubePackage({
       contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
       descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
@@ -419,7 +430,6 @@ test("additive small cells are suppressed after municipal aggregation", async ()
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
     fixture.contract.expectedInstitutionCodes = ["SSA"];
-    fixture.contract.mapping.institutionAliases = { "SSA": "SSA" };
     const result = await importSinbaCubePackage({
       contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
       descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
@@ -443,7 +453,6 @@ test("rate outputs recompute the aggregate ratio from numerator and denominator 
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
     fixture.contract.expectedInstitutionCodes = ["SSA"];
-    fixture.contract.mapping.institutionAliases = { "SSA": "SSA" };
     fixture.contract.mapping.dimensionValueAllowlist = { serviceLine: ["CONTROL"] };
     fixture.contract.mapping.measure = {
       variableCode: "CONTROL_RATE",
