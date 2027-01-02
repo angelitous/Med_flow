@@ -54,7 +54,7 @@ function createZip(entries) {
     centralHeader.writeUInt32LE(compressed.length,20);
     centralHeader.writeUInt32LE(raw.length,24);
     centralHeader.writeUInt16LE(nameBytes.length,28);
-    centralHeader.writeUInt32LE(0o100644<<16,38);
+    centralHeader.writeUInt32LE(0x81A40000,38);
     centralHeader.writeUInt32LE(offset,42);
     central.push(centralHeader,nameBytes);
     offset+=localHeader.length+nameBytes.length+compressed.length;
