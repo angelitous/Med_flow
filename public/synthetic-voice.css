@@ -26,6 +26,8 @@ a { color: inherit; text-decoration: none; }
 .brand small { color: var(--muted); font-size: .6rem; }
 nav { display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: .78rem; }
 nav a:hover { color: var(--cyan); }
+.role-picker { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .65rem; }
+.role-picker select { width: auto; min-height: 34px; padding: 6px 9px; font-size: .7rem; }
 main { padding: 28px 0 45px; }
 .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 25px; padding: 24px 0 28px; }
 .eyebrow { color: var(--cyan); font-size: .66rem; font-weight: 750; letter-spacing: .16em; }
