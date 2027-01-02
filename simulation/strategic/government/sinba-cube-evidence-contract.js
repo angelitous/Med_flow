@@ -315,7 +315,7 @@ export function validateSinbaCubeEvidenceContract(input) {
   const mappingDimensions = input.mapping.dimensions;
   const measure = validateMeasure(input.mapping.measure, cadence, new Set(Object.keys(mappingDimensions)), expectedMonths);
   if (geographyLevel === "MEDICAL_UNIT" && !measure.mutuallyExclusiveDimensions?.includes("facilityId") &&
-      measure.semanticType === "additive_flow") {
+      ["additive_flow", "non_additive_snapshot", "rate_or_ratio"].includes(measure.semanticType)) {
     fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit additive measures must include facilityId in their mutually exclusive row dimensions");
   }
 
@@ -335,7 +335,7 @@ export function validateSinbaCubeEvidenceContract(input) {
     status: "MAPPING_CONTRACT_VALIDATED_NOT_IMPORTED",
     source: {
       id: source.id, name: source.name, sourceUrl: source.sourceUrl,
-      sourceVersion, referencePeriod: source.referencePeriod, publicationDate: source.publicationDate,
+      sourceVersion, periodYear, referencePeriod: source.referencePeriod, publicationDate: source.publicationDate,
       publicationLabel: source.publicationLabel, dataValidationStatus: source.dataValidationStatus,
       statusScope: source.statusScope ?? "CUBE_RELEASE",
       statusResolutionPolicy: source.statusResolutionPolicy ?? "USE_REGISTERED_CUBE_RELEASE_STATUS",

@@ -118,7 +118,7 @@ function mapInstitution(rawValue, aliases, expectedCodes, name) {
   return canonical;
 }
 
-function headerIndexes(header, mapping, label) {
+function headerIndexes(header, label) {
   if (!Array.isArray(header) || !header.length) fail("SINBA_HEADER_EMPTY", label + " contains no header");
   const normalized = header.map(value => normalizeKey(value));
   if (normalized.some(value => !value) || new Set(normalized).size !== normalized.length) {
@@ -149,16 +149,6 @@ function csvValue(value) {
 
 function writeCsv(headers, rows) {
   return [headers, ...rows].map(row => row.map(csvValue).join(",")).join("\n") + "\n";
-}
-
-function sortRows(rows, dimensions) {
-  return [...rows].sort((left, right) => {
-    for (const key of dimensions) {
-      const comparison = String(left[key] ?? "").localeCompare(String(right[key] ?? ""), "en");
-      if (comparison) return comparison;
-    }
-    return 0;
-  });
 }
 
 function validateCluesMapping(mapping) {
@@ -216,6 +206,7 @@ async function readCluesCrosswalk({ cluesPath, cluesMapping, contract }) {
     sheetName: mapping.sheetName,
     headerRow: mapping.headerRow
   });
+  if (workbook.sha256 !== file.sha256) fail("SINBA_CLUES_CHANGED_DURING_READ", "CLUES workbook changed between checksum validation and parsing");
   const map = new Map();
   const records = workbook.records;
   let indexes = null;
@@ -365,7 +356,7 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
       fail("SINBA_CLUES_MUNICIPALITY_MISMATCH", "SINBA municipality and CLUES facility crosswalk disagree");
     }
 
-    const year = parseYear(getCell(row, sourceIndexes.year, dimensions.year), contract.source.referencePeriod, contract.source.sourceVersion);
+    const year = parseYear(getCell(row, sourceIndexes.year, dimensions.year), contract.source.periodYear);
     let month = null;
     if (sourceIndexes.month !== undefined) {
       month = parseMonth(getCell(row, sourceIndexes.month, dimensions.month));
@@ -434,10 +425,18 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
 
   const missingMonths = (contract.expectedMonths ?? []).filter(month => !observedMonths.has(month));
   const missingInstitutions = contract.expectedInstitutionCodes.filter(code => !observedInstitutions.has(code));
-  const sortedAggregates = sortRows([...aggregates.values()], [
-    "municipalityCode", "institutionCode", "year", "month",
-    ...mappedCategoryKeys
-  ]);
+  const sortedAggregates = [...aggregates.values()].sort((left, right) => {
+    const keys = ["municipalityCode", "institutionCode", "year", "month"];
+    for (const key of keys) {
+      const comparison = String(left[key] ?? "").localeCompare(String(right[key] ?? ""), "en");
+      if (comparison) return comparison;
+    }
+    for (const key of mappedCategoryKeys) {
+      const comparison = String(left.categories[key] ?? "").localeCompare(String(right.categories[key] ?? ""), "en");
+      if (comparison) return comparison;
+    }
+    return 0;
+  });
 
   const outputRows = sortedAggregates.map(aggregate => {
     const numerator = measure.semanticType === "rate_or_ratio" ? aggregate.numerator : null;
@@ -452,9 +451,9 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
       value *= 100;
     }
     const suppress = measure.semanticType === "rate_or_ratio"
-      ? aggregate.numerator > 0 && aggregate.numerator < SMALL_CELL_SUPPRESSION_THRESHOLD ||
-        aggregate.denominator > 0 && aggregate.denominator < SMALL_CELL_SUPPRESSION_THRESHOLD
-      : value > 0 && value < SMALL_CELL_SUPPRESSION_THRESHOLD;
+      ? aggregate.numerator > 0 && aggregate.numerator <= SMALL_CELL_SUPPRESSION_THRESHOLD ||
+        aggregate.denominator > 0 && aggregate.denominator <= SMALL_CELL_SUPPRESSION_THRESHOLD
+      : value > 0 && value <= SMALL_CELL_SUPPRESSION_THRESHOLD;
     return {
       municipalityCode: aggregate.municipalityCode,
       municipality: aggregate.municipality,
@@ -500,13 +499,14 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
   };
 }
 
-async function readSourceRows({ sourcePath, source, mapping, inputInfo }) {
+async function readSourceRows({ sourcePath, mapping, inputInfo }) {
   const suffix = sourcePath.toLowerCase().split(".").pop();
   if (!["csv", "xlsx"].includes(suffix)) {
     fail("SINBA_SOURCE_FORMAT_UNSUPPORTED", "SINBA intake accepts only explicitly exported CSV or XLSX files");
   }
   let records;
   let workbook = null;
+  let sourceStreamHash = null;
   if (suffix === "xlsx") {
     if (typeof mapping.sheetName !== "string" || !mapping.sheetName.trim() ||
         !Number.isInteger(mapping.headerRow) || mapping.headerRow < 1 || mapping.headerRow > 200) {
@@ -518,7 +518,8 @@ async function readSourceRows({ sourcePath, source, mapping, inputInfo }) {
     });
     records = workbook.records;
   } else {
-    records = parseCsvRecords(createReadStream(sourcePath));
+    sourceStreamHash = createHash("sha256");
+    records = parseCsvRecords(hashReadable(sourcePath, sourceStreamHash));
   }
 
   let indexes = null;
@@ -542,6 +543,10 @@ async function readSourceRows({ sourcePath, source, mapping, inputInfo }) {
     dataRows.push(row);
   }
   if (!indexes || dataRows.length === 0) fail("SINBA_SOURCE_DATA_EMPTY", "SINBA source export must contain a header and at least one data row");
+  const parsedSha256 = workbook ? workbook.sha256 : sourceStreamHash.digest("hex");
+  if (parsedSha256 !== inputInfo.sha256) {
+    fail("SINBA_SOURCE_CHANGED_DURING_READ", "SINBA source changed between checksum validation and parsing");
+  }
   return { dataRows, indexes, workbook, inputFormat: suffix.toUpperCase() };
 }
 
@@ -582,7 +587,7 @@ export async function importSinbaCubePackage({
   const validatedContract = validateSinbaCubeEvidenceContract(contract);
   const crosswalk = await readCluesCrosswalk({ cluesPath, cluesMapping, contract: validatedContract });
   const sourceRows = await readSourceRows({
-    sourcePath, source, mapping: contract.mapping, inputInfo: sourceInfo
+    sourcePath, mapping: contract.mapping, inputInfo: sourceInfo
   });
   const transformed = buildSourceRows({
     sourceRows: sourceRows.dataRows,
