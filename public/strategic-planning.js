@@ -106,9 +106,14 @@ function renderScenarioCards(scenarios) {
     const firstBreach = breach.length
       ? breach.slice(0, 3).map(([domain, item]) => domain + ": año " + item.year + " · " + item.status).join(" | ")
       : "Sin primera brecha detectada bajo los umbrales configurados.";
+    const lastYear = scenario.years.at(-1);
+    const hotspots = (lastYear?.capacity.hotspots || []).slice(0, 3).map(item =>
+      item.label + " · uso p95 " + percent(item.utilizationP95)
+    ).join(" | ");
     return '<article class="scenario-result"><h3>' + escapeHtml(scenario.label) + '</h3>' +
       '<p>' + escapeHtml(scenario.assumptions) + '</p>' +
-      '<p class="first-breach">' + escapeHtml(firstBreach) + '</p></article>';
+      '<p class="first-breach">' + escapeHtml(firstBreach) + '</p>' +
+      '<p class="hotspot-list">' + escapeHtml(hotspots || "Sin perfiles de capacidad para mostrar.") + '</p></article>';
   }).join("");
 }
 
@@ -180,7 +185,7 @@ function downloadCsv() {
   const headers = [
     "scenario_id", "scenario_label", "year", "estimated_population_p50",
     "supply_fill_rate_p05", "supply_shortage_units_p95", "critical_stockout_months_p95",
-    "procurement_spend_mxn_p95", "capacity_worst_utilization_p95", "capacity_total_gap_units_p95",
+    "procurement_spend_mxn_p95", "capacity_worst_utilization_p95", "capacity_resource_profiles_with_gap",
     "equipment_availability_p05", "equipment_failures_p95", "workforce_available_fte_p50",
     "workforce_gap_fte_p95", "workforce_utilization_p95", "payroll_spend_mxn_p95",
     "platform_storage_utilization_p95", "platform_write_utilization_p95", "risk_flags"
@@ -191,7 +196,7 @@ function downloadCsv() {
       rows.push([
         scenario.id, scenario.label, year.year, year.estimatedPopulationP50,
         year.supply.fillRateP05, year.supply.shortageUnitsP95, year.supply.criticalStockoutMonthsP95,
-        year.supply.procurementSpendMxnP95, year.capacity.worstUtilizationP95, year.capacity.totalGapUnitsP95,
+        year.supply.procurementSpendMxnP95, year.capacity.worstUtilizationP95, year.capacity.resourceProfilesWithGap,
         year.equipment.availabilityP05, year.equipment.failuresP95, year.workforce.availableFteP50,
         year.workforce.gapFteP95, year.workforce.utilizationP95, year.workforce.payrollSpendMxnP95,
         year.platform.storageUtilizationP95, year.platform.writeUtilizationP95,
