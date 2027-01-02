@@ -1,7 +1,7 @@
 name: MEDFLOW security
 on:
   push:
-    branches: [main, "feat/**", "security/**"]
+    branches: [main, "feat/**", "security/**", "integration/**"]
   pull_request:
     branches: [main, "feat/**", "integration/medflow-platform-train-20261223"]
   schedule:
