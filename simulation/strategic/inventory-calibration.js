@@ -259,7 +259,9 @@ function validateDataset(dataset, config) {
         (event.receivedUnits !== 0 || receivedAt !== null)) {
       fail(path + ".status", "failed/cancelled events cannot record received units or a receipt date");
     }
-    if (event.receivedUnits > 0) requireFinite(event.unitCostMxn, path + ".unitCostMxn", { min: 0, exclusiveMin: true });
+    if (event.receivedUnits > 0 && !hasDetailedReceiptEvents) {
+      requireFinite(event.unitCostMxn, path + ".unitCostMxn", { min: 0, exclusiveMin: true });
+    }
     const firstDay = Date.UTC(Number(metadata.periodStart.slice(0, 4)), Number(metadata.periodStart.slice(5, 7)) - 1, 1);
     const lastDay = Date.UTC(Number(metadata.periodEnd.slice(0, 4)), Number(metadata.periodEnd.slice(5, 7)), 0);
     if (orderedAt < firstDay || orderedAt > lastDay) fail(path + ".orderedAt", "is outside the declared dataset period");
