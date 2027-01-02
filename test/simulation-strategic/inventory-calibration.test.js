@@ -1,0 +1,197 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { calibrateInventoryPolicy } from "../../simulation/strategic/inventory-calibration.js";
+
+const policy = {
+  cycleServiceLevelByCriticality: {
+    critical: 0.99,
+    essential: 0.97,
+    routine: 0.95
+  },
+  validationMonths: 3,
+  minimumTrainingMonths: 12,
+  minimumLeadTimeEvents: 5,
+  maxValidationWape: 0.5,
+  reviewPeriodDays: 30
+};
+
+function monthAt(offset) {
+  const year = 2025 + Math.floor(offset / 12);
+  const month = offset % 12 + 1;
+  return year + "-" + String(month).padStart(2, "0");
+}
+
+function makeInput({
+  demandBasis = "unconstrained_demand",
+  stockoutMonths = [],
+  leadTimesDays = [30, 35, 25, 40, 28],
+  maxStorageUnits = 1000
+} = {}) {
+  const config = {
+    supplies: [{
+      code: "TEST-SKU",
+      label: "Synthetic test consumable",
+      criticality: "critical",
+      maxStorageUnits,
+      baseMonthlyDemandUnits: 100,
+      reorderPointUnits: 150,
+      averageLeadTimeMonths: 1,
+      leadTimeStdDevMonths: 0.2,
+      supplierReliability: 0.9,
+      unitCostMxn: 10
+    }]
+  };
+  const demandObservations = Array.from({ length: 18 }, (_, index) => ({
+    itemCode: "TEST-SKU",
+    period: monthAt(index),
+    demandUnits: index < 15 ? 100 + ((index % 4) - 1.5) * 8 : [110, 95, 105][index - 15],
+    stockoutObserved: stockoutMonths.includes(index)
+  }));
+  const procurementEvents = leadTimesDays.map((days, index) => {
+    const ordered = Date.UTC(2025, index, 1);
+    const received = ordered + days * 86400000;
+    return {
+      itemCode: "TEST-SKU",
+      orderedAt: new Date(ordered).toISOString().slice(0, 10),
+      receivedAt: new Date(received).toISOString().slice(0, 10),
+      status: "fulfilled",
+      orderedUnits: 100,
+      receivedUnits: 100,
+      unitCostMxn: 10 + index
+    };
+  });
+  return {
+    config,
+    dataset: {
+      metadata: {
+        datasetId: "synthetic-inventory-calibration-test-v1",
+        sourceIds: ["synthetic-test-fixture"],
+        dataClassification: "synthetic_fixture",
+        demandBasis,
+        periodStart: "2025-01",
+        periodEnd: "2026-06"
+      },
+      demandObservations,
+      procurementEvents
+    },
+    policy: structuredClone(policy)
+  };
+}
+
+test("calibrates monthly demand, variable lead time, full-delivery reliability and weighted unit cost without mutating config", () => {
+  const input = makeInput();
+  const originalConfig = structuredClone(input.config);
+  const report = calibrateInventoryPolicy(input);
+  const item = report.items[0];
+
+  assert.equal(report.metadata.status, "proposed_not_applied");
+  assert.equal(report.metadata.evidenceBoundary, "synthetic_method_test_only");
+  assert.deepEqual(report.summary, {
+    configuredItems: 1,
+    readyForHumanReview: 1,
+    blocked: 0,
+    noAutomaticConfigChanges: true,
+    noProcurementOrInventoryActions: true
+  });
+  assert.equal(item.status, "ready_for_human_review");
+  assert.equal(item.demand.meanMonthlyDemandUnits, 100);
+  assert.equal(item.demand.trainingMonths, 15);
+  assert.equal(item.demand.validationMonths, 3);
+  assert.ok(item.demand.holdoutWape < 0.1);
+  assert.ok(item.procurement.standardDeviationLeadTimeMonths > 0);
+  assert.equal(item.procurement.fullDeliveryReliability, 1);
+  assert.ok(item.procurement.weightedMeanUnitCostMxn > 10);
+  assert.ok(item.recommendation.safetyStockUnits > 0);
+  assert.ok(item.recommendation.reorderPointUnits > item.recommendation.safetyStockUnits);
+  assert.ok(item.recommendation.feasibleWithinStorage);
+  assert.equal(item.recommendation.proposedConfigPatch.baseMonthlyDemandUnits, 100);
+  assert.deepEqual(input.config, originalConfig);
+});
+
+test("excludes stockout-censored issue data instead of treating constrained issues as true demand", () => {
+  const input = makeInput({
+    demandBasis: "issued_units",
+    stockoutMonths: [0, 1, 2, 3, 4, 5]
+  });
+  const report = calibrateInventoryPolicy(input);
+  const item = report.items[0];
+
+  assert.equal(item.status, "blocked");
+  assert.ok(item.problems.includes("training_periods_missing_or_stockout_censored"));
+  assert.deepEqual(item.demand.censoredPeriods, [
+    "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"
+  ]);
+  assert.equal(item.recommendation, null);
+});
+
+test("uses explicitly supplied unmet-demand estimates for stockout-censored issue data", () => {
+  const input = makeInput({
+    demandBasis: "issued_plus_estimated_unmet",
+    stockoutMonths: [0, 1]
+  });
+  input.dataset.demandObservations = input.dataset.demandObservations.map(row => ({
+    ...row,
+    ...(row.stockoutObserved ? { estimatedUnmetDemandUnits: 20 } : {})
+  }));
+  const report = calibrateInventoryPolicy(input);
+  const item = report.items[0];
+
+  assert.equal(item.status, "ready_for_human_review");
+  assert.equal(item.demand.censoredPeriods.length, 0);
+  assert.ok(item.demand.meanMonthlyDemandUnits > 100);
+});
+
+test("blocks recommendations when temporal validation exceeds the explicit WAPE policy", () => {
+  const input = makeInput();
+  input.dataset.demandObservations = input.dataset.demandObservations.map(row =>
+    row.period >= "2026-04"
+      ? { ...row, demandUnits: 250 }
+      : row
+  );
+  input.policy = { ...policy, maxValidationWape: 0.1 };
+  const item = calibrateInventoryPolicy(input).items[0];
+  assert.equal(item.status, "blocked");
+  assert.ok(item.problems.includes("holdout_wape_exceeds_policy_limit"));
+  assert.equal(item.recommendation.proposedConfigPatch, null);
+});
+
+test("blocks a reorder point that cannot fit within configured storage instead of silently clipping it", () => {
+  const input = makeInput({ maxStorageUnits: 100 });
+  const item = calibrateInventoryPolicy(input).items[0];
+  assert.equal(item.status, "blocked");
+  assert.ok(item.problems.includes("recommended_reorder_point_exceeds_storage_capacity"));
+  assert.equal(item.recommendation.feasibleWithinStorage, false);
+  assert.equal(item.recommendation.proposedConfigPatch, null);
+});
+
+test("blocks sparse procurement evidence and never infers lead-time variance from fewer than the policy minimum", () => {
+  const input = makeInput({ leadTimesDays: [30, 35, 25, 40] });
+  const item = calibrateInventoryPolicy(input).items[0];
+  assert.equal(item.status, "blocked");
+  assert.ok(item.problems.includes("insufficient_completed_procurement_events_for_lead_time"));
+});
+
+test("requires explicit service-level targets and auditable source metadata", () => {
+  const input = makeInput();
+  delete input.policy.cycleServiceLevelByCriticality.routine;
+  assert.throws(() => calibrateInventoryPolicy(input), /cycleServiceLevelByCriticality.routine/);
+
+  const noSources = makeInput();
+  noSources.dataset.metadata.sourceIds = [];
+  assert.throws(() => calibrateInventoryPolicy(noSources), /sourceIds/);
+
+  const unauthorized = makeInput();
+  unauthorized.dataset.metadata.dataClassification = "institution_authorized";
+  assert.throws(() => calibrateInventoryPolicy(unauthorized), /authorizationReference/);
+});
+
+test("rejects duplicate monthly observations and inconsistent procurement event states", () => {
+  const duplicate = makeInput();
+  duplicate.dataset.demandObservations.push({ ...duplicate.dataset.demandObservations[0] });
+  assert.throws(() => calibrateInventoryPolicy(duplicate), /duplicates an item\/month/);
+
+  const inconsistent = makeInput();
+  inconsistent.dataset.procurementEvents[0].status = "fulfilled";
+  inconsistent.dataset.procurementEvents[0].receivedUnits = 90;
+  assert.throws(() => calibrateInventoryPolicy(inconsistent), /fulfilled events must be received in full/);
+});

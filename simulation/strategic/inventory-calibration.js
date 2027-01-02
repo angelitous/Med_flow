@@ -1,0 +1,541 @@
+import { createHash } from "node:crypto";
+
+export const INVENTORY_CALIBRATION_VERSION = "0.1.0";
+const DAYS_PER_MONTH = 30.4375;
+const CLASSIFICATIONS = new Set([
+  "synthetic_fixture",
+  "public_aggregate",
+  "institution_authorized"
+]);
+const DEMAND_BASES = new Set([
+  "unconstrained_demand",
+  "issued_units",
+  "issued_plus_estimated_unmet"
+]);
+const EVENT_STATUSES = new Set(["fulfilled", "partial", "failed", "cancelled"]);
+const CRITICALITIES = ["critical", "essential", "routine"];
+
+function fail(path, message) {
+  throw new TypeError(path + ": " + message);
+}
+
+function requireObject(value, path) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) fail(path, "must be an object");
+}
+
+function requireText(value, path, max = 200) {
+  if (typeof value !== "string" || !value.trim() || value.length > max) {
+    fail(path, "must be a non-empty string of at most " + max + " characters");
+  }
+}
+
+function requireFinite(value, path, { min = 0, max = Number.POSITIVE_INFINITY, exclusiveMin = false } = {}) {
+  if (typeof value !== "number" || !Number.isFinite(value) ||
+      (exclusiveMin ? value <= min : value < min) || value > max) {
+    fail(path, "must be a finite number in the permitted range");
+  }
+}
+
+function parseMonth(value, path) {
+  if (typeof value !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) {
+    fail(path, "must use YYYY-MM format");
+  }
+  const [year, month] = value.split("-").map(Number);
+  return year * 12 + month - 1;
+}
+
+function parseDate(value, path) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    fail(path, "must use YYYY-MM-DD format");
+  }
+  const timestamp = Date.parse(value + "T00:00:00.000Z");
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== value) {
+    fail(path, "must be a valid calendar date");
+  }
+  return timestamp;
+}
+
+function monthLabel(index) {
+  const year = Math.floor(index / 12);
+  const month = index % 12 + 1;
+  return year + "-" + String(month).padStart(2, "0");
+}
+
+function round(value, digits = 4) {
+  const factor = 10 ** digits;
+  return Math.round((value + Number.EPSILON) * factor) / factor;
+}
+
+function mean(values) {
+  return values.reduce((sum, value) => sum + value, 0) / values.length;
+}
+
+function sampleStandardDeviation(values) {
+  if (values.length < 2) return 0;
+  const average = mean(values);
+  return Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1));
+}
+
+// Acklam's inverse-normal approximation; input is a probability, not a fill-rate target.
+function inverseStandardNormal(probability) {
+  if (!(probability > 0 && probability < 1)) throw new RangeError("probability must be between zero and one");
+  const a = [
+    -3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2,
+    1.383577518672690e2, -3.066479806614716e1, 2.506628277459239
+  ];
+  const b = [
+    -5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2,
+    6.680131188771972e1, -1.328068155288572e1
+  ];
+  const c = [
+    -7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838,
+    -2.549732539343734, 4.374664141464968, 2.938163982698783
+  ];
+  const d = [
+    7.784695709041462e-3, 3.224671290700398e-1,
+    2.445134137142996, 3.754408661907416
+  ];
+  const low = 0.02425;
+  const high = 1 - low;
+  if (probability < low) {
+    const q = Math.sqrt(-2 * Math.log(probability));
+    return (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+      ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  if (probability > high) {
+    const q = Math.sqrt(-2 * Math.log(1 - probability));
+    return -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
+      ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
+  }
+  const q = probability - 0.5;
+  const r = q * q;
+  return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q /
+    (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+}
+
+function validatePolicy(policy) {
+  requireObject(policy, "policy");
+  requireObject(policy.cycleServiceLevelByCriticality, "policy.cycleServiceLevelByCriticality");
+  for (const criticality of CRITICALITIES) {
+    requireFinite(
+      policy.cycleServiceLevelByCriticality[criticality],
+      "policy.cycleServiceLevelByCriticality." + criticality,
+      { min: 0.5, max: 0.9999, exclusiveMin: true }
+    );
+  }
+  const validationMonths = policy.validationMonths ?? 3;
+  const minimumTrainingMonths = policy.minimumTrainingMonths ?? 12;
+  const minimumLeadTimeEvents = policy.minimumLeadTimeEvents ?? 5;
+  const maxValidationWape = policy.maxValidationWape ?? 0.5;
+  const reviewPeriodDays = policy.reviewPeriodDays ?? 30;
+  requireFinite(validationMonths, "policy.validationMonths", { min: 1, max: 12 });
+  requireFinite(minimumTrainingMonths, "policy.minimumTrainingMonths", { min: 6, max: 120 });
+  requireFinite(minimumLeadTimeEvents, "policy.minimumLeadTimeEvents", { min: 3, max: 10000 });
+  requireFinite(maxValidationWape, "policy.maxValidationWape", { min: 0, max: 5 });
+  requireFinite(reviewPeriodDays, "policy.reviewPeriodDays", { min: 1, max: 366 });
+  for (const [key, value] of Object.entries({ validationMonths, minimumTrainingMonths, minimumLeadTimeEvents })) {
+    if (!Number.isInteger(value)) fail("policy." + key, "must be an integer");
+  }
+  return {
+    validationMonths,
+    minimumTrainingMonths,
+    minimumLeadTimeEvents,
+    maxValidationWape,
+    reviewPeriodDays,
+    cycleServiceLevelByCriticality: { ...policy.cycleServiceLevelByCriticality }
+  };
+}
+
+function validateDataset(dataset, config) {
+  requireObject(dataset, "dataset");
+  requireObject(dataset.metadata, "dataset.metadata");
+  const metadata = dataset.metadata;
+  requireText(metadata.datasetId, "dataset.metadata.datasetId");
+  if (!CLASSIFICATIONS.has(metadata.dataClassification)) {
+    fail("dataset.metadata.dataClassification", "must be synthetic_fixture, public_aggregate or institution_authorized");
+  }
+  if (metadata.dataClassification === "institution_authorized") {
+    requireText(metadata.authorizationReference, "dataset.metadata.authorizationReference");
+  }
+  if (!Array.isArray(metadata.sourceIds) || metadata.sourceIds.length === 0 ||
+      metadata.sourceIds.some(value => typeof value !== "string" || !value.trim())) {
+    fail("dataset.metadata.sourceIds", "must contain at least one non-empty source identifier");
+  }
+  if (!DEMAND_BASES.has(metadata.demandBasis)) {
+    fail("dataset.metadata.demandBasis", "must be unconstrained_demand, issued_units or issued_plus_estimated_unmet");
+  }
+  const start = parseMonth(metadata.periodStart, "dataset.metadata.periodStart");
+  const end = parseMonth(metadata.periodEnd, "dataset.metadata.periodEnd");
+  if (end < start || end - start + 1 > 120) fail("dataset.metadata.periodEnd", "period must span 1 to 120 months");
+  if (!Array.isArray(config?.supplies) || config.supplies.length === 0) {
+    fail("config.supplies", "must contain at least one supply item");
+  }
+  for (const [index, item] of config.supplies.entries()) {
+    const path = "config.supplies[" + index + "]";
+    requireObject(item, path);
+    requireText(item.code, path + ".code");
+    requireText(item.label, path + ".label");
+    if (!CRITICALITIES.includes(item.criticality)) {
+      fail(path + ".criticality", "must be critical, essential or routine");
+    }
+    requireFinite(item.maxStorageUnits, path + ".maxStorageUnits", { min: 0, exclusiveMin: true });
+  }
+  const configByCode = new Map(config.supplies.map(item => [item.code, item]));
+  if (configByCode.size !== config.supplies.length) fail("config.supplies", "contains duplicate supply codes");
+  if (!Array.isArray(dataset.demandObservations) || dataset.demandObservations.length === 0 ||
+      dataset.demandObservations.length > 100000) {
+    fail("dataset.demandObservations", "must contain between 1 and 100000 monthly observations");
+  }
+  if (!Array.isArray(dataset.procurementEvents) || dataset.procurementEvents.length > 100000) {
+    fail("dataset.procurementEvents", "must be an array with at most 100000 events");
+  }
+
+  const observationsByCode = new Map();
+  for (const [index, row] of dataset.demandObservations.entries()) {
+    const path = "dataset.demandObservations[" + index + "]";
+    requireObject(row, path);
+    requireText(row.itemCode, path + ".itemCode");
+    if (!configByCode.has(row.itemCode)) fail(path + ".itemCode", "does not match a configured supply code");
+    const periodIndex = parseMonth(row.period, path + ".period");
+    if (periodIndex < start || periodIndex > end) fail(path + ".period", "is outside the declared dataset period");
+    requireFinite(row.demandUnits, path + ".demandUnits");
+    if (row.stockoutObserved !== undefined && typeof row.stockoutObserved !== "boolean") {
+      fail(path + ".stockoutObserved", "must be boolean when supplied");
+    }
+    if (row.estimatedUnmetDemandUnits !== undefined) {
+      requireFinite(row.estimatedUnmetDemandUnits, path + ".estimatedUnmetDemandUnits");
+    }
+    if (metadata.demandBasis === "issued_plus_estimated_unmet" &&
+        row.stockoutObserved === true && row.estimatedUnmetDemandUnits === undefined) {
+      fail(path + ".estimatedUnmetDemandUnits", "is required for stockout-censored issued units");
+    }
+    let rows = observationsByCode.get(row.itemCode);
+    if (!rows) {
+      rows = new Map();
+      observationsByCode.set(row.itemCode, rows);
+    }
+    if (rows.has(periodIndex)) fail(path + ".period", "duplicates an item/month observation");
+    rows.set(periodIndex, row);
+  }
+
+  const eventsByCode = new Map();
+  for (const [index, event] of dataset.procurementEvents.entries()) {
+    const path = "dataset.procurementEvents[" + index + "]";
+    requireObject(event, path);
+    requireText(event.itemCode, path + ".itemCode");
+    if (!configByCode.has(event.itemCode)) fail(path + ".itemCode", "does not match a configured supply code");
+    if (!EVENT_STATUSES.has(event.status)) fail(path + ".status", "must be fulfilled, partial, failed or cancelled");
+    const orderedAt = parseDate(event.orderedAt, path + ".orderedAt");
+    const promisedAt = event.promisedAt === undefined
+      ? null
+      : parseDate(event.promisedAt, path + ".promisedAt");
+    const receivedAt = event.receivedAt === undefined || event.receivedAt === null
+      ? null
+      : parseDate(event.receivedAt, path + ".receivedAt");
+    if (promisedAt !== null && promisedAt < orderedAt) fail(path + ".promisedAt", "cannot precede orderedAt");
+    if (receivedAt !== null && receivedAt < orderedAt) fail(path + ".receivedAt", "cannot precede orderedAt");
+    requireFinite(event.orderedUnits, path + ".orderedUnits", { min: 0, exclusiveMin: true });
+    requireFinite(event.receivedUnits, path + ".receivedUnits");
+    if (event.receivedUnits > event.orderedUnits) fail(path + ".receivedUnits", "cannot exceed orderedUnits");
+    if (event.status === "fulfilled" && event.receivedUnits < event.orderedUnits) {
+      fail(path + ".status", "fulfilled events must be received in full");
+    }
+    if (event.status === "partial" &&
+        !(event.receivedUnits > 0 && event.receivedUnits < event.orderedUnits)) {
+      fail(path + ".status", "partial events must receive more than zero and less than the ordered quantity");
+    }
+    if ((event.status === "failed" || event.status === "cancelled") &&
+        (event.receivedUnits !== 0 || receivedAt !== null)) {
+      fail(path + ".status", "failed/cancelled events cannot record received units or a receipt date");
+    }
+    if (event.receivedUnits > 0) requireFinite(event.unitCostMxn, path + ".unitCostMxn", { min: 0, exclusiveMin: true });
+    const firstDay = Date.UTC(Number(metadata.periodStart.slice(0, 4)), Number(metadata.periodStart.slice(5, 7)) - 1, 1);
+    const lastDay = Date.UTC(Number(metadata.periodEnd.slice(0, 4)), Number(metadata.periodEnd.slice(5, 7)), 0);
+    if (orderedAt < firstDay || orderedAt > lastDay) fail(path + ".orderedAt", "is outside the declared dataset period");
+    if (receivedAt !== null && receivedAt > lastDay) {
+      fail(path + ".receivedAt", "is outside the declared dataset period");
+    }
+    let rows = eventsByCode.get(event.itemCode);
+    if (!rows) {
+      rows = [];
+      eventsByCode.set(event.itemCode, rows);
+    }
+    rows.push({ ...event, _orderedAt: orderedAt, _receivedAt: receivedAt, _promisedAt: promisedAt });
+  }
+  return { metadata, start, end, configByCode, observationsByCode, eventsByCode };
+}
+
+function observedDemand(row, demandBasis) {
+  if (demandBasis === "issued_units" && row.stockoutObserved === true) return null;
+  if (demandBasis === "issued_plus_estimated_unmet") {
+    return row.demandUnits + (row.stockoutObserved === true
+      ? (row.estimatedUnmetDemandUnits ?? 0)
+      : 0);
+  }
+  return row.demandUnits;
+}
+
+function calculateDemandProfile(code, rows, datasetInfo, policy) {
+  const periods = Array.from(
+    { length: datasetInfo.end - datasetInfo.start + 1 },
+    (_, offset) => datasetInfo.start + offset
+  );
+  const trainingPeriods = periods.slice(0, -policy.validationMonths);
+  const validationPeriods = periods.slice(-policy.validationMonths);
+  const itemRows = rows ?? new Map();
+  const missingPeriods = [];
+  const censoredPeriods = [];
+  const demandByPeriod = new Map();
+  for (const period of periods) {
+    const row = itemRows.get(period);
+    if (!row) {
+      missingPeriods.push(monthLabel(period));
+      continue;
+    }
+    const demand = observedDemand(row, datasetInfo.metadata.demandBasis);
+    if (demand === null) {
+      censoredPeriods.push(monthLabel(period));
+      continue;
+    }
+    demandByPeriod.set(period, demand);
+  }
+  const trainingDemand = trainingPeriods
+    .map(period => demandByPeriod.get(period))
+    .filter(value => value !== undefined);
+  const validationDemand = validationPeriods
+    .map(period => demandByPeriod.get(period))
+    .filter(value => value !== undefined);
+  const problems = [];
+  if (trainingPeriods.length < policy.minimumTrainingMonths) {
+    problems.push("training_window_below_minimum");
+  }
+  if (trainingDemand.length !== trainingPeriods.length) {
+    problems.push("training_periods_missing_or_stockout_censored");
+  }
+  if (validationDemand.length !== validationPeriods.length) {
+    problems.push("validation_periods_missing_or_stockout_censored");
+  }
+  if (trainingDemand.length < policy.minimumTrainingMonths) {
+    problems.push("insufficient_uncensored_training_observations");
+  }
+  if (validationDemand.length < policy.validationMonths) {
+    problems.push("insufficient_uncensored_validation_observations");
+  }
+  if (problems.length > 0) {
+    return {
+      ready: false,
+      problems: [...new Set(problems)],
+      trainingMonths: trainingDemand.length,
+      validationMonths: validationDemand.length,
+      expectedTrainingMonths: trainingPeriods.length,
+      expectedValidationMonths: validationPeriods.length,
+      missingPeriods,
+      censoredPeriods
+    };
+  }
+  const average = mean(trainingDemand);
+  const standardDeviation = sampleStandardDeviation(trainingDemand);
+  const validationErrors = validationDemand.map(actual => Math.abs(actual - average));
+  const validationActualTotal = validationDemand.reduce((sum, value) => sum + value, 0);
+  const wape = validationActualTotal > 0
+    ? validationErrors.reduce((sum, value) => sum + value, 0) / validationActualTotal
+    : null;
+  const bias = validationDemand.reduce((sum, actual) => sum + (average - actual), 0) /
+    validationDemand.length;
+  return {
+    ready: true,
+    trainingMonths: trainingDemand.length,
+    validationMonths: validationDemand.length,
+    trainingPeriodStart: monthLabel(trainingPeriods[0]),
+    trainingPeriodEnd: monthLabel(trainingPeriods.at(-1)),
+    validationPeriodStart: monthLabel(validationPeriods[0]),
+    validationPeriodEnd: monthLabel(validationPeriods.at(-1)),
+    meanMonthlyDemandUnits: round(average),
+    standardDeviationMonthlyDemandUnits: round(standardDeviation),
+    coefficientOfVariation: average > 0 ? round(standardDeviation / average) : null,
+    holdoutMeanAbsoluteErrorUnits: round(mean(validationErrors)),
+    holdoutWape: wape === null ? null : round(wape),
+    holdoutForecastBiasUnits: round(bias),
+    missingPeriods,
+    censoredPeriods
+  };
+}
+
+function calculateProcurementProfile(events, policy) {
+  const rows = events ?? [];
+  const nonCancelled = rows.filter(event => event.status !== "cancelled");
+  const fullDeliveries = nonCancelled.filter(event =>
+    event.status === "fulfilled" && event.receivedUnits >= event.orderedUnits
+  );
+  const receiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
+  const leadTimesDays = receiptEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
+  const weightedReceivedUnits = receiptEvents.reduce((sum, event) => sum + event.receivedUnits, 0);
+  const weightedSpend = receiptEvents.reduce((sum, event) => sum + event.receivedUnits * event.unitCostMxn, 0);
+  const avgLeadDays = leadTimesDays.length > 0 ? mean(leadTimesDays) : null;
+  const leadTimeStdDays = leadTimesDays.length > 1 ? sampleStandardDeviation(leadTimesDays) : null;
+  return {
+    ready: leadTimesDays.length >= policy.minimumLeadTimeEvents && nonCancelled.length >= policy.minimumLeadTimeEvents,
+    totalEvents: rows.length,
+    nonCancelledEvents: nonCancelled.length,
+    fullDeliveryEvents: fullDeliveries.length,
+    partialDeliveryEvents: nonCancelled.filter(event => event.status === "partial").length,
+    failedEvents: nonCancelled.filter(event => event.status === "failed").length,
+    receivedEvents: receiptEvents.length,
+    leadTimeEventCount: leadTimesDays.length,
+    meanLeadTimeDays: avgLeadDays === null ? null : round(avgLeadDays),
+    standardDeviationLeadTimeDays: leadTimeStdDays === null ? null : round(leadTimeStdDays),
+    meanLeadTimeMonths: avgLeadDays === null ? null : round(avgLeadDays / DAYS_PER_MONTH),
+    standardDeviationLeadTimeMonths: leadTimeStdDays === null ? null : round(leadTimeStdDays / DAYS_PER_MONTH),
+    fullDeliveryReliability: nonCancelled.length > 0
+      ? round(fullDeliveries.length / nonCancelled.length, 6) : null,
+    weightedMeanUnitCostMxn: weightedReceivedUnits > 0
+      ? round(weightedSpend / weightedReceivedUnits, 4) : null,
+    weightedReceivedUnits: round(weightedReceivedUnits, 4),
+    onTimeEvents: receiptEvents.filter(event =>
+      event._promisedAt !== null && event._receivedAt <= event._promisedAt
+    ).length,
+    eventsWithPromisedDate: receiptEvents.filter(event => event._promisedAt !== null).length
+  };
+}
+
+function buildItemResult(item, demand, procurement, policy) {
+  const problems = [];
+  if (!demand.ready) problems.push(...demand.problems);
+  if (!procurement.ready) problems.push("insufficient_completed_procurement_events_for_lead_time");
+  if (demand.ready && demand.holdoutWape === null) problems.push("holdout_demand_total_is_zero");
+  if (demand.ready && demand.holdoutWape !== null &&
+      demand.holdoutWape > policy.maxValidationWape) {
+    problems.push("holdout_wape_exceeds_policy_limit");
+  }
+  if (procurement.meanLeadTimeMonths === null ||
+      procurement.standardDeviationLeadTimeMonths === null) {
+    problems.push("lead_time_distribution_unavailable");
+  }
+  if (procurement.fullDeliveryReliability === null) problems.push("supplier_reliability_unavailable");
+  if (procurement.weightedMeanUnitCostMxn === null) problems.push("observed_unit_cost_unavailable");
+
+  let recommendation = null;
+  if (
+    demand.ready &&
+    procurement.ready &&
+    procurement.meanLeadTimeMonths !== null &&
+    procurement.standardDeviationLeadTimeMonths !== null &&
+    procurement.fullDeliveryReliability !== null &&
+    procurement.weightedMeanUnitCostMxn !== null
+  ) {
+    const cycleServiceLevel = policy.cycleServiceLevelByCriticality[item.criticality];
+    const zScore = inverseStandardNormal(cycleServiceLevel);
+    const reviewPeriodMonths = policy.reviewPeriodDays / DAYS_PER_MONTH;
+    const protectionPeriodMonths = procurement.meanLeadTimeMonths + reviewPeriodMonths;
+    const varianceOfDemandDuringProtection = protectionPeriodMonths *
+      demand.standardDeviationMonthlyDemandUnits ** 2 +
+      demand.meanMonthlyDemandUnits ** 2 * procurement.standardDeviationLeadTimeMonths ** 2;
+    const demandStdDevDuringProtection = Math.sqrt(Math.max(0, varianceOfDemandDuringProtection));
+    const safetyStockUnits = zScore * demandStdDevDuringProtection;
+    const meanDemandDuringProtection = demand.meanMonthlyDemandUnits * protectionPeriodMonths;
+    const reorderPointUnits = Math.ceil(meanDemandDuringProtection + safetyStockUnits);
+    const feasibleWithinStorage = reorderPointUnits <= item.maxStorageUnits;
+    recommendation = {
+      serviceMetric: "cycle_service_level",
+      cycleServiceLevelTarget: cycleServiceLevel,
+      zScore: round(zScore, 6),
+      reviewPeriodDays: policy.reviewPeriodDays,
+      protectionPeriodMonths: round(protectionPeriodMonths),
+      meanDemandDuringProtectionUnits: round(meanDemandDuringProtection),
+      demandStandardDeviationDuringProtectionUnits: round(demandStdDevDuringProtection),
+      safetyStockUnits: Math.ceil(safetyStockUnits),
+      reorderPointUnits,
+      storageCapacityUnits: item.maxStorageUnits,
+      feasibleWithinStorage,
+      storageCapacityGapUnits: Math.max(0, reorderPointUnits - item.maxStorageUnits),
+      proposedConfigPatch: {
+        baseMonthlyDemandUnits: demand.meanMonthlyDemandUnits,
+        reorderPointUnits,
+        averageLeadTimeMonths: procurement.meanLeadTimeMonths,
+        leadTimeStdDevMonths: procurement.standardDeviationLeadTimeMonths,
+        supplierReliability: procurement.fullDeliveryReliability,
+        unitCostMxn: procurement.weightedMeanUnitCostMxn
+      }
+    };
+    if (!feasibleWithinStorage) problems.push("recommended_reorder_point_exceeds_storage_capacity");
+  }
+  const status = problems.length === 0
+    ? "ready_for_human_review"
+    : "blocked";
+  if (recommendation && !recommendation.feasibleWithinStorage) {
+    recommendation.proposedConfigPatch = null;
+  }
+  return {
+    itemCode: item.code,
+    itemLabel: item.label,
+    criticality: item.criticality,
+    status,
+    eligibleForHumanReview: status === "ready_for_human_review",
+    problems: [...new Set(problems)],
+    demand,
+    procurement,
+    recommendation
+  };
+}
+
+export function calibrateInventoryPolicy({ config, dataset, policy }) {
+  requireObject(config, "config");
+  const normalizedPolicy = validatePolicy(policy);
+  const datasetInfo = validateDataset(dataset, config);
+  const items = config.supplies.map(item => {
+    const demand = calculateDemandProfile(
+      item.code,
+      datasetInfo.observationsByCode.get(item.code),
+      datasetInfo,
+      normalizedPolicy
+    );
+    const procurement = calculateProcurementProfile(
+      datasetInfo.eventsByCode.get(item.code),
+      normalizedPolicy
+    );
+    return buildItemResult(item, demand, procurement, normalizedPolicy);
+  });
+  const readyItems = items.filter(item => item.eligibleForHumanReview).length;
+  return {
+    metadata: {
+      calibrationVersion: INVENTORY_CALIBRATION_VERSION,
+      status: "proposed_not_applied",
+      datasetId: datasetInfo.metadata.datasetId,
+      dataClassification: datasetInfo.metadata.dataClassification,
+      sourceIds: [...datasetInfo.metadata.sourceIds],
+      authorizationReference: datasetInfo.metadata.authorizationReference ?? null,
+      demandBasis: datasetInfo.metadata.demandBasis,
+      periodStart: datasetInfo.metadata.periodStart,
+      periodEnd: datasetInfo.metadata.periodEnd,
+      monthlyReviewPolicy: "fixed_periodic_review",
+      evidenceBoundary: datasetInfo.metadata.dataClassification === "synthetic_fixture"
+        ? "synthetic_method_test_only"
+        : datasetInfo.metadata.dataClassification === "public_aggregate"
+          ? "public_aggregate_not_site_inventory"
+          : "authorized_site_data_pending_independent_validation"
+    },
+    policy: normalizedPolicy,
+    summary: {
+      configuredItems: items.length,
+      readyForHumanReview: readyItems,
+      blocked: items.length - readyItems,
+      noAutomaticConfigChanges: true,
+      noProcurementOrInventoryActions: true
+    },
+    items,
+    limitations: [
+      "The safety-stock approximation assumes independent monthly demand and lead-time variation and a sufficiently well-behaved distribution; intermittent, highly skewed or lumpy-demand SKUs need a distribution-specific or empirical method.",
+      "Issued-unit observations in stockout months are censored and excluded unless the dataset explicitly supplies estimated unmet demand.",
+      "A three-month holdout is a minimal temporal diagnostic, not proof of stationarity, forecast validity or clinical service adequacy.",
+      "Supplier reliability is the observed full-delivery event proportion; lead-time moments use received events and can be biased when failed or open orders are missing.",
+      "The proposed reorder point uses the configured review interval plus mean lead time. It does not optimize order quantity; holding cost, order cost, expiry loss and working-capital constraints are not inferred.",
+      "Recommendations exceeding the configured storage capacity are blocked rather than silently capped.",
+      "No proposed patch is applied to the strategic simulation configuration, and no purchase, requisition, stock movement or institutional database write is performed.",
+      "All service-level targets and validation thresholds are policy inputs, not universal clinical standards or institutional recommendations."
+    ]
+  };
+}
+
+export function inventoryCalibrationInputSha256(value) {
+  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
