@@ -18,6 +18,7 @@ import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {loadScimConnectorConfig} from "./workforce/scim-config.js";
 import {createScimV2Handler} from "./workforce/scim-http-handler.js";
 import {createDataSourceService} from "./data-sources/service.js";
+import { createStrategicPlanningService } from "./strategic-planning/service.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -81,6 +82,7 @@ const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SY
 const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 const dataSourceService = createDataSourceService();
+const strategicPlanning = runtimeMode === "demo" ? await createStrategicPlanningService() : null;
 
 function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
@@ -213,6 +215,17 @@ const server=http.createServer(async(req,res)=>{
       const result=syntheticHospital.handle("GET",url.pathname+url.search);
       if(result)return json(res,result.status,result.body);
       return json(res,404,{error:{code:"NOT_FOUND",message:"Ruta del registro sanitario no encontrada."}});
+    }
+    if (url.pathname.startsWith("/api/strategic-planning/")) {
+      if (runtimeMode !== "demo" || !strategicPlanning) {
+        return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
+      }
+      if (!["GET", "POST"].includes(req.method)) {
+        return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      }
+      const body = req.method === "POST" ? await readBody(req, 16384) : undefined;
+      const result = strategicPlanning.handle(req.method, url.pathname, body);
+      return json(res, result.status, result.body);
     }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
