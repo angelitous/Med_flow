@@ -6,6 +6,7 @@ import { WORKSPACE_STATUS_BUCKETS, workspaceStatusBucket, workspaceStatusMetricN
 
 const TARGET_VIRTUAL_USERS = 10000;
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
+const expectedPisetForbidden = http.expectedStatuses(403);
 const roleSessionCounters = Object.fromEntries(
   ROLE_DISTRIBUTION.map(item => [item.role, new Counter("synthetic_role_iterations_" + item.role)])
 );
@@ -126,7 +127,7 @@ export default function userSession() {
     const denied = http.get(base + "/api/piset/overview", {
       headers: sessionHeaders,
       timeout: "10s",
-      responseCallback: http.expectedStatuses(403),
+      responseCallback: expectedPisetForbidden,
       tags: { profile: "mixed-hospital-user-population-10000", role, operation: "verify-piset-role-denial" }
     });
     check(denied, {
