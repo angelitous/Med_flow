@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { verifyK6Summary, verifyK6UserScaleSummary } from "../../security/k6/summary-contract.js";
+import { workspaceStatusMetricName } from "../../security/k6/workspace-status.js";
 
 function fixture(overrides={}) {
   const metrics={
@@ -97,7 +98,15 @@ function userScaleFixture(overrides={}) {
     synthetic_role_iterations_director:{count:140,rate:5},
     synthetic_role_iterations_it_admin:{count:70,rate:2}
   };
-  return {metrics:{...metrics,...roleMetrics,...overrides}};
+  const workspaceStatusMetrics={};
+  for(const [metricName,metric] of Object.entries(roleMetrics)) {
+    const role=metricName.replace("synthetic_role_iterations_","");
+    const total=metric.count;
+    const failed=role==="doctor"?25:0;
+    workspaceStatusMetrics[workspaceStatusMetricName(role,"200")]={count:total-failed};
+    if(failed>0)workspaceStatusMetrics[workspaceStatusMetricName(role,"503")]={count:failed};
+  }
+  return {metrics:{...metrics,...roleMetrics,...workspaceStatusMetrics,...overrides}};
 }
 
 const userScaleConsoleOutput=[
@@ -120,6 +129,10 @@ test("verifies 10000 distinct concurrent synthetic client sessions",()=>{
     pharmacy:700,quality:500,director:400,it_admin:200
   });
   assert.equal(result.execution_profile.role_iteration_counts_are_unique_users,false);
+  assert.equal(result.execution_profile.workspace_http_status_counts_by_role.doctor["503"],25);
+  assert.equal(result.execution_profile.workspace_http_status_totals["200"],3415);
+  assert.equal(result.execution_profile.workspace_http_status_totals["503"],25);
+  assert.equal(result.execution_profile.intentional_rbac_denials_are_excluded_from_http_failure_rate,true);
   assert.ok(result.note.includes("does not validate OIDC"));
 });
 
@@ -158,4 +171,12 @@ test("fails closed when the user-scale console and JSON VU counts disagree",()=>
     "vus_max........................: 9999 min=100 max=9999"
   );
   assert.throws(()=>verifyK6UserScaleSummary(userScaleFixture(),output),/VU counts disagree/);
+});
+
+test("fails closed when per-role workspace HTTP status counters are missing",()=>{
+  const invalid=userScaleFixture();
+  for(const key of Object.keys(invalid.metrics)) {
+    if(key.startsWith("synthetic_workspace_status_"))delete invalid.metrics[key];
+  }
+  assert.throws(()=>verifyK6UserScaleSummary(invalid,userScaleConsoleOutput),/does not contain workspace HTTP status counters/);
 });
