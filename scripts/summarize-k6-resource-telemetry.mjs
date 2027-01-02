@@ -40,7 +40,7 @@ try {
     report.postgresql.peak_lock_waiting_connections +
     "; connection utilization: " +
     report.postgresql.peak_connection_utilization_percent +
-    "%\\n"
+    "%\n"
   );
   process.stdout.write(
     "Runner: " +
@@ -49,7 +49,7 @@ try {
     report.host_runner.peak_load_per_logical_cpu.toFixed(2) +
     "; minimum available memory: " +
     Math.round(report.host_runner.minimum_available_memory_bytes / 1024 / 1024) +
-    " MiB\\n"
+    " MiB\n"
   );
   for (const [name, metrics] of Object.entries(report.containers)) {
     process.stdout.write(
