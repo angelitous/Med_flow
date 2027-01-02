@@ -66,8 +66,8 @@ try {
         "INSERT INTO synthetic_demo.encounters(" +
         "encounter_id,patient_id,hospital_id,service_id,status,triage_acuity,opened_at,admitted_at,updated_at" +
         ") VALUES($1::uuid,$2::uuid,$3,$4,'in_care',$5," +
-        "now() - (($6::int % 168) * interval '1 hour')," +
-        "now() - (($6::int % 48) * interval '1 hour'),now()) " +
+        "now() - ((($6::int % 168) + 1) * interval '1 hour')," +
+        "now() - (($6::int % 168) * interval '1 hour'),now()) " +
         "ON CONFLICT(encounter_id) DO NOTHING",
         [item.encounterId, item.patientId, item.hospitalId, item.serviceId, item.triageAcuity, item.sequence]
       );
