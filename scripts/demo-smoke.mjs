@@ -227,14 +227,14 @@ async function createAndCustodySyntheticVoice(encounterId) {
 
   const transcriptResponse = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/transcript-candidate", {
     method: "POST",
-    body: { text: "Narración ficticia de prueba MEDFLOW: escenario sintético de admisión y coordinación hospitalaria." }
+    body: JSON.stringify({ text: "Narración ficticia de prueba MEDFLOW: escenario sintético de admisión y coordinación hospitalaria." })
   });
   const transcript = transcriptResponse?.data;
   assert(transcript?.status === "candidate_pending_review" && transcript.transcript?.kind === "manual_candidate",
     "Manual transcript candidate was not saved as a candidate");
   const reviewResponse = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/demo-review", {
     method: "POST",
-    body: { decision: "accept" }
+    body: JSON.stringify({ decision: "accept" })
   });
   const review = reviewResponse?.data;
   assert(review?.status === "demo_reviewed" && review.review?.type === "SIMULATED_DEMO_REVIEW",
