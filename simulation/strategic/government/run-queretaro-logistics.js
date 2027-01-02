@@ -267,7 +267,8 @@ const routeHeaders = [
   "distance_km", "estimated_transit_hours", "toll_mxn",
   "route_preference", "route_data_source", "route_status",
   "monthly_demand_load_units", "monthly_transported_load_units",
-  "monthly_capacity_load_units", "utilization", "backlog_load_units",
+  "monthly_capacity_load_units", "regional_supply_allocation_multiplier",
+  "utilization", "backlog_load_units",
   "monthly_hub_queue_load_units", "hub_dispatch_capacity_load_units", "evidence_type"
 ];
 const routeRows = logistics.routeFlows.map(row => [
@@ -277,6 +278,7 @@ const routeRows = logistics.routeFlows.map(row => [
   row.routePreference ?? "synthetic_assumption", row.routeDataSource ?? "",
   row.routeStatus ?? "synthetic_assumption", row.monthlyDemandLoadUnits,
   row.monthlyTransportedLoadUnits, row.monthlyCapacityLoadUnits,
+  row.regionalSupplyAllocationMultiplier ?? null,
   row.utilization, row.backlogLoadUnits,
   row.monthlyHubQueueLoadUnits ?? 0, row.hubDispatchCapacityLoadUnits ?? null, row.evidenceType
 ]);
@@ -287,7 +289,8 @@ const regionalHeaders = [
   "hub_dispatch_capacity_load_units", "monthly_ending_inventory_load_units",
   "monthly_transfer_in_load_units", "monthly_transfer_out_load_units",
   "annual_expired_buffer_load_units", "annual_storage_overflow_load_units",
-  "primary_route_utilization", "hub_utilization", "regional_service_ratio", "evidence_type"
+  "primary_route_utilization", "regional_supply_allocation_multiplier",
+  "hub_utilization", "regional_service_ratio", "evidence_type"
 ];
 const regionalRows = logistics.regionalFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.economicRegion,
@@ -296,6 +299,7 @@ const regionalRows = logistics.regionalFlows.map(row => [
   row.monthlyEndingInventoryLoadUnits, row.monthlyTransferInLoadUnits,
   row.monthlyTransferOutLoadUnits, row.annualExpiredBufferLoadUnits,
   row.annualStorageOverflowLoadUnits, row.primaryRouteUtilization,
+  row.regionalSupplyAllocationMultiplier ?? null,
   row.hubUtilization, row.regionalServiceRatio, row.evidenceType
 ]);
 const municipalHeaders = [
@@ -527,6 +531,8 @@ const manifest = {
   horizonYears: years,
   strategicScenarioIds: strategic.scenarios.map(scenario => scenario.id),
   logisticsScenarioIds: logistics.metadata.logisticsScenarioIds,
+  regionalSupplyAllocationScenarioIds: logistics.metadata.regionalSupplyAllocationScenarioIds,
+  regionalSupplyAllocationMethod: logistics.metadata.regionalSupplyAllocationMethod,
   sourceCommit: strategic.metadata.sourceCommit,
   configSha256: strategic.metadata.configSha256,
   network: {
@@ -587,6 +593,10 @@ const manifest = {
     effectRowCount: redistributionFactorial.metadata.effectRowCount,
     mainEffectCount: redistributionFactorial.metadata.mainEffectCount,
     twoFactorInteractionCount: redistributionFactorial.metadata.twoFactorInteractionCount,
+    activeTransferDesignPointCount: redistributionFactorial.metadata.activeTransferDesignPointCount,
+    activeTransferCheckpointCount: redistributionFactorial.metadata.activeTransferCheckpointCount,
+    distinctTransferLoadValueCount: redistributionFactorial.metadata.distinctTransferLoadValueCount,
+    weightResponsiveTransferCheckpointCount: redistributionFactorial.metadata.weightResponsiveTransferCheckpointCount,
     interactionEffectsMeasured: true,
     municipalServiceLevelInvariantAcrossDesign: redistributionFactorial.metadata.municipalServiceLevelInvariantAcrossDesign,
     municipalServiceLevelChangedCheckpointCount: redistributionFactorial.metadata.municipalServiceLevelChangedCheckpointCount,

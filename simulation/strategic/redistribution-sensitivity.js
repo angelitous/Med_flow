@@ -516,7 +516,7 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
   const serviceLevelInvariant = designRows.every(row => {
     const baselineRow = baselineRows.get(keyFor(row));
     const value = row.metrics.logistics_service_level;
-    const baseValue = baselineRow?.metrics.logistics_service_level;
+    const baseValue = round(baselineRow?.metrics.logistics_service_level);
     return Number.isFinite(value) && Number.isFinite(baseValue) &&
       Math.abs(value - baseValue) <= EPSILON;
   });
@@ -528,7 +528,7 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
     let checkpointChanged = false;
     for (const row of rows) {
       const value = row.metrics.logistics_service_level;
-      const baseValue = baselineRow?.metrics.logistics_service_level;
+      const baseValue = round(baselineRow?.metrics.logistics_service_level);
       if (!Number.isFinite(value) || !Number.isFinite(baseValue)) continue;
       const delta = Math.abs(value - baseValue);
       serviceLevelMaxAbsoluteDeltaFromBaseline = Math.max(
@@ -541,6 +541,36 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
     }
     if (checkpointChanged) serviceLevelChangedCheckpointCount += 1;
   }
+
+  const activeTransferDesignPointIds = new Set(
+    designRows.filter(row =>
+      Number.isFinite(row.metrics.annual_regional_transfers_load_units) &&
+      row.metrics.annual_regional_transfers_load_units > EPSILON
+    ).map(row => row.designPointId)
+  );
+  const activeTransferCheckpointKeys = new Set(
+    designRows.filter(row =>
+      Number.isFinite(row.metrics.annual_regional_transfers_load_units) &&
+      row.metrics.annual_regional_transfers_load_units > EPSILON
+    ).map(keyFor)
+  );
+  const distinctTransferLoadValueCount = new Set(
+    designRows.map(row => row.metrics.annual_regional_transfers_load_units)
+      .filter(Number.isFinite).map(value => round(value))
+  ).size;
+  const transferResponseMetricIds = [
+    "annual_regional_transfers_load_units",
+    "transfer_dispatch_records",
+    "transfer_distinct_skus",
+    "transfer_weighted_average_distance_km",
+    "transfer_weighted_average_transit_hours"
+  ];
+  const weightResponsiveTransferCheckpointCount = [...groups.values()].filter(rows =>
+    transferResponseMetricIds.some(metricId =>
+      new Set(rows.map(row => row.metrics[metricId]).filter(Number.isFinite)
+        .map(value => round(value))).size > 1
+    )
+  ).length;
 
   return {
     metadata: {
@@ -559,6 +589,10 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
       effectRowCount: effectRows.length,
       mainEffectCount: factors.length,
       twoFactorInteractionCount: factors.length * (factors.length - 1) / 2,
+      activeTransferDesignPointCount: activeTransferDesignPointIds.size,
+      activeTransferCheckpointCount: activeTransferCheckpointKeys.size,
+      distinctTransferLoadValueCount,
+      weightResponsiveTransferCheckpointCount,
       roadNetworkMode: baseline.metadata.roadNetworkMode,
       roadNetworkValidation: baseline.metadata.roadNetworkMatrixValidation ?? null,
       weightsAreMonetaryCosts: false,

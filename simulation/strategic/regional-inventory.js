@@ -17,6 +17,12 @@ function keyFor(region, productKey) {
   return region + "::" + productKey;
 }
 
+function upstreamSupplyRatio(primarySupplyRatioByRegion, region) {
+  const ratio = primarySupplyRatioByRegion.get(region) ?? 0;
+  requireFinite(ratio, "primarySupplyRatioByRegion." + region, { min: 0 });
+  return ratio;
+}
+
 function lotUnits(lots) {
   return lots.reduce((sum, lot) => sum + lot.units, 0);
 }
@@ -317,9 +323,7 @@ export function simulateRegionalInventoryYear({
         }
       }
 
-      const upstreamRatio = Math.min(1, Math.max(0,
-        primarySupplyRatioByRegion.get(group.economicRegion) ?? 0
-      ));
+      const upstreamRatio = upstreamSupplyRatio(primarySupplyRatioByRegion, group.economicRegion);
       const requestedCentralReceiptUnits = group.monthlyDemandUnits * upstreamRatio;
       const acceptedCentralReceipt = addLotWithinStorage(state.lots.get(group.key), {
         units: requestedCentralReceiptUnits,
@@ -438,21 +442,18 @@ export function simulateRegionalInventoryYear({
           .flatMap(pending => pending.lots)
           .filter(lot => lot.expiryMonth >= arrivalMonth)
           .reduce((sum, lot) => sum + lot.units, 0);
-        const expectedCentralReceipt = group.monthlyDemandUnits * Math.min(1, Math.max(0,
-          primarySupplyRatioByRegion.get(group.economicRegion) ?? 0
-        ));
+        const expectedCentralReceipt = group.monthlyDemandUnits * upstreamSupplyRatio(primarySupplyRatioByRegion, group.economicRegion);
         const storageCapacityUnits = group.monthlyDemandUnits * maximumHubStorageDays / 30;
         const projectedOpeningAtArrival = Math.min(
           storageCapacityUnits,
           projectedStock + pendingIncoming + expectedCentralReceipt
         );
         const expectedDispatchUnits = expectedDispatchUnitsByGroup.get(group.key) ?? 0;
-        const projectedStockAtArrival = Math.max(
-          0,
-          projectedOpeningAtArrival - expectedDispatchUnits
-        );
         const target = targetByRegion.get(group.economicRegion);
-        const deficit = Math.max(0, target - projectedStockAtArrival);
+        // Cover the next-period dispatch requirement and still leave the target safety buffer.
+        const deficit = Math.max(0,
+          target + expectedDispatchUnits - projectedOpeningAtArrival
+        );
         return { group, deficit, target };
       }).filter(row => row.deficit > EPSILON);
 
@@ -461,9 +462,7 @@ export function simulateRegionalInventoryYear({
         const transferableUnits = lots
           .filter(lot => lot.units > EPSILON && lot.expiryMonth >= arrivalMonth)
           .reduce((sum, lot) => sum + lot.units, 0);
-        const expectedCentralReceipt = group.monthlyDemandUnits * Math.min(1, Math.max(0,
-          primarySupplyRatioByRegion.get(group.economicRegion) ?? 0
-        ));
+        const expectedCentralReceipt = group.monthlyDemandUnits * upstreamSupplyRatio(primarySupplyRatioByRegion, group.economicRegion);
         const storageCapacityUnits = group.monthlyDemandUnits * maximumHubStorageDays / 30;
         const projectedOpeningAtArrival = Math.min(
           storageCapacityUnits,

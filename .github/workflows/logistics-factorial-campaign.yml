@@ -45,7 +45,7 @@ jobs:
             --replications=10 \
             --seed=20270101 \
             --scenarios=baseline,supplier_disruption,combined_stress \
-            --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress \
+            --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress,regional_supply_allocation_imbalance \
             --redistribution-policies=balanced_lp,priority_first,route_efficiency,no_lateral_transfers \
             --redistribution-sensitivity=true \
             --redistribution-sensitivity-delta=0.25 \
@@ -86,6 +86,13 @@ jobs:
           if (serviceEffects.length !== 21 * checkpoints || !serviceEffects.every(row => row.validDesignPoints === 64)) fail('Service-level factorial effects are incomplete');
           if (factorial.metadata.paretoDecisionEligible !== false) fail('Pareto output must remain exploratory');
           if (factorial.metadata.weightsAreMonetaryCosts !== false) fail('Optimizer weights cannot be labeled monetary costs');
+          if (factorial.metadata.activeTransferDesignPointCount < 1) fail('No factorial design point produced lateral transfers');
+          if (factorial.metadata.activeTransferCheckpointCount < 1) fail('No scenario-year checkpoint produced lateral transfers');
+          if (factorial.metadata.weightResponsiveTransferCheckpointCount < 1) fail('Factorial weights did not change any transfer response metric');
+          const transferStressRows = factorial.rows.filter(row =>
+            row.logisticsScenarioId === 'regional_supply_allocation_imbalance'
+          );
+          if (!transferStressRows.some(row => row.metrics.annual_regional_transfers_load_units > 0)) fail('The designated allocation-imbalance scenario produced no transfer load');
           if (manifest.roadNetwork?.mode !== 'synthetic_assumption_routes') fail('This campaign is expected to use explicitly labeled synthetic routes');
           if (manifest.evidenceBoundary?.interregionalTransfersExecuted !== false) fail('Campaign must not execute inventory transfers');
           if (manifest.evidenceBoundary?.operationalOrdersOrMovementsExecuted !== false) fail('Campaign must not perform operational orders or movements');

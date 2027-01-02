@@ -131,6 +131,19 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     lastMileCapacityFactor: 0.50,
     transferCapacityFactor: 0.35,
     hubOutageRegion: null
+  },
+  {
+    id: "regional_supply_allocation_imbalance",
+    label: "Demand-weighted regional replenishment allocation imbalance",
+    supplierBackupRecoveryRate: 1,
+    centralCapacityFactor: 1,
+    primaryRouteCapacityFactor: 1,
+    hubCapacityFactor: 1,
+    lastMileCapacityFactor: 1,
+    transferCapacityFactor: 1,
+    hubOutageRegion: null,
+    regionalSupplyAllocationMultipliers: Object.freeze({ Centro: 1.25 }),
+    defaultRegionalSupplyAllocationMultiplier: 0.70
   }
 ]);
 
@@ -420,6 +433,41 @@ function buildDemandRows(config, engineYear) {
   return demands;
 }
 
+function normalizeRegionalSupplyAllocationMultipliers(monthlyDemandByRegion, logisticsScenario) {
+  const configured = logisticsScenario.regionalSupplyAllocationMultipliers ?? {};
+  if (configured === null || typeof configured !== "object" || Array.isArray(configured)) {
+    throw new TypeError("logisticsScenario.regionalSupplyAllocationMultipliers must be an object");
+  }
+  const defaultMultiplier = logisticsScenario.defaultRegionalSupplyAllocationMultiplier ?? 1;
+  requireFinite(defaultMultiplier, "logisticsScenario.defaultRegionalSupplyAllocationMultiplier", { min: 0.01, max: 5 });
+  const activeRegions = new Set(monthlyDemandByRegion.keys());
+  const rawByRegion = new Map();
+  for (const [region, multiplier] of Object.entries(configured)) {
+    requireText(region, "regionalSupplyAllocationMultipliers region");
+    requireFinite(multiplier, "regionalSupplyAllocationMultipliers." + region, { min: 0.01, max: 5 });
+    if (!activeRegions.has(region)) {
+      throw new TypeError("Regional supply allocation multiplier references an unknown region: " + region);
+    }
+  }
+  let totalLoad = 0;
+  let weightedMultiplier = 0;
+  for (const [region, load] of monthlyDemandByRegion) {
+    requireFinite(load, "monthlyDemandByRegion." + region);
+    const multiplier = configured[region] ?? defaultMultiplier;
+    rawByRegion.set(region, multiplier);
+    totalLoad += load;
+    weightedMultiplier += load * multiplier;
+  }
+  if (totalLoad <= EPSILON || weightedMultiplier <= EPSILON) {
+    throw new RangeError("Regional supply allocation normalization requires positive regional demand");
+  }
+  const weightedMeanMultiplier = weightedMultiplier / totalLoad;
+  return new Map([...rawByRegion.entries()].map(([region, multiplier]) => [
+    region,
+    multiplier / weightedMeanMultiplier
+  ]));
+}
+
 function allocateScenarioYear(
   network, demands, baseScenarioId, engineYear, logisticsScenario, inventoryState,
   redistributionWeights
@@ -459,6 +507,8 @@ function allocateScenarioYear(
       (monthlyDemandByRegion.get(demand.economicRegion) ?? 0) + demand.annualDemandLoadUnits / 12
     );
   }
+  const regionalSupplyAllocationMultiplierByRegion =
+    normalizeRegionalSupplyAllocationMultipliers(monthlyDemandByRegion, logisticsScenario);
 
   const hubByRegion = new Map(network.regionalHubs.map(hub => [hub.economicRegion, hub]));
   const primaryRouteByRegion = new Map(network.primaryRoutes.map(route => [route.economicRegion, route]));
@@ -472,7 +522,9 @@ function allocateScenarioYear(
   for (const [region, monthlyLoad] of monthlyDemandByRegion.entries()) {
     const route = primaryRouteByRegion.get(region);
     const hub = hubByRegion.get(region);
-    const postCentralLoad = monthlyLoad * centralRatio;
+    const regionalSupplyAllocationMultiplier =
+      regionalSupplyAllocationMultiplierByRegion.get(region) ?? 1;
+    const postCentralLoad = monthlyLoad * centralRatio * regionalSupplyAllocationMultiplier;
     const routeCapacity = route.monthlyCapacityLoadUnits * logisticsScenario.primaryRouteCapacityFactor;
     const primaryFlow = Math.min(postCentralLoad, routeCapacity);
     const primaryRatio = postCentralLoad > 0 ? primaryFlow / postCentralLoad : 1;
@@ -481,9 +533,13 @@ function allocateScenarioYear(
       ? (logisticsScenario.hubOutageCapacityFactor ?? logisticsScenario.hubCapacityFactor)
       : logisticsScenario.hubCapacityFactor;
     const hubCapacity = hub.monthlyDispatchCapacityLoadUnits * hubFactor;
-    primarySupplyRatioByRegion.set(region, centralRatio * primaryRatio);
+    primarySupplyRatioByRegion.set(
+      region,
+      centralRatio * regionalSupplyAllocationMultiplier * primaryRatio
+    );
     hubDispatchCapacityByRegion.set(region, hubCapacity);
     routePrimaryMetrics.set(region, {
+      regionalSupplyAllocationMultiplier,
       primaryRouteUtilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
       monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubCapacity),
       hubDispatchCapacityLoadUnits: hubCapacity
@@ -507,6 +563,7 @@ function allocateScenarioYear(
       monthlyDemandLoadUnits: monthlyLoad,
       monthlyTransportedLoadUnits: primaryFlow,
       monthlyCapacityLoadUnits: routeCapacity,
+      regionalSupplyAllocationMultiplier,
       utilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
       backlogLoadUnits: Math.max(0, postCentralLoad - primaryFlow),
       monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubCapacity),
@@ -836,6 +893,10 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       dataClassification: config.metadata?.dataClassification ?? "synthetic_only",
       baseScenarioIds: strategicSimulation.scenarios.map(scenario => scenario.id),
       logisticsScenarioIds: selectedScenarios.map(scenario => scenario.id),
+      regionalSupplyAllocationScenarioIds: selectedScenarios
+        .filter(scenario => scenario.regionalSupplyAllocationMultipliers)
+        .map(scenario => scenario.id),
+      regionalSupplyAllocationMethod: "regional-demand-load-weighted-conservation-before-route-capacity",
       networkNodeCount: 1 + network.regionalHubs.length + network.municipalServicePoints.length,
       primaryRouteCount: network.primaryRoutes.length,
       lastMileRouteCount: network.lastMileRoutes.length,
@@ -879,6 +940,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       "Demand is annual item-level p50 demand divided evenly across twelve months; seasonality, daily dispatch windows, stochastic travel time, traffic, weather and vehicle breakdowns are not yet modeled.",
       "Supplier concentration and backup recovery are illustrative category-level controls, not observed procurement contracts, supplier market shares or vendor capacity commitments.",
       "Regional buffer days, hub storage ceilings, inter-hub transfer fleet, route capacities and one-period transfer lead time are synthetic controls; transfer movements are not operational instructions.",
+      "The regional_supply_allocation_imbalance scenario shifts replenishment shares by region while normalizing the demand-load-weighted multiplier to conserve aggregate upstream load before route-capacity constraints; it is an optimizer stress fixture, not an observed allocation policy.",
       "Lateral transfers are restricted to the same normalized SKU across regions; products with a declared shelf life are excluded unless transferHandlingValidated is explicitly true. Expiry is preserved through the modeled transfer pipeline.",
       "The monthly buffer model allocates hub dispatch capacity by criticality tier and SKU code; its safety-stock levels remain fixed scenario controls.",
       "Regional redistribution is an optimal solution only for the declared linear surrogate objective and constraints (donor SKU supply, recipient SKU deficit, shared route capacity); it is not a currency-cost optimum or a substitute for a validated fleet/warehouse operating plan.",

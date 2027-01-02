@@ -228,7 +228,52 @@ test("rejects duplicate or unknown logistics scenarios and invalid network nodes
   const invalid = structuredClone(config);
   invalid.municipalPlanningNodes[0].economicRegion = "";
   assert.throws(() => buildStrategicLogisticsNetwork(invalid), /economicRegion/);
-  assert.equal(STRATEGIC_LOGISTICS_SCENARIOS.length, 5);
+  assert.equal(STRATEGIC_LOGISTICS_SCENARIOS.length, 6);
+});
+
+test("regional allocation imbalance conserves aggregate primary load and activates same-SKU transfers", () => {
+  const input = engineResult(120_000);
+  const base = runStrategicLogisticsSimulation(config, input, {
+    logisticsScenarioIds: ["baseline"]
+  });
+  const rebalanced = runStrategicLogisticsSimulation(config, input, {
+    logisticsScenarioIds: ["regional_supply_allocation_imbalance"],
+    redistributionPolicyId: "balanced_lp"
+  });
+  const noTransfers = runStrategicLogisticsSimulation(config, input, {
+    logisticsScenarioIds: ["regional_supply_allocation_imbalance"],
+    redistributionPolicyId: "no_lateral_transfers",
+    redistributionWeights: {
+      priority: { critical: 0, essential: 0, routine: 0 },
+      distancePerKm: 0,
+      transitHour: 0,
+      tollPerRouteLoadUnit: 0
+    }
+  });
+  const totalPrimaryLoad = result => result.routeFlows
+    .filter(row => row.routeType === "central_to_regional")
+    .reduce((sum, row) => sum + row.monthlyTransportedLoadUnits, 0);
+  assert.ok(Math.abs(totalPrimaryLoad(base) - totalPrimaryLoad(rebalanced)) < 1e-6);
+  assert.ok(rebalanced.transferFlows.length > 0, "the stress fixture must create transfer dispatches");
+  assert.ok(rebalanced.redistributionOptimizationRuns.some(row => row.decisionVariableCount > 0));
+  assert.ok(rebalanced.transferFlows.every(row => row.fromRegion !== row.toRegion));
+  assert.ok(rebalanced.transferFlows.every(row => row.productKey === "SURGICAL"));
+  const centralRoute = rebalanced.routeFlows.find(row =>
+    row.routeType === "central_to_regional" && row.economicRegion === "Centro"
+  );
+  const recipientRoute = rebalanced.routeFlows.find(row =>
+    row.routeType === "central_to_regional" && row.economicRegion === "Sierra Gorda"
+  );
+  assert.ok(centralRoute.regionalSupplyAllocationMultiplier > 1);
+  assert.ok(recipientRoute.regionalSupplyAllocationMultiplier < 1);
+  assert.ok(
+    rebalanced.annualSummary[0].logisticsServiceLevel >
+      noTransfers.annualSummary[0].logisticsServiceLevel,
+    "LP transfers should improve modelled service against the no-transfer counterfactual"
+  );
+  assert.deepEqual(rebalanced.metadata.regionalSupplyAllocationScenarioIds, [
+    "regional_supply_allocation_imbalance"
+  ]);
 });
 
 test("Querétaro logistics runner writes auditable route, regional, municipal and supplier files", async () => {
@@ -240,7 +285,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "--replications=1",
       "--seed=707",
       "--scenarios=baseline",
-      "--logistics-scenarios=baseline",
+      "--logistics-scenarios=regional_supply_allocation_imbalance",
       "--redistribution-sensitivity=true",
       "--redistribution-factorial=true",
       "--out=" + outputDir
@@ -304,6 +349,9 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.ok(contents[13].includes("toll_penalty"));
     assert.equal(factorial.metadata.method, "full_factorial_two_level_orthogonal");
     assert.equal(factorial.metadata.designCellCount, 64);
+    assert.ok(factorial.metadata.activeTransferDesignPointCount > 0);
+    assert.ok(factorial.metadata.activeTransferCheckpointCount > 0);
+    assert.ok(factorial.metadata.weightResponsiveTransferCheckpointCount > 0);
     assert.equal(factorial.metadata.additionalLogisticsRuns, 64);
     assert.equal(factorial.metadata.mainEffectCount, 6);
     assert.equal(factorial.metadata.twoFactorInteractionCount, 15);
@@ -335,8 +383,13 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.ok(contents[5].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[6].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[7].trim().split(/\r?\n/).length > 1);
-    assert.ok(contents[8].trim().split(/\r?\n/).length >= 1);
+    assert.ok(contents[8].trim().split(/\r?\n/).length > 1);
+    assert.ok(contents[8].includes("regional_supply_allocation_imbalance"));
     assert.ok(contents[9].trim().split(/\r?\n/).length > 1);
+    assert.ok(contents[9].split(/\r?\n/).slice(1).some(line => {
+      const cells = line.split(",");
+      return Number(cells[6]) > 0;
+    }));
     assert.ok(contents[11].includes('"status": "not_supplied"'));
     for (const [name, expectedHash] of Object.entries(manifest.outputSha256)) {
       const content = await readFile(join(outputDir, name), "utf8");
