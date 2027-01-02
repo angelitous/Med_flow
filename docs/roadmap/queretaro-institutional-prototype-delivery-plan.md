@@ -51,7 +51,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 **Current implementation foundation:** PISET population-health signals and source-version provenance, aggregate-only workforce projection, clinical-documentation contracts/runtime, and HPSIE Stage 1/2 governance. The HPSIE offline es-MX ASR scorer has now been ported as a research-only benchmark; it scores predictions produced separately and does not execute or download models.
 
-**Presentation rule:** do not present an alert as an outbreak declaration, a generated clinical text as a signed clinical record, or an ASR benchmark as clinical accuracy. HPSIE voice capture, original-audio custody migration, microphone activation, patient/staff audio, PHI, ASR inference and clinical write-back remain disabled.
+**Presentation rule:** do not present an alert as an outbreak declaration, a generated clinical text as a signed clinical record, or an ASR benchmark as clinical accuracy. The synthetic HPSIE Voice Lab now demonstrates local microphone capture, AES-256-GCM custody, SHA-256 provenance, manual transcript candidates and simulated review using fictional content only. It is not the clinical Capture pathway and does not process PHI, execute ASR inference or perform clinical write-back.
 
 ## 3. What is in the prototype versus what is not
 
@@ -64,6 +64,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 | PISET population signals/workforce aggregates | Aggregate and privacy-bounded implementation | Review-only signals and scoped counts, not staffing adequacy or individual-level analysis |
 | Clinical documentation and HPSIE Stage 1/2 | Governed synthetic development path | Candidate facts and supervised review, not autonomous clinical action |
 | HPSIE es-MX ASR benchmark | Offline research scorer and contracts ported; no real corpus/model run is claimed | Evaluation harness, not ASR performance or clinical validity |
+| Synthetic HPSIE Voice Lab | Implemented in isolated `synthetic_demo` store | Local push-to-talk WAV capture, AES-256-GCM custody, hash verification, manual candidate and simulated review; no PHI or ASR inference |
 | Supply requisition and maintenance workflows | Operational code and workflow foundations are present in the integration tree | Synthetic workflow path only after its demo route is verified |
 | Live hospital HIS/EHR, LIS/RIS/PACS, ERP, HR or procurement integration | Not commissioned against a real institution | Adapter architecture and integration plan only |
 | Real inventory, staffing, equipment and demand calibration | Requires institution-authorized datasets and owner review | Not yet available |
