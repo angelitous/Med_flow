@@ -109,6 +109,26 @@ export function diagnoseJointDemandLeadTimeRegimes({
   const random = seededRandom(seedMaterial);
   const observedPeriods = sortedRegimes.map(row => row.period);
   const tailSamples = (1 - cycleServiceLevel) * simulationCount;
+  const maximumProtectionMonths = sortedRegimes.length > 0
+    ? (Math.max(...sortedRegimes.map(row => row.meanCompletedLeadTimeDays)) + reviewPeriodDays) / DAYS_PER_MONTH
+    : null;
+  if (maximumProtectionMonths !== null && maximumProtectionMonths > 24) {
+    return {
+      version: JOINT_DEMAND_LEAD_TIME_DIAGNOSTIC_VERSION,
+      status: "unavailable",
+      reason: "maximum_observed_protection_period_exceeds_diagnostic_limit",
+      maximumProtectionMonths: round(maximumProtectionMonths),
+      diagnosticLimitMonths: 24,
+      matchedRegimeMonths: sortedRegimes.length,
+      minimumMatchedRegimeMonths,
+      observedPeriods,
+      reviewPeriodDays,
+      targetCycleServiceLevel: cycleServiceLevel,
+      simulationCount,
+      seedSha256: random.seedSha256,
+      diagnosticOnly: true
+    };
+  }
 
   if (sortedRegimes.length < minimumMatchedRegimeMonths) {
     return {
