@@ -254,3 +254,42 @@ test("SINBA product slices cannot be paired with a different institutional unive
     sliceStatusEvidenceUrl: "http://sinba.salud.gob.mx/cuboEGRESOS/egresos2025"
   })), { code: "SINBA_CONTRACT_SLICE_EVIDENCE_URL_INVALID" });
 });
+
+test("every SINBA measure semantic requires an exact mapped non-duplicate row grain", () => {
+  const snapshot = validSisContract();
+  snapshot.mapping.measure = {
+    variableCode: "DIABETES_CONTROL",
+    unit: "personas en control",
+    semanticType: "non_additive_snapshot",
+    aggregationRule: "select_latest_month_in_period",
+    valueColumn: "VALOR",
+    snapshotMonth: 12,
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "serviceLine"],
+    excludeSubtotalRows: true,
+    subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
+  };
+  const missingSnapshotGrain = structuredClone(snapshot);
+  delete missingSnapshotGrain.mapping.measure.mutuallyExclusiveDimensions;
+  assert.throws(() => validateSinbaCubeEvidenceContract(missingSnapshotGrain), { code: "SINBA_CONTRACT_ARRAY_REQUIRED" });
+  const unmappedSnapshotGrain = structuredClone(snapshot);
+  unmappedSnapshotGrain.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "unknownDimension"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(unmappedSnapshotGrain), { code: "SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED" });
+
+  const rate = validSisContract();
+  rate.mapping.measure = {
+    variableCode: "CONTROL_RATE",
+    unit: "%",
+    semanticType: "rate_or_ratio",
+    aggregationRule: "recompute_from_numerator_denominator",
+    numeratorVariableCode: "CONTROLLED_CASES",
+    denominatorVariableCode: "ELIGIBLE_CASES",
+    numeratorColumn: "NUMERADOR",
+    denominatorColumn: "DENOMINADOR",
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+    excludeSubtotalRows: true,
+    subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
+  };
+  const duplicateRateGrain = structuredClone(rate);
+  duplicateRateGrain.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "facilityId"];
+  assert.throws(() => validateSinbaCubeEvidenceContract(duplicateRateGrain), { code: "SINBA_CONTRACT_ARRAY_DUPLICATE" });
+});

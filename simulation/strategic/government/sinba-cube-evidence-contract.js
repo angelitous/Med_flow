@@ -134,25 +134,28 @@ function validateMeasure(measure, cadence, mappedDimensionKeys, expectedMonths) 
   const semanticType = requireText(measure.semanticType, "mapping.measure.semanticType");
   const aggregationRule = requireText(measure.aggregationRule, "mapping.measure.aggregationRule");
   const subtotalExclusion = validateSubtotalExclusion(measure);
+  const dimensions = requireUniqueTextArray(
+    measure.mutuallyExclusiveDimensions,
+    "mapping.measure.mutuallyExclusiveDimensions"
+  );
+  for (const dimension of dimensions) {
+    if (!mappedDimensionKeys.has(dimension)) {
+      fail("SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED", "Every measure grain dimension must have an exact source-header mapping");
+    }
+  }
+  const common = {
+    variableCode, unit, semanticType, aggregationRule,
+    mutuallyExclusiveDimensions: dimensions,
+    excludeSubtotalRows: true,
+    subtotalExclusion
+  };
 
   if (semanticType === "additive_flow") {
     if (aggregationRule !== "sum_mutually_exclusive_detail_rows") {
       fail("SINBA_CONTRACT_ADDITIVE_RULE_INVALID", "Additive flows require sum_mutually_exclusive_detail_rows");
     }
-    const dimensions = requireUniqueTextArray(
-      measure.mutuallyExclusiveDimensions,
-      "mapping.measure.mutuallyExclusiveDimensions"
-    );
-    for (const dimension of dimensions) {
-      if (!mappedDimensionKeys.has(dimension)) {
-        fail("SINBA_CONTRACT_ADDITIVE_DIMENSION_UNMAPPED", "Every additive dimension must have an exact source-header mapping");
-      }
-    }
     const valueColumn = requireText(measure.valueColumn, "mapping.measure.valueColumn");
-    return {
-      variableCode, unit, semanticType, aggregationRule, valueColumn,
-      mutuallyExclusiveDimensions: dimensions, excludeSubtotalRows: true, subtotalExclusion
-    };
+    return { ...common, valueColumn };
   }
 
   if (semanticType === "non_additive_snapshot") {
@@ -164,10 +167,7 @@ function validateMeasure(measure, cadence, mappedDimensionKeys, expectedMonths) 
       fail("SINBA_CONTRACT_SNAPSHOT_MONTH_INVALID", "snapshotMonth must be explicitly declared and included in expectedMonths");
     }
     const valueColumn = requireText(measure.valueColumn, "mapping.measure.valueColumn");
-    return {
-      variableCode, unit, semanticType, aggregationRule, valueColumn, snapshotMonth,
-      excludeSubtotalRows: true, subtotalExclusion
-    };
+    return { ...common, valueColumn, snapshotMonth };
   }
 
   if (semanticType === "rate_or_ratio") {
@@ -184,10 +184,7 @@ function validateMeasure(measure, cadence, mappedDimensionKeys, expectedMonths) 
     if (numeratorColumn === denominatorColumn) {
       fail("SINBA_CONTRACT_RATIO_COLUMNS_INVALID", "Numerator and denominator source columns must be different");
     }
-    return {
-      variableCode, unit, semanticType, aggregationRule, numeratorVariableCode, denominatorVariableCode,
-      numeratorColumn, denominatorColumn, excludeSubtotalRows: true, subtotalExclusion
-    };
+    return { ...common, numeratorVariableCode, denominatorVariableCode, numeratorColumn, denominatorColumn };
   }
 
   fail("SINBA_CONTRACT_MEASURE_SEMANTICS_INVALID", "semanticType must be additive_flow, non_additive_snapshot or rate_or_ratio");

@@ -215,7 +215,7 @@ async function readCluesCrosswalk({ cluesPath, cluesMapping, contract }) {
 
   for await (const row of records) {
     if (indexes === null) {
-      indexes = headerIndexes(row, mapping, "CLUES crosswalk");
+      indexes = headerIndexes(row, "CLUES crosswalk");
       mapping._indexes = {
         entityCode: indexes.resolve(mapping.entityCode, "CLUES entityCode"),
         municipalityCode: indexes.resolve(mapping.municipalityCode, "CLUES municipalityCode"),
@@ -279,7 +279,7 @@ async function readCluesCrosswalk({ cluesPath, cluesMapping, contract }) {
   };
 }
 
-function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) {
+async function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) {
   const expectedInstitutions = new Set(contract.expectedInstitutionCodes);
   const sourceInstitutionAliases = buildAliasMap(mapping.institutionAliases, "SINBA institution aliases");
   const dimensions = contract.mapping.dimensions;
@@ -320,7 +320,7 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
   let excludedOlderSnapshotRows = 0;
   let includedUnitRows = 0;
 
-  for (const row of sourceRows) {
+  for await (const row of sourceRows) {
     sourceRowCount += 1;
     if (row.length !== indexes.width) fail("SINBA_SOURCE_ROW_WIDTH_MISMATCH", "SINBA source row width differs from the explicit header mapping");
 
@@ -451,8 +451,8 @@ function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mapping }) 
       value *= 100;
     }
     const suppress = measure.semanticType === "rate_or_ratio"
-      ? aggregate.numerator > 0 && aggregate.numerator <= SMALL_CELL_SUPPRESSION_THRESHOLD ||
-        aggregate.denominator > 0 && aggregate.denominator <= SMALL_CELL_SUPPRESSION_THRESHOLD
+      ? ((aggregate.numerator > 0 && aggregate.numerator <= SMALL_CELL_SUPPRESSION_THRESHOLD) ||
+        (aggregate.denominator > 0 && aggregate.denominator <= SMALL_CELL_SUPPRESSION_THRESHOLD))
       : value > 0 && value <= SMALL_CELL_SUPPRESSION_THRESHOLD;
     return {
       municipalityCode: aggregate.municipalityCode,
@@ -522,31 +522,34 @@ async function readSourceRows({ sourcePath, mapping, inputInfo }) {
     records = parseCsvRecords(hashReadable(sourcePath, sourceStreamHash));
   }
 
-  let indexes = null;
-  const dataRows = [];
-  for await (const row of records) {
-    if (indexes === null) {
-      indexes = headerIndexes(row, {
-        ...mapping.dimensions,
-        measure: mapping.measure
-      }, "SINBA cube source");
-      const requiredColumns = [
-        ...Object.values(mapping.dimensions),
-        mapping.measure.subtotalExclusion.column,
-        ...(mapping.measure.valueColumn ? [mapping.measure.valueColumn] : []),
-        ...(mapping.measure.numeratorColumn ? [mapping.measure.numeratorColumn] : []),
-        ...(mapping.measure.denominatorColumn ? [mapping.measure.denominatorColumn] : [])
-      ];
-      for (const column of requiredColumns) indexes.resolve(column, "mapped source column");
-      continue;
+  const iterator = records[Symbol.asyncIterator]();
+  const headerResult = await iterator.next();
+  if (headerResult.done) fail("SINBA_SOURCE_DATA_EMPTY", "SINBA source export must contain a header and at least one data row");
+  const indexes = headerIndexes(headerResult.value, "SINBA cube source");
+  const requiredColumns = [
+    ...Object.values(mapping.dimensions),
+    mapping.measure.subtotalExclusion.column,
+    ...(mapping.measure.valueColumn ? [mapping.measure.valueColumn] : []),
+    ...(mapping.measure.numeratorColumn ? [mapping.measure.numeratorColumn] : []),
+    ...(mapping.measure.denominatorColumn ? [mapping.measure.denominatorColumn] : [])
+  ];
+  for (const column of requiredColumns) indexes.resolve(column, "mapped source column");
+  const dataRows = {
+    async *[Symbol.asyncIterator]() {
+      let rowCount = 0;
+      for (;;) {
+        const result = await iterator.next();
+        if (result.done) break;
+        rowCount += 1;
+        yield result.value;
+      }
+      if (rowCount === 0) fail("SINBA_SOURCE_DATA_EMPTY", "SINBA source export must contain at least one data row");
+      const parsedSha256 = workbook ? workbook.sha256 : sourceStreamHash.digest("hex");
+      if (parsedSha256 !== inputInfo.sha256) {
+        fail("SINBA_SOURCE_CHANGED_DURING_READ", "SINBA source changed between checksum validation and parsing");
+      }
     }
-    dataRows.push(row);
-  }
-  if (!indexes || dataRows.length === 0) fail("SINBA_SOURCE_DATA_EMPTY", "SINBA source export must contain a header and at least one data row");
-  const parsedSha256 = workbook ? workbook.sha256 : sourceStreamHash.digest("hex");
-  if (parsedSha256 !== inputInfo.sha256) {
-    fail("SINBA_SOURCE_CHANGED_DURING_READ", "SINBA source changed between checksum validation and parsing");
-  }
+  };
   return { dataRows, indexes, workbook, inputFormat: suffix.toUpperCase() };
 }
 
@@ -589,7 +592,7 @@ export async function importSinbaCubePackage({
   const sourceRows = await readSourceRows({
     sourcePath, mapping: contract.mapping, inputInfo: sourceInfo
   });
-  const transformed = buildSourceRows({
+  const transformed = await buildSourceRows({
     sourceRows: sourceRows.dataRows,
     contract: validatedContract,
     crosswalk,
@@ -702,7 +705,7 @@ export async function importSinbaCubePackage({
       "A CLUES establishment record does not prove that services, staffed beds, equipment or clinical capacity were operational during the SINBA reporting period.",
       "The aggregate CSV is a research-staging artifact only. It is not written into MEDFLOW's clinical Core, simulation calibration tables or a production database.",
       "Missing municipalities or institutions are reported as missing coverage, never converted to zero demand.",
-      "Small cells with positive counts below five are suppressed; suppressed values must not be reconstructed from other published cells.",
+      "Small cells with positive counts five or fewer are suppressed; suppressed values must not be reconstructed from other published cells.",
       "No source file was included in the PR. All automated tests use synthetic fixtures; a real import is evidenced only by a local operator-supplied official export and its checksums."
     ],
     outputs: [{
