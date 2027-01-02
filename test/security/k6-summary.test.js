@@ -97,7 +97,7 @@ const userScaleConsoleOutput=[
   "✓ 'p(99)<3000' p(99)=800ms",
   "iterations.....................: 3000  80.0/s",
   "vus_max........................: 10000 min=100 max=10000"
-].join("\\n");
+].join("\n");
 
 test("verifies 10000 distinct concurrent synthetic client sessions",()=>{
   const result=verifyK6UserScaleSummary(userScaleFixture(),userScaleConsoleOutput);
