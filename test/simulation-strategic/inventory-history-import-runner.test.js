@@ -36,6 +36,9 @@ test("local import CLI writes private normalized output, report and SHA-256 mani
     const demandHeaders = [
       "source_item_code","period","demand_units","stockout_observed","estimated_unmet_demand_units"
     ];
+    const receiptHeaders = [
+      "source_item_code","order_id","receipt_id","received_at","received_units","unit_cost_mxn"
+    ];
     const poHeaders = [
       "source_item_code","order_id","ordered_at","promised_at","received_at","status",
       "ordered_units","received_units","unit_cost_mxn"
@@ -76,12 +79,32 @@ test("local import CLI writes private normalized output, report and SHA-256 mani
         unit_cost_mxn:"10"
       });
     }
+    const receiptRows=[];
+    for(let i=0;i<5;i++){
+      const month=String(i+1).padStart(2,"0");
+      if(i===0){
+        receiptRows.push(
+          {source_item_code:"SOURCE-CLI",order_id:"CLI-PO-0",receipt_id:"CLI-R-0A",received_at:"2025-01-10",received_units:"40",unit_cost_mxn:"10"},
+          {source_item_code:"SOURCE-CLI",order_id:"CLI-PO-0",receipt_id:"CLI-R-0B",received_at:"2025-01-20",received_units:"60",unit_cost_mxn:"10"}
+        );
+      }else{
+        receiptRows.push({
+          source_item_code:"SOURCE-CLI",
+          order_id:"CLI-PO-"+i,
+          receipt_id:"CLI-R-"+i,
+          received_at:"2025-"+month+"-20",
+          received_units:"100",
+          unit_cost_mxn:"10"
+        });
+      }
+    }
     const files = {
       "config.json":JSON.stringify(config),
       "profile.json":JSON.stringify(profile),
       "sku-map.csv":skuMap,
       "demand.csv":csv(demandHeaders,demandRows),
-      "procurement.csv":csv(poHeaders,poRows)
+      "procurement.csv":csv(poHeaders,poRows),
+      "receipts.csv":csv(receiptHeaders,receiptRows)
     };
     for(const [name,body] of Object.entries(files)) await writeFile(join(root,name),body,{mode:0o600});
     await execFileAsync(process.execPath,[
@@ -91,6 +114,7 @@ test("local import CLI writes private normalized output, report and SHA-256 mani
       "--sku-map="+join(root,"sku-map.csv"),
       "--demand="+join(root,"demand.csv"),
       "--procurement="+join(root,"procurement.csv"),
+      "--receipts="+join(root,"receipts.csv"),
       "--out="+outputDir
     ],{timeout:30000});
 
@@ -102,8 +126,13 @@ test("local import CLI writes private normalized output, report and SHA-256 mani
     const dataset=JSON.parse(datasetText);
     const report=JSON.parse(reportText);
     const manifest=JSON.parse(manifestText);
-    assert.equal(dataset.metadata.sourceImportVersion,"0.1.0");
+    assert.equal(dataset.metadata.sourceImportVersion,"0.2.0");
     assert.match(dataset.metadata.skuMappingSha256,/^[a-f0-9]{64}$/);
+    assert.equal(dataset.receiptEvents.length,6);
+    assert.equal(report.summary.receiptEventRows,6);
+    assert.equal(report.summary.reconciledProcurementOrders,5);
+    assert.equal(manifest.inputs.some(input=>input.logicalName==="receipts"),true);
+    assert.match(dataset.metadata.receiptEventsSha256,/^[a-f0-9]{64}$/);
     assert.equal(report.summary.demandObservationRows,18);
     assert.equal(manifest.inputFilesUploaded,false);
     assert.equal(manifest.outputFilesUploaded,false);
@@ -122,6 +151,7 @@ test("local import CLI writes private normalized output, report and SHA-256 mani
         "--sku-map="+join(root,"sku-map.csv"),
         "--demand="+join(root,"demand.csv"),
         "--procurement="+join(root,"procurement.csv"),
+        "--receipts="+join(root,"receipts.csv"),
         "--out="+outputDir
       ],{timeout:30000}),
       /EEXIST/
