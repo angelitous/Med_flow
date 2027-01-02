@@ -1,18 +1,19 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { summarizeResourceTelemetry } from "../security/k6/resource-telemetry-contract.js";
 
-const [containerPath, postgresPath, outputPath] = process.argv.slice(2);
-if (!containerPath || !postgresPath || !outputPath) {
-  process.stderr.write("Usage: node scripts/summarize-k6-resource-telemetry.mjs <containers.log> <postgres.log> <output.json>\n");
+const [containerPath, postgresPath, hostPath, outputPath] = process.argv.slice(2);
+if (!containerPath || !postgresPath || !hostPath || !outputPath) {
+  process.stderr.write("Usage: node scripts/summarize-k6-resource-telemetry.mjs <containers.log> <postgres.log> <host.log> <output.json>\n");
   process.exit(2);
 }
 
 try {
-  const [containerLog, postgresLog] = await Promise.all([
+  const [containerLog, postgresLog, hostLog] = await Promise.all([
     readFile(containerPath, "utf8"),
-    readFile(postgresPath, "utf8")
+    readFile(postgresPath, "utf8"),
+    readFile(hostPath, "utf8")
   ]);
-  const report = summarizeResourceTelemetry(containerLog, postgresLog);
+  const report = summarizeResourceTelemetry(containerLog, postgresLog, hostLog);
   await writeFile(outputPath, JSON.stringify(report, null, 2) + "\n", "utf8");
   process.stdout.write(
     "MEDFLOW resource telemetry: " +
