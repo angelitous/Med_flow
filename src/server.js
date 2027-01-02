@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {extname,join,normalize,relative,sep,isAbsolute} from "node:path";
 import {fileURLToPath} from "node:url";
 import {demoSeed} from "./demo/seed.js";
-import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
+import {assertRole,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
@@ -211,7 +211,7 @@ const server=http.createServer(async(req,res)=>{
       return json(res, 200, envelope("demo-reset", resetDemoState()));
     }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
-      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas no está configurada. El padrón DEMO original permanece separado."}});
+      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas es obligatoria. No existe una fuente operativa volátil alternativa."}});
       if(!["GET","POST","PATCH"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=["POST","PATCH"].includes(req.method)?await readBody(req,65536):undefined;
       const result=await syntheticOperations.handle(req.method,url.pathname,body,roleOf(req));
@@ -236,6 +236,10 @@ const server=http.createServer(async(req,res)=>{
       return json(res, result.status, result.body);
     }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
+      const legacyOperationalRoutes = new Set(["/api/synthetic-hospital/state","/api/synthetic-hospital/events","/api/synthetic-hospital/tasks","/api/synthetic-hospital/patients","/api/synthetic-hospital/beds","/api/synthetic-hospital/commands"]);
+      if(legacyOperationalRoutes.has(url.pathname)){
+        return json(res,410,{error:{code:"CAMPUS_OPERATIONAL_STATE_MOVED",message:"El estado operativo del campus usa la proyección PostgreSQL canónica.",canonicalEndpoint:"/api/synthetic-operations/campus-projection"}});
+      }
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;
       const result=syntheticHospital.handle(req.method,url.pathname,body);
