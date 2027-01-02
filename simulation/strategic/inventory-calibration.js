@@ -237,12 +237,13 @@ function validateDataset(dataset, config) {
     requireFinite(event.orderedUnits, path + ".orderedUnits", { min: 0, exclusiveMin: true });
     requireFinite(event.receivedUnits, path + ".receivedUnits");
     if (event.receivedUnits > event.orderedUnits) fail(path + ".receivedUnits", "cannot exceed orderedUnits");
-    if (event.status === "fulfilled" && event.receivedUnits < event.orderedUnits) {
-      fail(path + ".status", "fulfilled events must be received in full");
+    if (event.status === "fulfilled" &&
+        (event.receivedUnits < event.orderedUnits || receivedAt === null)) {
+      fail(path + ".status", "fulfilled events must be received in full with a receipt date");
     }
     if (event.status === "partial" &&
-        !(event.receivedUnits > 0 && event.receivedUnits < event.orderedUnits)) {
-      fail(path + ".status", "partial events must receive more than zero and less than the ordered quantity");
+        !(event.receivedUnits > 0 && event.receivedUnits < event.orderedUnits && receivedAt !== null)) {
+      fail(path + ".status", "partial events must have a dated positive receipt smaller than the ordered quantity");
     }
     if ((event.status === "failed" || event.status === "cancelled") &&
         (event.receivedUnits !== 0 || receivedAt !== null)) {
@@ -368,20 +369,21 @@ function calculateProcurementProfile(events, policy) {
     event.status === "fulfilled" && event.receivedUnits >= event.orderedUnits
   );
   const receiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
-  const leadTimesDays = receiptEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
+  const leadTimeEvents = fullDeliveries.filter(event => event._receivedAt !== null);
+  const leadTimesDays = leadTimeEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
   const weightedReceivedUnits = receiptEvents.reduce((sum, event) => sum + event.receivedUnits, 0);
   const weightedSpend = receiptEvents.reduce((sum, event) => sum + event.receivedUnits * event.unitCostMxn, 0);
   const avgLeadDays = leadTimesDays.length > 0 ? mean(leadTimesDays) : null;
   const leadTimeStdDays = leadTimesDays.length > 1 ? sampleStandardDeviation(leadTimesDays) : null;
   return {
-    ready: leadTimesDays.length >= policy.minimumLeadTimeEvents && nonCancelled.length >= policy.minimumLeadTimeEvents,
+    ready: leadTimeEvents.length >= policy.minimumLeadTimeEvents && nonCancelled.length >= policy.minimumLeadTimeEvents,
     totalEvents: rows.length,
     nonCancelledEvents: nonCancelled.length,
     fullDeliveryEvents: fullDeliveries.length,
     partialDeliveryEvents: nonCancelled.filter(event => event.status === "partial").length,
     failedEvents: nonCancelled.filter(event => event.status === "failed").length,
     receivedEvents: receiptEvents.length,
-    leadTimeEventCount: leadTimesDays.length,
+    leadTimeEventCount: leadTimeEvents.length,
     meanLeadTimeDays: avgLeadDays === null ? null : round(avgLeadDays),
     standardDeviationLeadTimeDays: leadTimeStdDays === null ? null : round(leadTimeStdDays),
     meanLeadTimeMonths: avgLeadDays === null ? null : round(avgLeadDays / DAYS_PER_MONTH),
@@ -391,10 +393,10 @@ function calculateProcurementProfile(events, policy) {
     weightedMeanUnitCostMxn: weightedReceivedUnits > 0
       ? round(weightedSpend / weightedReceivedUnits, 4) : null,
     weightedReceivedUnits: round(weightedReceivedUnits, 4),
-    onTimeEvents: receiptEvents.filter(event =>
+    onTimeEvents: leadTimeEvents.filter(event =>
       event._promisedAt !== null && event._receivedAt <= event._promisedAt
     ).length,
-    eventsWithPromisedDate: receiptEvents.filter(event => event._promisedAt !== null).length
+    eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length
   };
 }
 
