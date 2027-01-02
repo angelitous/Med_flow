@@ -16,6 +16,7 @@ COPY simulation/strategic/engine.js ./simulation/strategic/engine.js
 COPY simulation/strategic/government/queretaro-config.js ./simulation/strategic/government/queretaro-config.js
 COPY simulation/strategic/government/queretaro-reference.js ./simulation/strategic/government/queretaro-reference.js
 COPY simulation/strategic/fixtures/synthetic-hospital.json ./simulation/strategic/fixtures/synthetic-hospital.json
+RUN mkdir -p /var/lib/medflow-demo-media && chown 65532:65532 /var/lib/medflow-demo-media
 
 # Distroless Node 26 on Debian 13, running as its built-in nonroot user.
 FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
@@ -39,6 +40,7 @@ COPY --from=build --chown=65532:65532 /app/simulation/strategic/engine.js ./simu
 COPY --from=build --chown=65532:65532 /app/simulation/strategic/government/queretaro-config.js ./simulation/strategic/government/queretaro-config.js
 COPY --from=build --chown=65532:65532 /app/simulation/strategic/government/queretaro-reference.js ./simulation/strategic/government/queretaro-reference.js
 COPY --from=build --chown=65532:65532 /app/simulation/strategic/fixtures/synthetic-hospital.json ./simulation/strategic/fixtures/synthetic-hospital.json
+COPY --from=build --chown=65532:65532 /var/lib/medflow-demo-media /var/lib/medflow-demo-media
 
 EXPOSE 4173
 
