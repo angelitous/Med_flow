@@ -1,6 +1,6 @@
 import { runStrategicLogisticsSimulation } from "./logistics-network.js";
 
-export const REGIONAL_REDISTRIBUTION_SENSITIVITY_VERSION = "0.1.0";
+export const REGIONAL_REDISTRIBUTION_SENSITIVITY_VERSION = "0.2.0";
 export const DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS = Object.freeze({
   priority: Object.freeze({ critical: 100, essential: 50, routine: 10 }),
   distancePerKm: 0.05,
@@ -259,5 +259,308 @@ export function runRegionalRedistributionSensitivityAnalysis(config, strategicSi
     factors: factorResults,
     metrics: REGIONAL_REDISTRIBUTION_SENSITIVITY_METRICS,
     rows: outputRows
+  };
+}
+
+
+const FACTORIAL_DESIGN_MAX_FACTORS = 8;
+const PARETO_OBJECTIVES = Object.freeze([
+  "annual_expired_regional_buffer_load_units",
+  "mean_regional_inventory_load_units",
+  "annual_regional_transfers_load_units",
+  "transfer_weighted_average_transit_hours",
+  "transfer_weighted_average_distance_km",
+  "transfer_dispatch_records"
+]);
+
+function factorialObjectiveVector(metrics) {
+  const transferLoad = metrics.annual_regional_transfers_load_units;
+  const noTransfers = Number.isFinite(transferLoad) && transferLoad <= EPSILON;
+  const values = {
+    annual_expired_regional_buffer_load_units: metrics.annual_expired_regional_buffer_load_units,
+    mean_regional_inventory_load_units: metrics.mean_regional_inventory_load_units,
+    annual_regional_transfers_load_units: transferLoad,
+    transfer_weighted_average_transit_hours: metrics.transfer_weighted_average_transit_hours ?? (noTransfers ? 0 : null),
+    transfer_weighted_average_distance_km: metrics.transfer_weighted_average_distance_km ?? (noTransfers ? 0 : null),
+    transfer_dispatch_records: metrics.transfer_dispatch_records
+  };
+  return PARETO_OBJECTIVES.every(id => Number.isFinite(values[id])) ? values : null;
+}
+
+function dominatesObjectiveVector(left, right) {
+  let strictlyBetter = false;
+  for (const id of PARETO_OBJECTIVES) {
+    if (left[id] > right[id] + EPSILON) return false;
+    if (left[id] < right[id] - EPSILON) strictlyBetter = true;
+  }
+  return strictlyBetter;
+}
+
+/**
+ * Full 2-level factorial design (2^6 cells) for the six redistribution weights.
+ * Main and two-factor interaction effects use orthogonal coded contrasts.
+ */
+export function runRegionalRedistributionFactorialAnalysis(config, strategicSimulation, {
+  basePolicyId = "balanced_lp",
+  baseWeights = DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
+  baselineResult = null,
+  logisticsScenarioIds = undefined,
+  networkOptions = {},
+  relativeDelta = 0.25
+} = {}) {
+  if (typeof basePolicyId !== "string" || basePolicyId.trim().length === 0) {
+    throw new TypeError("basePolicyId must be a non-empty string");
+  }
+  requireFinite(relativeDelta, "relativeDelta", { min: 0.01, max: 0.9 });
+  if (!strategicSimulation || !Array.isArray(strategicSimulation.scenarios)) {
+    throw new TypeError("strategicSimulation.scenarios must be an array");
+  }
+  if (logisticsScenarioIds !== undefined &&
+      (!Array.isArray(logisticsScenarioIds) || logisticsScenarioIds.length === 0 ||
+       new Set(logisticsScenarioIds).size !== logisticsScenarioIds.length)) {
+    throw new TypeError("logisticsScenarioIds must be a non-empty unique array");
+  }
+
+  const weights = normalizeWeights(baseWeights);
+  const factors = REGIONAL_REDISTRIBUTION_SENSITIVITY_FACTORS;
+  if (factors.length > FACTORIAL_DESIGN_MAX_FACTORS) {
+    throw new RangeError("Factorial analysis supports at most " + FACTORIAL_DESIGN_MAX_FACTORS + " factors");
+  }
+  const designCellCount = 2 ** factors.length;
+  const baseline = baselineResult ?? runLogistics(config, strategicSimulation, {
+    logisticsScenarioIds, networkOptions, weights, policyId: basePolicyId
+  });
+  if (!baseline || !Array.isArray(baseline.annualSummary) || !Array.isArray(baseline.transferFlows)) {
+    throw new TypeError("baselineResult must be a logistics simulation result");
+  }
+
+  const baselineRows = summarizeAnnualRows(baseline);
+  const designRows = [];
+  const designPoints = [];
+
+  for (let mask = 0; mask < designCellCount; mask += 1) {
+    const factorLevels = {};
+    const caseWeights = structuredClone(weights);
+    for (let index = 0; index < factors.length; index += 1) {
+      const level = (mask & (1 << index)) === 0 ? -1 : 1;
+      const factor = factors[index];
+      factorLevels[factor.id] = level;
+      const baseValue = readPath(weights, factor.path);
+      writePath(caseWeights, factor.path, round(baseValue * (1 + level * relativeDelta)));
+    }
+
+    const designPointId = "F" + String(mask + 1).padStart(2, "0");
+    const result = runLogistics(config, strategicSimulation, {
+      logisticsScenarioIds,
+      networkOptions,
+      weights: caseWeights,
+      policyId: basePolicyId + "_factorial_" + designPointId.toLowerCase()
+    });
+    const rows = summarizeAnnualRows(result);
+    if (rows.size !== baselineRows.size) {
+      throw new Error("Factorial run changed scenario/year coverage at " + designPointId);
+    }
+    for (const [key, baseRow] of baselineRows) {
+      const row = rows.get(key);
+      if (!row) throw new Error("Factorial run changed scenario/year coverage for " + key);
+      const metricValues = {};
+      const metricDeltas = {};
+      for (const definition of REGIONAL_REDISTRIBUTION_SENSITIVITY_METRICS) {
+        const value = row.metrics[definition.id];
+        const baseValue = baseRow.metrics[definition.id];
+        metricValues[definition.id] = round(value);
+        metricDeltas[definition.id] = {
+          unit: definition.unit,
+          base: round(baseValue),
+          value: round(value),
+          delta: subtract(value, baseValue)
+        };
+      }
+      designRows.push({
+        designPointId,
+        factorLevels,
+        weights: caseWeights,
+        baseScenarioId: row.baseScenarioId,
+        logisticsScenarioId: row.logisticsScenarioId,
+        year: row.year,
+        metrics: metricValues,
+        metricDeltas
+      });
+    }
+    designPoints.push({ designPointId, factorLevels, weights: caseWeights });
+  }
+
+  const groups = new Map();
+  for (const row of designRows) {
+    const key = keyFor(row);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+
+  const effectRows = [];
+  for (const [checkpointKey, rows] of groups) {
+    if (rows.length !== designCellCount) {
+      throw new Error("Incomplete factorial design at " + checkpointKey);
+    }
+    const first = rows[0];
+    for (const definition of REGIONAL_REDISTRIBUTION_SENSITIVITY_METRICS) {
+      const complete = rows.every(row => Number.isFinite(row.metrics[definition.id]));
+      const estimate = factorIds => {
+        if (!complete) return null;
+        const contrastMean = rows.reduce((sum, row) => {
+          const sign = factorIds.reduce((product, factorId) =>
+            product * row.factorLevels[factorId], 1);
+          return sum + row.metrics[definition.id] * sign;
+        }, 0) / designCellCount;
+        return round(2 * contrastMean);
+      };
+      for (const factor of factors) {
+        effectRows.push({
+          effectType: "main",
+          factorIds: [factor.id],
+          factorLabels: [factor.label],
+          baseScenarioId: first.baseScenarioId,
+          logisticsScenarioId: first.logisticsScenarioId,
+          year: first.year,
+          metricId: definition.id,
+          metricUnit: definition.unit,
+          effectEstimate: estimate([factor.id]),
+          validDesignPoints: complete ? designCellCount : 0
+        });
+      }
+      for (let left = 0; left < factors.length; left += 1) {
+        for (let right = left + 1; right < factors.length; right += 1) {
+          const pair = [factors[left], factors[right]];
+          effectRows.push({
+            effectType: "two_factor_interaction",
+            factorIds: pair.map(factor => factor.id),
+            factorLabels: pair.map(factor => factor.label),
+            baseScenarioId: first.baseScenarioId,
+            logisticsScenarioId: first.logisticsScenarioId,
+            year: first.year,
+            metricId: definition.id,
+            metricUnit: definition.unit,
+            effectEstimate: estimate(pair.map(factor => factor.id)),
+            validDesignPoints: complete ? designCellCount : 0
+          });
+        }
+      }
+    }
+  }
+
+  const paretoFronts = [];
+  for (const [checkpointKey, rows] of groups) {
+    const baselineRow = baselineRows.get(checkpointKey);
+    const feasible = [];
+    let unscorableCandidateCount = 0;
+    for (const row of rows) {
+      const serviceLevel = row.metrics.logistics_service_level;
+      const shortfall = row.metrics.annual_logistics_shortfall_units;
+      const baselineService = baselineRow.metrics.logistics_service_level;
+      const baselineShortfall = baselineRow.metrics.annual_logistics_shortfall_units;
+      const meetsServiceGuardrail = Number.isFinite(serviceLevel) &&
+        Number.isFinite(baselineService) && serviceLevel >= baselineService - EPSILON;
+      const meetsShortfallGuardrail = Number.isFinite(shortfall) &&
+        Number.isFinite(baselineShortfall) && shortfall <= baselineShortfall + EPSILON;
+      if (!meetsServiceGuardrail || !meetsShortfallGuardrail) continue;
+      const objectives = factorialObjectiveVector(row.metrics);
+      if (!objectives) {
+        unscorableCandidateCount += 1;
+        continue;
+      }
+      feasible.push({ row, objectives });
+    }
+
+    const uniqueVectors = new Map();
+    for (const candidate of feasible) {
+      const vectorKey = PARETO_OBJECTIVES.map(id => candidate.objectives[id]).join("|");
+      const existing = uniqueVectors.get(vectorKey);
+      if (existing) {
+        existing.equivalentDesignPointIds.push(candidate.row.designPointId);
+      } else {
+        uniqueVectors.set(vectorKey, {
+          designPointId: candidate.row.designPointId,
+          equivalentDesignPointIds: [candidate.row.designPointId],
+          factorLevels: candidate.row.factorLevels,
+          weights: candidate.row.weights,
+          objectives: candidate.objectives
+        });
+      }
+    }
+    const candidates = [...uniqueVectors.values()];
+    const front = candidates.filter(candidate =>
+      !candidates.some(other =>
+        other !== candidate && dominatesObjectiveVector(other.objectives, candidate.objectives)
+      )
+    );
+    paretoFronts.push({
+      baseScenarioId: baselineRow.baseScenarioId,
+      logisticsScenarioId: baselineRow.logisticsScenarioId,
+      year: baselineRow.year,
+      baselineGuardrail: {
+        minimumLogisticsServiceLevel: round(baselineRow.metrics.logistics_service_level),
+        maximumAnnualShortfallUnits: round(baselineRow.metrics.annual_logistics_shortfall_units)
+      },
+      candidateCount: rows.length,
+      feasibleCandidateCount: feasible.length,
+      unscorableCandidateCount,
+      distinctObjectiveVectors: candidates.length,
+      nondominatedObjectiveVectors: front.length,
+      objectiveDirections: Object.fromEntries(PARETO_OBJECTIVES.map(id => [id, "minimize"])),
+      designPoints: front
+    });
+  }
+
+  const serviceLevelInvariant = designRows.every(row => {
+    const baselineRow = baselineRows.get(keyFor(row));
+    const value = row.metrics.logistics_service_level;
+    const baseValue = baselineRow?.metrics.logistics_service_level;
+    return Number.isFinite(value) && Number.isFinite(baseValue) &&
+      Math.abs(value - baseValue) <= EPSILON;
+  });
+
+  return {
+    metadata: {
+      schemaVersion: "medflow.regional-redistribution-factorial.v1",
+      analysisVersion: REGIONAL_REDISTRIBUTION_SENSITIVITY_VERSION,
+      method: "full_factorial_two_level_orthogonal",
+      basePolicyId,
+      relativeDelta,
+      factorCount: factors.length,
+      metricCount: REGIONAL_REDISTRIBUTION_SENSITIVITY_METRICS.length,
+      designCellCount,
+      additionalLogisticsRuns: designCellCount,
+      totalLogisticsRunsIncludingBaseline: designCellCount + 1,
+      scenarioYearCount: baselineRows.size,
+      resultRowCount: designRows.length,
+      effectRowCount: effectRows.length,
+      mainEffectCount: factors.length,
+      twoFactorInteractionCount: factors.length * (factors.length - 1) / 2,
+      roadNetworkMode: baseline.metadata.roadNetworkMode,
+      roadNetworkValidation: baseline.metadata.roadNetworkMatrixValidation ?? null,
+      weightsAreMonetaryCosts: false,
+      objectiveValuesComparableAcrossPerturbations: false,
+      allCasesShareStrategicSimulation: true,
+      allCasesShareLogisticsScenarios: true,
+      eachCaseUsesFreshRegionalInventoryState: true,
+      interactionEffectsMeasured: true,
+      interactionEstimator: "coded_2_level_contrast_difference_of_means",
+      municipalServiceLevelInvariantAcrossDesign: serviceLevelInvariant,
+      municipalServiceLevelChangesAttributedToTransfers: false,
+      paretoMethod: "nondominated_screening_with_service_and_shortfall_guardrails",
+      paretoObjectiveMetricIds: [...PARETO_OBJECTIVES],
+      paretoObjectivesAreMonetaryCosts: false,
+      paretoDecisionEligible: false,
+      inventoryMinimizationRequiresIndependentSafetyStockGuardrail: true,
+      inventoryAndTransferLayerWritesOperationalStock: false,
+      institutionalValidation: "not_assessed"
+    },
+    baseWeights: weights,
+    factors,
+    metrics: REGIONAL_REDISTRIBUTION_SENSITIVITY_METRICS,
+    designPoints,
+    rows: designRows,
+    effects: effectRows,
+    paretoFronts
   };
 }

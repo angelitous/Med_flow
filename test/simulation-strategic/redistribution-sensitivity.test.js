@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
   REGIONAL_REDISTRIBUTION_SENSITIVITY_FACTORS,
-  runRegionalRedistributionSensitivityAnalysis
+  runRegionalRedistributionSensitivityAnalysis,
+  runRegionalRedistributionFactorialAnalysis
 } from "../../simulation/strategic/redistribution-sensitivity.js";
 import { runStrategicLogisticsSimulation } from "../../simulation/strategic/logistics-network.js";
 
@@ -96,6 +97,63 @@ test("runs one-factor-at-a-time redistribution sensitivity with the same strateg
   assert.equal(serviceGuardrail.high, serviceGuardrail.base);
   assert.equal(JSON.stringify(config), originalConfig);
   assert.equal(JSON.stringify(input), originalInput);
+});
+
+
+test("runs a full 2^6 factorial design and estimates main and two-factor interaction effects", () => {
+  const input = strategicResult();
+  const baseline = runStrategicLogisticsSimulation(config, input, {
+    logisticsScenarioIds: ["baseline"],
+    redistributionWeights: DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
+    redistributionPolicyId: "balanced_lp"
+  });
+  const result = runRegionalRedistributionFactorialAnalysis(config, input, {
+    basePolicyId: "balanced_lp",
+    baseWeights: DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
+    baselineResult: baseline,
+    logisticsScenarioIds: ["baseline"],
+    relativeDelta: 0.25
+  });
+
+  assert.equal(result.metadata.method, "full_factorial_two_level_orthogonal");
+  assert.equal(result.metadata.factorCount, 6);
+  assert.equal(result.metadata.metricCount, 9);
+  assert.equal(result.metadata.designCellCount, 64);
+  assert.equal(result.metadata.additionalLogisticsRuns, 64);
+  assert.equal(result.metadata.totalLogisticsRunsIncludingBaseline, 65);
+  assert.equal(result.metadata.mainEffectCount, 6);
+  assert.equal(result.metadata.twoFactorInteractionCount, 15);
+  assert.equal(result.metadata.interactionEffectsMeasured, true);
+  assert.equal(result.metadata.municipalServiceLevelInvariantAcrossDesign, true);
+  assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
+  assert.equal(result.metadata.paretoDecisionEligible, false);
+  assert.equal(result.designPoints.length, 64);
+  assert.equal(result.rows.length, 64);
+  assert.equal(result.effects.length, 189);
+  assert.equal(result.paretoFronts.length, 1);
+  assert.ok(result.paretoFronts[0].nondominatedObjectiveVectors >= 1);
+  assert.ok(result.paretoFronts[0].nondominatedObjectiveVectors <= 64);
+  assert.equal(new Set(result.designPoints.map(point => JSON.stringify(point.factorLevels))).size, 64);
+  assert.ok(result.effects.some(row =>
+    row.effectType === "main" &&
+    row.factorIds[0] === "priority_critical" &&
+    row.metricId === "annual_regional_transfers_load_units" &&
+    Number.isFinite(row.effectEstimate)
+  ));
+  assert.ok(result.effects.some(row =>
+    row.effectType === "two_factor_interaction" &&
+    row.factorIds.includes("priority_critical") &&
+    row.factorIds.includes("distance_penalty") &&
+    row.metricId === "mean_regional_inventory_load_units" &&
+    Number.isFinite(row.effectEstimate)
+  ));
+  for (const row of result.rows) {
+    for (const level of Object.values(row.factorLevels)) assert.ok(level === -1 || level === 1);
+    assert.equal(
+      row.metrics.logistics_service_level,
+      result.paretoFronts[0].baselineGuardrail.minimumLogisticsServiceLevel
+    );
+  }
 });
 
 test("rejects unsafe sensitivity deltas and zero-valued base weights", () => {

@@ -242,6 +242,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "--scenarios=baseline",
       "--logistics-scenarios=baseline",
       "--redistribution-sensitivity=true",
+      "--redistribution-factorial=true",
       "--out=" + outputDir
     ], { timeout: 120000 });
     const names = [
@@ -259,12 +260,17 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "road-network-matrix.json",
       "logistics-redistribution-sensitivity.json",
       "logistics-redistribution-sensitivity.csv",
+      "logistics-redistribution-factorial.json",
+      "logistics-redistribution-factorial.csv",
+      "logistics-redistribution-factorial-effects.csv",
+      "logistics-redistribution-pareto-front.csv",
       "reproduction-manifest.json"
     ];
     const contents = await Promise.all(names.map(name => readFile(join(outputDir, name), "utf8")));
     const projection = JSON.parse(contents[0]);
     const sensitivity = JSON.parse(contents[12]);
-    const manifest = JSON.parse(contents[14]);
+    const factorial = JSON.parse(contents[14]);
+    const manifest = JSON.parse(contents[18]);
     assert.equal(projection.network.regionalHubs.length, 4);
     assert.equal(projection.network.municipalServicePoints.length, 18);
     assert.equal(manifest.network.centralDistributionNodes, 1);
@@ -277,7 +283,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.equal(manifest.evidenceBoundary.interregionalTransfersExecuted, false);
     assert.equal(manifest.evidenceBoundary.sameSkuTransferOnly, true);
     assert.equal(manifest.evidenceBoundary.operationalOrdersOrMovementsExecuted, false);
-    assert.equal(Object.keys(manifest.outputSha256).length, 14);
+    assert.equal(Object.keys(manifest.outputSha256).length, 18);
     assert.equal(sensitivity.metadata.method, "one_factor_at_a_time");
     assert.equal(sensitivity.metadata.basePolicyId, "balanced_lp");
     assert.equal(sensitivity.metadata.relativeDelta, 0.25);
@@ -296,6 +302,20 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.ok(contents[13].includes("distance_penalty"));
     assert.ok(contents[13].includes("transit_time_penalty"));
     assert.ok(contents[13].includes("toll_penalty"));
+    assert.equal(factorial.metadata.method, "full_factorial_two_level_orthogonal");
+    assert.equal(factorial.metadata.designCellCount, 64);
+    assert.equal(factorial.metadata.additionalLogisticsRuns, 64);
+    assert.equal(factorial.metadata.mainEffectCount, 6);
+    assert.equal(factorial.metadata.twoFactorInteractionCount, 15);
+    assert.equal(factorial.metadata.interactionEffectsMeasured, true);
+    assert.equal(factorial.metadata.paretoDecisionEligible, false);
+    assert.equal(factorial.rows.length, 64);
+    assert.equal(factorial.effects.length, 189);
+    assert.equal(manifest.redistributionFactorial.enabled, true);
+    assert.equal(manifest.redistributionFactorial.designCellCount, 64);
+    assert.equal(manifest.redistributionFactorial.paretoDecisionEligible, false);
+    assert.ok(contents[16].startsWith("effect_type,factor_ids_json"));
+    assert.ok(contents[17].startsWith("base_scenario,logistics_scenario,year,design_point_id"));
     assert.equal(manifest.primaryRedistributionPolicyId, "balanced_lp");
     assert.equal(manifest.objectiveValuesComparableAcrossPolicies, false);
     assert.deepEqual(

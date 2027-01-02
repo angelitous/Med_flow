@@ -449,3 +449,44 @@ The measured outcomes are municipal logistics service level and annual shortfall
 
 **Interpretation boundary:** this is a local one-factor-at-a-time experiment, not a global search, factorial design, Bayesian calibration or probabilistic confidence interval. It does not estimate interaction effects between weights. The LP objective values are omitted from cross-perturbation ranking because their utility scale changes with the weights; weights are not monetary costs. Route-time/distance metrics are weighted estimates, not field travel observations. The current architecture keeps the monthly regional inventory/transfer overlay separate from municipal last-mile service dispatch, so changes in transfer weights are not attributed as causal changes in the municipal service-level metric. The experiment writes no operational inventory or transfer instructions.
 
+
+## 22. Factorial interactions and Pareto screening for redistribution (v0.5)
+
+The logistics redistribution analysis adds an optional **full two-level factorial design** for the six LP objective weights. With six factors, the design evaluates all 2^6 = 64 low/high combinations. The default perturbation is ±25% around the balanced_lp reference weights; the width is configurable from 1% through 90%. Each cell starts a fresh regional-inventory state and reuses the same strategic simulation, scenarios, network options, seed and replication result. The balanced reference run is reused as the central comparison and is not counted as one of the 64 factorial cells.
+
+The factors are critical-item priority, essential-item priority, routine-item priority, distance penalty, transit-time penalty and normalized toll penalty. The design estimates six main effects and all fifteen two-factor interactions for each reported metric and scenario-year checkpoint. Effects use orthogonal coded contrasts over levels −1 and +1; a positive effect means the metric is higher at the high coded level, with the other factorial factors balanced. These are model response contrasts, not causal effects in a real health system.
+
+The factorial design measures interaction terms among the six declared weights. It does not estimate curvature or quadratic responses, and a two-level design cannot identify an interior optimum. The central balanced run is a reference point, not a center-point augmentation used to estimate curvature. Weight values remain optimizer utility weights: they are not MXN costs, clinically validated priorities, or empirically calibrated transport costs. Objective values must not be compared as if they were money.
+
+### Pareto screening
+
+For every scenario-year checkpoint, the runner constructs a non-dominated screening set over six regional logistics burden proxies: expired regional-buffer load, mean regional inventory load, transfer load, transfer-weighted transit hours, transfer-weighted distance and transfer dispatch records. Candidate points must satisfy the balanced reference's municipal service-level and annual-shortfall guardrails. When no transfer occurs, transfer time and distance are represented as zero burden; missing route metrics for a positive transfer load make the point unscorable.
+
+The Pareto output is **not decision-eligible**. The current model does not establish that lateral redistribution changes municipal service level or shortfall, and minimizing mean inventory without an independently validated minimum safety-stock constraint could reward understocking. These objectives therefore screen operational trade-offs in the inventory/transfer layer only; they do not select a procurement, inventory, staffing, routing or clinical policy. Institutional decisions require calibrated service effects, safety-stock constraints, actual holding/transport costs, facility-level geography, supplier contracts, and review by responsible logistics and clinical-operational authorities.
+
+Run the combined OAT, factorial and Pareto analyses:
+
+~~~bash
+npm run simulation:government:logistics -- \
+  --years=3 \
+  --replications=10 \
+  --seed=20270101 \
+  --scenarios=baseline,supplier_disruption,combined_stress \
+  --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress \
+  --road-matrix=./artifacts/queretaro-road-network-matrix.json \
+  --road-route=suggested \
+  --redistribution-policies=balanced_lp,priority_first,route_efficiency,no_lateral_transfers \
+  --redistribution-sensitivity=true \
+  --redistribution-sensitivity-delta=0.25 \
+  --redistribution-factorial=true \
+  --redistribution-factorial-delta=0.25 \
+  --out=./artifacts/queretaro-logistics-factorial
+~~~
+
+The runner adds:
+- logistics-redistribution-factorial.json — design metadata, all 64 factorial cells, main and two-factor effects, and Pareto fronts;
+- logistics-redistribution-factorial.csv — cell-level metrics relative to the central balanced reference;
+- logistics-redistribution-factorial-effects.csv — six main effects and fifteen two-factor interactions per metric/checkpoint; and
+- logistics-redistribution-pareto-front.csv — non-dominated points after service/shortfall guardrails.
+
+All outputs remain synthetic or public-data-seeded synthetic according to their inputs. A supplied road matrix changes route evidence provenance only; the factorial analysis does not turn proxy facility locations, synthetic inventory policies or modeled transfers into observed operations. No operational stock is changed, no transfer is dispatched, and no purchase or budget action is authorized.

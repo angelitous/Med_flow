@@ -4,7 +4,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runStrategicSimulation } from "../engine.js";
 import { runStrategicLogisticsSimulation } from "../logistics-network.js";
-import { runRegionalRedistributionSensitivityAnalysis } from "../redistribution-sensitivity.js";
+import {
+  runRegionalRedistributionSensitivityAnalysis,
+  runRegionalRedistributionFactorialAnalysis
+} from "../redistribution-sensitivity.js";
 import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -12,7 +15,8 @@ const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
 const allowedArgs = new Set([
   "years", "replications", "seed", "scenarios", "logistics-scenarios",
   "road-matrix", "road-route", "redistribution-policies",
-  "redistribution-sensitivity", "redistribution-sensitivity-delta", "out"
+  "redistribution-sensitivity", "redistribution-sensitivity-delta",
+  "redistribution-factorial", "redistribution-factorial-delta", "out"
 ]);
 
 function parseArgs(argv) {
@@ -195,6 +199,40 @@ if (redistributionSensitivityEnabled) {
     ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
     networkOptions: logisticsNetworkOptions,
     relativeDelta: redistributionSensitivityDelta
+  });
+}
+const factorialArgument = args.get("redistribution-factorial") ?? "false";
+if (!["true", "false"].includes(factorialArgument)) {
+  throw new TypeError("--redistribution-factorial must be true or false");
+}
+const redistributionFactorialEnabled = factorialArgument === "true";
+const redistributionFactorialDelta = numberArgument(args, "redistribution-factorial-delta", 0.25);
+if (redistributionFactorialEnabled &&
+    (!Number.isFinite(redistributionFactorialDelta) ||
+     redistributionFactorialDelta < 0.01 || redistributionFactorialDelta > 0.9)) {
+  throw new RangeError("--redistribution-factorial-delta must be between 0.01 and 0.9");
+}
+if (!redistributionFactorialEnabled && args.has("redistribution-factorial-delta")) {
+  throw new Error("--redistribution-factorial-delta requires --redistribution-factorial=true");
+}
+let redistributionFactorial = null;
+if (redistributionFactorialEnabled) {
+  const referencePolicy = REDISTRIBUTION_POLICY_PROFILES.balanced_lp;
+  const referenceRun = redistributionPolicyRuns.find(run =>
+    run.redistributionPolicyId === "balanced_lp"
+  )?.result ?? runStrategicLogisticsSimulation(config, strategic, {
+    ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+    networkOptions: logisticsNetworkOptions,
+    redistributionWeights: referencePolicy.weights,
+    redistributionPolicyId: "balanced_lp"
+  });
+  redistributionFactorial = runRegionalRedistributionFactorialAnalysis(config, strategic, {
+    basePolicyId: "balanced_lp",
+    baseWeights: referencePolicy.weights,
+    baselineResult: referenceRun,
+    ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+    networkOptions: logisticsNetworkOptions,
+    relativeDelta: redistributionFactorialDelta
   });
 }
 
@@ -420,6 +458,63 @@ if (redistributionSensitivity) {
   filesToWrite["logistics-redistribution-sensitivity.csv"] =
     writeCsv(sensitivityHeaders, sensitivityRows);
 }
+
+if (redistributionFactorial) {
+  const factorialHeaders = [
+    "design_point_id", "factor_levels_json", "weights_json",
+    "base_scenario", "logistics_scenario", "year",
+    "metric_id", "metric_unit", "metric_value", "central_baseline_value", "delta_from_central_baseline"
+  ];
+  const factorialRows = redistributionFactorial.rows.flatMap(row =>
+    Object.entries(row.metricDeltas).map(([metricId, metric]) => [
+      row.designPointId, JSON.stringify(row.factorLevels), JSON.stringify(row.weights),
+      row.baseScenarioId, row.logisticsScenarioId, row.year,
+      metricId, metric.unit, metric.value, metric.base, metric.delta
+    ])
+  );
+  const effectHeaders = [
+    "effect_type", "factor_ids_json", "factor_labels_json",
+    "base_scenario", "logistics_scenario", "year",
+    "metric_id", "metric_unit", "effect_estimate", "valid_design_points"
+  ];
+  const effectRows = redistributionFactorial.effects.map(row => [
+    row.effectType, JSON.stringify(row.factorIds), JSON.stringify(row.factorLabels),
+    row.baseScenarioId, row.logisticsScenarioId, row.year,
+    row.metricId, row.metricUnit, row.effectEstimate, row.validDesignPoints
+  ]);
+  const paretoHeaders = [
+    "base_scenario", "logistics_scenario", "year", "design_point_id",
+    "equivalent_design_points_json", "factor_levels_json", "weights_json",
+    "minimum_service_level_guardrail", "maximum_shortfall_units_guardrail",
+    "expired_buffer_load_units", "mean_regional_inventory_load_units",
+    "regional_transfer_load_units", "transfer_weighted_transit_hours",
+    "transfer_weighted_distance_km", "transfer_dispatch_records"
+  ];
+  const paretoRows = redistributionFactorial.paretoFronts.flatMap(front =>
+    front.designPoints.map(point => [
+      front.baseScenarioId, front.logisticsScenarioId, front.year, point.designPointId,
+      JSON.stringify(point.equivalentDesignPointIds), JSON.stringify(point.factorLevels),
+      JSON.stringify(point.weights),
+      front.baselineGuardrail.minimumLogisticsServiceLevel,
+      front.baselineGuardrail.maximumAnnualShortfallUnits,
+      point.objectives.annual_expired_regional_buffer_load_units,
+      point.objectives.mean_regional_inventory_load_units,
+      point.objectives.annual_regional_transfers_load_units,
+      point.objectives.transfer_weighted_average_transit_hours,
+      point.objectives.transfer_weighted_average_distance_km,
+      point.objectives.transfer_dispatch_records
+    ])
+  );
+  filesToWrite["logistics-redistribution-factorial.json"] =
+    JSON.stringify(redistributionFactorial, null, 2) + "\n";
+  filesToWrite["logistics-redistribution-factorial.csv"] =
+    writeCsv(factorialHeaders, factorialRows);
+  filesToWrite["logistics-redistribution-factorial-effects.csv"] =
+    writeCsv(effectHeaders, effectRows);
+  filesToWrite["logistics-redistribution-pareto-front.csv"] =
+    writeCsv(paretoHeaders, paretoRows);
+}
+
 const manifest = {
   status: "research_prototype_public_data_seeded_synthetic",
   modelName: "MEDFLOW Strategic Multilevel Logistics Network Simulation",
@@ -479,6 +574,32 @@ const manifest = {
       "logistics-redistribution-sensitivity.csv"
     ]
   } : { enabled: false },
+  redistributionFactorial: redistributionFactorial ? {
+    enabled: true,
+    method: redistributionFactorial.metadata.method,
+    basePolicyId: redistributionFactorial.metadata.basePolicyId,
+    relativeDelta: redistributionFactorial.metadata.relativeDelta,
+    factorCount: redistributionFactorial.metadata.factorCount,
+    metricCount: redistributionFactorial.metadata.metricCount,
+    designCellCount: redistributionFactorial.metadata.designCellCount,
+    additionalLogisticsRuns: redistributionFactorial.metadata.additionalLogisticsRuns,
+    totalLogisticsRunsIncludingBaseline: redistributionFactorial.metadata.totalLogisticsRunsIncludingBaseline,
+    effectRowCount: redistributionFactorial.metadata.effectRowCount,
+    mainEffectCount: redistributionFactorial.metadata.mainEffectCount,
+    twoFactorInteractionCount: redistributionFactorial.metadata.twoFactorInteractionCount,
+    interactionEffectsMeasured: true,
+    municipalServiceLevelInvariantAcrossDesign: redistributionFactorial.metadata.municipalServiceLevelInvariantAcrossDesign,
+    municipalServiceLevelChangesAttributedToTransfers: false,
+    paretoDecisionEligible: false,
+    paretoObjectiveMetricIds: redistributionFactorial.metadata.paretoObjectiveMetricIds,
+    paretoFrontCount: redistributionFactorial.paretoFronts.length,
+    outputFiles: [
+      "logistics-redistribution-factorial.json",
+      "logistics-redistribution-factorial.csv",
+      "logistics-redistribution-factorial-effects.csv",
+      "logistics-redistribution-pareto-front.csv"
+    ]
+  } : { enabled: false },
   evidenceBoundary: {
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed",
@@ -527,6 +648,7 @@ console.log(JSON.stringify({
   policyComparisonRows: filesToWrite["logistics-redistribution-policy-comparison.csv"]
     .trim().split(/\r?\n/).length - 1,
   redistributionSensitivity: manifest.redistributionSensitivity,
+  redistributionFactorial: manifest.redistributionFactorial,
   roadNetworkMode: logistics.metadata.roadNetworkMode,
   roadNetworkMatrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
   evidenceBoundary: manifest.evidenceBoundary
