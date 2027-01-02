@@ -48,14 +48,18 @@ function renderManifest(manifest) {
     ["Modelo", manifest.modelName + " · v" + manifest.modelVersion],
     ["Configuración", manifest.configurationVersion],
     ["Clasificación", manifest.dataClassification],
-    ["Nodos municipales de planeación", number(manifest.planningNodeCount)],
+    ["Nodos municipales de planeación", number(manifest.planningNodeCount) + " municipios"],
+    ["Base poblacional", manifest.geographicModel.populationReferenceBasis],
+    ["Capacidad", "Perfiles hipotéticos por cada 1,000 residentes"],
     ["Perfiles de insumos / capacidad", number(manifest.supplyProfileCount) + " / " + number(manifest.capacityProfileCount)],
     ["Perfiles de equipo / roles", number(manifest.equipmentProfileCount) + " / " + number(manifest.workforceRoleProfileCount)]
   ];
   $("#model-metadata").innerHTML = metadata.map(([label, value]) =>
     '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value) + '</dd></div>'
   ).join("");
-  $("#model-boundaries").innerHTML = manifest.boundaries.map(value =>
+  const geographic = manifest.geographicModel;
+  const geographicNotes = [geographic.populationReferenceNote, geographic.capacityMethod];
+  $("#model-boundaries").innerHTML = [...manifest.boundaries, ...geographicNotes].map(value =>
     "<li>" + escapeHtml(value) + "</li>"
   ).join("");
   $("#run-budget").textContent = "Límite interactivo: " + manifest.maxWorkloadUnits +
