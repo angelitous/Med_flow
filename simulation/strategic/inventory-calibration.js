@@ -63,6 +63,12 @@ function monthLabel(index) {
   return year + "-" + String(month).padStart(2, "0");
 }
 
+function monthEndTimestamp(index) {
+  const year = Math.floor(index / 12);
+  const month = index % 12 + 1;
+  return Date.UTC(year, month, 0, 23, 59, 59, 999);
+}
+
 function round(value, digits = 4) {
   const factor = 10 ** digits;
   return Math.round((value + Number.EPSILON) * factor) / factor;
@@ -473,7 +479,13 @@ function calculateDemandProfile(code, rows, datasetInfo, policy) {
   };
 }
 
-function calculateProcurementProfile(events, policy, detailedReceiptEvents = [], hasDetailedReceiptEvents = false) {
+function calculateProcurementProfile(
+  events,
+  policy,
+  detailedReceiptEvents = [],
+  hasDetailedReceiptEvents = false,
+  trainingWindowEndTimestamp
+) {
   const rows = events ?? [];
   const nonCancelled = rows.filter(event => event.status !== "cancelled");
   const fullDeliveries = nonCancelled.filter(event =>
@@ -482,8 +494,15 @@ function calculateProcurementProfile(events, policy, detailedReceiptEvents = [],
   const orderReceiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
   const leadTimeEvents = fullDeliveries.filter(event => event._receivedAt !== null);
   const leadTimesDays = leadTimeEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
+  const trainingLeadTimeEvents = leadTimeEvents.filter(event =>
+    event._orderedAt <= trainingWindowEndTimestamp &&
+    event._receivedAt <= trainingWindowEndTimestamp
+  );
+  const trainingLeadTimeSamplesDays = trainingLeadTimeEvents.map(event =>
+    (event._receivedAt - event._orderedAt) / 86400000
+  );
   const leadTimesByOrderMonth = new Map();
-  for (const event of leadTimeEvents) {
+  for (const event of trainingLeadTimeEvents) {
     const period = new Date(event._orderedAt).toISOString().slice(0, 7);
     const leadTimeDays = (event._receivedAt - event._orderedAt) / 86400000;
     const values = leadTimesByOrderMonth.get(period) ?? [];
@@ -565,6 +584,7 @@ function calculateProcurementProfile(events, policy, detailedReceiptEvents = [],
     ).length,
     eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length,
     leadTimeSamplesDays: [...leadTimesDays],
+    trainingLeadTimeSamplesDays,
     completedLeadTimeByOrderMonth
   };
 }
@@ -577,6 +597,7 @@ function buildItemResult(item, demand, procurement, policy, datasetId) {
   } = demand;
   const {
     leadTimeSamplesDays = [],
+    trainingLeadTimeSamplesDays = [],
     completedLeadTimeByOrderMonth = [],
     ...publicProcurement
   } = procurement;
@@ -647,10 +668,10 @@ function buildItemResult(item, demand, procurement, policy, datasetId) {
       : "demand_training_window_not_ready",
     diagnosticOnly: true
   };
-  if (demand.ready && leadTimeSamplesDays.length >= policy.minimumLeadTimeEvents) {
+  if (demand.ready && trainingLeadTimeSamplesDays.length >= policy.minimumLeadTimeEvents) {
     empiricalProtectionDemand = diagnoseEmpiricalProtectionDemand({
       demandSamples: trainingDemandUnits,
-      leadTimeSamplesDays,
+      leadTimeSamplesDays: trainingLeadTimeSamplesDays,
       reviewPeriodDays: policy.reviewPeriodDays,
       cycleServiceLevel: policy.cycleServiceLevelByCriticality[item.criticality],
       parametricReorderPointUnits: recommendation?.reorderPointUnits ?? null,
@@ -723,7 +744,8 @@ export function calibrateInventoryPolicy({ config, dataset, policy }) {
       datasetInfo.eventsByCode.get(item.code),
       normalizedPolicy,
       datasetInfo.receiptEventsByCode.get(item.code) ?? [],
-      datasetInfo.hasDetailedReceiptEvents
+      datasetInfo.hasDetailedReceiptEvents,
+      monthEndTimestamp(datasetInfo.end - normalizedPolicy.validationMonths)
     );
     return buildItemResult(
       item,
