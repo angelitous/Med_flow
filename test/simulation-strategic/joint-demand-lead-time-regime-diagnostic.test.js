@@ -28,8 +28,11 @@ test("paired monthly bootstrap is deterministic and captures positive demand/lea
   const second = diagnoseJointDemandLeadTimeRegimes({ ...base, monthlyRegimes });
 
   assert.deepEqual(first, second);
-  assert.equal(first.status, "available");
+  assert.equal(first.status, "available_low_tail_resolution");
   assert.equal(first.diagnosticOnly, true);
+  assert.equal(first.sourceTailSupportAdequate, false);
+  assert.equal(first.expectedSourceUpperTailRegimes, 0.6);
+  assert.ok(first.warnings.includes("joint_empirical_source_tail_support_below_minimum"));
   assert.equal(first.method, "paired_calendar_month_bootstrap_of_demand_and_completed_order_lead_time");
   assert.equal(first.matchedRegimeMonths, 12);
   assert.equal(first.completedOrdersRepresented, 24);
@@ -38,6 +41,24 @@ test("paired monthly bootstrap is deterministic and captures positive demand/lea
   assert.ok(first.jointMinusIndependentReorderPointUnits > 0);
   assert.ok(first.parametricJointEmpiricalCycleServiceLevel < base.cycleServiceLevel);
   assert.match(first.seedSha256, /^[a-f0-9]{64}$/);
+});
+
+test("120 paired months provide minimum observed support for a 95% upper-tail diagnostic", () => {
+  const monthlyRegimes = Array.from({ length: 120 }, (_, index) => ({
+    period: String(2020 + Math.floor(index / 12)) + "-" + String(index % 12 + 1).padStart(2, "0"),
+    demandUnits: 100 + (index % 12) * 3,
+    meanCompletedLeadTimeDays: 15 + (index % 12) * 2,
+    completedOrderCount: 2
+  }));
+  const result = diagnoseJointDemandLeadTimeRegimes({
+    ...base,
+    monthlyRegimes,
+    simulationCount: 1000
+  });
+  assert.equal(result.status, "available");
+  assert.equal(result.sourceTailSupportAdequate, true);
+  assert.equal(result.expectedSourceUpperTailRegimes, 6);
+  assert.equal(result.monteCarloTailResolutionAdequate, true);
 });
 
 test("negative month-level dependence is preserved rather than destroyed by independent resampling", () => {
