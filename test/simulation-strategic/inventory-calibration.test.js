@@ -207,6 +207,11 @@ test("excludes holdout-month purchase orders and orders completed after the trai
   assert.equal(item.procurement.allCompletedLeadTimeEventCount, 7);
   assert.equal(item.procurement.meanLeadTimeDays, 31.6);
   assert.equal(item.diagnostics.empiricalProtectionDemand.completedOrderLeadTimeObservationCount, 5);
+  assert.equal(item.procurement.leadTimeFitWindowEnd, "2026-03-31");
+  assert.equal(item.procurement.supplierReliabilityObservationScope,
+    "all_supplied_order_summaries_in_dataset_period");
+  assert.equal(item.procurement.weightedUnitCostObservationScope,
+    "all_received_units_in_dataset_period");
   assert.equal(item.diagnostics.jointDemandLeadTime.matchedRegimeMonths, 5);
   assert.equal(item.diagnostics.jointDemandLeadTime.status, "unavailable");
   assert.equal(
