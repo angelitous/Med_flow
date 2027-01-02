@@ -67,12 +67,17 @@ const patchHeaders = [
   "lead_time_std_dev_months", "supplier_full_delivery_reliability",
   "weighted_mean_unit_cost_mxn", "holdout_wape", "empirical_diagnostic_status",
   "empirical_reorder_point_units", "parametric_rop_empirical_cycle_service_level",
-  "empirical_diagnostic_warnings", "problems", "proposed_config_patch"
+  "empirical_diagnostic_warnings", "joint_diagnostic_status",
+  "joint_monthly_regime_count", "joint_demand_lead_time_correlation",
+  "joint_empirical_reorder_point_units", "joint_minus_independent_reorder_point_units",
+  "parametric_rop_joint_empirical_cycle_service_level", "joint_diagnostic_warnings",
+  "problems", "proposed_config_patch"
 ];
 const patchRows = [patchHeaders.join(",")];
 for (const item of report.items) {
   const recommendation = item.recommendation;
   const empirical = item.diagnostics?.empiricalProtectionDemand;
+  const joint = item.diagnostics?.jointDemandLeadTime;
   patchRows.push([
     item.itemCode,
     item.status,
@@ -89,6 +94,13 @@ for (const item of report.items) {
     empirical?.empiricalReorderPointUnits,
     empirical?.parametricEmpiricalCycleServiceLevel,
     empirical?.warnings?.join("|"),
+    joint?.status,
+    joint?.matchedRegimeMonths,
+    joint?.monthlyDemandLeadTimePearsonCorrelation,
+    joint?.jointEmpiricalReorderPointUnits,
+    joint?.jointMinusIndependentReorderPointUnits,
+    joint?.parametricJointEmpiricalCycleServiceLevel,
+    joint?.warnings?.join("|"),
     item.problems.join("|"),
     recommendation?.proposedConfigPatch
       ? JSON.stringify(recommendation.proposedConfigPatch)
