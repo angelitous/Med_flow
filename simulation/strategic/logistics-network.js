@@ -351,7 +351,7 @@ export function buildStrategicLogisticsNetwork(config, {
 
   return {
     metadata: {
-      networkVersion: "0.2.0",
+      networkVersion: "0.3.0",
       dataClassification: config.metadata?.dataClassification ?? "synthetic_only",
       evidenceType: "synthetic_logistics_network_not_observed",
       geographicScope: config.metadata?.geography ?? "configured planning nodes",
@@ -806,8 +806,16 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
         routeFlows.push(...result.routeFlows);
         municipalFlows.push(...result.municipalFlows);
         itemFlows.push(...result.itemFlows);
-        regionalInventoryFlows.push(...result.regionalInventoryFlows);
-        transferFlows.push(...result.transferFlows);
+        regionalInventoryFlows.push(...result.regionalInventoryFlows.map(row => ({
+          ...row,
+          baseScenarioId: baseScenario.id,
+          logisticsScenarioId: logisticsScenario.id
+        })));
+        transferFlows.push(...result.transferFlows.map(row => ({
+          ...row,
+          baseScenarioId: baseScenario.id,
+          logisticsScenarioId: logisticsScenario.id
+        })));
         redistributionOptimizationRuns.push(...result.redistributionOptimizationRuns);
         supplierRisk.push(...result.supplierRisk);
         regionalFlows.push(...result.regionSummaries.map(row => ({
@@ -823,7 +831,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
 
   return {
     metadata: {
-      logisticsVersion: "0.2.0",
+      logisticsVersion: "0.3.0",
       modelVersion: "strategic-supply-capacity-0.6.0",
       dataClassification: config.metadata?.dataClassification ?? "synthetic_only",
       baseScenarioIds: strategicSimulation.scenarios.map(scenario => scenario.id),

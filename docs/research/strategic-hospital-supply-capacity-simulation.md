@@ -433,3 +433,19 @@ The runner executes each profile independently and emits \`logistics-redistribut
 
 The no-transfer profile is a counterfactual baseline, not a recommendation to suspend transfers in an operating system. The experiment only models synthetic candidate allocations; it does not create movement orders, reserve stock, change strategic inventory or perform a warehouse action.
 
+## 21. Redistribution-weight sensitivity experiment (v0.3.2)
+
+The logistics runner adds an optional one-factor-at-a-time sensitivity experiment around the \`balanced_lp\` reference objective. Six declared weights are perturbed independently by a default \(\pm25\%\): critical, essential and routine priority; distance penalty; estimated transit-time penalty; and normalized toll penalty. Each low/high case uses a fresh regional inventory state, while sharing the same strategic simulation, seed, replications, horizon, logistics scenarios and road-matrix artifact.
+
+Run it together with the four-policy comparison:
+
+~~~powershell
+npm run simulation:government:logistics -- --years=3 --replications=10 --seed=20270101 --scenarios=baseline,supplier_disruption,combined_stress --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress --road-matrix=./artifacts/queretaro-road-network-matrix.json --road-route=suggested --redistribution-policies=balanced_lp,priority_first,route_efficiency,no_lateral_transfers --redistribution-sensitivity=true --redistribution-sensitivity-delta=0.25 --out=./artifacts/queretaro-logistics-sensitivity
+~~~
+
+The experiment reuses the \`balanced_lp\` reference run already performed by the policy comparison when it is present; otherwise it computes that reference once. The six factors require twelve additional logistics runs. Outputs are \`logistics-redistribution-sensitivity.json\` and \`logistics-redistribution-sensitivity.csv\`; both are covered by the reproduction manifest's SHA-256 output map.
+
+The measured outcomes are municipal logistics service level and annual shortfall (as control indicators), annual transfer load, expired-buffer load, mean regional inventory, transfer-load-weighted INEGI/synthetic estimated travel time and distance, transfer dispatch records and distinct transferred SKUs. Each row retains the scenario, year, low/base/high weight and metric values, and low/high deltas.
+
+**Interpretation boundary:** this is a local one-factor-at-a-time experiment, not a global search, factorial design, Bayesian calibration or probabilistic confidence interval. It does not estimate interaction effects between weights. The LP objective values are omitted from cross-perturbation ranking because their utility scale changes with the weights; weights are not monetary costs. Route-time/distance metrics are weighted estimates, not field travel observations. The current architecture keeps the monthly regional inventory/transfer overlay separate from municipal last-mile service dispatch, so changes in transfer weights are not attributed as causal changes in the municipal service-level metric. The experiment writes no operational inventory or transfer instructions.
+

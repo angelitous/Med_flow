@@ -241,6 +241,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "--seed=707",
       "--scenarios=baseline",
       "--logistics-scenarios=baseline",
+      "--redistribution-sensitivity=true",
       "--out=" + outputDir
     ], { timeout: 120000 });
     const names = [
@@ -256,11 +257,14 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "logistics-transfer-optimization.csv",
       "logistics-redistribution-policy-comparison.csv",
       "road-network-matrix.json",
+      "logistics-redistribution-sensitivity.json",
+      "logistics-redistribution-sensitivity.csv",
       "reproduction-manifest.json"
     ];
     const contents = await Promise.all(names.map(name => readFile(join(outputDir, name), "utf8")));
     const projection = JSON.parse(contents[0]);
-    const manifest = JSON.parse(contents[12]);
+    const sensitivity = JSON.parse(contents[12]);
+    const manifest = JSON.parse(contents[14]);
     assert.equal(projection.network.regionalHubs.length, 4);
     assert.equal(projection.network.municipalServicePoints.length, 18);
     assert.equal(manifest.network.centralDistributionNodes, 1);
@@ -273,7 +277,25 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.equal(manifest.evidenceBoundary.interregionalTransfersExecuted, false);
     assert.equal(manifest.evidenceBoundary.sameSkuTransferOnly, true);
     assert.equal(manifest.evidenceBoundary.operationalOrdersOrMovementsExecuted, false);
-    assert.equal(Object.keys(manifest.outputSha256).length, 12);
+    assert.equal(Object.keys(manifest.outputSha256).length, 14);
+    assert.equal(sensitivity.metadata.method, "one_factor_at_a_time");
+    assert.equal(sensitivity.metadata.basePolicyId, "balanced_lp");
+    assert.equal(sensitivity.metadata.relativeDelta, 0.25);
+    assert.equal(sensitivity.metadata.factorCount, 6);
+    assert.equal(sensitivity.metadata.metricCount, 9);
+    assert.equal(sensitivity.metadata.additionalLogisticsRuns, 12);
+    assert.equal(sensitivity.metadata.totalLogisticsRunsIncludingBaseline, 13);
+    assert.equal(sensitivity.metadata.weightsAreMonetaryCosts, false);
+    assert.equal(sensitivity.metadata.objectiveValuesComparableAcrossPerturbations, false);
+    assert.equal(sensitivity.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
+    assert.equal(manifest.redistributionSensitivity.enabled, true);
+    assert.equal(manifest.redistributionSensitivity.factorCount, 6);
+    assert.equal(manifest.redistributionSensitivity.additionalLogisticsRuns, 12);
+    assert.ok(contents[13].startsWith("factor_id,factor_label,factor_path"));
+    assert.ok(contents[13].includes("priority_critical"));
+    assert.ok(contents[13].includes("distance_penalty"));
+    assert.ok(contents[13].includes("transit_time_penalty"));
+    assert.ok(contents[13].includes("toll_penalty"));
     assert.equal(manifest.primaryRedistributionPolicyId, "balanced_lp");
     assert.equal(manifest.objectiveValuesComparableAcrossPolicies, false);
     assert.deepEqual(

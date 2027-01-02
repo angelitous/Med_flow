@@ -4,13 +4,15 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runStrategicSimulation } from "../engine.js";
 import { runStrategicLogisticsSimulation } from "../logistics-network.js";
+import { runRegionalRedistributionSensitivityAnalysis } from "../redistribution-sensitivity.js";
 import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
 const allowedArgs = new Set([
   "years", "replications", "seed", "scenarios", "logistics-scenarios",
-  "road-matrix", "road-route", "redistribution-policies", "out"
+  "road-matrix", "road-route", "redistribution-policies",
+  "redistribution-sensitivity", "redistribution-sensitivity-delta", "out"
 ]);
 
 function parseArgs(argv) {
@@ -147,19 +149,54 @@ const unknownRedistributionPolicies = redistributionPolicyIds.filter(id =>
 if (unknownRedistributionPolicies.length > 0) {
   throw new TypeError("Unknown redistribution policy IDs: " + unknownRedistributionPolicies.join(", "));
 }
+const logisticsNetworkOptions = roadNetworkMatrix === null
+  ? {}
+  : { roadNetworkMatrix, routePreference: roadMatrixRoutePreference };
 const redistributionPolicyRuns = redistributionPolicyIds.map(redistributionPolicyId => {
   const profile = REDISTRIBUTION_POLICY_PROFILES[redistributionPolicyId];
   const result = runStrategicLogisticsSimulation(config, strategic, {
     ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
-    ...(roadNetworkMatrix === null ? {} : {
-      networkOptions: { roadNetworkMatrix, routePreference: roadMatrixRoutePreference }
-    }),
+    networkOptions: logisticsNetworkOptions,
     redistributionWeights: profile.weights,
     redistributionPolicyId
   });
   return { redistributionPolicyId, profile, result };
 });
 const logistics = redistributionPolicyRuns[0].result;
+const sensitivityArgument = args.get("redistribution-sensitivity") ?? "false";
+if (!["true", "false"].includes(sensitivityArgument)) {
+  throw new TypeError("--redistribution-sensitivity must be true or false");
+}
+const redistributionSensitivityEnabled = sensitivityArgument === "true";
+const redistributionSensitivityDelta = numberArgument(args, "redistribution-sensitivity-delta", 0.25);
+if (redistributionSensitivityEnabled &&
+    (!Number.isFinite(redistributionSensitivityDelta) ||
+     redistributionSensitivityDelta < 0.01 || redistributionSensitivityDelta > 0.9)) {
+  throw new RangeError("--redistribution-sensitivity-delta must be between 0.01 and 0.9");
+}
+if (!redistributionSensitivityEnabled && args.has("redistribution-sensitivity-delta")) {
+  throw new Error("--redistribution-sensitivity-delta requires --redistribution-sensitivity=true");
+}
+let redistributionSensitivity = null;
+if (redistributionSensitivityEnabled) {
+  const referencePolicy = REDISTRIBUTION_POLICY_PROFILES.balanced_lp;
+  const referenceRun = redistributionPolicyRuns.find(run =>
+    run.redistributionPolicyId === "balanced_lp"
+  )?.result ?? runStrategicLogisticsSimulation(config, strategic, {
+    ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+    networkOptions: logisticsNetworkOptions,
+    redistributionWeights: referencePolicy.weights,
+    redistributionPolicyId: "balanced_lp"
+  });
+  redistributionSensitivity = runRegionalRedistributionSensitivityAnalysis(config, strategic, {
+    basePolicyId: "balanced_lp",
+    baseWeights: referencePolicy.weights,
+    baselineResult: referenceRun,
+    ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+    networkOptions: logisticsNetworkOptions,
+    relativeDelta: redistributionSensitivityDelta
+  });
+}
 
 const annualHeaders = [
   "base_scenario", "logistics_scenario", "year",
@@ -285,30 +322,34 @@ const filesToWrite = {
   "logistics-item-flows.csv": writeCsv(itemHeaders, itemRows),
   "logistics-supplier-risk.csv": writeCsv(supplierHeaders, supplierRows),
   "logistics-regional-inventory.csv": writeCsv([
-    "year", "month", "absolute_month", "economic_region", "product_key",
-    "category", "criticality", "opening_stock_units", "central_receipt_units",
+    "base_scenario", "logistics_scenario", "year", "month", "absolute_month",
+    "economic_region", "product_key", "category", "criticality",
+    "opening_stock_units", "central_receipt_units",
     "transfer_received_units", "demand_units", "delivered_units", "shortfall_units",
     "expired_units", "storage_overflow_units", "transfer_sent_load_units",
     "ending_stock_units", "ending_stock_load_units", "target_safety_stock_units",
     "maximum_storage_units", "cover_days_on_hand", "evidence_type"
   ], logistics.regionalInventoryFlows.map(row => [
-    row.year, row.month, row.absoluteMonth, row.economicRegion, row.productKey,
-    row.category, row.criticality, row.openingStockUnits, row.centralReceiptUnits,
+    row.baseScenarioId, row.logisticsScenarioId, row.year, row.month, row.absoluteMonth,
+    row.economicRegion, row.productKey, row.category, row.criticality,
+    row.openingStockUnits, row.centralReceiptUnits,
     row.transferReceivedUnits, row.demandUnits, row.deliveredUnits, row.shortfallUnits,
     row.expiredUnits, row.storageOverflowUnits, row.transferSentLoadUnits,
     row.endingStockUnits, row.endingStockLoadUnits, row.targetSafetyStockUnits,
     row.maximumStorageUnits, row.coverDaysOnHand, row.evidenceType
   ])),
   "logistics-interregional-transfers.csv": writeCsv([
-    "transfer_id", "year", "month", "route_id", "from_region", "to_region",
-    "product_key", "units_dispatched", "load_units_dispatched",
+    "transfer_id", "base_scenario", "logistics_scenario", "year", "month",
+    "route_id", "from_region", "to_region", "product_key",
+    "units_dispatched", "load_units_dispatched",
     "route_capacity_load_units", "distance_km", "estimated_transit_hours",
     "toll_mxn", "route_preference", "route_data_source", "lead_time_months",
     "arrival_year", "arrival_month", "expiry_month_absolute",
     "optimization_objective_unit_value", "optimization_objective_contribution", "evidence_type"
   ], logistics.transferFlows.map(row => [
-    row.transferId, row.year, row.month, row.routeId, row.fromRegion, row.toRegion,
-    row.productKey, row.unitsDispatched, row.loadUnitsDispatched,
+    row.transferId, row.baseScenarioId, row.logisticsScenarioId, row.year, row.month,
+    row.routeId, row.fromRegion, row.toRegion, row.productKey,
+    row.unitsDispatched, row.loadUnitsDispatched,
     row.routeCapacityLoadUnits, row.distanceKm, row.estimatedTransitHours,
     row.tollMxn, row.routePreference, row.routeDataSource, row.leadTimeMonths,
     row.arrivalYear, row.arrivalMonth, row.expiryMonthAbsolute,
@@ -357,6 +398,28 @@ const filesToWrite = {
     ? JSON.stringify({ status: "not_supplied", routePreference: null }, null, 2) + "\n"
     : roadMatrixContents
 };
+if (redistributionSensitivity) {
+  const sensitivityHeaders = [
+    "factor_id", "factor_label", "factor_path", "factor_unit",
+    "factor_low_value", "factor_base_value", "factor_high_value",
+    "base_scenario", "logistics_scenario", "year",
+    "metric_id", "metric_unit", "metric_low", "metric_base", "metric_high",
+    "metric_low_delta", "metric_high_delta", "metric_absolute_range"
+  ];
+  const sensitivityRows = redistributionSensitivity.rows.flatMap(row =>
+    Object.entries(row.metrics).map(([metricId, metric]) => [
+      row.factorId, row.factorLabel, row.factorPath, row.factorUnit,
+      row.factorLowValue, row.factorBaseValue, row.factorHighValue,
+      row.baseScenarioId, row.logisticsScenarioId, row.year,
+      metricId, metric.unit, metric.low, metric.base, metric.high,
+      metric.lowDelta, metric.highDelta, metric.absoluteRange
+    ])
+  );
+  filesToWrite["logistics-redistribution-sensitivity.json"] =
+    JSON.stringify(redistributionSensitivity, null, 2) + "\n";
+  filesToWrite["logistics-redistribution-sensitivity.csv"] =
+    writeCsv(sensitivityHeaders, sensitivityRows);
+}
 const manifest = {
   status: "research_prototype_public_data_seeded_synthetic",
   modelName: "MEDFLOW Strategic Multilevel Logistics Network Simulation",
@@ -397,6 +460,25 @@ const manifest = {
   primaryRedistributionPolicyId: logistics.metadata.redistributionPolicyId,
   objectiveValuesComparableAcrossPolicies: false,
   policyComparisonRows: redistributionPolicyRuns.reduce((sum, run) => sum + run.result.annualSummary.length, 0),
+  redistributionSensitivity: redistributionSensitivity ? {
+    enabled: true,
+    method: redistributionSensitivity.metadata.method,
+    basePolicyId: redistributionSensitivity.metadata.basePolicyId,
+    relativeDelta: redistributionSensitivity.metadata.relativeDelta,
+    factorCount: redistributionSensitivity.metadata.factorCount,
+    metricCount: redistributionSensitivity.metadata.metricCount,
+    additionalLogisticsRuns: redistributionSensitivity.metadata.additionalLogisticsRuns,
+    totalLogisticsRunsIncludingBaseline: redistributionSensitivity.metadata.totalLogisticsRunsIncludingBaseline,
+    resultRowCount: redistributionSensitivity.metadata.resultRowCount,
+    roadNetworkMode: redistributionSensitivity.metadata.roadNetworkMode,
+    weightsAreMonetaryCosts: false,
+    objectiveValuesComparableAcrossPerturbations: false,
+    interactionEffectsMeasured: false,
+    outputFiles: [
+      "logistics-redistribution-sensitivity.json",
+      "logistics-redistribution-sensitivity.csv"
+    ]
+  } : { enabled: false },
   evidenceBoundary: {
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed",
@@ -444,6 +526,7 @@ console.log(JSON.stringify({
   primaryRedistributionPolicyId: logistics.metadata.redistributionPolicyId,
   policyComparisonRows: filesToWrite["logistics-redistribution-policy-comparison.csv"]
     .trim().split(/\r?\n/).length - 1,
+  redistributionSensitivity: manifest.redistributionSensitivity,
   roadNetworkMode: logistics.metadata.roadNetworkMode,
   roadNetworkMatrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
   evidenceBoundary: manifest.evidenceBoundary
