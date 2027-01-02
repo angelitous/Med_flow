@@ -73,8 +73,15 @@ jobs:
           if (factorial.metadata.factorCount !== 6 || factorial.metadata.designCellCount !== 64) fail('Expected six factors and 64 cells');
           if (factorial.metadata.mainEffectCount !== 6 || factorial.metadata.twoFactorInteractionCount !== 15) fail('Main/interaction effect count mismatch');
           if (factorial.metadata.interactionEffectsMeasured !== true) fail('Interaction estimates are not declared');
-          if (factorial.metadata.municipalServiceLevelInvariantAcrossDesign !== true) fail('Service-level invariance guardrail changed');
-          if (factorial.metadata.municipalServiceLevelChangesAttributedToTransfers !== false) fail('Invalid causal attribution flag');
+          if (typeof factorial.metadata.municipalServiceLevelInvariantAcrossDesign !== 'boolean') fail('Missing service-level invariance diagnostic');
+          if (factorial.metadata.municipalServiceLevelChangesAttributedToTransfers !== true) fail('Missing modelled transfer-to-service pathway flag');
+          if (factorial.metadata.serviceLevelEffectEvidence !== 'synthetic_model_counterfactual_not_observed') fail('Service-level evidence boundary missing');
+          if (factorial.metadata.serviceLevelIsEmpiricallyValidated !== false) fail('Synthetic service effects cannot be called empirically validated');
+          if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedCheckpointCount)) fail('Missing changed service-level checkpoint count');
+          if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedDesignPointCount)) fail('Missing changed service-level design-point count');
+          if (!Number.isFinite(factorial.metadata.municipalServiceLevelMaxAbsoluteDeltaFromBaseline)) fail('Missing service-level effect magnitude');
+          const serviceEffects = factorial.effects.filter(row => row.metricId === 'logistics_service_level');
+          if (serviceEffects.length !== 21 * checkpoints || !serviceEffects.every(row => row.validDesignPoints === 64)) fail('Service-level factorial effects are incomplete');
           if (factorial.metadata.paretoDecisionEligible !== false) fail('Pareto output must remain exploratory');
           if (factorial.metadata.weightsAreMonetaryCosts !== false) fail('Optimizer weights cannot be labeled monetary costs');
           if (manifest.roadNetwork?.mode !== 'synthetic_assumption_routes') fail('This campaign is expected to use explicitly labeled synthetic routes');

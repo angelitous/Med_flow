@@ -74,7 +74,9 @@ test("runs one-factor-at-a-time redistribution sensitivity with the same strateg
   assert.equal(result.metadata.eachCaseUsesFreshRegionalInventoryState, true);
   assert.equal(result.metadata.interactionEffectsMeasured, false);
   assert.equal(result.metadata.weightsAreMonetaryCosts, false);
-  assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
+  assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, true);
+  assert.equal(result.metadata.serviceLevelEffectEvidence, "synthetic_model_counterfactual_not_observed");
+  assert.equal(result.metadata.serviceLevelIsEmpiricallyValidated, false);
   assert.equal(result.factors.length, REGIONAL_REDISTRIBUTION_SENSITIVITY_FACTORS.length);
   assert.equal(result.rows.length, 6);
   assert.equal(Object.keys(result.rows[0].metrics).length, 9);
@@ -125,7 +127,12 @@ test("runs a full 2^6 factorial design and estimates main and two-factor interac
   assert.equal(result.metadata.twoFactorInteractionCount, 15);
   assert.equal(result.metadata.interactionEffectsMeasured, true);
   assert.equal(result.metadata.municipalServiceLevelInvariantAcrossDesign, true);
-  assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
+  assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, true);
+  assert.equal(result.metadata.serviceLevelEffectEvidence, "synthetic_model_counterfactual_not_observed");
+  assert.equal(result.metadata.serviceLevelIsEmpiricallyValidated, false);
+  assert.ok(Number.isInteger(result.metadata.municipalServiceLevelChangedCheckpointCount));
+  assert.ok(Number.isInteger(result.metadata.municipalServiceLevelChangedDesignPointCount));
+  assert.ok(Number.isFinite(result.metadata.municipalServiceLevelMaxAbsoluteDeltaFromBaseline));
   assert.equal(result.metadata.paretoDecisionEligible, false);
   assert.equal(result.designPoints.length, 64);
   assert.equal(result.rows.length, 64);

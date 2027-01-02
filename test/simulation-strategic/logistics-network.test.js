@@ -293,7 +293,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.equal(sensitivity.metadata.totalLogisticsRunsIncludingBaseline, 13);
     assert.equal(sensitivity.metadata.weightsAreMonetaryCosts, false);
     assert.equal(sensitivity.metadata.objectiveValuesComparableAcrossPerturbations, false);
-    assert.equal(sensitivity.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
+    assert.equal(sensitivity.metadata.municipalServiceLevelChangesAttributedToTransfers, true);
     assert.equal(manifest.redistributionSensitivity.enabled, true);
     assert.equal(manifest.redistributionSensitivity.factorCount, 6);
     assert.equal(manifest.redistributionSensitivity.additionalLogisticsRuns, 12);

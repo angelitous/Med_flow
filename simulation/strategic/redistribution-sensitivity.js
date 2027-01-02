@@ -251,7 +251,9 @@ export function runRegionalRedistributionSensitivityAnalysis(config, strategicSi
       allCasesShareLogisticsScenarios: true,
       eachCaseUsesFreshRegionalInventoryState: true,
       interactionEffectsMeasured: false,
-      municipalServiceLevelChangesAttributedToTransfers: false,
+      municipalServiceLevelChangesAttributedToTransfers: true,
+      serviceLevelEffectEvidence: "synthetic_model_counterfactual_not_observed",
+      serviceLevelIsEmpiricallyValidated: false,
       inventoryAndTransferLayerWritesOperationalStock: false,
       institutionalValidation: "not_assessed"
     },
@@ -518,6 +520,27 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
     return Number.isFinite(value) && Number.isFinite(baseValue) &&
       Math.abs(value - baseValue) <= EPSILON;
   });
+  let serviceLevelChangedCheckpointCount = 0;
+  let serviceLevelChangedDesignPointCount = 0;
+  let serviceLevelMaxAbsoluteDeltaFromBaseline = 0;
+  for (const [checkpointKey, rows] of groups) {
+    const baselineRow = baselineRows.get(checkpointKey);
+    let checkpointChanged = false;
+    for (const row of rows) {
+      const value = row.metrics.logistics_service_level;
+      const baseValue = baselineRow?.metrics.logistics_service_level;
+      if (!Number.isFinite(value) || !Number.isFinite(baseValue)) continue;
+      const delta = Math.abs(value - baseValue);
+      serviceLevelMaxAbsoluteDeltaFromBaseline = Math.max(
+        serviceLevelMaxAbsoluteDeltaFromBaseline, delta
+      );
+      if (delta > EPSILON) {
+        checkpointChanged = true;
+        serviceLevelChangedDesignPointCount += 1;
+      }
+    }
+    if (checkpointChanged) serviceLevelChangedCheckpointCount += 1;
+  }
 
   return {
     metadata: {
@@ -546,7 +569,12 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
       interactionEffectsMeasured: true,
       interactionEstimator: "coded_2_level_contrast_difference_of_means",
       municipalServiceLevelInvariantAcrossDesign: serviceLevelInvariant,
-      municipalServiceLevelChangesAttributedToTransfers: false,
+      municipalServiceLevelChangedCheckpointCount,
+      municipalServiceLevelChangedDesignPointCount,
+      municipalServiceLevelMaxAbsoluteDeltaFromBaseline: round(serviceLevelMaxAbsoluteDeltaFromBaseline),
+      municipalServiceLevelChangesAttributedToTransfers: true,
+      serviceLevelEffectEvidence: "synthetic_model_counterfactual_not_observed",
+      serviceLevelIsEmpiricallyValidated: false,
       paretoMethod: "nondominated_screening_with_service_and_shortfall_guardrails",
       paretoObjectiveMetricIds: [...PARETO_OBJECTIVES],
       paretoObjectivesAreMonetaryCosts: false,
