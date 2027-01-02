@@ -560,7 +560,6 @@ function calculateProcurementProfile(
     totalEvents: rows.length,
     nonCancelledEvents: nonCancelled.length,
     fullDeliveryEvents: fullDeliveries.length,
-    allCompletedLeadTimeEventCount: leadTimeEvents.length,
     partialDeliveryEvents: nonCancelled.filter(event => event.status === "partial").length,
     failedEvents: nonCancelled.filter(event => event.status === "failed").length,
     receivedEvents: receiptRows.length,
