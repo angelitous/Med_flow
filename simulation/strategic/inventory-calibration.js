@@ -493,7 +493,6 @@ function calculateProcurementProfile(
   );
   const orderReceiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
   const leadTimeEvents = fullDeliveries.filter(event => event._receivedAt !== null);
-  const leadTimesDays = leadTimeEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
   const trainingLeadTimeEvents = leadTimeEvents.filter(event =>
     event._orderedAt <= trainingWindowEndTimestamp &&
     event._receivedAt <= trainingWindowEndTimestamp
@@ -592,7 +591,6 @@ function calculateProcurementProfile(
       event._promisedAt !== null && event._receivedAt <= event._promisedAt
     ).length,
     eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length,
-    leadTimeSamplesDays: [...leadTimesDays],
     trainingLeadTimeSamplesDays,
     completedLeadTimeByOrderMonth
   };
@@ -605,7 +603,6 @@ function buildItemResult(item, demand, procurement, policy, datasetId) {
     ...publicDemand
   } = demand;
   const {
-    leadTimeSamplesDays = [],
     trainingLeadTimeSamplesDays = [],
     completedLeadTimeByOrderMonth = [],
     ...publicProcurement
