@@ -391,8 +391,24 @@ export function buildStateComparatorCsvRows(pack = buildCitizenDemandCalibration
     population_source_id: item.evidence.populationSourceId,
     growth_source_id: item.evidence.growthSourceId,
     access_gap_source_id: item.evidence.accessGapSourceId,
+    citizen_demand_source_id: item.citizenDemandEvidence.sourceId,
+    citizen_demand_source_class: item.citizenDemandEvidence.sourceClass,
+    citizen_demand_signals: item.citizenDemandEvidence.signals.join("|"),
+    citizen_demand_context: item.citizenDemandEvidence.consultationContext ?? item.citizenDemandEvidence.signalAttribution ?? "",
     capacity_parameters_imported: item.capacityParametersImportedFromComparator,
     service_volume_imported: item.serviceVolumeImportedFromComparator,
     evidence_class: "observed_state_level_context_not_hospital_calibration"
+  }));
+}
+
+export function buildCrossStateCitizenDemandScenarioCsvRows(pack = buildCitizenDemandCalibrationPack()) {
+  return pack.crossStateCitizenDemandScenarioCatalog.map(item => ({
+    scenario_id: item.id,
+    source_state_codes: item.sourceStateCodes.join("|"),
+    evidence_signal_ids: item.evidenceSignalIds.join("|"),
+    model_domains: item.modelDomains.join("|"),
+    required_calibration_inputs: item.requiredCalibrationInputs.join("|"),
+    demand_volume_adjustment: item.demandVolumeAdjustment,
+    evidence_class: "qualitative_citizen_signal_scenario_unquantified"
   }));
 }
