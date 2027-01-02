@@ -382,7 +382,7 @@ const filesToWrite = {
   ])),
   "logistics-interregional-transfers.csv": writeCsv([
     "transfer_id", "base_scenario", "logistics_scenario", "year", "month",
-    "route_id", "from_region", "to_region", "product_key",
+    "route_id", "from_region", "to_region", "product_key", "criticality",
     "units_dispatched", "load_units_dispatched",
     "route_capacity_load_units", "distance_km", "estimated_transit_hours",
     "toll_mxn", "route_preference", "route_data_source", "lead_time_months",
@@ -390,7 +390,7 @@ const filesToWrite = {
     "optimization_objective_unit_value", "optimization_objective_contribution", "evidence_type"
   ], logistics.transferFlows.map(row => [
     row.transferId, row.baseScenarioId, row.logisticsScenarioId, row.year, row.month,
-    row.routeId, row.fromRegion, row.toRegion, row.productKey,
+    row.routeId, row.fromRegion, row.toRegion, row.productKey, row.criticality,
     row.unitsDispatched, row.loadUnitsDispatched,
     row.routeCapacityLoadUnits, row.distanceKm, row.estimatedTransitHours,
     row.tollMxn, row.routePreference, row.routeDataSource, row.leadTimeMonths,
