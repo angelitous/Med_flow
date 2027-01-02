@@ -59,14 +59,56 @@ function requireUniqueTextArray(value, name) {
   return normalized;
 }
 
-function validateExpectedInstitutionCodes(value) {
+function validateExpectedInstitutionCodes(value, institutionalUniverse) {
   const codes = requireUniqueTextArray(value, "expectedInstitutionCodes");
   for (const code of codes) {
     if (!/^[A-Z0-9_]{2,64}$/.test(code)) {
       fail("SINBA_CONTRACT_INSTITUTION_CODE_INVALID", "Institution codes must be canonical uppercase identifiers");
     }
   }
+  const fixedUniverseCodes = {
+    SSA_ONLY: ["SSA"],
+    OPD_IMSS_BIENESTAR_ONLY: ["OPD_IMSS_BIENESTAR"],
+    SSA_AND_OPD_IMSS_BIENESTAR: ["SSA", "OPD_IMSS_BIENESTAR"]
+  };
+  const requiredCodes = fixedUniverseCodes[institutionalUniverse];
+  if (requiredCodes) {
+    const declared = [...codes].sort();
+    const expected = [...requiredCodes].sort();
+    if (declared.length !== expected.length || declared.some((code, index) => code !== expected[index])) {
+      fail("SINBA_CONTRACT_INSTITUTION_CODES_UNIVERSE_MISMATCH", "expectedInstitutionCodes must exactly match the declared institutionalUniverse");
+    }
+  }
   return codes;
+}
+
+function validateDimensionValueAllowlists(dimensions, allowlists) {
+  const coreKeys = new Set(["entityCode", "geographyCode", "facilityId", "institution", "year", "month"]);
+  const categoryKeys = Object.keys(dimensions).filter(key => !coreKeys.has(key)).sort();
+  if (categoryKeys.length === 0) {
+    if (allowlists !== undefined && allowlists !== null) {
+      requireObject(allowlists, "mapping.dimensionValueAllowlist");
+      if (Object.keys(allowlists).length !== 0) {
+        fail("SINBA_CONTRACT_DIMENSION_ALLOWLIST_UNEXPECTED", "No category allowlists are allowed when no category dimensions are mapped");
+      }
+    }
+    return {};
+  }
+  requireObject(allowlists, "mapping.dimensionValueAllowlist");
+  const providedKeys = Object.keys(allowlists).sort();
+  if (providedKeys.length !== categoryKeys.length ||
+      providedKeys.some((key, index) => key !== categoryKeys[index])) {
+    fail("SINBA_CONTRACT_DIMENSION_ALLOWLIST_REQUIRED", "Every mapped category dimension must have one exact value allowlist; extra allowlist keys are not permitted");
+  }
+  const output = {};
+  for (const key of categoryKeys) {
+    const values = requireUniqueTextArray(allowlists[key], "mapping.dimensionValueAllowlist." + key);
+    if (values.length > 50000 || values.some(value => value.length > 160)) {
+      fail("SINBA_CONTRACT_DIMENSION_ALLOWLIST_INVALID", "Category allowlist is too large or contains an unsafe label");
+    }
+    output[key] = values;
+  }
+  return output;
 }
 
 function validateExpectedMonths(value, cadence) {
@@ -287,7 +329,7 @@ export function validateSinbaCubeEvidenceContract(input) {
   if (!INSTITUTIONAL_UNIVERSES.has(institutionalUniverse)) {
     fail("SINBA_CONTRACT_INSTITUTIONAL_UNIVERSE_UNRESOLVED", "An explicit supported institutional universe is required; do not leave RELEASE_METADATA_REQUIRED");
   }
-  const expectedInstitutionCodes = validateExpectedInstitutionCodes(input.expectedInstitutionCodes);
+  const expectedInstitutionCodes = validateExpectedInstitutionCodes(input.expectedInstitutionCodes, institutionalUniverse);
   const institutionalUniverseEvidenceSha256 = requireSha256(
     input.institutionalUniverseEvidenceSha256,
     "institutionalUniverseEvidenceSha256"
@@ -316,6 +358,7 @@ export function validateSinbaCubeEvidenceContract(input) {
   requireDimensionMappings(input.mapping.dimensions, cadence, geographyLevel);
   const institutionAliases = validateInstitutionAliases(input.mapping.institutionAliases, expectedInstitutionCodes);
   const mappingDimensions = input.mapping.dimensions;
+  const dimensionValueAllowlist = validateDimensionValueAllowlists(mappingDimensions, input.mapping.dimensionValueAllowlist);
   if (geographyLevel === "MEDICAL_UNIT" &&
       !input.mapping.measure?.mutuallyExclusiveDimensions?.includes("facilityId")) {
     fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit measures must include facilityId in their declared row grain");
@@ -362,6 +405,7 @@ export function validateSinbaCubeEvidenceContract(input) {
     },
     mapping: {
       dimensions: structuredClone(mappingDimensions),
+      dimensionValueAllowlist,
       institutionAliases,
       measure,
       excludeUnmappedRows: true,

@@ -99,6 +99,9 @@ A monthly SIS additive-flow contract has this shape (column names below are plac
     "facilityCrosswalkVersion": "2026-10-27"
   },
   "mapping": {
+    "dimensionValueAllowlist": {
+      "serviceLine": ["<exact-controlled-label-from-dictionary>"]
+    },
     "institutionAliases": {
       "<exact-SINBA-institution-label>": "SSA",
       "<exact-SINBA-institution-label>": "OPD_IMSS_BIENESTAR"
@@ -136,8 +139,8 @@ A monthly SIS additive-flow contract has this shape (column names below are plac
 
 Important:
 - The example month list is only valid if the exact export and descriptor establish full January–December coverage. For 2026 year-to-date, set only the actual release months, and do not label the period as a full year.
-- Do not use a generic institution alias. Every exact source label must map to one canonical expected institution code.
-- Do not put municipality names, facility names, CLUES values or patient identifiers into the contract.
+- Do not use a generic institution alias. Every exact source label must map to one canonical expected institution code. Fixed universes such as SSA_ONLY accept only their matching canonical institution code.
+- Do not put municipality names, facility names, CLUES values or patient identifiers into the contract. Every mapped category dimension must have an exact value allowlist from the pinned dictionary; free-text values outside the dictionary are rejected before aggregation.
 - Do not reuse the SIS contract shape blindly for Egresos/Urgencias: those require a registered `sliceDefinition`, slice publication/validation state, official evidence URL and evidence SHA-256.
 - A rate uses `semanticType: "rate_or_ratio"` with separate numerator/denominator variables and exact columns. A snapshot uses `semanticType: "non_additive_snapshot"`, `aggregationRule: "select_latest_month_in_period"` and a `snapshotMonth` that is present in `expectedMonths`.
 

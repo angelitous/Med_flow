@@ -289,6 +289,9 @@ async function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mappi
   const categoryIndexes = Object.fromEntries(mappedCategoryKeys.map(key => [
     key, indexes.resolve(dimensions[key], "dimension " + key)
   ]));
+  const categoryValueSets = Object.fromEntries(mappedCategoryKeys.map(key => [
+    key, new Set((contract.mapping.dimensionValueAllowlist[key] ?? []).map(normalizeText))
+  ]));
   const sourceIndexes = {
     entityCode: indexes.resolve(dimensions.entityCode, "dimension entityCode"),
     geographyCode: indexes.resolve(dimensions.geographyCode, "dimension geographyCode"),
@@ -371,6 +374,9 @@ async function buildSourceRows({ sourceRows, contract, crosswalk, indexes, mappi
       const value = getCell(row, sourceIndexes[key], dimensions[key]);
       if (!value) fail("SINBA_CATEGORY_VALUE_MISSING", "Mapped category dimension " + key + " is empty");
       if (value.length > 160) fail("SINBA_CATEGORY_VALUE_TOO_LONG", "Mapped category dimension " + key + " exceeds the safe label length");
+      if (!categoryValueSets[key].has(value)) {
+        fail("SINBA_CATEGORY_VALUE_NOT_IN_DICTIONARY", "Source category value is not present in the exact dictionary allowlist");
+      }
       categories[key] = value;
     }
 

@@ -149,6 +149,9 @@ function makeContract({ sourceText, dictionaryText, descriptorText, universeText
         "IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR",
         "OPD IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR"
       },
+      dimensionValueAllowlist: {
+        serviceLine: ["CONSULTA GENERAL"]
+      },
       dimensions: {
         entityCode: "ENTIDAD",
         geographyCode: "MUNICIPIO",
@@ -314,6 +317,21 @@ test("SINBA intake rejects a source institution that conflicts with the CLUES in
   });
 });
 
+test("SINBA intake rejects a source category value that is not in the exact dictionary", async () => {
+  await withDirectory(async directory => {
+    const fixture = await buildFixture(directory);
+    const source = fixture.sourceText.replace("CONSULTA GENERAL", "UNMAPPED FREE TEXT");
+    await writeFile(fixture.sourcePath, source);
+    fixture.contract.sourceFileSha256 = HASH(source);
+    fixture.contract.sourceFileBytes = Buffer.byteLength(source);
+    await assert.rejects(importSinbaCubePackage({
+      contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
+      descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
+      cluesPath: fixture.cluesPath, cluesMapping: fixture.cluesMapping
+    }), { code: "SINBA_CATEGORY_VALUE_NOT_IN_DICTIONARY" });
+  });
+});
+
 test("SINBA intake rejects a source municipality that conflicts with the CLUES facility crosswalk", async () => {
   await withDirectory(async directory => {
     const fixture = await buildFixture(directory);
@@ -366,6 +384,7 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
     fixture.contract.expectedInstitutionCodes = ["SSA"];
+    fixture.contract.mapping.dimensionValueAllowlist = { serviceLine: ["DIABETES CONTROL"] };
     fixture.contract.mapping.measure = {
       variableCode: "DIABETES_CONTROL",
       unit: "personas en control",
@@ -425,6 +444,7 @@ test("rate outputs recompute the aggregate ratio from numerator and denominator 
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
     fixture.contract.expectedInstitutionCodes = ["SSA"];
     fixture.contract.mapping.institutionAliases = { "SSA": "SSA" };
+    fixture.contract.mapping.dimensionValueAllowlist = { serviceLine: ["CONTROL"] };
     fixture.contract.mapping.measure = {
       variableCode: "CONTROL_RATE",
       unit: "%",

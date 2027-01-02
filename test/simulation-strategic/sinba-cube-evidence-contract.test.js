@@ -32,6 +32,9 @@ function validSisContract(overrides = {}) {
         "IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR",
         "OPD IMSS-BIENESTAR": "OPD_IMSS_BIENESTAR"
       },
+      dimensionValueAllowlist: {
+        serviceLine: ["CONSULTA GENERAL"]
+      },
       dimensions: {
         entityCode: "ENTIDAD",
         geographyCode: "MUNICIPIO",
@@ -75,6 +78,27 @@ test("SINBA SIS contract pins release, source file, units, exact institution uni
   assert.equal(contract.governance.dataImported, false);
   assert.equal(contract.governance.calibrationEligible, false);
   assert.equal(contract.governance.crossSourcePoolingAllowed, false);
+});
+
+test("institution code set must match a fixed institutional universe", () => {
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
+    institutionalUniverse: "SSA_ONLY"
+  })), { code: "SINBA_CONTRACT_INSTITUTION_CODES_UNIVERSE_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(validSisContract({
+    institutionalUniverse: "OPD_IMSS_BIENESTAR_ONLY"
+  })), { code: "SINBA_CONTRACT_INSTITUTION_CODES_UNIVERSE_MISMATCH" });
+});
+
+test("every mapped category dimension requires an exact value dictionary", () => {
+  const missing = validSisContract();
+  delete missing.mapping.dimensionValueAllowlist;
+  assert.throws(() => validateSinbaCubeEvidenceContract(missing), { code: "SINBA_CONTRACT_OBJECT_REQUIRED" });
+  const extra = validSisContract();
+  extra.mapping.dimensionValueAllowlist = {
+    serviceLine: ["CONSULTA GENERAL"],
+    patientName: ["not allowed"]
+  };
+  assert.throws(() => validateSinbaCubeEvidenceContract(extra), { code: "SINBA_CONTRACT_DIMENSION_ALLOWLIST_REQUIRED" });
 });
 
 test("SINBA contract rejects release, validation, period and unresolved universe drift", () => {
@@ -197,6 +221,7 @@ function validEgresosSliceContract(overrides = {}) {
     },
     mapping: {
       institutionAliases: { "SSA": "SSA" },
+      dimensionValueAllowlist: {},
       dimensions: {
         entityCode: "ENTIDAD",
         geographyCode: "MUNICIPIO",
