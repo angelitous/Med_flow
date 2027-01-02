@@ -316,6 +316,10 @@ export function validateSinbaCubeEvidenceContract(input) {
   requireDimensionMappings(input.mapping.dimensions, cadence, geographyLevel);
   const institutionAliases = validateInstitutionAliases(input.mapping.institutionAliases, expectedInstitutionCodes);
   const mappingDimensions = input.mapping.dimensions;
+  if (geographyLevel === "MEDICAL_UNIT" &&
+      !input.mapping.measure?.mutuallyExclusiveDimensions?.includes("facilityId")) {
+    fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit measures must include facilityId in their declared row grain");
+  }
   const mappedDimensionKeys = new Set(Object.keys(mappingDimensions));
   const requiredRowGrainDimensions = Object.keys(mappingDimensions)
     .filter(key => !["entityCode", "geographyCode"].includes(key));
@@ -326,10 +330,6 @@ export function validateSinbaCubeEvidenceContract(input) {
     requiredRowGrainDimensions,
     expectedMonths
   );
-  if (geographyLevel === "MEDICAL_UNIT" && !measure.mutuallyExclusiveDimensions?.includes("facilityId") &&
-      ["additive_flow", "non_additive_snapshot", "rate_or_ratio"].includes(measure.semanticType)) {
-    fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit additive measures must include facilityId in their mutually exclusive row dimensions");
-  }
 
   const dictionarySha256 = requireSha256(input.variableDictionarySha256, "variableDictionarySha256");
   const descriptorSha256 = requireSha256(input.sourceDescriptorSha256, "sourceDescriptorSha256");

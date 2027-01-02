@@ -107,7 +107,7 @@ test("additive service flows require mapped grain, explicit value column and an 
   assert.throws(() => validateSinbaCubeEvidenceContract(noValue), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
   const unmapped = validSisContract();
   unmapped.mapping.measure.mutuallyExclusiveDimensions = ["municipio", "institution"];
-  assert.throws(() => validateSinbaCubeEvidenceContract(unmapped), { code: "SINBA_CONTRACT_ADDITIVE_DIMENSION_UNMAPPED" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(unmapped), { code: "SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED" });
   const duplicate = validSisContract();
   duplicate.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "facilityId"];
   assert.throws(() => validateSinbaCubeEvidenceContract(duplicate), { code: "SINBA_CONTRACT_ARRAY_DUPLICATE" });
@@ -285,7 +285,7 @@ test("every SINBA measure semantic requires an exact mapped non-duplicate row gr
     denominatorVariableCode: "ELIGIBLE_CASES",
     numeratorColumn: "NUMERADOR",
     denominatorColumn: "DENOMINADOR",
-    mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
     excludeSubtotalRows: true,
     subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
