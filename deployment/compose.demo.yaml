@@ -25,6 +25,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        MEDFLOW_GIT_COMMIT: ${MEDFLOW_GIT_COMMIT:-${GITHUB_SHA:-not-provided}}
     image: medflow:synthetic-demo
     container_name: medflow-synthetic-demo-migrate
     entrypoint: ["/nodejs/bin/node", "scripts/migrate-synthetic-demo.js"]
@@ -43,6 +45,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        MEDFLOW_GIT_COMMIT: ${MEDFLOW_GIT_COMMIT:-${GITHUB_SHA:-not-provided}}
     image: medflow:synthetic-demo
     container_name: medflow-synthetic-demo
     init: true
