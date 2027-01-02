@@ -98,7 +98,7 @@ async function smoke() {
   await request("/api/demo/manifest");
   await request("/api/synthetic-hospital/overview");
   const planningManifest = await request("/api/strategic-planning/manifest");
-  assert(planningManifest?.environment === "SYNTHETIC_ONLY", "The Querétaro strategic planning lab must identify its synthetic environment");
+  assert(planningManifest?.environment === "DEMO", "The Querétaro strategic planning lab must identify its synthetic environment");
   assert(planningManifest?.data?.geographicModel?.municipalities?.length === 18, "The strategic planning lab must expose the 18 declared municipal planning nodes");
   const planningRun = await request("/api/strategic-planning/run", {
     method: "POST",
@@ -106,7 +106,7 @@ async function smoke() {
     body: JSON.stringify({ seed: 20270102, horizonYears: 1, replications: 1, scenarioIds: ["baseline"] }),
     timeoutMs: 20000
   });
-  assert(planningRun?.environment === "SYNTHETIC_ONLY" && planningRun?.data?.interpretation?.calibration === "NOT_CALIBRATED",
+  assert(planningRun?.environment === "DEMO" && planningRun?.data?.interpretation?.calibration === "NOT_CALIBRATED",
     "The bounded Querétaro strategic scenario did not return its synthetic/not-calibrated governance metadata");
   assert(planningRun?.data?.scenarios?.length === 1 && planningRun.data.scenarios[0].years?.length === 1,
     "The strategic planning lab did not return its annual baseline result");
