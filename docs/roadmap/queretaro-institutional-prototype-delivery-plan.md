@@ -27,23 +27,25 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 ### Journey A — State and hospital-network planning laboratory
 
-**Demonstrate:** select a baseline and a pressure scenario; run a multi-year projection; inspect demand, inventory, supplier lead times, storage headroom, budget pressure, logistics constraints, workforce gaps, equipment availability, and physical/digital capacity; compare results and sensitivity drivers.
+**Current demonstrable path:** execute the Querétaro planning lab with the command-line runner, then inspect its JSON projection, annual CSVs and reproduction manifest. It already supports reproducible multi-year scenarios and sensitivity analysis. **Presentation gap:** the current command-center/campus pages do not expose this strategic government model as an interactive planning screen. The next visible increment should be a read-only Strategic Planning Lab UI that calls the existing engine through a bounded local adapter or renders its version-pinned artifacts; it must not fork or reimplement the model.
 
-**Current implementation foundation:** the strategic simulator and Querétaro planning configuration in PR #127, carried into the combined candidate. Its municipal planning nodes and facility/resource profiles are synthetic model inputs, not a census of real facilities, staff, beds or equipment. The engine supports multi-year scenarios, independent replications, sensitivity analysis, budget and logistics models, and reproducible machine-readable outputs.
+**Current implementation foundation:** the strategic simulator and Querétaro planning configuration in PR #127, carried into the combined candidate. The model combines public-source demographic/reference inputs with synthetic municipal resource profiles and assumptions; its planning nodes are not a verified inventory of real facilities, staff, beds or equipment. The engine supports multi-year scenarios, independent replications, sensitivity analysis, budget and logistics models, and reproducible machine-readable outputs.
 
 **Presentation rule:** put assumptions beside each chart. Separate official population/source observations from synthetic hospital configuration, model parameters and future scenarios. A 5-year result is a conditional simulation, not a promise or prediction that a specific municipality or hospital will experience that outcome.
 
 ### Journey B — Hospital operational flow
 
-**Demonstrate:** move through a synthetic admission/encounter, transfer or bed-state change, discharge, follow-up task, and operational command-center view. Show that task ownership and state transitions are visible and that the PostgreSQL-backed synthetic demonstration retains its state across an application restart.
+**Data-plane boundary:** the runbook explicitly documents that command center, campus simulation and durable synthetic operations use separate data contexts. Until a deliberately designed integration contract is implemented and tested, present each workspace as a separate demonstrator, not one already unified live hospital record.
 
-**Current implementation foundation:** the synthetic multi-hospital demonstration, task/workflow runtime, PostgreSQL-backed demo environment and synthetic E2E workflow. The latest candidate's synthetic demonstration E2E workflow passed. The demo network is a controlled demonstration dataset; its three hospitals and 501 modeled beds are synthetic, not a representation of Querétaro's actual infrastructure.
+**Current demonstrable path:** use the PostgreSQL-backed Synthetic Operations workspace to create/register a synthetic encounter, allocate resources, transfer it between modeled hospitals, discharge it, inspect its event history and verify persistence after restarting the app container. Do not imply that this encounter is synchronized with the in-memory command-center or campus workspaces.
+
+**Current implementation foundation:** the synthetic multi-hospital operations catalogue, task/workflow runtime, PostgreSQL-backed demo environment and synthetic E2E workflow. The latest candidate's synthetic demonstration E2E workflow passed. The command-center sample, campus simulation, three-hospital planning profile and PostgreSQL-backed Synthetic Operations workspace are distinct synthetic data contexts; there is no shared patient registry or automatic synchronization between them. The separate Querétaro three-hospital reference profile uses dated published capacity references mixed with synthetic assumptions and is not a current authoritative state inventory.
 
 **Presentation rule:** explain that incumbent hospital systems remain authoritative for real patient and encounter records until an institution approves an adapter and source-of-truth mapping. Do not enter patient information into the demo.
 
 ### Journey C — Evidence, governance and supervised review
 
-**Demonstrate:** inspect the origin and version of an input, the distinction between source evidence and synthetic assumptions, a reviewable operational/PISET signal, and a governed clinical-documentation example using synthetic data only. Show suppression and uncertainty rather than inventing detail when evidence is missing or too small.
+**Demonstrate:** inspect the PISET workspace's aggregate indicators and provenance, the source registries/intake contracts, and a governed clinical-documentation example using synthetic data only. Show suppression and uncertainty rather than inventing detail when evidence is missing or too small. Do not imply that registry presence means the source file has been acquired, imported or calibrated.
 
 **Current implementation foundation:** PISET population-health signals and source-version provenance, aggregate-only workforce projection, clinical-documentation contracts/runtime, and HPSIE Stage 1/2 governance. The HPSIE offline es-MX ASR scorer has now been ported as a research-only benchmark; it scores predictions produced separately and does not execute or download models.
 
@@ -70,6 +72,9 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 ### P0 — Freeze a reliable presentation build
 
+- Build a focused, read-only Strategic Planning Lab screen over the existing Querétaro simulation engine and its strict scenario inputs. Show scenario selector, horizon, seed/replications, run status, source/assumption labels, annual results, sensitivity drivers and CSV/JSON export. Keep calculations in the existing server-side simulation modules; do not duplicate business rules in browser JavaScript.
+- Keep the current scenario model deterministic and bounded. Reject arbitrary config paths, unknown scenario IDs, excessive horizons/replications and unsupported input fields. Do not add an endpoint that launches arbitrary subprocesses or writes to arbitrary filesystem paths.
+
 - Keep PR #131 as the single combined candidate; do not merge stale feature branches into it.
 - Run the complete repository suite, integration readiness, migrations, strategic simulation, interoperability simulation and synthetic demonstration E2E on the exact final HEAD.
 - Confirm the local Docker Compose start/stop path works from a clean Windows workstation and that the PostgreSQL volume survives an application restart.
@@ -77,7 +82,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 - Verify every visible chart and table labels synthetic values, units, period, geography, source/version and assumptions.
 - Add a read-only fallback path: saved results and screenshots should be available if a live scenario run or network connection fails during the meeting.
 
-**Exit criterion:** an operator other than the developer can start the local demo, run the three journeys, reset or restore the known synthetic state, and reproduce the same scenario outputs from the recorded seed and commit.
+**Exit criterion:** an operator other than the developer can start the local demo, run the journeys, reset or restore the known synthetic state, and reproduce the same scenario outputs from the recorded seed and commit. The Strategic Planning Lab UI is included in P0: the CLI is adequate for engineering verification, but not the preferred interface for an institutional decision-maker.
 
 ### P1 — Make the planning result decision-useful
 
@@ -125,9 +130,9 @@ Start with 24–36 months only where the source actually provides complete, comp
 ### Suggested 20-minute structure
 
 1. **Institutional problem and objective — 3 minutes.** Describe the fragmentation between demand, capacity, supply, logistics, workforce and equipment as the problem MEDFLOW is designed to coordinate. Do not claim quantified local deficits without official evidence.
-2. **Planning laboratory — 7 minutes.** Run baseline versus a combined pressure scenario. Show a municipal/resource bottleneck, the year/period in which it emerges, the budget/logistics constraint and the sensitivity driver.
-3. **Hospital operational loop — 5 minutes.** Open the synthetic network, follow one encounter through transfer/discharge and show task ownership and durable event history.
-4. **Evidence and governance — 3 minutes.** Show data provenance, synthetic/public-data separation, review gates, privacy suppression and what is deliberately disabled.
+2. **Strategic planning lab — 7 minutes.** Use the read-only planning screen (or, until it exists, a saved output pack from the exact candidate SHA). Compare baseline versus combined pressure. Show one resource gap, the period in which it emerges, the budget/logistics constraint and the sensitivity driver.
+3. **Hospital operational loop — 5 minutes.** Open the durable Synthetic Operations workspace, follow one synthetic encounter through transfer/discharge and show task ownership and event history.
+4. **Evidence and governance — 3 minutes.** Show source lineage, the distinction between public-source evidence and synthetic assumptions, privacy suppression, limitations and deliberately disabled capabilities.
 5. **Pilot request — 2 minutes.** Ask for a technical discovery session, an institutional counterpart, source/data owners and permission to define a bounded aggregate-data evaluation. Do not ask the institution to accept a forecast as validated.
 
 ### Materials to take
@@ -174,7 +179,7 @@ Request authorization to conduct a scoped technical and operational discovery—
 The institutional prototype is ready for presentation when all of the following are true:
 
 1. A clean local launch succeeds from documented steps.
-2. A full synthetic hospital journey and the strategic scenario comparison are reproducible from the same candidate commit.
+2. The durable Synthetic Operations journey and the strategic scenario comparison are reproducible from the same candidate commit; any separation between demo data contexts is disclosed.
 3. The synthetic PostgreSQL demo survives an application restart and the demo can be restored to a known starting state.
 4. Scenario outputs carry seed/configuration/commit provenance and can be exported for review.
 5. Critical tests, migration and integration readiness checks pass on the exact final HEAD.
