@@ -134,12 +134,21 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const networkPatientsResponse=await fetch(base+"/api/synthetic-hospital/network/hospitals/"+firstNetworkHospital.id+"/patients");
  assert.equal(networkPatientsResponse.status,200);
  const networkPatients=(await networkPatientsResponse.json()).data;
- const commandCenterPatients=(await fetch(base+"/api/patients").then(r=>r.json())).data;
- assert.ok(networkPatients.length>0);
- assert.ok(commandCenterPatients.length>0);
- assert.equal(commandCenterPatients.some(patient=>
-  networkPatients.some(networkPatient=>patient.id===networkPatient.id)
- ),false,"three-hospital synthetic network must not be conflated with the separate command-center patient registry");
+ const commandCenterPatientsResponse=await fetch(base+"/api/patients");
+ const commandCenterPatientsPayload=await commandCenterPatientsResponse.json();
+ assert.ok(Array.isArray(networkPatients)&&networkPatients.length>0);
+ if(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL){
+  const commandCenterPatients=commandCenterPatientsPayload.data;
+  assert.equal(commandCenterPatientsResponse.status,200);
+  assert.ok(Array.isArray(commandCenterPatients)&&commandCenterPatients.length>0);
+  assert.equal(commandCenterPatients.some(patient=>
+   networkPatients.some(networkPatient=>patient.id===networkPatient.id)
+  ),false,"three-hospital synthetic network must not be conflated with the separate command-center patient registry");
+ }else{
+  assert.equal(commandCenterPatientsResponse.status,503,
+   "the command-center census must fail closed when the canonical PostgreSQL source is not configured");
+  assert.equal(commandCenterPatientsPayload.error?.code,"SYNTHETIC_DATABASE_NOT_CONFIGURED");
+ }
  const networkRun=await fetch(base+"/api/synthetic-hospital/network/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenarioId:"baseline",seed:23,replications:1,horizonHours:2})});
  assert.equal(networkRun.status,201);
  const networkRuns=await fetch(base+"/api/synthetic-hospital/network/runs").then(r=>r.json());
