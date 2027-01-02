@@ -1034,6 +1034,14 @@ function simulateReplication(config, scenario, seed) {
             }
           }
 
+          if (order.shelfLifeExpiresAtMonth !== undefined &&
+              order.shelfLifeExpiresAtMonth <= absoluteMonth) {
+            annual.supply.expiredUnits += order.quantity;
+            annual.supply.items.get(item.code).expiredUnits += order.quantity;
+            itemPipeline.splice(pendingIndex, 1);
+            continue;
+          }
+
           const packageSizeUnits = item.packageSizeUnits ?? 1;
           const availableSpace = Math.max(0, item.maxStorageUnits - stock.get(item.code));
           const receivingLimit = monthlyReceivingRemaining.get(item.code);
@@ -1042,13 +1050,16 @@ function simulateReplication(config, scenario, seed) {
             packageSizeUnits
           );
           if (receivableUnits > 0) {
+            if (order.shelfLifeExpiresAtMonth === undefined &&
+                item.remainingShelfLifeOnReceiptMonths !== undefined) {
+              order.shelfLifeExpiresAtMonth =
+                absoluteMonth + item.remainingShelfLifeOnReceiptMonths;
+            }
             lots.push({
               lotId: order.id + ":RECEIPT:" + absoluteMonth,
               quantity: receivableUnits,
               receivedMonth: absoluteMonth,
-              expiresAtMonth: item.remainingShelfLifeOnReceiptMonths === undefined
-                ? Number.POSITIVE_INFINITY
-                : absoluteMonth + item.remainingShelfLifeOnReceiptMonths
+              expiresAtMonth: order.shelfLifeExpiresAtMonth ?? Number.POSITIVE_INFINITY
             });
             stock.set(item.code, stock.get(item.code) + receivableUnits);
             monthlyReceivingRemaining.set(item.code, receivingLimit - receivableUnits);
@@ -1448,6 +1459,14 @@ function summarizeRows(rows, config, scenario) {
         evidence: "p95_budget_constrained_orders_gt_zero"
       });
     }
+    if (supply.expiredUnits.p95 > 0) {
+      riskFlags.push({
+        domain: "supply_expiry",
+        code: "expired-inventory",
+        status: "inventory-expiry-loss",
+        evidence: "p95_expired_units_gt_zero"
+      });
+    }
     for (const resource of capacity) {
       if (resource.utilization.p95 >= resource.warningUtilization) {
         riskFlags.push({
@@ -1544,6 +1563,7 @@ function summarizeRows(rows, config, scenario) {
 function firstBreachByDomain(years) {
   const result = {
     supply: null,
+    supplyExpiry: null,
     hospitalCapacity: null,
     equipment: null,
     equipmentReplacement: null,
@@ -1555,6 +1575,7 @@ function firstBreachByDomain(years) {
   for (const year of years) {
     for (const flag of year.riskFlags) {
       const domain = flag.domain === "platform_capacity" ? "platformCapacity" :
+        flag.domain === "supply_expiry" ? "supplyExpiry" :
         flag.domain === "hospital_capacity" ? "hospitalCapacity" :
         flag.domain === "equipment_replacement" ? "equipmentReplacement" :
         flag.domain === "maintenance_budget" ? "maintenanceBudget" :

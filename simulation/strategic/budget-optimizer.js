@@ -205,7 +205,7 @@ export function runStrategicBudgetAllocationOptimization(configInput, {
   return {
     metadata: {
       optimizerVersion: "0.1.0",
-      modelVersion: "strategic-supply-capacity-0.5.0",
+      modelVersion: "strategic-supply-capacity-0.6.0",
       configurationVersion: config.metadata.configurationVersion ?? "unversioned",
       dataClassification: config.metadata.dataClassification,
       baseYear: config.baseYear,

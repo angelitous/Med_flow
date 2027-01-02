@@ -112,6 +112,7 @@ test("inventory lots expire when shelf life elapses and expired units cannot ful
   assert.equal(item.expiredUnits.p50, 9);
   assert.ok(year.supply.expiredUnits.p50 >= 9);
   assert.ok(item.shortageUnits.p50 > 0);
+  assert.equal(result.scenarios[0].firstBreach.supplyExpiry.year, config.baseYear);
 });
 
 test("package multiples, MOQ and monthly receiving caps constrain partial receipts without resampling supplier delivery", () => {
