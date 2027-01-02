@@ -11,25 +11,25 @@ const SIZE_UNITS = Object.freeze({
 });
 
 function parsePercent(value,label) {
-  const match=String(value).trim().match(/^([0-9]+(?:\\.[0-9]+)?)%$/);
+  const match=String(value).trim().match(/^([0-9]+(?:\.[0-9]+)?)%$/);
   if(!match)throw new Error("Invalid "+label+" percentage in resource telemetry.");
   return Number(match[1]);
 }
 
 function parseByteQuantity(value) {
-  const match=String(value).trim().match(/^([0-9]+(?:\\.[0-9]+)?)\\s*(B|kB|MB|GB|TB|KiB|MiB|GiB|TiB)$/);
+  const match=String(value).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(B|kB|MB|GB|TB|KiB|MiB|GiB|TiB)$/);
   if(!match)throw new Error("Invalid Docker byte quantity: "+value);
   return Number(match[1])*SIZE_UNITS[match[2]];
 }
 
 function parseContainerRows(source) {
   const rows=[];
-  for(const line of source.split(/\\r?\\n/).map(item=>item.trim()).filter(Boolean)) {
+  for(const line of source.split(/\r?\n/).map(item=>item.trim()).filter(Boolean)) {
     if(line.startsWith("timestamp|"))continue;
     const parts=line.split("|");
     if(parts.length!==7)throw new Error("Malformed Docker resource telemetry row.");
     const [timestamp,container,cpu,memory,memoryPercent,networkIo,blockIo]=parts;
-    const memoryMatch=memory.match(/^(.+?)\\s*\\/\\s*(.+)$/);
+    const memoryMatch=memory.match(/^(.+?)\s*\/\s*(.+)$/);
     if(!memoryMatch)throw new Error("Malformed Docker memory usage for "+container+".");
     rows.push({
       timestamp,
@@ -47,7 +47,7 @@ function parseContainerRows(source) {
 
 function parsePostgresRows(source) {
   const rows=[];
-  for(const line of source.split(/\\r?\\n/).map(item=>item.trim()).filter(Boolean)) {
+  for(const line of source.split(/\r?\n/).map(item=>item.trim()).filter(Boolean)) {
     if(line.startsWith("timestamp|"))continue;
     const parts=line.split("|");
     if(parts.length!==9)throw new Error("Malformed PostgreSQL resource telemetry row.");
