@@ -2,11 +2,20 @@ import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
 import { canReadPiset, ROLE_DISTRIBUTION, ROLE_READ_PATHS, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
+import { WORKSPACE_STATUS_BUCKETS, workspaceStatusBucket, workspaceStatusMetricName } from "./workspace-status.js";
 
 const TARGET_VIRTUAL_USERS = 10000;
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
 const roleSessionCounters = Object.fromEntries(
   ROLE_DISTRIBUTION.map(item => [item.role, new Counter("synthetic_role_iterations_" + item.role)])
+);
+const workspaceStatusCounters = Object.fromEntries(
+  ROLE_DISTRIBUTION.flatMap(({role}) =>
+    WORKSPACE_STATUS_BUCKETS.map(bucket => [
+      role + ":" + bucket,
+      new Counter(workspaceStatusMetricName(role,bucket))
+    ])
+  )
 );
 
 
@@ -105,6 +114,7 @@ export default function userSession() {
     timeout: "10s",
     tags: { profile: "mixed-hospital-user-population-10000", role, operation: "read-role-workspace" }
   });
+  workspaceStatusCounters[role + ":" + workspaceStatusBucket(response.status)].add(1);
   const expectedType = route === "/api/piset/overview" ? '"type":"piset-overview"' : "SYNTHETIC_ONLY";
   check(response, {
     ["role-specific read workspace remains available (" + role + ")"]: result =>
@@ -112,9 +122,11 @@ export default function userSession() {
   });
 
   if (!canReadPiset(role)) {
+    // A deliberate 403 is a successful security outcome, not an HTTP load failure.
     const denied = http.get(base + "/api/piset/overview", {
       headers: sessionHeaders,
       timeout: "10s",
+      responseCallback: http.expectedStatuses(403),
       tags: { profile: "mixed-hospital-user-population-10000", role, operation: "verify-piset-role-denial" }
     });
     check(denied, {
