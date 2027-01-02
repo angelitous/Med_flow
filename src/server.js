@@ -19,6 +19,9 @@ import {loadScimConnectorConfig} from "./workforce/scim-config.js";
 import {createScimV2Handler} from "./workforce/scim-http-handler.js";
 import {createDataSourceService} from "./data-sources/service.js";
 import { createStrategicPlanningService } from "./strategic-planning/service.js";
+import { createSyntheticDemoVoiceKeyProvider } from "./synthetic-voice/demo-key-provider.js";
+import { createSyntheticDemoVoiceObjectStore } from "./synthetic-voice/encrypted-wav-store.js";
+import { createSyntheticVoiceService } from "./synthetic-voice/service.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -80,6 +83,16 @@ const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identi
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
 const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) ? createSyntheticDemoPool() : null;
 const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
+const syntheticVoiceKeyProvider = syntheticDemoPool && process.env.MEDFLOW_DEMO_AUDIO_KEY_HEX
+  ? createSyntheticDemoVoiceKeyProvider()
+  : null;
+const syntheticVoiceStore = syntheticVoiceKeyProvider
+  ? createSyntheticDemoVoiceObjectStore({keyProvider:syntheticVoiceKeyProvider})
+  : null;
+const syntheticVoice = syntheticVoiceStore && syntheticDemoPool
+  ? createSyntheticVoiceService({pool:syntheticDemoPool,objectStore:syntheticVoiceStore})
+  : null;
+if (syntheticVoice) await syntheticVoice.reconcilePending();
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 const dataSourceService = createDataSourceService();
 const strategicPlanning = runtimeMode === "demo" ? await createStrategicPlanningService() : null;
@@ -190,6 +203,7 @@ const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","desc
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
 const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
+const readRawBody=async(req,maxBytes)=>{const chunks=[];let length=0;for await(const chunk of req){const bytes=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);length+=bytes.length;if(length>maxBytes)throw Object.assign(new Error("Audio demasiado grande"),{status:413,code:"AUDIO_TOO_LARGE"});chunks.push(bytes);}return Buffer.concat(chunks,length);};
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
 function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
 const server=http.createServer(async(req,res)=>{
@@ -209,6 +223,22 @@ const server=http.createServer(async(req,res)=>{
       const command = await readBody(req);
       if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
       return json(res, 200, envelope("demo-reset", resetDemoState()));
+    }
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-voice/")){
+      if(!syntheticVoice)return json(res,503,{error:{code:"SYNTHETIC_VOICE_NOT_CONFIGURED",message:"La custodia local de voz requiere PostgreSQL synthetic_demo, clave AES-256-GCM y volumen local configurados."}});
+      if(req.method==="POST"&&/^\/api\/synthetic-voice\/sessions\/[0-9a-f-]{36}\/audio$/i.test(url.pathname)){
+        const contentType=String(req.headers["content-type"]||"").split(";")[0].trim().toLowerCase();
+        if(contentType!=="audio/wav")return json(res,415,{error:{code:"UNSUPPORTED_MEDIA_TYPE",message:"La captura DEMO solo acepta audio/wav PCM."}});
+        const bytes=await readRawBody(req,1500000);
+        const result=await syntheticVoice.handle(req.method,url.pathname,bytes,roleOf(req));
+        return json(res,result.status,result.body);
+      }
+      const result=await syntheticVoice.handle(req.method,url.pathname,req.method==="POST"?await readBody(req,8192):undefined,roleOf(req));
+      if(result.body && Buffer.isBuffer(result.body)){
+        res.writeHead(result.status,{"content-type":result.contentType||"application/octet-stream",...(result.headers||{})});
+        return res.end(result.body);
+      }
+      return json(res,result.status,result.body);
     }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
       if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas es obligatoria. No existe una fuente operativa volátil alternativa."}});
@@ -273,7 +303,7 @@ const server=http.createServer(async(req,res)=>{
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
       return await handleCoreV1(req,res,url);
     }
-    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:syntheticDemoPool?"postgresql-canonical-operational-state":"not-configured",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured"}));
+    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:syntheticDemoPool?"postgresql-canonical-operational-state":"not-configured",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured",syntheticVoiceCustody:syntheticVoice?"local-aes256gcm":"not-configured"}));
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
       if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
