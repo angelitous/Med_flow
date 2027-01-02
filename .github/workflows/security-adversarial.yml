@@ -161,6 +161,10 @@ jobs:
             echo "The 10000-user profile did not produce a machine-readable k6 summary." >&2
             exit 1
           fi
+          if [ "$k6_status" -ne 0 ]; then
+            echo "k6 marked the 10000-user performance envelope as failed; retaining its summary for verification." >&2
+            exit "$k6_status"
+          fi
 
       - name: Verify 10000-user target and measured capacity envelope
         if: always() && steps.k6_user_scale.outcome != 'skipped'
