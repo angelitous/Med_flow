@@ -81,7 +81,51 @@ The export contains:
 - `state-comparators.csv`: state population/growth/access-gap values, citizen-signal identifiers, and explicit no-transfer flags.
 - `cross-state-citizen-demand-scenarios.csv`: source state codes, evidence signals, model domains, missing calibration inputs and null demand-volume adjustments.
 
-## 4. Calibration pathway
+## 4. Quantified synthetic stress study
+
+The qualitative catalog is now connected to a reproducible stress-study runner. It generates one unmodified reference case plus low/medium/high stress cases for each of the six citizen-signal families (19 total by default). The stress bands are **explicit exploratory assumptions**, not values estimated from consultation response counts, state access-gap percentages, clinical utilization, hospital records or the comparator-state plans.
+
+| Citizen-signal family | Low | Medium | High | Existing MEDFLOW parameter affected |
+|---|---:|---:|---:|---|
+| Delayed access / limited hours | 3% capacity reduction | 7% | 15% | Effective service capacity; a proxy for hours, not an opening schedule or waiting-time model |
+| Medicine and supply availability | 2% supplier-reliability reduction + 5% lead-time increase | 6% + 15% | 12% + 30% | Supplier reliability and replenishment lead time; does not increase clinical demand |
+| Workforce and psychosocial capacity | 2% filled-FTE reduction + 0.5 pp monthly absence | 6% + 1.5 pp | 12% + 3 pp | Aggregate filled FTE and absence; no dedicated psychologist roster exists yet |
+| Infrastructure and territorial capacity | 2% capacity and asset-equivalent reduction | 6% | 12% | Physical capacity and equipment asset-equivalents |
+| Chronic disease / disability / mental health / emergency pressure | +0.5 pp annual demand growth | +1 pp | +2 pp | General service-demand growth across modeled resource classes; not condition-specific incidence |
+| Primary-care equity / prehospital / referral access | 2% capacity-equivalent reduction in six lowest-density planning nodes | 6% | 12% | Geography-only lower-density municipal capacity proxy; not an Indigenous-population or route classifier |
+
+**Interpretation rule:** the low/medium/high labels identify stress intensity only. They are not confidence intervals, likelihoods or forecasts. They are not inferred from the 62/14/24 citizen-priority shares. All are tagged `not_calibrated`.
+
+### Supported vs. not yet modeled
+
+The engine can quantify current supply, workforce FTE, physical-capacity, equipment, general-demand and digital-capacity effects. It cannot yet simulate appointment calendars, opening-hour time slots, arrival queues, waiting-time distributions, psychologist-specific staffing, diagnosis-specific disease burden, Indigenous population allocation, prehospital dispatch, patient travel times, referral completion or hospital catchment networks. In the scenarios that touch these concepts, the current model applies only a clearly labelled capacity-equivalent proxy and emits the missing inputs required for real calibration.
+
+The lower-density municipal proxy selects six nodes by EIC 2025 population density (private-dwelling population divided by municipal surface area). It does **not** infer Indigenous identity or the presence/absence of Indigenous communities. No ethnicity field or person-level data are created.
+
+### Reproducible execution
+
+```bash
+npm run simulation:government:citizen-demand-stress -- --years=5 --replications=20 --seed=20270102 --out=artifacts/medflow-citizen-demand-stress
+```
+
+Optional `--profiles=` accepts comma-separated profile IDs:
+`delayed_access_and_limited_hours`,
+`medicine_and_supply_availability`,
+`workforce_and_psychological_care_capacity`,
+`hospital_infrastructure_and_territorial_coverage`,
+`chronic_disability_mental_health_and_emergency_pressure`,
+`primary_care_equity_and_prehospital_referral`.
+
+Outputs:
+- `citizen-demand-stress-study.json`: aggregated metrics for each case and year, first-breach summary, proxy mappings and limitations.
+- `stress-case-catalog.json`: full parameter bands and evidence mapping.
+- `annual-stress-results.csv`: supply, stockout, utilization, capacity gap, equipment, workforce and digital metrics by case/year.
+- `stress-summary.csv`: end-of-horizon comparison and first-breach indicators.
+- `reproduction-manifest.json`: seed, replications, configuration/case hashes, output hashes and source commit.
+
+All cases use common random numbers (the same seed and replication sequence) to reduce Monte Carlo noise when comparing stress configurations. This does not remove model uncertainty or make the bands empirically calibrated.
+
+
 
 ### Citizen demand and experience
 - Ingest the detailed PED topic tables and any municipal consultation outputs, where published.
