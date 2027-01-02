@@ -49,11 +49,11 @@ Each event contains itemCode, orderedAt, status, orderedUnits and receivedUnits.
 
 Accepted statuses are fulfilled, partial, failed and cancelled. A fulfilled event must be received in full. A partial event must have a positive receipt smaller than its order. Failed and cancelled events cannot carry a receipt. Cancelled events are excluded from the supplier full-delivery reliability denominator; failed and partial events are not.
 
-The lead-time mean and sample standard deviation use received events. Supplier reliability is the share of non-cancelled events received in full. The weighted mean unit cost is weighted by received units. A dataset that omits failed, open or partial orders can bias these estimates; the report exposes event counts, but cannot repair incomplete source-system history.
+The lead-time mean and sample standard deviation use only fully fulfilled orders with a valid receipt date. A partial receipt contributes its received units and realized cost to weighted unit-cost estimation and counts as a non-full event in the reliability denominator, but it does not define a completed-order lead time. If first-receipt latency or installment timing is needed, it requires a separate receipt-event contract. Supplier reliability is the share of non-cancelled events received in full. The weighted mean unit cost is weighted by all received units, including partial receipts. A dataset that omits failed, open or partial orders can bias these estimates; the report exposes event counts, but cannot repair incomplete source-system history.
 
 ## Readiness gates and outputs
 
-Default policy guardrails are 12 training months, 3 temporal holdout months, 5 received lead-time observations, a maximum holdout WAPE of 0.50, and a 30-day review interval. These are transparent technical defaults that must be reviewed for each dataset. The cycle-service targets are mandatory policy inputs.
+Default policy guardrails are 12 training months, 3 temporal holdout months, 5 fully completed lead-time observations, a maximum holdout WAPE of 0.50, and a 30-day review interval. These are transparent technical defaults that must be reviewed for each dataset. The cycle-service targets are mandatory policy inputs.
 
 A SKU is marked ready_for_human_review only when:
 
