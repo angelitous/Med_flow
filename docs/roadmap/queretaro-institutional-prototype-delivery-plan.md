@@ -17,7 +17,7 @@ Demonstrate one coherent system that can:
 
 The prototype should answer an institutional question, not merely show that MEDFLOW has many modules:
 
-> Given a defined population-demand scenario, what operational and supply constraints may emerge across a hospital network, where do they occur, what assumptions drive them, and which interventions are worth evaluating?
+> Given a defined population-reference scenario, what modeled supply and resource constraints may emerge across municipal planning nodes, what assumptions drive them, and which interventions are worth evaluating?
 
 The simulator provides scenario analysis and sensitivity, not an empirically calibrated forecast. It must never label a synthetic scenario as an observed Querétaro hospital outcome.
 
@@ -27,9 +27,9 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 ### Journey A — State and hospital-network planning laboratory
 
-**Current demonstrable path:** execute the Querétaro planning lab with the command-line runner, then inspect its JSON projection, annual CSVs and reproduction manifest. It already supports reproducible multi-year scenarios and sensitivity analysis. **Presentation gap:** the current command-center/campus pages do not expose this strategic government model as an interactive planning screen. The next visible increment should be a read-only Strategic Planning Lab UI that calls the existing engine through a bounded local adapter or renders its version-pinned artifacts; it must not fork or reimplement the model.
+**Current demonstrable path:** open the read-only Strategic Planning Lab UI, select a scenario set, choose a bounded horizon/replication count and seed, run the existing engine, inspect annual projections and risk flags, then export CSV/JSON with configuration hash and source commit. The UI is a thin presentation adapter over the existing command-line model; it does not fork or reimplement business logic. Its latest UI/API integration is in this candidate and remains subject to exact-HEAD CI.
 
-**Current implementation foundation:** the strategic simulator and Querétaro planning configuration in PR #127, carried into the combined candidate. The model combines public-source demographic/reference inputs with synthetic municipal resource profiles and assumptions; its planning nodes are not a verified inventory of real facilities, staff, beds or equipment. The engine supports multi-year scenarios, independent replications, sensitivity analysis, budget and logistics models, and reproducible machine-readable outputs.
+**Current implementation foundation:** the strategic simulator and Querétaro planning configuration in PR #127, carried into the combined candidate. It uses 18 municipal planning nodes. Its 2025 population reference is specifically residents in occupied private dwellings, not a claim of total official population. Supply, workforce, equipment and resource-capacity profiles are synthetic assumptions scaled to those municipal references; resource rates are hypothetical per-1,000-resident planning ratios, not verified hospital inventories, bed counts, rosters or service capacity. The engine supports multi-year scenarios, independent replications, sensitivity analysis, budget and logistics models, and reproducible machine-readable outputs.
 
 **Presentation rule:** put assumptions beside each chart. Separate official population/source observations from synthetic hospital configuration, model parameters and future scenarios. A 5-year result is a conditional simulation, not a promise or prediction that a specific municipality or hospital will experience that outcome.
 
@@ -39,7 +39,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 **Current demonstrable path:** use the PostgreSQL-backed Synthetic Operations workspace to create/register a synthetic encounter, allocate resources, transfer it between modeled hospitals, discharge it, inspect its event history and verify persistence after restarting the app container. Do not imply that this encounter is synchronized with the in-memory command-center or campus workspaces.
 
-**Current implementation foundation:** the synthetic multi-hospital operations catalogue, task/workflow runtime, PostgreSQL-backed demo environment and synthetic E2E workflow. The latest candidate's synthetic demonstration E2E workflow passed. The command-center sample, campus simulation, three-hospital planning profile and PostgreSQL-backed Synthetic Operations workspace are distinct synthetic data contexts; there is no shared patient registry or automatic synchronization between them. The separate Querétaro three-hospital reference profile uses dated published capacity references mixed with synthetic assumptions and is not a current authoritative state inventory.
+**Current implementation foundation:** the synthetic multi-hospital operations catalogue, task/workflow runtime, PostgreSQL-backed demo environment and synthetic E2E workflow. The latest candidate's synthetic demonstration E2E workflow passed. The command-center sample, campus simulation, three-hospital reference profile and PostgreSQL-backed Synthetic Operations workspace are distinct data contexts; there is no shared patient registry or automatic synchronization between them. The three-hospital Querétaro reference profile combines dated public capacity references (with different publication dates) and synthetic operating assumptions; it is not a current authoritative state inventory. The public references must be displayed with their source dates.
 
 **Presentation rule:** explain that incumbent hospital systems remain authoritative for real patient and encounter records until an institution approves an adapter and source-of-truth mapping. Do not enter patient information into the demo.
 
@@ -72,7 +72,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 
 ### P0 — Freeze a reliable presentation build
 
-- Build a focused, read-only Strategic Planning Lab screen over the existing Querétaro simulation engine and its strict scenario inputs. Show scenario selector, horizon, seed/replications, run status, source/assumption labels, annual results, sensitivity drivers and CSV/JSON export. Keep calculations in the existing server-side simulation modules; do not duplicate business rules in browser JavaScript.
+- A focused, read-only Strategic Planning Lab screen has been added to this candidate over the existing Querétaro simulation engine. It exposes scenario selection, bounded horizon/replications, seed, annual outputs, risk flags and CSV/JSON export. Keep calculations in the existing server-side simulation modules; do not duplicate business rules in browser JavaScript. Exact-HEAD CI must pass before treating it as a presentation release.
 - Keep the current scenario model deterministic and bounded. Reject arbitrary config paths, unknown scenario IDs, excessive horizons/replications and unsupported input fields. Do not add an endpoint that launches arbitrary subprocesses or writes to arbitrary filesystem paths.
 
 - Keep PR #131 as the single combined candidate; do not merge stale feature branches into it.
@@ -82,7 +82,7 @@ Keep the first presentation to three connected journeys. The rest of the archite
 - Verify every visible chart and table labels synthetic values, units, period, geography, source/version and assumptions.
 - Add a read-only fallback path: saved results and screenshots should be available if a live scenario run or network connection fails during the meeting.
 
-**Exit criterion:** an operator other than the developer can start the local demo, run the journeys, reset or restore the known synthetic state, and reproduce the same scenario outputs from the recorded seed and commit. The Strategic Planning Lab UI is included in P0: the CLI is adequate for engineering verification, but not the preferred interface for an institutional decision-maker.
+**Exit criterion:** an operator other than the developer can start the local demo, run the journeys, reset or restore the known synthetic state, and reproduce the same scenario outputs from the recorded seed and commit. The Strategic Planning Lab UI is now present in the candidate; the remaining P0 checks are exact-HEAD CI, clean workstation launch and an operator-led rehearsal.
 
 ### P1 — Make the planning result decision-useful
 
