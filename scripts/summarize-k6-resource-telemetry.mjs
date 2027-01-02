@@ -33,6 +33,24 @@ try {
     report.postgresql.deadlock_delta +
     "\n"
   );
+  process.stdout.write(
+    "PostgreSQL active waits: " +
+    report.postgresql.peak_active_waiting_connections +
+    "; lock waits: " +
+    report.postgresql.peak_lock_waiting_connections +
+    "; connection utilization: " +
+    report.postgresql.peak_connection_utilization_percent +
+    "%\\n"
+  );
+  process.stdout.write(
+    "Runner: " +
+    report.host_runner.logical_cpu_count +
+    " logical CPUs; peak 1m load/CPU: " +
+    report.host_runner.peak_load_per_logical_cpu.toFixed(2) +
+    "; minimum available memory: " +
+    Math.round(report.host_runner.minimum_available_memory_bytes / 1024 / 1024) +
+    " MiB\\n"
+  );
   for (const [name, metrics] of Object.entries(report.containers)) {
     process.stdout.write(
       name +
