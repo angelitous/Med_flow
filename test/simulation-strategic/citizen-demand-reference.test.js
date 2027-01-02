@@ -31,7 +31,7 @@ test("state comparators preserve source universes and do not import comparator c
   assert.equal(pack.stateComparators.length, 5);
   assert.equal(pack.metadata.sourcePopulationUniverse, "EIC 2025 residents in occupied private dwellings");
   for (const item of pack.stateComparators) {
-    assert.ok(item.populationScaleRelativeToQuerétaro > 0);
+    assert.ok(item.populationScaleRelativeToQueretaro > 0);
     assert.equal(item.capacityParametersImportedFromComparator, false);
     assert.equal(item.serviceVolumeImportedFromComparator, false);
     assert.equal(item.accessGapIndicator.permittedUse, "contextual_gap_signal_and_sensitivity_stratification");
@@ -41,6 +41,23 @@ test("state comparators preserve source universes and do not import comparator c
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "24").annualPopulationGrowth2020To2025Pct, 0.4);
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "13").healthAccessDeprivation2024Pct, 43.5);
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "15").populationPrivateDwellings2025, 17561797);
+});
+
+test("citizen-derived qualitative signals span the comparator states without fabricated counts", () => {
+  const pack = buildCitizenDemandCalibrationPack();
+  const state = code => pack.stateComparators.find(item => item.stateCode === code);
+  assert.ok(state("11").citizenDemandEvidence.signals.includes("medicine_shortages"));
+  assert.ok(state("11").citizenDemandEvidence.signals.includes("delayed_healthcare_attention"));
+  assert.ok(state("13").citizenDemandEvidence.signals.includes("reported_need_for_hospitals"));
+  assert.match(state("13").citizenDemandEvidence.consultationContext, /no per-theme count/);
+  assert.ok(state("15").citizenDemandEvidence.signals.includes("strengthen_access_to_health_services"));
+  assert.ok(state("24").citizenDemandEvidence.signals.includes("referral_and_counter_referral"));
+  assert.match(state("24").citizenDemandEvidence.signalAttribution, /does not attribute/);
+  const scenarios = pack.crossStateCitizenDemandScenarioCatalog;
+  assert.equal(scenarios.length, 6);
+  assert.ok(scenarios.every(item => item.demandVolumeAdjustment === null));
+  assert.ok(scenarios.some(item => item.modelDomains.includes("opening_hours")));
+  assert.ok(scenarios.some(item => item.modelDomains.includes("prehospital_transport")));
 });
 
 test("comparator CSV output labels context indicators and excludes hidden volume calibration", () => {
