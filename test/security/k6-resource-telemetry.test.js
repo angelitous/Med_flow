@@ -22,9 +22,9 @@ const host=[
 ].join("\n");
 
 const postgres=[
-  "timestamp|max_connections|total_connections|active_connections|waiting_connections|deadlocks|xact_commit|xact_rollback|database_bytes",
-  "2027-01-02T10:00:00Z|100|12|4|0|0|1000|3|12000000",
-  "2027-01-02T10:00:02Z|100|40|15|2|1|1500|5|12100000"
+  "timestamp|max_connections|total_connections|active_connections|active_waiting_connections|lock_waiting_connections|deadlocks|xact_commit|xact_rollback|database_bytes",
+  "2027-01-02T10:00:00Z|100|12|4|0|0|0|1000|3|12000000",
+  "2027-01-02T10:00:02Z|100|40|15|2|1|1|1500|5|12100000"
 ].join("\n");
 
 test("summarizes app postgres and k6 generator CPU and memory peaks",()=>{
@@ -43,7 +43,8 @@ test("reports postgres connection saturation indicators and transaction deltas",
   const result=summarizeResourceTelemetry(containers,postgres,host);
   assert.equal(result.postgresql.peak_total_connections,40);
   assert.equal(result.postgresql.peak_active_connections,15);
-  assert.equal(result.postgresql.peak_waiting_connections,2);
+  assert.equal(result.postgresql.peak_active_waiting_connections,2);
+  assert.equal(result.postgresql.peak_lock_waiting_connections,1);
   assert.equal(result.postgresql.peak_connection_utilization_percent,40);
   assert.equal(result.postgresql.deadlock_delta,1);
   assert.equal(result.postgresql.committed_transactions_delta,500);
