@@ -219,12 +219,15 @@ jobs:
       - name: Verify 10000-user target and measured capacity envelope
         if: always() && steps.k6_user_scale.outcome != 'skipped'
         shell: bash
+        env:
+          K6_EXIT_CODE: ${{ steps.k6_user_scale.outputs.exit_code }}
         run: |
           set -Eeuo pipefail
           node scripts/verify-k6-user-scale.mjs \
             security/reports/k6-user-scale-summary.json \
             security/reports/k6-user-scale-console-summary.txt \
             security/reports/k6-user-scale-verification.json
+          test "${K6_EXIT_CODE:-}" = "0"
 
       - name: Summarize application, PostgreSQL and k6 resource saturation
         if: always() && steps.k6_user_scale.outcome != 'skipped'
