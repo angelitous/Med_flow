@@ -218,9 +218,9 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          node scripts/summarize-k6-resource-telemetry.mjs \\
-            security/reports/k6-user-scale-containers.log \\
-            security/reports/k6-user-scale-postgres.log \\
+          node scripts/summarize-k6-resource-telemetry.mjs \
+            security/reports/k6-user-scale-containers.log \
+            security/reports/k6-user-scale-postgres.log \
             security/reports/k6-user-scale-runner-host.txt security/reports/k6-user-scale-resource-summary.json
 
       - name: Upload synthetic security reports
