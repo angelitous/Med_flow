@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateRawSync } from "node:zlib";
@@ -213,6 +213,17 @@ async function writeFixture(directory,options={}) {
     }
   };
 }
+
+test("ZIP inspector rejects symbolic-link archive paths", { skip: process.platform === "win32" }, async () => {
+  await withDirectory(async directory=>{
+    const fixture=await writeFixture(directory);
+    const archiveLink=join(directory,"archive-link.zip");
+    await symlink(fixture.archive2025,archiveLink);
+    await assert.rejects(inspectEgresosArchive({archivePath:archiveLink}),{
+      code:"EGRESOS_ARCHIVE_NOT_REGULAR"
+    });
+  });
+});
 
 test("ZIP inspector lists exact member names without expanding record files", async () => {
   await withDirectory(async directory=>{

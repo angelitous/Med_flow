@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { constants as fsConstants, createReadStream } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { createInflateRaw } from "node:zlib";
@@ -104,6 +104,17 @@ async function readAt(handle, length, position, label) {
   return buffer;
 }
 
+
+async function hashFileHandle(handle, byteCount) {
+  const hash = createHash("sha256");
+  const chunkSize = 1024 * 1024;
+  for (let position = 0; position < byteCount; position += chunkSize) {
+    const length = Math.min(chunkSize, byteCount - position);
+    hash.update(await readAt(handle, length, position, "archive checksum"));
+  }
+  return hash.digest("hex");
+}
+
 function updateCrc(crc, buffer) {
   let value = crc >>> 0;
   for (const byte of buffer) value = CRC_TABLE[(value ^ byte) & 0xFF] ^ (value >>> 8);
@@ -127,12 +138,29 @@ function validateZipMemberName(name) {
   }
 }
 
-export async function inspectEgresosArchive({ archivePath }) {
-  const stat = await lstat(archivePath);
-  if (!stat.isFile() || stat.isSymbolicLink()) fail("EGRESOS_ARCHIVE_NOT_REGULAR", "Archive must be a regular file, not a symlink");
-  if (stat.size < 22) fail("EGRESOS_ZIP_INVALID", "Archive is too small to be a ZIP");
-  const handle = await open(archivePath,"r");
+async function openArchiveReadHandle(archivePath) {
+  const flags = fsConstants.O_RDONLY |
+    (fsConstants.O_NOFOLLOW ?? 0) |
+    (fsConstants.O_NONBLOCK ?? 0);
+  let handle;
   try {
+    handle = await open(archivePath, flags);
+    const stat = await handle.stat();
+    if (!stat.isFile()) {
+      fail("EGRESOS_ARCHIVE_NOT_REGULAR", "Archive must be a regular file");
+    }
+    if (stat.size < 22) fail("EGRESOS_ZIP_INVALID", "Archive is too small to be a ZIP");
+    return { handle, stat };
+  } catch (error) {
+    if (handle) await handle.close().catch(() => {});
+    if (error?.code === "ELOOP") {
+      fail("EGRESOS_ARCHIVE_NOT_REGULAR", "Archive must not be a symbolic link");
+    }
+    throw error;
+  }
+}
+
+async function inspectEgresosArchiveHandle(handle, stat) {
     const tailLength = Math.min(stat.size,65557);
     const tailStart = stat.size-tailLength;
     const tail = await readAt(handle,tailLength,tailStart,"ZIP end directory");
@@ -203,24 +231,39 @@ export async function inspectEgresosArchive({ archivePath }) {
     }
     if (cursor !== directory.length) fail("EGRESOS_ZIP_DIRECTORY_TRAILING_BYTES","ZIP central directory has unexpected trailing bytes");
     return {archiveBytes:stat.size,entries,centralDirectoryOffset:directoryOffset};
+}
+
+export async function inspectEgresosArchive({ archivePath }) {
+  const { handle, stat } = await openArchiveReadHandle(archivePath);
+  try {
+    return await inspectEgresosArchiveHandle(handle, stat);
   } finally {
     await handle.close();
   }
 }
 
-async function openZipCsvMember(archivePath, memberName, expectedSha256) {
+async function openZipCsvMember(archivePath, memberName, expectedSha256, expectedArchiveSha256, expectedArchiveBytes) {
   const name = requireText(memberName,"records.archiveMemberName");
   validateZipMemberName(name);
-  const listing = await inspectEgresosArchive({archivePath});
-  const matches = listing.entries.filter(item => item.name === name && !item.isDirectory);
-  if (matches.length !== 1) {
-    fail(matches.length === 0 ? "EGRESOS_ZIP_MEMBER_NOT_FOUND" : "EGRESOS_ZIP_MEMBER_DUPLICATE",
-      "The exact requested CSV/TXT member must occur once in the ZIP");
-  }
-  const entry = matches[0];
-  if (!/\.(csv|txt)$/i.test(entry.name)) fail("EGRESOS_ZIP_MEMBER_NOT_CSV","Selected ZIP member is not CSV/TXT");
-  const handle = await open(archivePath,"r");
+  const { handle, stat } = await openArchiveReadHandle(archivePath);
+  let compressed;
   try {
+    if (expectedArchiveBytes !== undefined && expectedArchiveBytes !== null &&
+        stat.size !== expectedArchiveBytes) {
+      fail("EGRESOS_FILE_BYTE_COUNT_MISMATCH", "DGIS Egresos ZIP byte count differs from the intake contract");
+    }
+    const archiveSha256 = await hashFileHandle(handle, stat.size);
+    if (archiveSha256 !== requireHash(expectedArchiveSha256, "records.archiveSha256")) {
+      fail("EGRESOS_ARCHIVE_CHECKSUM_MISMATCH", "DGIS Egresos ZIP SHA-256 differs from the intake contract");
+    }
+    const listing = await inspectEgresosArchiveHandle(handle, stat);
+    const matches = listing.entries.filter(item => item.name === name && !item.isDirectory);
+    if (matches.length !== 1) {
+      fail(matches.length === 0 ? "EGRESOS_ZIP_MEMBER_NOT_FOUND" : "EGRESOS_ZIP_MEMBER_DUPLICATE",
+        "The exact requested CSV/TXT member must occur once in the ZIP");
+    }
+    const entry = matches[0];
+    if (!/\.(csv|txt)$/i.test(entry.name)) fail("EGRESOS_ZIP_MEMBER_NOT_CSV","Selected ZIP member is not CSV/TXT");
     const local = await readAt(handle,30,entry.localHeaderOffset,"ZIP local header");
     if (local.readUInt32LE(0) !== 0x04034B50) fail("EGRESOS_ZIP_LOCAL_HEADER_INVALID","ZIP local header signature is invalid");
     const localFlags = local.readUInt16LE(6);
@@ -240,10 +283,9 @@ async function openZipCsvMember(archivePath, memberName, expectedSha256) {
     if (dataEnd > listing.centralDirectoryOffset || dataEnd < dataStart) {
       fail("EGRESOS_ZIP_MEMBER_RANGE_INVALID","ZIP member overlaps the directory or exceeds its bounds");
     }
-    await handle.close();
-    const compressed = entry.compressedSize === 0
+    compressed = entry.compressedSize === 0
       ? Readable.from([])
-      : createReadStream(archivePath,{start:dataStart,end:dataEnd-1});
+      : handle.createReadStream({start:dataStart,end:dataEnd-1,autoClose:false});
     const decoded = entry.method === 8 ? compressed.pipe(createInflateRaw()) : compressed;
     const digest = createHash("sha256");
     const result = {
@@ -252,33 +294,59 @@ async function openZipCsvMember(archivePath, memberName, expectedSha256) {
       compressedBytes:entry.compressedSize,
       uncompressedBytes:entry.uncompressedSize,
       crc32:entry.crc32.toString(16).padStart(8,"0"),
-      sha256:null
+      sha256:null,
+      archiveSha256:null
+    };
+    let handleClosed = false;
+    const closeHandle = async () => {
+      if (handleClosed) return;
+      handleClosed = true;
+      await handle.close().catch(() => {});
     };
     const readable = {
       async *[Symbol.asyncIterator]() {
-        let byteCount = 0;
-        let crc = 0xFFFFFFFF;
-        for await (const chunk of decoded) {
-          byteCount += chunk.length;
-          if (byteCount > MAX_UNCOMPRESSED_BYTES || byteCount > entry.uncompressedSize) {
-            fail("EGRESOS_ZIP_DECOMPRESSION_LIMIT","ZIP member expanded beyond its declared size or configured limit");
+        let fullyVerified = false;
+        try {
+          let byteCount = 0;
+          let crc = 0xFFFFFFFF;
+          for await (const chunk of decoded) {
+            byteCount += chunk.length;
+            if (byteCount > MAX_UNCOMPRESSED_BYTES || byteCount > entry.uncompressedSize) {
+              fail("EGRESOS_ZIP_DECOMPRESSION_LIMIT","ZIP member expanded beyond its declared size or configured limit");
+            }
+            digest.update(chunk);
+            crc = updateCrc(crc,chunk);
+            yield chunk;
           }
-          digest.update(chunk);
-          crc = updateCrc(crc,chunk);
-          yield chunk;
-        }
-        if (byteCount !== entry.uncompressedSize) {
-          fail("EGRESOS_ZIP_UNCOMPRESSED_SIZE_MISMATCH","ZIP member byte count differs from central directory");
-        }
-        if (((crc ^ 0xFFFFFFFF) >>> 0) !== entry.crc32) fail("EGRESOS_ZIP_CRC_MISMATCH","ZIP member CRC-32 is invalid");
-        result.sha256 = digest.digest("hex");
-        if (result.sha256 !== requireHash(expectedSha256,"records.uncompressedCsvSha256")) {
-          fail("EGRESOS_CSV_CHECKSUM_MISMATCH","Uncompressed CSV SHA-256 differs from the intake contract");
+          if (byteCount !== entry.uncompressedSize) {
+            fail("EGRESOS_ZIP_UNCOMPRESSED_SIZE_MISMATCH","ZIP member byte count differs from central directory");
+          }
+          if (((crc ^ 0xFFFFFFFF) >>> 0) !== entry.crc32) fail("EGRESOS_ZIP_CRC_MISMATCH","ZIP member CRC-32 is invalid");
+          result.sha256 = digest.digest("hex");
+          if (result.sha256 !== requireHash(expectedSha256,"records.uncompressedCsvSha256")) {
+            fail("EGRESOS_CSV_CHECKSUM_MISMATCH","Uncompressed CSV SHA-256 differs from the intake contract");
+          }
+          const finalStat = await handle.stat();
+          if (finalStat.size !== stat.size) {
+            fail("EGRESOS_ARCHIVE_CHANGED_DURING_READ","Annual ZIP size changed while its member was being parsed");
+          }
+          result.archiveSha256 = await hashFileHandle(handle, stat.size);
+          if (result.archiveSha256 !== archiveSha256) {
+            fail("EGRESOS_ARCHIVE_CHANGED_DURING_READ","Annual ZIP content changed while its member was being parsed");
+          }
+          fullyVerified = true;
+        } finally {
+          if (!fullyVerified) {
+            decoded.destroy();
+            if (decoded !== compressed) compressed.destroy();
+          }
+          await closeHandle();
         }
       }
     };
-    return {entry,result,readable};
+    return {entry,result,readable,close:closeHandle};
   } catch (error) {
+    if (compressed) compressed.destroy();
     await handle.close().catch(() => {});
     throw error;
   }
@@ -307,22 +375,48 @@ async function readCsvHeaderAndRows(readable,headerRow,label) {
     fail("EGRESOS_HEADER_ROW_INVALID",label+" headerRow must be an explicit one-based row from 1 to 100");
   }
   const iterator = parseCsvRecords(readable)[Symbol.asyncIterator]();
-  for (let index=1; index<headerRow; index+=1) {
-    const result = await iterator.next();
-    if (result.done) fail("EGRESOS_HEADER_ROW_NOT_FOUND",label+" does not contain the declared header row");
-  }
-  const header = await iterator.next();
-  if (header.done) fail("EGRESOS_HEADER_ROW_NOT_FOUND",label+" does not contain the declared header row");
-  const indexes = headerIndexes(header.value,label);
-  return {indexes,rows:{
-    async *[Symbol.asyncIterator]() {
-      for (;;) {
-        const result = await iterator.next();
-        if (result.done) return;
-        yield result.value;
+  let exhausted = false;
+  try {
+    for (let index=1; index<headerRow; index+=1) {
+      const result = await iterator.next();
+      if (result.done) {
+        exhausted = true;
+        fail("EGRESOS_HEADER_ROW_NOT_FOUND",label+" does not contain the declared header row");
       }
     }
-  }};
+    const header = await iterator.next();
+    if (header.done) {
+      exhausted = true;
+      fail("EGRESOS_HEADER_ROW_NOT_FOUND",label+" does not contain the declared header row");
+    }
+    const indexes = headerIndexes(header.value,label);
+    const rows = {
+      async *[Symbol.asyncIterator]() {
+        try {
+          for (;;) {
+            const result = await iterator.next();
+            if (result.done) {
+              exhausted = true;
+              return;
+            }
+            yield result.value;
+          }
+        } finally {
+          if (!exhausted) await iterator.return?.();
+        }
+      }
+    };
+    return {
+      indexes,
+      rows,
+      close: async () => {
+        if (!exhausted) await iterator.return?.();
+      }
+    };
+  } catch (error) {
+    if (!exhausted) await iterator.return?.();
+    throw error;
+  }
 }
 
 function createAliasMap(value,name) {
@@ -508,12 +602,18 @@ async function importAnnual({year,recordsConfig,cluesConfig,descriptorSha256,cat
     expectedInstitutionCodes:expectedCodes,year
   });
   const mapping=validateRecordMapping(recordsConfig.mapping);
-  const member=await openZipCsvMember(recordsConfig.archivePath,recordsConfig.archiveMemberName,recordsConfig.uncompressedCsvSha256);
+  const member=await openZipCsvMember(recordsConfig.archivePath,recordsConfig.archiveMemberName,recordsConfig.uncompressedCsvSha256,archive.sha256,archive.bytes);
   const parsed=await readCsvHeaderAndRows(member.readable,mapping.headerRow,"DGIS Egresos "+year);
-  const cluesIndex=parsed.indexes.resolve(mapping.facilityId,"records CLUES");
-  const admissionIndex=parsed.indexes.resolve(mapping.admissionDate,"records admission date");
-  const dischargeIndex=parsed.indexes.resolve(mapping.dischargeDate,"records discharge date");
-  const stayIndex=parsed.indexes.resolve(mapping.stayDays,"records source-reported stay days");
+  let cluesIndex, admissionIndex, dischargeIndex, stayIndex;
+  try {
+    cluesIndex=parsed.indexes.resolve(mapping.facilityId,"records CLUES");
+    admissionIndex=parsed.indexes.resolve(mapping.admissionDate,"records admission date");
+    dischargeIndex=parsed.indexes.resolve(mapping.dischargeDate,"records discharge date");
+    stayIndex=parsed.indexes.resolve(mapping.stayDays,"records source-reported stay days");
+  } catch (error) {
+    await parsed.close();
+    throw error;
+  }
   const aggregates=new Map();
   const months=new Set(),municipalities=new Set(),institutions=new Set();
   let sourceRows=0,includedRows=0,excludedOtherStateRows=0;
@@ -543,8 +643,8 @@ async function importAnnual({year,recordsConfig,cluesConfig,descriptorSha256,cat
   }
   if (!sourceRows || !includedRows) fail("EGRESOS_NO_QUERETARO_RECORDS","Annual file contains no reconciled Querétaro discharge records");
   if (!member.result.sha256) fail("EGRESOS_ZIP_MEMBER_NOT_FULLY_CONSUMED","ZIP member was not fully consumed and integrity-verified");
-  if (await hashFile(recordsConfig.archivePath)!==archive.sha256) {
-    fail("EGRESOS_ARCHIVE_CHANGED_DURING_READ","Annual ZIP changed between checksum verification and parsing");
+  if (member.result.archiveSha256 !== archive.sha256) {
+    fail("EGRESOS_ARCHIVE_CHANGED_DURING_READ","Annual ZIP was not fully revalidated on the opened file handle");
   }
   if (await hashFile(cluesConfig.path)!==clues.info.sha256) {
     fail("EGRESOS_CLUES_CHANGED_DURING_READ","Annual CLUES changed while records were being processed");
