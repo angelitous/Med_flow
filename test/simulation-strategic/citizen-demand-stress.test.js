@@ -99,14 +99,18 @@ test("end-to-end stress study emits baseline plus selected stress cases and repr
   const study = runCitizenDemandStressStudy(config, {
     seed: 123456,
     replications: 2,
-    profileIds: ["medicine_and_supply_availability", "primary_care_equity_and_prehospital_referral"]
+    profileIds: [
+      "medicine_and_supply_availability",
+      "workforce_and_psychological_care_capacity",
+      "primary_care_equity_and_prehospital_referral"
+    ]
   });
-  assert.equal(study.cases.length, 7);
+  assert.equal(study.cases.length, 10);
   assert.equal(study.metadata.noCitizenPrioritySharesUsedAsDemandMultipliers, true);
   assert.equal(study.metadata.randomNumberComparisonMethod, "common_random_numbers_same_seed_per_case");
   assert.equal(study.cases[0].caseId, "citizen_demand_reference_baseline");
   const rows = buildCitizenDemandStressCsvRows(study);
-  assert.equal(rows.length, 7);
+  assert.equal(rows.length, 10);
   assert.ok(rows.every(row => row.year === 2025));
   assert.ok(rows.every(row => row.risk_flags.length >= 2));
   assert.equal(rows[0].delta_supply_shortage_units_p95, 0);
@@ -119,9 +123,9 @@ test("end-to-end stress study emits baseline plus selected stress cases and repr
   );
   assert.ok(highWorkforceStress.delta_workforce_gap_fte_p95 > 0);
 
-  assert.equal(study.municipalCapacityRows.length, 7 * 72);
+  assert.equal(study.municipalCapacityRows.length, 10 * 72);
   const municipalRows = buildCitizenDemandMunicipalCapacityCsvRows(study);
-  assert.equal(municipalRows.length, 7 * 72);
+  assert.equal(municipalRows.length, 10 * 72);
   const accessCase = study.cases.find(item =>
     item.profileId === "primary_care_equity_and_prehospital_referral" && item.intensity === "high"
   );
