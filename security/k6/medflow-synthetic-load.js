@@ -12,8 +12,10 @@ export const options = {
       stages: [
         { duration: "10s", target: 10 },
         { duration: "15s", target: 20 },
-        { duration: "10s", target: 20 },
-        { duration: "10s", target: 0 }
+        { duration: "20s", target: 40 },
+        { duration: "30s", target: 50 },
+        { duration: "20s", target: 50 },
+        { duration: "15s", target: 0 }
       ],
       gracefulRampDown: "5s"
     }
