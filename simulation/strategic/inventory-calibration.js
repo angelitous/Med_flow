@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { diagnoseEmpiricalProtectionDemand } from "./empirical-protection-demand-diagnostic.js";
+import { diagnoseJointDemandLeadTimeRegimes } from "./joint-demand-lead-time-regime-diagnostic.js";
 
 export const INVENTORY_CALIBRATION_VERSION = "0.3.0";
 const DAYS_PER_MONTH = 30.4375;
@@ -130,17 +131,20 @@ function validatePolicy(policy) {
   const maxValidationWape = policy.maxValidationWape ?? 0.5;
   const reviewPeriodDays = policy.reviewPeriodDays ?? 30;
   const empiricalSimulationCount = policy.empiricalSimulationCount ?? 20000;
+  const minimumJointRegimeMonths = policy.minimumJointRegimeMonths ?? 12;
   requireFinite(validationMonths, "policy.validationMonths", { min: 1, max: 12 });
   requireFinite(minimumTrainingMonths, "policy.minimumTrainingMonths", { min: 6, max: 120 });
   requireFinite(minimumLeadTimeEvents, "policy.minimumLeadTimeEvents", { min: 3, max: 10000 });
   requireFinite(maxValidationWape, "policy.maxValidationWape", { min: 0, max: 5 });
   requireFinite(reviewPeriodDays, "policy.reviewPeriodDays", { min: 1, max: 366 });
   requireFinite(empiricalSimulationCount, "policy.empiricalSimulationCount", { min: 1000, max: 100000 });
+  requireFinite(minimumJointRegimeMonths, "policy.minimumJointRegimeMonths", { min: 6, max: 120 });
   for (const [key, value] of Object.entries({
     validationMonths,
     minimumTrainingMonths,
     minimumLeadTimeEvents,
-    empiricalSimulationCount
+    empiricalSimulationCount,
+    minimumJointRegimeMonths
   })) {
     if (!Number.isInteger(value)) fail("policy." + key, "must be an integer");
   }
@@ -151,6 +155,7 @@ function validatePolicy(policy) {
     maxValidationWape,
     reviewPeriodDays,
     empiricalSimulationCount,
+    minimumJointRegimeMonths,
     cycleServiceLevelByCriticality: { ...policy.cycleServiceLevelByCriticality }
   };
 }
@@ -460,7 +465,11 @@ function calculateDemandProfile(code, rows, datasetInfo, policy) {
     holdoutForecastBiasUnits: round(bias),
     missingPeriods,
     censoredPeriods,
-    trainingDemandUnits: [...trainingDemand]
+    trainingDemandUnits: [...trainingDemand],
+    trainingDemandByPeriod: trainingPeriods.map(period => ({
+      period: monthLabel(period),
+      demandUnits: demandByPeriod.get(period)
+    }))
   };
 }
 
@@ -473,6 +482,21 @@ function calculateProcurementProfile(events, policy, detailedReceiptEvents = [],
   const orderReceiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
   const leadTimeEvents = fullDeliveries.filter(event => event._receivedAt !== null);
   const leadTimesDays = leadTimeEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
+  const leadTimesByOrderMonth = new Map();
+  for (const event of leadTimeEvents) {
+    const period = new Date(event._orderedAt).toISOString().slice(0, 7);
+    const leadTimeDays = (event._receivedAt - event._orderedAt) / 86400000;
+    const values = leadTimesByOrderMonth.get(period) ?? [];
+    values.push(leadTimeDays);
+    leadTimesByOrderMonth.set(period, values);
+  }
+  const completedLeadTimeByOrderMonth = [...leadTimesByOrderMonth.entries()]
+    .map(([period, values]) => ({
+      period,
+      meanCompletedLeadTimeDays: mean(values),
+      completedOrderCount: values.length
+    }))
+    .sort((left, right) => left.period.localeCompare(right.period));
   const receiptRows = hasDetailedReceiptEvents ? detailedReceiptEvents : orderReceiptEvents;
   const weightedReceivedUnits = receiptRows.reduce((sum, event) => sum + event.receivedUnits, 0);
   const weightedSpend = receiptRows.reduce((sum, event) => sum + event.receivedUnits * event.unitCostMxn, 0);
@@ -540,13 +564,22 @@ function calculateProcurementProfile(events, policy, detailedReceiptEvents = [],
       event._promisedAt !== null && event._receivedAt <= event._promisedAt
     ).length,
     eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length,
-    leadTimeSamplesDays: [...leadTimesDays]
+    leadTimeSamplesDays: [...leadTimesDays],
+    completedLeadTimeByOrderMonth
   };
 }
 
 function buildItemResult(item, demand, procurement, policy, datasetId) {
-  const { trainingDemandUnits = [], ...publicDemand } = demand;
-  const { leadTimeSamplesDays = [], ...publicProcurement } = procurement;
+  const {
+    trainingDemandUnits = [],
+    trainingDemandByPeriod = [],
+    ...publicDemand
+  } = demand;
+  const {
+    leadTimeSamplesDays = [],
+    completedLeadTimeByOrderMonth = [],
+    ...publicProcurement
+  } = procurement;
   const problems = [];
   if (!demand.ready) problems.push(...demand.problems);
   if (!procurement.ready) problems.push("insufficient_completed_procurement_events_for_lead_time");
@@ -625,6 +658,32 @@ function buildItemResult(item, demand, procurement, policy, datasetId) {
       seedKey: datasetId + "::" + item.code
     });
   }
+  const leadTimeByMonth = new Map(completedLeadTimeByOrderMonth.map(row => [row.period, row]));
+  const monthlyJointRegimes = trainingDemandByPeriod
+    .filter(row => leadTimeByMonth.has(row.period))
+    .map(row => ({
+      ...row,
+      ...leadTimeByMonth.get(row.period)
+    }));
+  const jointDemandLeadTime = demand.ready
+    ? diagnoseJointDemandLeadTimeRegimes({
+      monthlyRegimes: monthlyJointRegimes,
+      minimumMatchedRegimeMonths: policy.minimumJointRegimeMonths,
+      reviewPeriodDays: policy.reviewPeriodDays,
+      cycleServiceLevel: policy.cycleServiceLevelByCriticality[item.criticality],
+      simulationCount: policy.empiricalSimulationCount,
+      parametricReorderPointUnits: recommendation?.reorderPointUnits ?? null,
+      independentEmpiricalReorderPointUnits:
+        empiricalProtectionDemand.empiricalReorderPointUnits ?? null,
+      seedKey: datasetId + "::" + item.code + "::joint-monthly-regimes"
+    })
+    : {
+      status: "unavailable",
+      reason: "demand_training_window_not_ready",
+      matchedRegimeMonths: monthlyJointRegimes.length,
+      minimumMatchedRegimeMonths: policy.minimumJointRegimeMonths,
+      diagnosticOnly: true
+    };
 
   const status = problems.length === 0
     ? "ready_for_human_review"
@@ -642,7 +701,8 @@ function buildItemResult(item, demand, procurement, policy, datasetId) {
     demand: publicDemand,
     procurement: publicProcurement,
     diagnostics: {
-      empiricalProtectionDemand
+      empiricalProtectionDemand,
+      jointDemandLeadTime
     },
     recommendation
   };
