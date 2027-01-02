@@ -60,6 +60,14 @@ test("registry does not claim unconnected sources or clinical Core eligibility",
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
+  const sis2025 = registry.sources.find(source => source.id === "sinba_sis_consolidated_2025");
+  const sis2026 = registry.sources.find(source => source.id === "sinba_sis_consolidated_2026");
+  assert.equal(sis2025.referencePeriod.startsWith("2025"), true);
+  assert.equal(sis2026.referencePeriod.startsWith("2026"), true);
+  assert.equal(sis2026.publicationLabel, "PRELIMINAR");
+  assert.equal(sis2026.dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_AND_FEDERAL_PROGRAM_VALIDATION");
+  assert.equal(sis2026.measurementCadence, "MONTHLY");
+  assert.match(sis2026.nonAdditiveMeasureRule, /never sum/i);
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").connectionStatus, "NOT_CONNECTED");
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").institutionalImportAllowed, false);
   assert.equal(registry.sources.find(source => source.id === "sinba_urgencias_2025").clinicalCoreWritebackAllowed, false);
