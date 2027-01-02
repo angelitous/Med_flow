@@ -178,7 +178,7 @@ function buildSyntheticWav(durationMs = 1000) {
 }
 
 async function createAndCustodySyntheticVoice(encounterId) {
-  const session = await request("/api/synthetic-voice/sessions", {
+  const sessionResponse = await request("/api/synthetic-voice/sessions", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -189,8 +189,13 @@ async function createAndCustodySyntheticVoice(encounterId) {
       fictionalContentAcknowledged: true
     })
   });
+  const session = sessionResponse?.data;
   assert(session?.voiceSessionId && session.status === "authorized",
-    "Synthetic voice session authorization failed");
+    "Synthetic voice session authorization failed: " + JSON.stringify({
+      environment: sessionResponse?.environment,
+      dataKeys: Object.keys(session || {}),
+      status: session?.status
+    }));
   const wav = buildSyntheticWav(1200);
   const uploadResponse = await fetch(origin + "/api/synthetic-voice/sessions/" + session.voiceSessionId + "/audio", {
     method: "POST",
@@ -220,16 +225,18 @@ async function createAndCustodySyntheticVoice(encounterId) {
   assert(playback.headers.get("x-medflow-audio-sha256") === expectedSha,
     "Decrypted playback response omitted the verified source hash");
 
-  const transcript = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/transcript-candidate", {
+  const transcriptResponse = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/transcript-candidate", {
     method: "POST",
     body: { text: "Narración ficticia de prueba MEDFLOW: escenario sintético de admisión y coordinación hospitalaria." }
   });
+  const transcript = transcriptResponse?.data;
   assert(transcript?.status === "candidate_pending_review" && transcript.transcript?.kind === "manual_candidate",
     "Manual transcript candidate was not saved as a candidate");
-  const review = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/demo-review", {
+  const reviewResponse = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/demo-review", {
     method: "POST",
     body: { decision: "accept" }
   });
+  const review = reviewResponse?.data;
   assert(review?.status === "demo_reviewed" && review.review?.type === "SIMULATED_DEMO_REVIEW",
     "Synthetic voice transcript was not recorded as a simulated review");
   assert(review.review.clinicalAttestation === false,
@@ -248,7 +255,8 @@ async function createAndCustodySyntheticVoice(encounterId) {
 
 async function verifyPersistedVoiceSession(sessionId, expectedSha) {
   assert(/^[0-9a-f-]{36}$/i.test(sessionId), "Invalid synthetic voice session UUID");
-  const session = await request("/api/synthetic-voice/sessions/" + sessionId);
+  const sessionResponse = await request("/api/synthetic-voice/sessions/" + sessionId);
+  const session = sessionResponse?.data;
   assert(session?.status === "demo_reviewed", "Voice custody lifecycle did not survive application restart");
   assert(session?.source?.sha256 === expectedSha, "Voice session metadata SHA-256 changed after restart");
   assert(session?.review?.clinicalAttestation === false, "Voice review must remain non-clinical after restart");
