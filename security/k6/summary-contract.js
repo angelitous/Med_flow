@@ -1,4 +1,5 @@
 import { expectedRolePopulation } from "./user-population.js";
+import { WORKSPACE_STATUS_BUCKETS, workspaceStatusMetricName } from "./workspace-status.js";
 const EXPECTED_THRESHOLDS = [
   {metric:"http_req_failed",expression:"rate<0.01",key:"value",operator:"<",limit:0.01,consoleKey:"rate",scale:0.01},
   {metric:"checks",expression:"rate>0.99",key:"value",operator:">",limit:0.99,consoleKey:"rate",scale:0.01},
@@ -200,6 +201,26 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
     roleIterationCounts[role]=count;
   }
 
+  const workspaceStatusCountsByRole={};
+  const workspaceStatusTotals=Object.fromEntries(WORKSPACE_STATUS_BUCKETS.map(bucket=>[bucket,0]));
+  for(const role of Object.keys(rolePopulation)) {
+    const roleCounts={};
+    for(const bucket of WORKSPACE_STATUS_BUCKETS) {
+      const metric=summary.metrics[workspaceStatusMetricName(role,bucket)];
+      const count=metric===undefined?0:metric?.count;
+      if(!Number.isSafeInteger(count)||count<0) {
+        throw new Error("Invalid workspace HTTP status counter for "+role+" status "+bucket);
+      }
+      roleCounts[bucket]=count;
+      workspaceStatusTotals[bucket]+=count;
+    }
+    workspaceStatusCountsByRole[role]=roleCounts;
+  }
+  const workspaceResponseTotal=Object.values(workspaceStatusTotals).reduce((total,count)=>total+count,0);
+  if(workspaceResponseTotal===0) {
+    throw new Error("The k6 user-scale summary does not contain workspace HTTP status counters.");
+  }
+
   const failed=checks.filter(item=>item.threshold_result!=="PASS"||item.console_result!=="PASS");
   const targetReached=observedMaxVus>=EXPECTED_USER_SCALE_VUS;
   const result=failed.length
@@ -221,6 +242,10 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
       role_iteration_counts:roleIterationCounts,
       role_iteration_counts_are_unique_users:false,
       role_mix_assumption:"Synthetic workload scenario only; not derived from a real hospital staffing roster.",
+      workspace_http_status_counts_by_role:workspaceStatusCountsByRole,
+      workspace_http_status_totals:workspaceStatusTotals,
+      workspace_http_response_count:workspaceResponseTotal,
+      intentional_rbac_denials_are_excluded_from_http_failure_rate:true,
       concurrency_contract:"Ramp to 10000 simultaneous synthetic client sessions; one k6 VU represents one independent client session."
     },
     performance_thresholds:checks,
