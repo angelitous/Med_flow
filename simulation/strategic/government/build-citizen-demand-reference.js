@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import {
   buildCitizenDemandCalibrationPack,
+  buildCrossStateCitizenDemandScenarioCsvRows,
   buildStateComparatorCsvRows
 } from "./citizen-demand-reference.js";
 
@@ -26,6 +27,8 @@ const outputDirectory = resolve(args.get("out") ?? resolve(process.cwd(), "artif
 const pack = buildCitizenDemandCalibrationPack();
 const comparatorRows = buildStateComparatorCsvRows(pack);
 const comparatorHeaders = Object.keys(comparatorRows[0] ?? {});
+const demandScenarioRows = buildCrossStateCitizenDemandScenarioCsvRows(pack);
+const demandScenarioHeaders = Object.keys(demandScenarioRows[0] ?? {});
 const priorityRows = pack.citizenPriorityReference.priorities.map(item => ({
   priority_id: item.id,
   label: item.label,
@@ -40,13 +43,15 @@ await mkdir(outputDirectory, { recursive: true });
 await Promise.all([
   writeFile(resolve(outputDirectory, "citizen-demand-calibration-pack.json"), JSON.stringify(pack, null, 2) + "\n"),
   writeFile(resolve(outputDirectory, "state-comparators.csv"), writeCsv(comparatorHeaders, comparatorRows)),
-  writeFile(resolve(outputDirectory, "citizen-priorities.csv"), writeCsv(priorityHeaders, priorityRows))
+  writeFile(resolve(outputDirectory, "citizen-priorities.csv"), writeCsv(priorityHeaders, priorityRows)),
+  writeFile(resolve(outputDirectory, "cross-state-citizen-demand-scenarios.csv"), writeCsv(demandScenarioHeaders, demandScenarioRows))
 ]);
 console.log(JSON.stringify({
   outputDirectory,
   classification: pack.metadata.classification,
   citizenPriorityWeightsPct: pack.citizenPriorityReference.priorities.map(item => item.priorityWeightPct),
   comparatorStates: pack.stateComparators.length,
+  qualitativeDemandScenarios: demandScenarioRows.length,
   serviceDemandMultipliersAdded: false,
   institutionalCalibration: "not_performed"
 }, null, 2));
