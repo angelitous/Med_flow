@@ -31,6 +31,24 @@ test("empirical protection-demand diagnostic is deterministic and returns ordere
   assert.equal(first.assumptions.length, 5);
 });
 
+test("constant demand and lead time produce the deterministic protection-period quantity", () => {
+  const result = diagnoseEmpiricalProtectionDemand({
+    demandSamples: Array(12).fill(100),
+    leadTimeSamplesDays: Array(5).fill(30),
+    reviewPeriodDays: 30,
+    cycleServiceLevel: 0.95,
+    simulationCount: 1000,
+    seedKey: "constant-demand-and-lead-time"
+  });
+
+  assert.equal(result.status, "available");
+  assert.equal(result.protectionDemandP50Units, 198);
+  assert.equal(result.protectionDemandP90Units, 198);
+  assert.equal(result.protectionDemandP95Units, 198);
+  assert.equal(result.protectionDemandP99Units, 198);
+  assert.equal(result.empiricalReorderPointUnits, 198);
+});
+
 test("low sample resolution in the upper tail is disclosed instead of treated as adequate", () => {
   const result = diagnoseEmpiricalProtectionDemand({
     demandSamples: Array.from({ length: 12 }, (_, index) => 80 + index * 2),
