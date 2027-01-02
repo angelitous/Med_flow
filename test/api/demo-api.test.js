@@ -18,7 +18,7 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  let ready=false;
  for(let i=0;i<60;i++){try{const r=await fetch(base+"/api/health");if(r.ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  assert.equal(ready,true,"server did not become ready ("+exitState+"). Child output: "+output.join("").slice(-6000));
- const cspRoutes=["/","/index.html","/core/piset.html","/synthetic-hospital.html","/synthetic-operations.html"];
+ const cspRoutes=["/","/index.html","/core/piset.html","/synthetic-hospital.html","/synthetic-operations.html","/strategic-planning.html"];
  for(const path of cspRoutes){
   const response=await fetch(base+path);
   assert.equal(response.status,200,"demo page should remain available: "+path);
@@ -26,6 +26,22 @@ test("demo API enforces role scope and supports task state updates",async t=>{
   assert.match(policy,/style-src-attr 'none'/,"inline style attributes must be blocked: "+path);
   assert.doesNotMatch(policy,/unsafe-inline/,"unsafe-inline must not be allowed: "+path);
  }
+ const planningManifestResponse=await fetch(base+"/api/strategic-planning/manifest");
+ assert.equal(planningManifestResponse.status,200,"the demo must expose the local strategic planning manifest");
+ const planningManifest=await planningManifestResponse.json();
+ assert.equal(planningManifest.data.schemaVersion,"medflow.strategic-planning.v1");
+ assert.equal(planningManifest.data.modelVersion,"0.6.0");
+ assert.equal(planningManifest.environment,"SYNTHETIC_ONLY");
+ assert.equal(planningManifest.data.planningNodeCount,18);
+ const planningRun=await fetch(base+"/api/strategic-planning/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:123,horizonYears:1,replications:1,scenarioIds:["baseline"]})});
+ assert.equal(planningRun.status,200,"the bounded strategic planning runner must execute");
+ const planningResult=await planningRun.json();
+ assert.equal(planningResult.data.interpretation.calibration,"NOT_CALIBRATED");
+ assert.equal(planningResult.data.metadata.seed,123);
+ assert.equal(planningResult.data.scenarios.length,1);
+ const planningInvalid=await fetch(base+"/api/strategic-planning/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({configPath:"/etc/passwd"})});
+ assert.equal(planningInvalid.status,400,"the strategic planning API must reject arbitrary configuration paths");
+ 
  const health=await fetch(base+"/api/health").then(r=>r.json());assert.equal(health.data.persistence,health.data.syntheticOperationsPersistence==="dedicated-postgresql-schema"?"mixed-volatile-and-postgresql-demo":"volatile-memory");
  const manifestResponse=await fetch(base+"/api/demo/manifest");assert.equal(manifestResponse.status,200);
  const manifest=await manifestResponse.json();
