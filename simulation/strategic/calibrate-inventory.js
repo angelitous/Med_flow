@@ -65,11 +65,14 @@ const patchHeaders = [
   "item_code", "status", "eligible_for_human_review", "safety_stock_units",
   "reorder_point_units", "mean_monthly_demand_units", "mean_lead_time_months",
   "lead_time_std_dev_months", "supplier_full_delivery_reliability",
-  "weighted_mean_unit_cost_mxn", "holdout_wape", "problems", "proposed_config_patch"
+  "weighted_mean_unit_cost_mxn", "holdout_wape", "empirical_diagnostic_status",
+  "empirical_reorder_point_units", "parametric_rop_empirical_cycle_service_level",
+  "empirical_diagnostic_warnings", "problems", "proposed_config_patch"
 ];
 const patchRows = [patchHeaders.join(",")];
 for (const item of report.items) {
   const recommendation = item.recommendation;
+  const empirical = item.diagnostics?.empiricalProtectionDemand;
   patchRows.push([
     item.itemCode,
     item.status,
@@ -82,6 +85,10 @@ for (const item of report.items) {
     item.procurement.fullDeliveryReliability,
     item.procurement.weightedMeanUnitCostMxn,
     item.demand.holdoutWape,
+    empirical?.status,
+    empirical?.empiricalReorderPointUnits,
+    empirical?.parametricEmpiricalCycleServiceLevel,
+    empirical?.warnings?.join("|"),
     item.problems.join("|"),
     recommendation?.proposedConfigPatch
       ? JSON.stringify(recommendation.proposedConfigPatch)
