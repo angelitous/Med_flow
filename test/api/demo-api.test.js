@@ -140,7 +140,8 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  if(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL){
   const commandCenterPatients=commandCenterPatientsPayload.data;
   assert.equal(commandCenterPatientsResponse.status,200);
-  assert.ok(Array.isArray(commandCenterPatients)&&commandCenterPatients.length>0);
+  assert.ok(Array.isArray(commandCenterPatients),
+   "the command-center census must be projected as an array from the canonical PostgreSQL schema, including an empty initial census");
   assert.equal(commandCenterPatients.some(patient=>
    networkPatients.some(networkPatient=>patient.id===networkPatient.id)
   ),false,"three-hospital synthetic network must not be conflated with the separate command-center patient registry");
