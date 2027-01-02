@@ -19,6 +19,8 @@ The enterprise target architecture is documented separately from implementation 
 These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
 
 ## Current demonstrable prototype
+
+For the institutional evaluation objective, see the [Querétaro functional-prototype delivery and presentation plan](docs/roadmap/queretaro-institutional-prototype-delivery-plan.md). It defines the three demonstrable journeys, the distinction between synthetic/public evidence and uncalibrated assumptions, the audit disposition, the local presentation runbook and the gates before any institutional pilot.
 The development branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
 ### Run locally
