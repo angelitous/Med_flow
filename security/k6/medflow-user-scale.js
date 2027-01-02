@@ -1,7 +1,7 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Counter } from "k6/metrics";
-import { ROLE_DISTRIBUTION, ROLE_READ_PATHS, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
+import { canReadPiset, ROLE_DISTRIBUTION, ROLE_READ_PATHS, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
 
 const TARGET_VIRTUAL_USERS = 10000;
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
@@ -110,6 +110,17 @@ export default function userSession() {
     "role-specific read workspace remains available (" + role + ")": result =>
       result.status === 200 && result.body.includes(expectedType)
   });
+
+  if (!canReadPiset(role)) {
+    const denied = http.get(base + "/api/piset/overview", {
+      headers: sessionHeaders,
+      timeout: "10s",
+      tags: { profile: "mixed-hospital-user-population-10000", role, operation: "verify-piset-role-denial" }
+    });
+    check(denied, {
+      "PISET blocks roles without DEMO permission (" + role + ")": result => result.status === 403
+    });
+  }
 
   // Independent client sessions stay active with staggered 20-30 second think time.
   // All requests are read-only: no encounters, bed assignments, transfers or inventory writes.
