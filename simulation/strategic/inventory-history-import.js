@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const INVENTORY_IMPORT_VERSION = "0.1.0";
+export const INVENTORY_IMPORT_VERSION = "0.2.0";
 const MAX_CSV_BYTES = 25 * 1024 * 1024;
 const MAX_ROWS = 250000;
 const CLASSIFICATIONS = new Set(["synthetic_fixture", "public_aggregate", "institution_authorized"]);
@@ -51,7 +51,7 @@ function monthLabel(index) {
   return Math.floor(index / 12) + "-" + String(index % 12 + 1).padStart(2, "0");
 }
 
-export function parseStrictCsv(source, fileLabel, expectedHeaders) {
+export function parseStrictCsv(source, fileLabel, expectedHeaders, { allowEmpty = false } = {}) {
   if (typeof source !== "string") fail(fileLabel, "must be UTF-8 text");
   const byteLength = Buffer.byteLength(source, "utf8");
   if (byteLength > MAX_CSV_BYTES) fail(fileLabel, "exceeds the 25 MiB import limit");
@@ -109,7 +109,9 @@ export function parseStrictCsv(source, fileLabel, expectedHeaders) {
     row.push(field);
     if (!(row.length === 1 && row[0] === "")) records.push(row);
   }
-  if (records.length < 2) fail(fileLabel, "must contain a header and at least one data row");
+  if (records.length < (allowEmpty ? 1 : 2)) {
+    fail(fileLabel, allowEmpty ? "must contain a header" : "must contain a header and at least one data row");
+  }
   const headers = records[0].map(value => value.trim());
   if (new Set(headers).size !== headers.length) fail(fileLabel, "contains duplicate column headers");
   if (headers.length !== expectedHeaders.length ||
@@ -194,7 +196,14 @@ function assertDateWithinPeriod(value, label, start, end, path) {
   return parsed;
 }
 
-export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, procurementCsv }) {
+export function importInventoryHistory({
+  config,
+  profile,
+  skuMapCsv,
+  demandCsv,
+  procurementCsv,
+  receiptEventsCsv
+}) {
   const configByCode = validateConfig(config);
   const profileInfo = validateProfile(profile);
   const { metadata, start, end } = profileInfo;
@@ -225,6 +234,16 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
     "received_units",
     "unit_cost_mxn"
   ]);
+  const detailedReceiptRows = receiptEventsCsv === undefined
+    ? null
+    : parseStrictCsv(receiptEventsCsv, "receipt-events.csv", [
+      "source_item_code",
+      "order_id",
+      "receipt_id",
+      "received_at",
+      "received_units",
+      "unit_cost_mxn"
+    ], { allowEmpty: true });
 
   const mapping = new Map();
   const mappingByCanonical = new Map();
@@ -320,6 +339,7 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
   const openOrdersBySku = new Map();
   const procurementKeys = new Set();
   const orderStatusCounts = new Map();
+  const orderRecords = new Map();
   let excludedOpenOrders = 0;
   for (const [index, row] of procurementRows.entries()) {
     const path = "procurement-events.csv row " + (index + 2);
@@ -330,6 +350,9 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
     const key = map.canonicalCode + "::" + orderId;
     if (procurementKeys.has(key)) fail(path + ".order_id", "duplicates a configured SKU/order identifier");
     procurementKeys.add(key);
+    const orderRef = createHash("sha256")
+      .update("medflow.inventory.order.v1\\0" + map.canonicalCode + "\\0" + orderId)
+      .digest("hex");
     const status = text(row.status, path + ".status", 20);
     if (!PURCHASE_STATUSES.has(status)) {
       fail(path + ".status", "must be fulfilled, partial, failed, cancelled or open");
@@ -360,6 +383,20 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
         (receivedUnits !== 0 || receivedAt !== null)) {
       fail(path + ".status", "failed, cancelled and open orders cannot carry receipt quantities or dates; use partial for partial receipts");
     }
+    const orderRecord = {
+      itemCode: map.canonicalCode,
+      orderRef,
+      sourceCode,
+      orderId,
+      orderedAt,
+      promisedAt,
+      receivedAt,
+      status,
+      orderedUnits,
+      receivedUnits,
+      unitCostMxn
+    };
+    orderRecords.set(key, orderRecord);
     if (status === "open") {
       excludedOpenOrders++;
       increment(openOrdersBySku, map.canonicalCode);
@@ -372,11 +409,113 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
         status,
         orderedUnits,
         receivedUnits,
-        ...(unitCostMxn === null ? {} : { unitCostMxn })
+        ...(unitCostMxn === null ? {} : { unitCostMxn }),
+        ...(detailedReceiptRows === null ? {} : { orderRef })
       });
       if (!orderStatusCounts.has(map.canonicalCode)) orderStatusCounts.set(map.canonicalCode, new Map());
       increment(orderStatusCounts.get(map.canonicalCode), status);
     }
+  }
+
+  let normalizedReceiptEvents = null;
+  if (detailedReceiptRows !== null) {
+    const receiptsByOrder = new Map();
+    const uniqueReceiptRefs = new Set();
+    for (const [index, row] of detailedReceiptRows.entries()) {
+      const path = "receipt-events.csv row " + (index + 2);
+      const sourceCode = text(row.source_item_code, path + ".source_item_code", 120);
+      const map = mapping.get(sourceCode);
+      if (!map) fail(path + ".source_item_code", "has no reviewed entry in sku-map.csv");
+      const orderId = text(row.order_id, path + ".order_id", 160);
+      const orderKey = map.canonicalCode + "::" + orderId;
+      const order = orderRecords.get(orderKey);
+      if (!order) fail(path + ".order_id", "does not match a purchase-order line in procurement-events.csv");
+      if (order.status === "open" || order.status === "failed" || order.status === "cancelled") {
+        fail(path + ".order_id", "cannot contain a receipt for an open, failed or cancelled order");
+      }
+      const receiptId = text(row.receipt_id, path + ".receipt_id", 160);
+      const receiptKey = orderKey + "::" + receiptId;
+      if (uniqueReceiptRefs.has(receiptKey)) fail(path + ".receipt_id", "duplicates a receipt identifier for this purchase order");
+      uniqueReceiptRefs.add(receiptKey);
+      const receivedAt = date(row.received_at, path + ".received_at");
+      if (receivedAt < order.orderedAt) fail(path + ".received_at", "cannot precede ordered_at");
+      assertDateWithinPeriod(receivedAt, "receivedAt", start, end, path + ".received_at");
+      const receivedUnits = number(row.received_units, path + ".received_units", { min: 0, exclusiveMin: true }) *
+        map.unitsPerSourceUnit;
+      const unitCostSource = number(row.unit_cost_mxn, path + ".unit_cost_mxn", { min: 0, exclusiveMin: true });
+      const unitCostMxn = unitCostSource / map.unitsPerSourceUnit;
+      const receiptRef = createHash("sha256")
+        .update("medflow.inventory.receipt.v1\\0" + map.canonicalCode + "\\0" + orderId + "\\0" + receiptId)
+        .digest("hex");
+      const receipt = {
+        itemCode: map.canonicalCode,
+        orderRef: order.orderRef,
+        receiptRef,
+        receivedAt,
+        receivedUnits,
+        unitCostMxn
+      };
+      if (!receiptsByOrder.has(orderKey)) receiptsByOrder.set(orderKey, []);
+      receiptsByOrder.get(orderKey).push(receipt);
+    }
+
+    normalizedReceiptEvents = [];
+    let reconciledOrders = 0;
+    let ordersWithReceipts = 0;
+    for (const [orderKey, order] of orderRecords.entries()) {
+      const receipts = (receiptsByOrder.get(orderKey) ?? [])
+        .sort((left, right) => left.receivedAt.localeCompare(right.receivedAt) ||
+          left.receiptRef.localeCompare(right.receiptRef));
+      if (order.receivedUnits === 0) {
+        if (receipts.length > 0) {
+          fail("receipt-events.csv", "contains receipts for a purchase order with zero summarized received units");
+        }
+        if (order.status !== "open" && order.status !== "failed" && order.status !== "cancelled") {
+          fail("procurement-events.csv", "a receiving order must have at least one detailed receipt");
+        }
+        reconciledOrders++;
+        continue;
+      }
+      if (receipts.length === 0) {
+        fail("receipt-events.csv", "is missing detailed receipt rows for a purchase order with received units");
+      }
+      ordersWithReceipts++;
+      let cumulativeUnits = 0;
+      for (const receipt of receipts) {
+        cumulativeUnits += receipt.receivedUnits;
+        if (cumulativeUnits > order.orderedUnits + Math.max(1e-8, order.orderedUnits * 1e-9)) {
+          fail("receipt-events.csv", "cumulative receipt quantity exceeds the ordered quantity");
+        }
+      }
+      const totalDifference = Math.abs(cumulativeUnits - order.receivedUnits);
+      if (totalDifference > Math.max(1e-8, order.receivedUnits * 1e-9)) {
+        fail("receipt-events.csv", "receipt quantities do not reconcile to procurement-events.csv received_units");
+      }
+      if (receipts.at(-1).receivedAt !== order.receivedAt) {
+        fail("receipt-events.csv", "latest receipt date does not reconcile to procurement-events.csv received_at");
+      }
+      if (order.status === "fulfilled" &&
+          Math.abs(cumulativeUnits - order.orderedUnits) > Math.max(1e-8, order.orderedUnits * 1e-9)) {
+        fail("receipt-events.csv", "fulfilled purchase orders must reconcile to their full ordered quantity");
+      }
+      normalizedReceiptEvents.push(...receipts);
+      reconciledOrders++;
+    }
+    const knownOrderKeys = new Set(orderRecords.keys());
+    for (const orderKey of receiptsByOrder.keys()) {
+      if (!knownOrderKeys.has(orderKey)) fail("receipt-events.csv", "contains a receipt without a matching purchase-order line");
+    }
+    normalizedReceiptEvents.sort((left, right) =>
+      left.itemCode.localeCompare(right.itemCode) ||
+      left.orderRef.localeCompare(right.orderRef) ||
+      left.receivedAt.localeCompare(right.receivedAt) ||
+      left.receiptRef.localeCompare(right.receiptRef)
+    );
+    var receiptImportSummary = {
+      receiptEventRows: normalizedReceiptEvents.length,
+      ordersWithReceiptEvents: ordersWithReceipts,
+      reconciledProcurementOrders: reconciledOrders
+    };
   }
 
   const expected = expectedPeriods(start, end);
@@ -425,10 +564,15 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
       periodEnd: metadata.periodEnd,
       unitNormalization: "reviewed_source_to_simulation_unit_conversion",
       sourceImportVersion: INVENTORY_IMPORT_VERSION,
-      skuMappingSha256: createHash("sha256").update(skuMapCsv).digest("hex")
+      skuMappingSha256: createHash("sha256").update(skuMapCsv).digest("hex"),
+      ...(detailedReceiptRows === null ? {} : {
+        receiptEventImportVersion: "0.1.0",
+        receiptEventsSha256: createHash("sha256").update(receiptEventsCsv).digest("hex")
+      })
     },
     demandObservations,
-    procurementEvents
+    procurementEvents,
+    ...(normalizedReceiptEvents === null ? {} : { receiptEvents: normalizedReceiptEvents })
   };
   const report = {
     status: missingMonthlyObservations.every(row => row.missingMonthCount === 0) &&
@@ -448,7 +592,8 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
       procurementOrderRows: procurementRows.length,
       calibrationProcurementEvents: procurementEvents.length,
       excludedOpenOrders,
-      skusWithCompleteMonthlyCoverage: missingMonthlyObservations.filter(row => row.missingMonthCount === 0).length
+      skusWithCompleteMonthlyCoverage: missingMonthlyObservations.filter(row => row.missingMonthCount === 0).length,
+      ...(detailedReceiptRows === null ? {} : receiptImportSummary)
     },
     mappingAudit: [...mapping.values()].map(entry => ({
       sourceItemCode: entry.sourceCode,
@@ -463,11 +608,12 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
     unmappedConfiguredSkus,
     limitations: [
       "The importer accepts explicit CSV contracts; source-system column semantics must be mapped and reviewed before export.",
-      "One procurement CSV row represents one purchase-order line summarized to its current state. Multiple receipts must be aggregated by the source system; receivedUnits is cumulative and receivedAt is the date of the summarized receipt state.",
+      "One procurement CSV row represents one purchase-order line summarized to its current state. When detailed receipt events are supplied, receipt quantities and latest receipt dates are reconciled against that order summary before import.",
       "Open purchase orders are excluded from lead-time and supplier-reliability estimation and counted separately; they are not treated as failed deliveries.",
       "The import does not infer lost demand, current on-hand stock, minimum order quantities, shelf life, supplier identity, freight, taxes or discounts.",
       "No source rows are imputed. Missing months and unmapped configured SKUs remain visible for the calibrator to block.",
       "Source-to-simulation unit conversions are human-reviewed declarations. They are not inferred from item descriptions or labels.",
+      "When receipt-events.csv is supplied, each receipt is preserved as a separate normalized event. Purchase-order and receipt identifiers are replaced with deterministic SHA-256 references.",
       "All files are processed locally by the CLI; no network calls or external uploads are performed."
     ]
   };
