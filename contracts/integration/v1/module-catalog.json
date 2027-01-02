@@ -146,11 +146,14 @@
       "moduleId": "adaptive-clinical-learning-runtime",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 76,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/orchestrator.js",
-        "src/clinical-learning/source-adapter.js"
+        "src/clinical-learning/source-adapter.js",
+        "src/clinical-learning/dataset-builder.js",
+        "simulation/clinical-learning/run.js",
+        "test/clinical-learning/adaptive-learning.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {
@@ -181,10 +184,13 @@
       "moduleId": "population-health-signals",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 77,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/population-health-signals.js"
+        "src/piset/population-health-signals.js",
+        "src/piset/engine.js",
+        "src/piset/repository.js",
+        "test/piset/engine.test.js",
+        "test/piset/population-health-signals.test.js"
       ],
       "dependsOn": [
         {
@@ -205,10 +211,11 @@
       "moduleId": "population-alert-provenance",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 79,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/repository.js"
+        "src/piset/repository.js",
+        "test/piset/alert-fingerprint.test.js",
+        "test/piset/population-health-signals.test.js"
       ],
       "dependsOn": [
         {
@@ -307,12 +314,14 @@
       "moduleId": "clinical-diagnostic-learning-gate",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 95,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/dataset-builder.js",
         "src/clinical-learning/diagnostic-maturity-gate.js",
-        "src/clinical-learning/eligibility.js"
+        "src/clinical-learning/eligibility.js",
+        "src/clinical-learning/source-adapter.js",
+        "test/clinical-learning/adaptive-learning.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {

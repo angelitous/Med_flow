@@ -133,6 +133,7 @@ jobs:
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js
       - run: node scripts/migrate-synthetic-demo.js
+      - run: npm run simulation:clinical-learning
       - name: Run complete Node test suite with a finite job bound
         run: npm test
         timeout-minutes: 20
