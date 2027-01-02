@@ -12,9 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   synthetic-red-team:
-    name: ZAP active scan and 10k-journey / 20-VU simulation (synthetic only)
+    name: ZAP, transactional simulation and 10k synthetic-user scale test
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -97,7 +97,7 @@ jobs:
               -r /zap/wrk/zap-full-report.html \
               -J /zap/wrk/zap-full-report.json \
 
-      - name: Run 10000 full synthetic journeys with 20 fixed virtual users
+      - name: Run 10000 synthetic admission-to-discharge journeys at 20 transaction VUs
         id: k6
         shell: bash
         run: |
@@ -127,7 +127,7 @@ jobs:
             security/reports/k6-threshold-verification.json
           test "${K6_EXIT_CODE:-}" = "0"
 
-      - name: Run bounded 50-VU peak-load envelope
+      - name: Run bounded 50-VU transaction peak-load envelope
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -138,6 +138,40 @@ jobs:
             -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
             grafana/k6:1.8.2 \
             run --summary-export=/reports/k6-peak-summary.json /scripts/medflow-peak-load.js 2>&1 | tee security/reports/k6-peak-console-summary.txt
+
+      - name: Run 10000 concurrent synthetic user sessions (read-only scale profile)
+        id: k6_user_scale
+        if: always() && steps.k6.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          set +e
+          docker run --rm \\
+            --network medflow-security_isolated-demo \\
+            -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \\
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \\
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \\
+            grafana/k6:1.8.2 \\
+            run --summary-export=/reports/k6-user-scale-summary.json /scripts/medflow-user-scale.js 2>&1 | tee security/reports/k6-user-scale-console-summary.txt
+          k6_status="${PIPESTATUS[0]}"
+          set -e
+          printf 'exit_code=%s\\n' "$k6_status" >> "$GITHUB_OUTPUT"
+          if [ ! -s security/reports/k6-user-scale-summary.json ]; then
+            echo "The 10000-user profile did not produce a machine-readable k6 summary." >&2
+            exit 1
+          fi
+
+      - name: Verify 10000-user target and measured capacity envelope
+        if: always() && steps.k6_user_scale.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node scripts/verify-k6-user-scale.mjs \\
+            security/reports/k6-user-scale-summary.json \\
+            security/reports/k6-user-scale-console-summary.txt \\
+            security/reports/k6-user-scale-verification.json
 
       - name: Upload synthetic security reports
         if: always()
