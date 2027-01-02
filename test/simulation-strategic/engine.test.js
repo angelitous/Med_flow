@@ -164,6 +164,8 @@ test("rejects invalid packaging, MOQ and incomplete shelf-life declarations", ()
   assert.throws(() => validateStrategicConfig(invalidMinimum), /multiple of packageSizeUnits/);
 
   const incompleteShelfLife = structuredClone(fixture);
+  delete incompleteShelfLife.supplies[0].initialStockRemainingShelfLifeMonths;
+  delete incompleteShelfLife.supplies[0].remainingShelfLifeOnReceiptMonths;
   incompleteShelfLife.supplies[0].shelfLifeMonths = 24;
   assert.throws(() => validateStrategicConfig(incompleteShelfLife), /must be configured together/);
 });
