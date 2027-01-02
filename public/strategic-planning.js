@@ -196,12 +196,15 @@ function downloadFile(filename, content, mime) {
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function downloadCsv() {
   if (!state.result) return;
+  const meta = state.result.metadata;
   const headers = [
+    "model_version", "configuration_version", "data_classification", "source_commit",
+    "seed", "replications", "configuration_sha256",
     "scenario_id", "scenario_label", "year", "estimated_population_p50",
     "supply_fill_rate_p05", "supply_shortage_units_p95", "critical_stockout_months_p95",
     "procurement_spend_mxn_p95", "capacity_worst_utilization_p95", "capacity_resource_profiles_with_gap",
@@ -213,6 +216,8 @@ function downloadCsv() {
   for (const scenario of state.result.scenarios) {
     for (const year of scenario.years) {
       rows.push([
+        meta.modelVersion, meta.configurationVersion, meta.dataClassification, meta.sourceCommit,
+        meta.seed, meta.replications, meta.configSha256,
         scenario.id, scenario.label, year.year, year.estimatedPopulationP50,
         year.supply.fillRateP05, year.supply.shortageUnitsP95, year.supply.criticalStockoutMonthsP95,
         year.supply.procurementSpendMxnP95, year.capacity.worstUtilizationP95, year.capacity.resourceProfilesWithGap,
