@@ -171,6 +171,32 @@ test("blocks sparse procurement evidence and never infers lead-time variance fro
   assert.ok(item.problems.includes("insufficient_completed_procurement_events_for_lead_time"));
 });
 
+test("partial receipts affect received cost and delivery reliability but never completed-order lead time", () => {
+  const input = makeInput({ leadTimesDays: [30, 35, 25, 40] });
+  input.dataset.procurementEvents.push({
+    itemCode: "TEST-SKU",
+    orderedAt: "2025-05-01",
+    promisedAt: "2025-05-20",
+    receivedAt: "2025-05-26",
+    status: "partial",
+    orderedUnits: 100,
+    receivedUnits: 50,
+    unitCostMxn: 20
+  });
+
+  const item = calibrateInventoryPolicy(input).items[0];
+  assert.equal(item.procurement.fullDeliveryEvents, 4);
+  assert.equal(item.procurement.partialDeliveryEvents, 1);
+  assert.equal(item.procurement.receivedEvents, 5);
+  assert.equal(item.procurement.leadTimeEventCount, 4);
+  assert.equal(item.procurement.fullDeliveryReliability, 0.8);
+  assert.equal(item.procurement.weightedReceivedUnits, 450);
+  assert.equal(item.procurement.weightedMeanUnitCostMxn, 12.4444);
+  assert.equal(item.status, "blocked");
+  assert.ok(item.problems.includes("insufficient_completed_procurement_events_for_lead_time"));
+  assert.equal(item.recommendation, null);
+});
+
 test("requires explicit service-level targets and auditable source metadata", () => {
   const input = makeInput();
   delete input.policy.cycleServiceLevelByCriticality.routine;
