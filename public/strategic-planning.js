@@ -255,6 +255,7 @@ async function runScenarios(event) {
   setFeedback("Ejecutando el motor estratégico con la configuración seleccionada…");
   try {
     const result = await api("/api/strategic-planning/run", { method: "POST", body });
+    result.sourceManifest = state.manifest;
     renderResult(result);
     setFeedback(
       result.scenarios.length + " escenarios ejecutados · " + result.metadata.horizonYears +
