@@ -320,3 +320,24 @@ Optional `packageSizeUnits` and `minimumOrderQuantityUnits` constrain procuremen
 The Querétaro synthetic builder scales pack size, MOQ and receiving throughput into integer municipal-equivalent units for each hypothetical planning node. This is a modeling convenience for the municipal-node abstraction, not a real supplier case-pack contract. The annual government CSV now exposes expired stock, received units and delivery-deferred unit-months.
 
 **Decision and data boundary:** shelf-life inputs, remaining life at receipt, package sizes, MOQs and receiving capacities in the synthetic reference are illustrative assumptions. This version does not model lot-level manufacture dates, heterogeneous supplier expiry labels, recall/quarantine events, temperature excursions, cold-chain monitoring, shared dock staffing, receiving shifts, warehouse zones, cross-facility transfers or central distribution. It does not generate real inventory movements, receiving records, purchase orders or accounting entries. Site calibration requires authorized item master data, batch/expiry histories, supplier agreements, pack specifications, warehouse receiving logs and expiry/write-off records.
+
+
+## 17. Multilevel logistics network and supplier concentration (v0.1)
+
+The new `simulation/strategic/logistics-network.js` estimates distribution constraints separately from the strategic inventory engine. It builds a conceptual state-level central distribution point, one hypothetical regional distribution node per administrative economic region, and one municipal service point for every planning municipality. It then models the two transport echelons: central-to-regional and regional-to-municipal service.
+
+Each route carries a declared distance, average speed, transit-time allowance, vehicle count, trips per vehicle per month, payload in abstract logistics load units and monthly transport capacity. Regional hubs have a separate dispatch/throughput limit. Each supply category is assigned a synthetic load-unit conversion so mixed item units can be assessed together without pretending that unit counts are tonnes, cubic metres or pallets.
+
+The model runs five independent logistics stress cases: baseline, dominant-supplier disruption, transport-capacity squeeze, a Sierra Gorda regional-hub outage, and combined logistics stress. Category-level synthetic supplier mixes use a dominant supplier and two backup suppliers. The output includes supplier concentration HHI, supplier disruption exposure, route utilization and backlog, regional flow, municipal service level, item-level transport shortfall and weighted transit hours.
+
+Run the Querétaro logistics lab:
+
+~~~bash
+npm run simulation:government:logistics -- --years=3 --replications=10 --seed=20270101 --scenarios=baseline,supplier_disruption,combined_stress --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress --out=./artifacts/queretaro-logistics
+~~~
+
+The bundle includes `logistics-projection.json`, `logistics-annual-metrics.csv`, `logistics-routes.csv`, `logistics-regional-flows.csv`, `logistics-municipal-flows.csv`, `logistics-item-flows.csv`, `logistics-supplier-risk.csv` and a hash-based `reproduction-manifest.json`.
+
+**Interpretation boundary:** the four Querétaro economic regions are administrative planning strata only; they are not established referral networks, health-service catchments or measured transport territories. Central/regional warehouse locations, route kilometres, speeds, fleet sizes, payloads, trip frequency, capacities, category load-unit factors, supplier identities/shares and backup recovery are synthetic controls, not observed facilities, road routes, vehicles or procurement market shares. The logistics calculation takes annual item-level p50 demand from the strategic engine and divides it evenly across twelve planning months. It does not mutate inventory or feed its route shortfalls back into clinical capacity, supplier contracts or procurement; route congestion, traffic, road closures, weather, driver shifts, fuel, cold chain, cross-docking inventory, inter-facility transfer decisions and vehicle breakdown events require separate evidence and validation. No purchase order, stock transfer, dispatch, delivery receipt or operational database write is performed.
+
+Before presenting route distances or facility placement as institutional facts, replace the synthetic network with authorized facility coordinates, road-network-derived travel matrices, verified warehouse locations, vehicle registers, supplier contract data, dispatch logs, transport payload measurements and receiving/service-level records. Keep source provenance and evidence class per observation.
