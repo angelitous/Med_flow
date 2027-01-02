@@ -76,7 +76,7 @@ source_item_code,order_id,ordered_at,promised_at,received_at,status,ordered_unit
 
 - ordered_at, promised_at and received_at use YYYY-MM-DD; promised_at may be blank.
 - ordered_units and received_units are in the source unit and are converted.
-- unit_cost_mxn is MXN per source unit and is converted to MXN per simulation unit. It may be blank when no quantity has been received.
+- unit_cost_mxn is MXN per source unit and is converted to MXN per simulation unit. It may be blank when no quantity has been received, or when the optional detailed receipt-events CSV supplies the per-receipt costs.
 - order_id must be unique for the source SKU in the export. It is checked for duplicates but is not copied to the normalized dataset.
 - fulfilled requires the full quantity and a receipt date.
 - partial requires a dated receipt greater than zero and below the ordered quantity.
