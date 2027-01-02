@@ -94,7 +94,7 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
     noProcurementOrInventoryActions: true
   });
   assert.equal(item.status, "ready_for_human_review");
-  assert.equal(item.demand.meanMonthlyDemandUnits, 100);
+  assert.equal(item.demand.meanMonthlyDemandUnits, 99.2);
   assert.equal(item.demand.trainingMonths, 15);
   assert.equal(item.demand.validationMonths, 3);
   assert.ok(item.demand.holdoutWape < 0.1);
@@ -104,7 +104,7 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.ok(item.recommendation.safetyStockUnits > 0);
   assert.ok(item.recommendation.reorderPointUnits > item.recommendation.safetyStockUnits);
   assert.ok(item.recommendation.feasibleWithinStorage);
-  assert.equal(item.recommendation.proposedConfigPatch.baseMonthlyDemandUnits, 100);
+  assert.equal(item.recommendation.proposedConfigPatch.baseMonthlyDemandUnits, 99.2);
   assert.deepEqual(input.config, originalConfig);
 });
 

@@ -462,7 +462,7 @@ function buildItemResult(item, demand, procurement, policy) {
   const status = problems.length === 0
     ? "ready_for_human_review"
     : "blocked";
-  if (recommendation && !recommendation.feasibleWithinStorage) {
+  if (recommendation && status !== "ready_for_human_review") {
     recommendation.proposedConfigPatch = null;
   }
   return {
