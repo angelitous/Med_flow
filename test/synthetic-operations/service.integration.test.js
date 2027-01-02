@@ -78,6 +78,25 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     }
 
     const taskBoardAfterIntake=await service.handle("GET","/api/synthetic-operations/tasks",undefined,"director");
+    const firstTaskPage = await service.handle(
+      "GET", "/api/synthetic-operations/tasks?limit=2", undefined, "pharmacy"
+    );
+    assert.equal(firstTaskPage.body.data.items.length, 2);
+    assert.equal(firstTaskPage.body.data.pagination.hasMore, true);
+    const secondTaskPage = await service.handle(
+      "GET", "/api/synthetic-operations/tasks?limit=2&cursor=" +
+        encodeURIComponent(firstTaskPage.body.data.pagination.nextCursor),
+      undefined, "pharmacy"
+    );
+    assert.equal(secondTaskPage.body.data.items.length, 2);
+    assert.equal(
+      new Set([
+        ...firstTaskPage.body.data.items.map(item => item.taskKey),
+        ...secondTaskPage.body.data.items.map(item => item.taskKey)
+      ]).size,
+      4,
+      "priority-ordered task pagination must not repeat a task across pages"
+    );
     const createdEncounterIds=new Set(journeys.map(item=>item.created.body.data.encounter.id));
     const consultationTasks=taskBoardAfterIntake.body.data.tasks.filter(task=>createdEncounterIds.has(task.encounterId)&&task.category==="consultation");
     assert.equal(consultationTasks.length,journeys.length);
@@ -100,8 +119,49 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
 
     const initialPatientProjection=await service.patientCensus();
     assert.equal(initialPatientProjection.length,3);
+
+    const firstPatientPage = await service.handle(
+      "GET", "/api/synthetic-operations/patients?limit=2", undefined, "doctor"
+    );
+    assert.equal(firstPatientPage.body.data.items.length, 2);
+    assert.equal(firstPatientPage.body.data.pagination.hasMore, true);
+    const secondPatientPage = await service.handle(
+      "GET", "/api/synthetic-operations/patients?limit=2&cursor=" +
+        encodeURIComponent(firstPatientPage.body.data.pagination.nextCursor),
+      undefined, "doctor"
+    );
+    assert.equal(secondPatientPage.body.data.items.length, 1);
+    assert.equal(secondPatientPage.body.data.pagination.hasMore, false);
+    assert.equal(
+      new Set([
+        ...firstPatientPage.body.data.items.map(item => item.encounter_id),
+        ...secondPatientPage.body.data.items.map(item => item.encounter_id)
+      ]).size,
+      3,
+      "keyset pagination must not repeat an active encounter across pages"
+    );
+
     const initialBedProjection=await service.bedInventory();
     assert.equal(initialBedProjection.length,501);
+    const firstBedPage = await service.handle(
+      "GET", "/api/synthetic-operations/beds?limit=100", undefined, "nurse"
+    );
+    assert.equal(firstBedPage.body.data.items.length, 100);
+    assert.equal(firstBedPage.body.data.pagination.hasMore, true);
+    const secondBedPage = await service.handle(
+      "GET", "/api/synthetic-operations/beds?limit=100&cursor=" +
+        encodeURIComponent(firstBedPage.body.data.pagination.nextCursor),
+      undefined, "nurse"
+    );
+    assert.equal(secondBedPage.body.data.items.length, 100);
+    assert.equal(
+      new Set([
+        ...firstBedPage.body.data.items.map(item => item.bed_id),
+        ...secondBedPage.body.data.items.map(item => item.bed_id)
+      ]).size,
+      200,
+      "keyset pagination must not repeat a bed across pages"
+    );
     assert.equal(initialBedProjection.filter(item=>item.status==="occupied").length,3);
 
     const campusProjection=await service.campusProjection();

@@ -110,7 +110,15 @@ export default function userSession() {
   });
 
   const route = ROLE_READ_PATHS[role];
-  const response = http.get(base + route, {
+  const paginated = [
+    "/api/synthetic-operations/patients",
+    "/api/synthetic-operations/beds",
+    "/api/synthetic-operations/tasks"
+  ].includes(route);
+  // Model the first visible worklist page rather than downloading an entire
+  // hospital census/inventory/task queue for every concurrent client.
+  const workspaceRoute = paginated ? route + "?limit=50" : route;
+  const response = http.get(base + workspaceRoute, {
     headers: sessionHeaders,
     timeout: "10s",
     tags: { profile: "mixed-hospital-user-population-10000", role, operation: "read-role-workspace" }
@@ -118,8 +126,17 @@ export default function userSession() {
   workspaceStatusCounters[role + ":" + workspaceStatusBucket(response.status)].add(1);
   const expectedType = route === "/api/piset/overview" ? '"type":"piset-overview"' : "SYNTHETIC_ONLY";
   check(response, {
-    ["role-specific read workspace remains available (" + role + ")"]: result =>
-      result.status === 200 && result.body.includes(expectedType)
+    ["role-specific read workspace remains available (" + role + ")"]: result => {
+      if (result.status !== 200 || !result.body.includes(expectedType)) return false;
+      if (!paginated) return true;
+      const items = result.json("data.items");
+      const pagination = result.json("data.pagination");
+      return Array.isArray(items) &&
+        items.length <= 50 &&
+        pagination !== null &&
+        pagination.limit === 50 &&
+        typeof pagination.hasMore === "boolean";
+    }
   });
 
   if (!canReadPiset(role)) {

@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { decodeReadCursor, paginateReadRows, parseReadPage } from "./read-pagination.js";
 
 const ROLE_SET = new Set(["director","doctor","nurse","admissions","medical_records","quality","it_admin","pharmacy","social_work","specialist"]);
 const ADMISSION_ROLES = new Set(["director","nurse","admissions"]);
@@ -360,18 +361,97 @@ export function createSyntheticOperationsService({pool}) {
     };
   }
 
-  async function patientCensus() {
-    const result=await pool.query(
-      "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at,h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name,b.bed_id,b.bed_code FROM synthetic_demo.encounters e JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id WHERE e.status NOT IN ('discharged','cancelled') ORDER BY e.opened_at DESC,e.encounter_id LIMIT 10000"
+  async function patientCensus(page = null) {
+    const cursor = page?.cursor
+      ? decodeReadCursor(page.cursor, ["openedAt", "encounterId"])
+      : null;
+    if (cursor && (
+      typeof cursor.openedAt !== "string" ||
+      !Number.isFinite(Date.parse(cursor.openedAt)) ||
+      typeof cursor.encounterId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cursor.encounterId)
+    )) {
+      const error = new Error("El cursor del censo no contiene una fecha y un encuentro válidos.");
+      error.status = 400;
+      error.code = "INVALID_PAGE_CURSOR";
+      throw error;
+    }
+
+    const values = cursor
+      ? [cursor.openedAt, cursor.encounterId, page.limit + 1]
+      : page
+        ? [page.limit + 1]
+        : [];
+    const cursorFilter = cursor
+      ? " AND (e.opened_at,e.encounter_id) < ($1::timestamptz,$2::uuid)"
+      : "";
+    const limitClause = page ? " LIMIT $" + String(values.length) : "";
+    const result = await pool.query(
+      "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.admitted_at," +
+      "h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name," +
+      "b.bed_id,b.bed_code FROM synthetic_demo.encounters e " +
+      "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id " +
+      "JOIN synthetic_demo.hospitals h ON h.hospital_id=e.hospital_id " +
+      "LEFT JOIN synthetic_demo.services s ON s.service_id=e.service_id " +
+      "LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL " +
+      "LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id " +
+      "WHERE e.status NOT IN ('discharged','cancelled')" + cursorFilter +
+      " ORDER BY e.opened_at DESC,e.encounter_id DESC" + limitClause,
+      values
     );
-    return result.rows;
+    if (!page) return result.rows;
+    return paginateReadRows(result.rows, page.limit, row => ({
+      openedAt: new Date(row.opened_at).toISOString(),
+      encounterId: row.encounter_id
+    }));
   }
 
-  async function bedInventory() {
-    const result=await pool.query(
-      "SELECT b.bed_id,b.bed_code,b.status,h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name,p.patient_reference,e.encounter_id,a.assigned_at FROM synthetic_demo.beds b JOIN synthetic_demo.hospitals h ON h.hospital_id=b.hospital_id JOIN synthetic_demo.services s ON s.service_id=b.service_id LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL LEFT JOIN synthetic_demo.encounters e ON e.encounter_id=a.encounter_id LEFT JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id ORDER BY h.provider_code,s.service_code,b.bed_code LIMIT 20000"
+  async function bedInventory(page = null) {
+    const cursor = page?.cursor
+      ? decodeReadCursor(page.cursor, ["providerCode", "serviceCode", "bedCode", "bedId"])
+      : null;
+    if (cursor && (
+      !["providerCode", "serviceCode", "bedCode"].every(key =>
+        typeof cursor[key] === "string" && cursor[key].length > 0 && cursor[key].length <= 80
+      ) ||
+      typeof cursor.bedId !== "string" ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(cursor.bedId)
+    )) {
+      const error = new Error("El cursor del inventario de camas no es válido.");
+      error.status = 400;
+      error.code = "INVALID_PAGE_CURSOR";
+      throw error;
+    }
+
+    const values = cursor
+      ? [cursor.providerCode, cursor.serviceCode, cursor.bedCode, cursor.bedId, page.limit + 1]
+      : page
+        ? [page.limit + 1]
+        : [];
+    const cursorFilter = cursor
+      ? " WHERE (h.provider_code,s.service_code,b.bed_code,b.bed_id) > ($1::text,$2::text,$3::text,$4::uuid)"
+      : "";
+    const limitClause = page ? " LIMIT $" + String(values.length) : "";
+    const result = await pool.query(
+      "SELECT b.bed_id,b.bed_code,b.status,h.hospital_id,h.short_name AS hospital_short_name," +
+      "h.provider_code,s.service_id,s.service_code,s.name AS service_name,p.patient_reference,e.encounter_id,a.assigned_at " +
+      "FROM synthetic_demo.beds b " +
+      "JOIN synthetic_demo.hospitals h ON h.hospital_id=b.hospital_id " +
+      "JOIN synthetic_demo.services s ON s.service_id=b.service_id " +
+      "LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL " +
+      "LEFT JOIN synthetic_demo.encounters e ON e.encounter_id=a.encounter_id " +
+      "LEFT JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id" +
+      cursorFilter +
+      " ORDER BY h.provider_code,s.service_code,b.bed_code,b.bed_id" + limitClause,
+      values
     );
-    return result.rows;
+    if (!page) return result.rows;
+    return paginateReadRows(result.rows, page.limit, row => ({
+      providerCode: row.provider_code,
+      serviceCode: row.service_code,
+      bedCode: row.bed_code,
+      bedId: row.bed_id
+    }));
   }
 
   async function listJourneys() {
@@ -1221,17 +1301,59 @@ export function createSyntheticOperationsService({pool}) {
   });
   const TASK_REASON_CODES = new Set(["demo_user_action", "supervisor_reassignment", "operational_review", "resolution"]);
 
-  async function listTasks() {
+  async function listTasks(page = null) {
+    const cursor = page?.cursor
+      ? decodeReadCursor(page.cursor, [
+        "statusRank", "priorityRank", "dueAtNull", "dueAtOrder", "createdAt", "taskKey"
+      ])
+      : null;
+    if (cursor && (
+      !Number.isInteger(cursor.statusRank) || cursor.statusRank < 1 || cursor.statusRank > 5 ||
+      !Number.isInteger(cursor.priorityRank) || cursor.priorityRank < 1 || cursor.priorityRank > 4 ||
+      typeof cursor.dueAtNull !== "boolean" ||
+      typeof cursor.dueAtOrder !== "string" ||
+      (cursor.dueAtOrder !== "infinity" && !Number.isFinite(Date.parse(cursor.dueAtOrder))) ||
+      typeof cursor.createdAt !== "string" || !Number.isFinite(Date.parse(cursor.createdAt)) ||
+      typeof cursor.taskKey !== "string" || cursor.taskKey.length < 8 || cursor.taskKey.length > 128
+    )) {
+      const error = new Error("El cursor de la bandeja de tareas no es válido.");
+      error.status = 400;
+      error.code = "INVALID_PAGE_CURSOR";
+      throw error;
+    }
+
+    const statusOrder = "CASE t.status WHEN 'open' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'blocked' THEN 3 WHEN 'completed' THEN 4 ELSE 5 END";
+    const priorityOrder = "CASE t.priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END";
+    const dueAtOrder = "COALESCE(t.due_at, 'infinity'::timestamptz)";
+    const cursorOrder = "(" + statusOrder + "," + priorityOrder + ",(t.due_at IS NULL)," +
+      dueAtOrder + ",t.created_at,t.task_key)";
+    const values = cursor
+      ? [
+        cursor.statusRank,
+        cursor.priorityRank,
+        cursor.dueAtNull,
+        cursor.dueAtOrder,
+        cursor.createdAt,
+        cursor.taskKey
+      ]
+      : [];
+    const cursorFilter = cursor
+      ? " WHERE " + cursorOrder + " > ($1::integer,$2::integer,$3::boolean,$4::timestamptz,$5::timestamptz,$6::text)"
+      : "";
+    if (page) values.push(page.limit + 1);
+    const limitClause = page ? " LIMIT $" + String(values.length) : "";
+
     const result = await pool.query(
       "SELECT t.task_id,t.task_key,t.hospital_id,h.short_name AS hospital_short_name,t.service_id,s.name AS service_name," +
       "t.category,t.title,t.related_reference,t.encounter_id,t.assigned_role,t.priority,t.status,t.due_at,t.record_version," +
       "t.classification,t.created_at,t.updated_at " +
       "FROM synthetic_demo.tasks t " +
       "JOIN synthetic_demo.hospitals h ON h.hospital_id=t.hospital_id " +
-      "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id " +
-      "ORDER BY CASE t.status WHEN 'open' THEN 1 WHEN 'in_progress' THEN 2 WHEN 'blocked' THEN 3 WHEN 'completed' THEN 4 ELSE 5 END," +
-      "CASE t.priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END," +
-      "t.due_at NULLS LAST,t.created_at,t.task_key"
+      "LEFT JOIN synthetic_demo.services s ON s.hospital_id=t.hospital_id AND s.service_id=t.service_id" +
+      cursorFilter +
+      " ORDER BY " + statusOrder + "," + priorityOrder + ",(t.due_at IS NULL)," +
+      dueAtOrder + ",t.created_at,t.task_key" + limitClause,
+      values
     );
     const tasks = result.rows.map(row => ({
       id: row.task_id,
@@ -1257,6 +1379,20 @@ export function createSyntheticOperationsService({pool}) {
       createdAt: row.created_at,
       updatedAt: row.updated_at
     }));
+
+    if (page) {
+      const statusRanks = { open: 1, in_progress: 2, blocked: 3, completed: 4, cancelled: 5 };
+      const priorityRanks = { critical: 1, high: 2, normal: 3, low: 4 };
+      return paginateReadRows(tasks, page.limit, task => ({
+        statusRank: statusRanks[task.status],
+        priorityRank: priorityRanks[task.priorityCode],
+        dueAtNull: task.dueAt === null,
+        dueAtOrder: task.dueAt === null ? "infinity" : new Date(task.dueAt).toISOString(),
+        createdAt: new Date(task.createdAt).toISOString(),
+        taskKey: task.taskKey
+      }));
+    }
+
     const counts = {
       total: tasks.length,
       open: tasks.filter(task => task.status === "open").length,
@@ -1442,31 +1578,39 @@ export function createSyntheticOperationsService({pool}) {
 
   async function handle(method,path,body,role) {
     if(!ROLE_SET.has(role)) throw fail(403,"INVALID_DEMO_ROLE","Rol DEMO no reconocido.");
-    if(method==="GET"&&path==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/tasks") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listTasks()}};
-    const taskDetailMatch=path.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
+    const requestUrl = new URL(path, "http://medflow.local");
+    const pathname = requestUrl.pathname;
+    const pagedCollection = [
+      "/api/synthetic-operations/patients",
+      "/api/synthetic-operations/beds",
+      "/api/synthetic-operations/tasks"
+    ].includes(pathname);
+    const page = pagedCollection ? parseReadPage(requestUrl.searchParams) : null;
+    if(method==="GET"&&pathname==="/api/synthetic-operations/workforce") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await workforceProjection()}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/tasks") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listTasks(page)}};
+    const taskDetailMatch=pathname.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
     if(method==="GET"&&taskDetailMatch) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await taskDetail(taskDetailMatch[1])}};
-    const taskUpdateMatch=path.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
+    const taskUpdateMatch=pathname.match(new RegExp("^/api/synthetic-operations/tasks/([0-9a-f-]{36})$","i"));
     if(method==="PATCH"&&taskUpdateMatch) return updateTask(taskUpdateMatch[1],body,role);
-    if(method==="POST"&&path==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
-    const workforceReassign=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/reassign$","i"));
+    if(method==="POST"&&pathname==="/api/synthetic-operations/workforce/assignments") return assignWorkforceMember(body,role);
+    const workforceReassign=pathname.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/reassign$","i"));
     if(method==="POST"&&workforceReassign) return reassignWorkforceMember(workforceReassign[1],body,role);
-    const workforceAbsence=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/absence$","i"));
+    const workforceAbsence=pathname.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/absence$","i"));
     if(method==="POST"&&workforceAbsence) return changeWorkforceAssignmentStatus(workforceAbsence[1],body,role,"absent");
-    const workforceRelease=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/release$","i"));
+    const workforceRelease=pathname.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/release$","i"));
     if(method==="POST"&&workforceRelease) return changeWorkforceAssignmentStatus(workforceRelease[1],body,role,"released");
-    if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/campus-projection") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await campusProjection()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/beds") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await bedInventory()}};
-    if(method==="GET"&&path==="/api/synthetic-operations/journeys") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listJourneys()}};
-    const detail=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})$/i);
+    if(method==="GET"&&pathname==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/campus-projection") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await campusProjection()}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus(page)}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/beds") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await bedInventory(page)}};
+    if(method==="GET"&&pathname==="/api/synthetic-operations/journeys") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await listJourneys()}};
+    const detail=pathname.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})$/i);
     if(method==="GET"&&detail) return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await journeyDetail(detail[1])}};
-    if(method==="POST"&&path==="/api/synthetic-operations/journeys") return createJourney(body,role);
-    const transfer=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/transfer$/i);
+    if(method==="POST"&&pathname==="/api/synthetic-operations/journeys") return createJourney(body,role);
+    const transfer=pathname.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/transfer$/i);
     if(method==="POST"&&transfer) return transferJourney(transfer[1],body,role);
-    const discharge=path.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/discharge$/i);
+    const discharge=pathname.match(/^\/api\/synthetic-operations\/journeys\/([0-9a-f-]{36})\/discharge$/i);
     if(method==="POST"&&discharge) return dischargeJourney(discharge[1],body,role);
     if(method!=="GET"&&method!=="POST"&&method!=="PATCH") throw fail(405,"METHOD_NOT_ALLOWED","Método no permitido.");
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
