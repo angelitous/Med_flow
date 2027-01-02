@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { importInventoryHistory, parseStrictCsv } from "../../simulation/strategic/inventory-history-import.js";
+import { calibrateInventoryPolicy } from "../../simulation/strategic/inventory-calibration.js";
 
 const H = {
   sku: ["source_item_code","canonical_item_code","source_unit","simulation_unit","units_per_source_unit","unit_conversion_basis","unit_mapping_reviewed"],
@@ -90,6 +91,20 @@ test("issued plus estimated unmet demand requires an estimate for every stockout
   assert.ok(result.dataset.demandObservations[0].estimatedUnmetDemandUnits>0);
   const missing=input.demandCsv.replace(",true,5",",true,");
   assert.throws(()=>importInventoryHistory({...input,demandCsv:missing}),/is required for stockout months/);
+
+  const estimateOnNonStockout=fixture({basis:"issued_plus_estimated_unmet"});
+  estimateOnNonStockout.demandCsv=estimateOnNonStockout.demandCsv.replace(
+    "SOURCE-CASE,2025-01,10,false,",
+    "SOURCE-CASE,2025-01,10,false,5"
+  );
+  assert.throws(()=>importInventoryHistory(estimateOnNonStockout),/only valid for stockout rows/);
+
+  const estimateWithIssuedOnly=fixture({basis:"issued_units"});
+  estimateWithIssuedOnly.demandCsv=estimateWithIssuedOnly.demandCsv.replace(
+    "SOURCE-CASE,2025-01,10,false,",
+    "SOURCE-CASE,2025-01,10,false,5"
+  );
+  assert.throws(()=>importInventoryHistory(estimateWithIssuedOnly),/only valid for stockout rows/);
 });
 
 test("rejects unknown source SKUs, duplicate source-month rows and invalid procurement states",()=>{
@@ -104,6 +119,40 @@ test("rejects unknown source SKUs, duplicate source-month rows and invalid procu
   const partial=fixture();
   partial.procurementCsv=partial.procurementCsv.replace("2025-01-21,fulfilled,10,10,50","2025-01-21,partial,10,10,50");
   assert.throws(()=>importInventoryHistory(partial),/partial orders require a dated positive receipt smaller than the order/);
+});
+
+test("normalized import output is directly consumable by calibration without mutating the scenario config",()=>{
+  const input=fixture();
+  input.config.supplies=input.config.supplies.filter(item=>item.code==="CANONICAL-SKU");
+  const originalConfig=structuredClone(input.config);
+  const imported=importInventoryHistory(input);
+  assert.equal(imported.report.status,"complete_sku_month_coverage");
+  assert.equal(imported.dataset.demandObservations.length,18);
+  assert.equal(imported.dataset.demandObservations[0].demandUnits,200);
+  assert.equal(imported.dataset.procurementEvents.length,5);
+  assert.match(imported.dataset.metadata.skuMappingSha256,/^[a-f0-9]{64}$/);
+
+  const calibration=calibrateInventoryPolicy({
+    config:input.config,
+    dataset:imported.dataset,
+    policy:{
+      cycleServiceLevelByCriticality:{critical:0.99,essential:0.97,routine:0.95},
+      validationMonths:3,
+      minimumTrainingMonths:12,
+      minimumLeadTimeEvents:5,
+      maxValidationWape:0.5,
+      reviewPeriodDays:30
+    }
+  });
+  const item=calibration.items[0];
+  assert.equal(calibration.metadata.status,"proposed_not_applied");
+  assert.equal(calibration.summary.readyForHumanReview,1);
+  assert.equal(item.status,"ready_for_human_review");
+  assert.equal(item.demand.meanMonthlyDemandUnits,200);
+  assert.equal(item.procurement.fullDeliveryReliability,1);
+  assert.equal(item.procurement.weightedMeanUnitCostMxn,5);
+  assert.ok(item.recommendation);
+  assert.deepEqual(input.config,originalConfig);
 });
 
 test("requires auditable classification metadata and an explicit source unit-cost basis",()=>{
