@@ -53,10 +53,17 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
   assert.equal(health.headers.get("x-content-type-options"), "nosniff");
   assert.equal(health.headers.get("x-frame-options"), "DENY");
 
-  for (const path of ["/", "/index.html", "/synthetic-hospital.html", "/api/health", "/api/session", "/api/beds", "/api/synthetic-hospital/scenarios"]) {
+  for (const path of ["/", "/index.html", "/synthetic-hospital.html", "/api/health", "/api/session", "/api/beds", "/api/synthetic-hospital/scenarios", "/api/demo/manifest", "/api/demo/reset"]) {
     const response = await fetch(base + path, { headers: { "x-demo-role": "director" } });
     assert.equal(response.status, 404, "institutional runtime must not expose " + path);
   }
+
+  const demoReset = await fetch(base + "/api/demo/reset", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}"
+  });
+  assert.equal(demoReset.status, 404, "institutional runtime must not execute demo reset commands");
 
   const identityPage = await fetch(base + "/core/identity-review.html");
   assert.equal(identityPage.status, 200);
