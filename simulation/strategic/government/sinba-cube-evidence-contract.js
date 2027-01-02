@@ -55,7 +55,7 @@ function requireDimensionMappings(dimensions, cadence) {
   }
 }
 
-function validateMeasure(measure, cadence) {
+function validateMeasure(measure, cadence, mappedDimensionKeys) {
   requireObject(measure, "mapping.measure");
   const variableCode = requireText(measure.variableCode, "mapping.measure.variableCode");
   const unit = requireText(measure.unit, "mapping.measure.unit");
@@ -70,10 +70,18 @@ function validateMeasure(measure, cadence) {
         measure.mutuallyExclusiveDimensions.length === 0) {
       fail("SINBA_CONTRACT_ADDITIVE_DIMENSIONS_REQUIRED", "Additive measures must exclude subtotal rows and declare mutually exclusive dimensions");
     }
+    const declared = new Set();
     for (const dimension of measure.mutuallyExclusiveDimensions) {
       if (typeof dimension !== "string" || !dimension.trim()) {
         fail("SINBA_CONTRACT_ADDITIVE_DIMENSIONS_INVALID", "Mutually exclusive dimensions must be non-empty strings");
       }
+      if (!mappedDimensionKeys.has(dimension)) {
+        fail("SINBA_CONTRACT_ADDITIVE_DIMENSION_UNMAPPED", "Every additive dimension must have an exact source-header mapping");
+      }
+      if (declared.has(dimension)) {
+        fail("SINBA_CONTRACT_ADDITIVE_DIMENSION_DUPLICATE", "Mutually exclusive dimensions must be unique");
+      }
+      declared.add(dimension);
     }
   } else if (semanticType === "non_additive_snapshot") {
     if (cadence !== "MONTHLY" || aggregationRule !== "select_latest_month_in_period") {
@@ -114,6 +122,80 @@ function validateMeasure(measure, cadence) {
   };
 }
 
+const SLICE_DEFINITIONS = Object.freeze({
+  sinba_egresos_2025: {
+    SSA_HOSPITAL_DISCHARGES: ["SSA_ONLY"],
+    OPD_IMSS_BIENESTAR_HOSPITAL_DISCHARGES: ["OPD_IMSS_BIENESTAR_ONLY"],
+    SECTOR_MORBIDITY: ["SECTOR_MORBIDITY", "SECTOR_WIDE"]
+  },
+  sinba_urgencias_2025: {
+    SSA_URGENT_CARE: ["SSA_ONLY"],
+    OPD_IMSS_BIENESTAR_URGENT_CARE: ["OPD_IMSS_BIENESTAR_ONLY"]
+  }
+});
+
+const SLICE_VALIDATION_STATUSES = new Set([
+  "PENDING_ENTITY_VALIDATION",
+  "ENTITY_VALIDATED",
+  "PENDING_FEDERAL_PROGRAM_VALIDATION",
+  "FEDERAL_PROGRAM_VALIDATED",
+  "MIXED_OR_UNRESOLVED"
+]);
+
+function validateSliceEvidence(sourceId, input, institutionalUniverse) {
+  const definitions = SLICE_DEFINITIONS[sourceId];
+  if (!definitions) return null;
+
+  const sliceDefinition = requireText(input.sliceDefinition, "sliceDefinition");
+  const allowedUniverses = definitions[sliceDefinition];
+  if (!allowedUniverses) {
+    fail("SINBA_CONTRACT_SLICE_DEFINITION_UNSUPPORTED", "sliceDefinition is not registered for this SINBA product");
+  }
+  if (!allowedUniverses.includes(institutionalUniverse)) {
+    fail("SINBA_CONTRACT_SLICE_UNIVERSE_MISMATCH", "sliceDefinition and institutionalUniverse do not describe the same product slice");
+  }
+
+  const slicePublicationLabel = requireText(input.slicePublicationLabel, "slicePublicationLabel");
+  if (!["DEFINITIVA", "PRELIMINAR"].includes(slicePublicationLabel)) {
+    fail("SINBA_CONTRACT_SLICE_PUBLICATION_LABEL_INVALID", "slicePublicationLabel must be DEFINITIVA or PRELIMINAR");
+  }
+  const sliceValidationStatus = requireText(input.sliceValidationStatus, "sliceValidationStatus");
+  if (!SLICE_VALIDATION_STATUSES.has(sliceValidationStatus)) {
+    fail("SINBA_CONTRACT_SLICE_VALIDATION_STATUS_INVALID", "sliceValidationStatus is not a supported validation state");
+  }
+  const sliceStatusEvidenceSha256 = requireSha256(
+    input.sliceStatusEvidenceSha256,
+    "sliceStatusEvidenceSha256"
+  );
+  const sliceStatusEvidenceUrl = requireText(input.sliceStatusEvidenceUrl, "sliceStatusEvidenceUrl");
+  let evidenceUrl;
+  try {
+    evidenceUrl = new URL(sliceStatusEvidenceUrl);
+  } catch {
+    fail("SINBA_CONTRACT_SLICE_EVIDENCE_URL_INVALID", "sliceStatusEvidenceUrl must be a valid official HTTPS URL");
+  }
+  if (evidenceUrl.protocol !== "https:" ||
+      !(evidenceUrl.hostname === "sinba.salud.gob.mx" || evidenceUrl.hostname.endsWith(".gob.mx"))) {
+    fail("SINBA_CONTRACT_SLICE_EVIDENCE_URL_INVALID", "sliceStatusEvidenceUrl must use an official HTTPS government domain");
+  }
+
+  const effectiveEvidenceStatus =
+    slicePublicationLabel === "DEFINITIVA" &&
+    ["ENTITY_VALIDATED", "FEDERAL_PROGRAM_VALIDATED"].includes(sliceValidationStatus)
+      ? "DEFINITIVE_VALIDATION_EVIDENCE_PRESENT"
+      : "PRELIMINARY_OR_UNRESOLVED";
+
+  return {
+    definition: sliceDefinition,
+    institutionalUniverse,
+    publicationLabel: slicePublicationLabel,
+    validationStatus: sliceValidationStatus,
+    effectiveEvidenceStatus,
+    evidenceUrl: evidenceUrl.toString(),
+    evidenceSha256: sliceStatusEvidenceSha256
+  };
+}
+
 export function validateSinbaCubeEvidenceContract(input) {
   requireObject(input, "input");
   const sourceId = requireText(input.sourceId, "sourceId");
@@ -147,6 +229,7 @@ export function validateSinbaCubeEvidenceContract(input) {
     input.institutionalUniverseEvidenceSha256,
     "institutionalUniverseEvidenceSha256"
   );
+  const sliceEvidence = validateSliceEvidence(sourceId, input, institutionalUniverse);
 
   requireObject(input.geography, "geography");
   if (input.geography.stateCode !== "22") {
@@ -165,7 +248,7 @@ export function validateSinbaCubeEvidenceContract(input) {
   const cadence = source.measurementCadence ?? "ANNUAL_OR_PERIOD";
   requireObject(input.mapping, "mapping");
   requireDimensionMappings(input.mapping.dimensions, cadence);
-  const measure = validateMeasure(input.mapping.measure, cadence);
+  const measure = validateMeasure(input.mapping.measure, cadence, new Set(Object.keys(input.mapping.dimensions)));
 
   const dictionarySha256 = requireSha256(input.variableDictionarySha256, "variableDictionarySha256");
   const descriptorSha256 = requireSha256(input.sourceDescriptorSha256, "sourceDescriptorSha256");
@@ -190,8 +273,11 @@ export function validateSinbaCubeEvidenceContract(input) {
       publicationDate: source.publicationDate,
       publicationLabel: source.publicationLabel,
       dataValidationStatus: source.dataValidationStatus,
+      statusScope: source.statusScope ?? "CUBE_RELEASE",
+      statusResolutionPolicy: source.statusResolutionPolicy ?? "USE_REGISTERED_CUBE_RELEASE_STATUS",
       institutionalUniverse
     },
+    sliceEvidence,
     geography: {
       stateCode: "22",
       level: geographyLevel,
@@ -218,7 +304,7 @@ export function validateSinbaCubeEvidenceContract(input) {
       dataPlane: "RESEARCH_STAGING",
       dataImported: false,
       calibrationEligible: false,
-      preliminaryDataRetainedAsPreliminary: true,
+      preliminaryDataRetainedAsPreliminary: sliceEvidence?.effectiveEvidenceStatus !== "DEFINITIVE_VALIDATION_EVIDENCE_PRESENT",
       institutionalImportAllowed: false,
       clinicalCoreWritebackAllowed: false,
       rawFacilityIdentifiersRetained: false,
@@ -226,7 +312,8 @@ export function validateSinbaCubeEvidenceContract(input) {
     },
     limitations: [
       "This contract validates release metadata, geography, measure semantics and explicit mappings only; it does not parse or import the source file.",
-      "The source cube remains preliminary until its registered entity/federal validation caveat is formally cleared.",
+      "A source-level publication label is not a substitute for slice-level validation when a product exposes conflicting or institution-specific status declarations.",
+"Without an exact institutional slice and hashed official validation evidence, retain the slice as preliminary or unresolved.",
       "A verified institutional universe and variable dictionary are mandatory before any aggregation or cross-period comparison.",
       "Additive measures may be summed only over declared mutually exclusive detail rows after subtotal/total-row exclusion.",
       "Non-additive monthly measures must use the latest observation in the requested period; rates and ratios must be recomputed from their numerator and denominator."

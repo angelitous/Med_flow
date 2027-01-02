@@ -30,7 +30,12 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   assert.equal(catalog.find(source => source.id === "mimic_iv").accessClass, "CREDENTIALLED_RESEARCH");
   assert.equal(catalog.find(source => source.id === "eicu_demo").accessClass, "PUBLIC_RESEARCH_SAMPLE");
   assert.equal(catalog.find(source => source.id === "dgis_resources").dataPlane, "RESEARCH_STAGING");
-  assert.equal(catalog.find(source => source.id === "sinba_egresos_2025").dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_VALIDATION");
+  for (const id of ["sinba_egresos_2025", "sinba_urgencias_2025"]) {
+    const source = catalog.find(item => item.id === id);
+    assert.equal(source.dataValidationStatus, "CUBE_LABEL_AND_VALIDATION_CAVEAT_CONFLICT_SLICE_LEVEL_RECONCILIATION_REQUIRED");
+    assert.equal(source.statusScope, "PRODUCT_AND_INSTITUTIONAL_SLICE");
+    assert.match(source.statusResolutionPolicy, /hashed official validation evidence/i);
+  }
   assert.equal(catalog.find(source => source.id === "sinba_urgencias_2025").publicationLabel, "DEFINITIVA");
   assert.equal(catalog.find(source => source.id === "sinba_urgencias_2025").institutionalUniverse, "RELEASE_METADATA_REQUIRED");
   for (const id of ["sinba_sis_consolidated_2025", "sinba_sis_consolidated_2026"]) {
@@ -70,7 +75,12 @@ test("registry does not claim unconnected sources or clinical Core eligibility",
   assert.match(sis2026.nonAdditiveMeasureRule, /never sum/i);
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").connectionStatus, "NOT_CONNECTED");
   assert.equal(registry.sources.find(source => source.id === "sinba_egresos_2025").institutionalImportAllowed, false);
-  assert.equal(registry.sources.find(source => source.id === "sinba_urgencias_2025").clinicalCoreWritebackAllowed, false);
+  const egresos = registry.sources.find(source => source.id === "sinba_egresos_2025");
+  const urgencias = registry.sources.find(source => source.id === "sinba_urgencias_2025");
+  assert.equal(egresos.statusScope, "PRODUCT_AND_INSTITUTIONAL_SLICE");
+  assert.match(egresos.statusResolutionPolicy, /institutional product slice/i);
+  assert.equal(urgencias.statusScope, "PRODUCT_AND_INSTITUTIONAL_SLICE");
+  assert.equal(urgencias.clinicalCoreWritebackAllowed, false);
   assert.equal(registry.sources.find(source => source.id === "sinba_sis_consolidated_2026").connectionStatus, "NOT_CONNECTED");
   assert.equal(registry.sources.find(source => source.id === "sinba_sis_consolidated_2026").institutionalImportAllowed, false);
   assert.equal(registry.sources.find(source => source.id === "dgis_resources_sectorial_2025").institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
