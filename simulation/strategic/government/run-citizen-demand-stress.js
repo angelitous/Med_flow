@@ -37,7 +37,8 @@ function csvValue(value) {
 }
 
 function writeCsv(headers, rows) {
-  return [headers, ...rows].map(row => row.map(csvValue).join(",")).join("\n") + "\n";
+  const matrix = rows.map(row => Array.isArray(row) ? row : headers.map(header => row[header]));
+  return [headers, ...matrix].map(row => row.map(csvValue).join(",")).join("\n") + "\n";
 }
 
 function sha256(value) {
