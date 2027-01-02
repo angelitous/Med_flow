@@ -97,19 +97,40 @@ async function smoke() {
 
   await request("/api/demo/manifest");
   await request("/api/synthetic-hospital/overview");
+  const planningManifest = await request("/api/strategic-planning/manifest");
+  assert(planningManifest?.environment === "SYNTHETIC_ONLY", "The Querétaro strategic planning lab must identify its synthetic environment");
+  assert(planningManifest?.data?.geographicModel?.municipalities?.length === 18, "The strategic planning lab must expose the 18 declared municipal planning nodes");
+  const planningRun = await request("/api/strategic-planning/run", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ seed: 20270102, horizonYears: 1, replications: 1, scenarioIds: ["baseline"] }),
+    timeoutMs: 20000
+  });
+  assert(planningRun?.environment === "SYNTHETIC_ONLY" && planningRun?.data?.interpretation?.calibration === "NOT_CALIBRATED",
+    "The bounded Querétaro strategic scenario did not return its synthetic/not-calibrated governance metadata");
+  assert(planningRun?.data?.scenarios?.length === 1 && planningRun.data.scenarios[0].years?.length === 1,
+    "The strategic planning lab did not return its annual baseline result");
   const scenarios = await request("/api/synthetic-hospital/scenarios");
   assert(scenarios?.data || Array.isArray(scenarios), "The campus scenario catalogue is unavailable");
 
   await Promise.all([
     page("/"),
     page("/synthetic-operations.html"),
-    page("/synthetic-hospital.html")
+    page("/synthetic-hospital.html"),
+    page("/strategic-planning.html")
   ]);
 
   return {
     hospitals: hospitals.length,
     inventoryBeds: overview.totals.inventoryBeds,
-    persistedTasks: taskBoardResponse.data.tasks.length
+    persistedTasks: taskBoardResponse.data.tasks.length,
+    strategicPlanning: {
+      modelVersion: planningManifest.data.modelVersion,
+      municipalityPlanningNodes: planningManifest.data.planningNodeCount,
+      seed: planningRun.data.metadata.seed,
+      scenarios: planningRun.data.scenarios.length,
+      calibration: planningRun.data.interpretation.calibration
+    }
   };
 }
 
