@@ -18,6 +18,7 @@ docker compose --env-file deployment/demo.env --file deployment/compose.demo.yam
 Open:
 
 - Hospital operations workspace: http://localhost:4173/
+- Querétaro strategic planning laboratory: http://localhost:4173/strategic-planning.html
 - Campus and simulation workspace: http://localhost:4173/synthetic-hospital.html
 - Durable synthetic hospital operations: http://localhost:4173/synthetic-operations.html
 
@@ -28,9 +29,21 @@ The workspaces are served by one local MEDFLOW process. The command center and c
 1. **Institutional command center.** Show the role-oriented workspace, the operational activity feed, task queue and synthetic KPIs. Explain that the role switcher is a presentation control, not institutional authentication.
 2. **Patient flow and supervised admission.** Open *Flujo de pacientes*. Select `DEMO-003`. Show the six prefilled fields and their synthetic source. Confirm identity, admission type, origin and destination manually. Choose the compatible `U-203` bed and register the admission.
 3. **Operational consequences.** Verify that `DEMO-003` changes to admitted, `U-203` changes to occupied and the corresponding administrative task is completed. The census and task state are updated within the command-center demo context.
-4. **Integrated navigation.** Use the *Hospital sintético* link or the integration panel to open the campus workspace.
-5. **Campus and capacity simulation.** Inspect buildings, floors, departments and the regional network. Run a scenario using the displayed seed and replication count, then compare the five scenarios. Explain that outputs are hypothetical sensitivity experiments, not measured hospital performance.
-6. **Return and reset.** Return to the command center. Use *Reiniciar demo completa* from either workspace to reset the command-center sample and the simulation history together. The initial patient and bed state is restored.
+4. **Strategic planning laboratory.** Open /strategic-planning.html. Compare the baseline, supplier-disruption and combined-stress scenarios with the fixed seed. Inspect annual supply, capacity, workforce, equipment and digital indicators. Export the CSV and JSON reproduction manifest. Explain that the model uses 18 municipal planning nodes, a 2025 reference for residents in occupied private dwellings, and synthetic resource profiles; these are not actual hospital capacity inventories or calibrated forecasts.
+5. **Campus and capacity simulation.** Open *Hospital sintético*. Inspect the conceptual campus, buildings, floors, departments and its separate three-hospital reference profile. Run a campus scenario using the displayed seed and replication count. Explain that this campus model is not synchronized with the Strategic Planning Lab or the PostgreSQL-backed operations context.
+6. **Return and reset.** Return to the command center. Use *Reiniciar demo completa* from the command-center/campus workspaces to reset those in-memory contexts. The PostgreSQL-backed Synthetic Operations workspace is separate and is not deleted by that reset.
+
+
+## Querétaro strategic planning laboratory
+
+The page /strategic-planning.html calls the bounded local /api/strategic-planning adapter, which invokes the existing simulation/strategic engine. It does not contain a second implementation of the model.
+
+- The manifest declares the model version, source-data classification, 18 municipal planning nodes, scenario catalogue and capacity-profile assumptions.
+- Each run pins the seed, scenario IDs, horizon, replication count, configuration SHA-256 and source commit.
+- The UI rejects a workload above the interactive limit; the server independently validates all allowed fields, scenario IDs, horizon and replication bounds.
+- Results are read-only analysis. The endpoint does not persist a planning decision, modify inventory, authorize procurement, schedule maintenance, alter staffing or write to the clinical Core.
+- The 2025 municipal reference is residents in occupied private dwellings. Municipal capacity is derived from synthetic per-1,000-resident ratios; it is not a current census of hospitals or hospital resources.
+- Public-source demographic references and synthetic hospital/resource assumptions must remain separately labelled. The model classification is public-data-seeded synthetic and its calibration status remains not calibrated.
 
 ## 3. Durable synthetic hospital operations
 
