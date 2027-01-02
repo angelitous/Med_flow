@@ -103,13 +103,15 @@ async function smoke() {
   const planningRun = await request("/api/strategic-planning/run", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ seed: 20270102, horizonYears: 1, replications: 1, scenarioIds: ["baseline"] }),
-    timeoutMs: 20000
+    body: JSON.stringify({ seed: 20270102, horizonYears: 5, replications: 10, scenarioIds: ["baseline", "supplier_disruption", "combined_stress"] }),
+    timeoutMs: 30000
   });
   assert(planningRun?.environment === "DEMO" && planningRun?.data?.interpretation?.calibration === "NOT_CALIBRATED",
-    "The bounded Querétaro strategic scenario did not return its synthetic/not-calibrated governance metadata");
-  assert(planningRun?.data?.scenarios?.length === 1 && planningRun.data.scenarios[0].years?.length === 1,
-    "The strategic planning lab did not return its annual baseline result");
+    "The bounded Querétaro strategic scenario did not return its public-data-seeded synthetic/not-calibrated governance metadata");
+  assert(planningRun?.data?.metadata?.horizonYears === 5 && planningRun?.data?.metadata?.replications === 10,
+    "The strategic planning lab did not complete the default interactive horizon and replication count");
+  assert(planningRun?.data?.scenarios?.length === 3 && planningRun.data.scenarios.every(scenario => scenario.years?.length === 5),
+    "The strategic planning lab did not return the three five-year default scenarios");
   const scenarios = await request("/api/synthetic-hospital/scenarios");
   assert(scenarios?.data || Array.isArray(scenarios), "The campus scenario catalogue is unavailable");
 
