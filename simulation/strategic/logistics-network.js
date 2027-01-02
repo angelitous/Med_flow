@@ -1,3 +1,8 @@
+import {
+  createRegionalInventoryState,
+  simulateRegionalInventoryYear
+} from "./regional-inventory.js";
+
 const REGION_PROFILES = Object.freeze({
   Centro: {
     centralDistanceKm: 22,
@@ -76,6 +81,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     primaryRouteCapacityFactor: 1,
     hubCapacityFactor: 1,
     lastMileCapacityFactor: 1,
+    transferCapacityFactor: 1,
     hubOutageRegion: null
   },
   {
@@ -87,6 +93,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     hubCapacityFactor: 1,
     hubOutageCapacityFactor: 1,
     lastMileCapacityFactor: 1,
+    transferCapacityFactor: 1,
     hubOutageRegion: null
   },
   {
@@ -97,6 +104,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     primaryRouteCapacityFactor: 0.55,
     hubCapacityFactor: 0.80,
     lastMileCapacityFactor: 0.45,
+    transferCapacityFactor: 0.40,
     hubOutageRegion: null
   },
   {
@@ -108,6 +116,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     hubCapacityFactor: 1,
     hubOutageCapacityFactor: 0.15,
     lastMileCapacityFactor: 1,
+    transferCapacityFactor: 0.80,
     hubOutageRegion: "Sierra Gorda"
   },
   {
@@ -119,6 +128,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     hubCapacityFactor: 0.55,
     hubOutageCapacityFactor: 1,
     lastMileCapacityFactor: 0.50,
+    transferCapacityFactor: 0.35,
     hubOutageRegion: null
   }
 ]);
@@ -228,6 +238,7 @@ export function buildStrategicLogisticsNetwork(config, {
   const servicePoints = [];
   const primaryRoutes = [];
   const lastMileRoutes = [];
+  const transferRoutes = [];
   const regions = [...grouped.keys()].sort((a, b) => a.localeCompare(b, "es"));
 
   for (const region of regions) {
@@ -301,9 +312,45 @@ export function buildStrategicLogisticsNetwork(config, {
     }
   }
 
+  for (const fromHub of hubs) {
+    for (const toHub of hubs) {
+      if (fromHub.id === toHub.id) continue;
+      const fromRoute = primaryRoutes.find(route => route.economicRegion === fromHub.economicRegion);
+      const toRoute = primaryRoutes.find(route => route.economicRegion === toHub.economicRegion);
+      const distanceKm = Math.max(25, Math.round(
+        (fromRoute.distanceKm + toRoute.distanceKm) * 0.45 + 35
+      ));
+      const payloadLoadUnitsPerTrip = Math.min(
+        fromRoute.payloadLoadUnitsPerTrip,
+        toRoute.payloadLoadUnitsPerTrip
+      );
+      const vehicles = 1;
+      const tripsPerVehiclePerMonth = 4;
+      transferRoutes.push({
+        id: "ROUTE-REGIONAL-TRANSFER-" +
+          slug(fromHub.economicRegion).toUpperCase() + "-" +
+          slug(toHub.economicRegion).toUpperCase(),
+        routeType: "regional_stock_transfer",
+        fromNodeId: fromHub.id,
+        toNodeId: toHub.id,
+        fromRegion: fromHub.economicRegion,
+        toRegion: toHub.economicRegion,
+        distanceKm,
+        averageSpeedKph: 40,
+        estimatedTransitHours: Number((distanceKm / 40 + 1).toFixed(2)),
+        vehicles,
+        tripsPerVehiclePerMonth,
+        payloadLoadUnitsPerTrip,
+        monthlyCapacityLoadUnits: vehicles * tripsPerVehiclePerMonth * payloadLoadUnitsPerTrip,
+        leadTimeMonths: 1,
+        evidenceType: "synthetic_interregional_transfer_route_not_observed"
+      });
+    }
+  }
+
   return {
     metadata: {
-      networkVersion: "0.1.0",
+      networkVersion: "0.2.0",
       dataClassification: config.metadata?.dataClassification ?? "synthetic_only",
       evidenceType: "synthetic_logistics_network_not_observed",
       geographicScope: config.metadata?.geography ?? "configured planning nodes",
@@ -318,6 +365,7 @@ export function buildStrategicLogisticsNetwork(config, {
     municipalServicePoints: servicePoints,
     primaryRoutes,
     lastMileRoutes,
+    transferRoutes,
     suppliers: Object.entries(SUPPLIER_FAMILIES).flatMap(([family, value]) =>
       value.suppliers.map((supplier, index) => ({
         ...supplier,
@@ -360,13 +408,20 @@ function buildDemandRows(config, engineYear) {
       annualDemandLoadUnits: demandUnits * loadUnitsPerItem,
       loadUnitsPerItem,
       supplierFamily: supplierFamily(item.category),
-      supplierMix
+      supplierMix,
+      productKey: item.code.replace(/^QRO-\d{5}-/, ""),
+      shelfLifeMonths: item.shelfLifeMonths,
+      initialStockRemainingShelfLifeMonths: item.initialStockRemainingShelfLifeMonths,
+      remainingShelfLifeOnReceiptMonths: item.remainingShelfLifeOnReceiptMonths,
+      transferEligible: !Number.isFinite(item.shelfLifeMonths) || item.transferHandlingValidated === true
     });
   }
   return demands;
 }
 
-function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logisticsScenario) {
+function allocateScenarioYear(
+  network, demands, baseScenarioId, engineYear, logisticsScenario, inventoryState
+) {
   const centralMonthlyCapacity = network.metadata.centralInboundCapacityLoadUnitsPerMonth *
     logisticsScenario.centralCapacityFactor;
   const centralMonthlyDemand = demands.reduce((sum, item) =>
@@ -409,7 +464,9 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
     [route.municipalityCode, route]
   ));
 
-  const regionalRatios = new Map();
+  const primarySupplyRatioByRegion = new Map();
+  const hubDispatchCapacityByRegion = new Map();
+  const routePrimaryMetrics = new Map();
   for (const [region, monthlyLoad] of monthlyDemandByRegion.entries()) {
     const route = primaryRouteByRegion.get(region);
     const hub = hubByRegion.get(region);
@@ -422,10 +479,13 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       ? (logisticsScenario.hubOutageCapacityFactor ?? logisticsScenario.hubCapacityFactor)
       : logisticsScenario.hubCapacityFactor;
     const hubCapacity = hub.monthlyDispatchCapacityLoadUnits * hubFactor;
-    const hubFlow = Math.min(primaryFlow, hubCapacity);
-    const hubRatio = primaryFlow > 0 ? hubFlow / primaryFlow : 1;
-    const regionalRatio = centralRatio * primaryRatio * hubRatio;
-    regionalRatios.set(region, regionalRatio);
+    primarySupplyRatioByRegion.set(region, centralRatio * primaryRatio);
+    hubDispatchCapacityByRegion.set(region, hubCapacity);
+    routePrimaryMetrics.set(region, {
+      primaryRouteUtilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
+      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubCapacity),
+      hubDispatchCapacityLoadUnits: hubCapacity
+    });
     routeFlows.push({
       baseScenarioId,
       logisticsScenarioId: logisticsScenario.id,
@@ -443,21 +503,31 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       monthlyCapacityLoadUnits: routeCapacity,
       utilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
       backlogLoadUnits: Math.max(0, postCentralLoad - primaryFlow),
-      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubFlow),
+      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubCapacity),
       hubDispatchCapacityLoadUnits: hubCapacity,
       evidenceType: route.evidenceType
     });
+  }
+
+  const inventoryResult = simulateRegionalInventoryYear({
+    network,
+    demands,
+    primarySupplyRatioByRegion,
+    hubDispatchCapacityByRegion,
+    logisticsScenario,
+    state: inventoryState,
+    year: engineYear.year
+  });
+  const regionalRatios = new Map();
+  const itemServiceRatios = inventoryResult.itemServiceRatios;
+  for (const row of inventoryResult.regionSummaries) {
+    const routeMetrics = routePrimaryMetrics.get(row.economicRegion);
+    regionalRatios.set(row.economicRegion, row.regionalServiceRatio);
     regionSummaries.push({
-      economicRegion: region,
-      monthlyDemandLoadUnits: monthlyLoad,
-      monthlyDeliveredLoadUnits: hubFlow,
-      monthlyShortfallLoadUnits: Math.max(0, monthlyLoad - hubFlow),
-      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubFlow),
-      hubDispatchCapacityLoadUnits: hubCapacity,
-      primaryRouteUtilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
-      hubUtilization: Math.min(1, hubFlow / Math.max(1e-9, hubCapacity)),
+      ...row,
+      ...routeMetrics,
       centralRatio,
-      regionalServiceRatio: regionalRatio
+      evidenceType: "synthetic_regional_inventory_and_delivery_not_observed"
     });
   }
 
@@ -469,17 +539,29 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
     municipalDemand.get(demand.municipalityCode).push(demand);
   }
 
+  const municipalityLastMileRatios = new Map();
   for (const [municipalityCode, rows] of municipalDemand.entries()) {
     const route = lastMileRouteByMunicipality.get(municipalityCode);
-    const regionRatio = regionalRatios.get(rows[0].economicRegion) ?? 0;
+    const region = rows[0].economicRegion;
+    const regionRatio = regionalRatios.get(region) ?? 0;
     const monthlyLoad = rows.reduce((sum, item) => sum + item.annualDemandLoadUnits / 12, 0);
-    const preLastMileLoad = monthlyLoad * regionRatio;
+    const hubDeliveredMonthlyLoad = rows.reduce((sum, item) => {
+      const ratio = itemServiceRatios.get(region + "::" + item.productKey) ?? 0;
+      return sum + item.annualDemandLoadUnits / 12 * ratio;
+    }, 0);
     const routeCapacity = route.monthlyCapacityLoadUnits * logisticsScenario.lastMileCapacityFactor;
-    const deliveredLoad = Math.min(preLastMileLoad, routeCapacity);
-    const lastMileRatio = preLastMileLoad > 0 ? deliveredLoad / preLastMileLoad : 1;
-    const totalRatio = regionRatio * lastMileRatio;
+    const deliveredLoad = Math.min(hubDeliveredMonthlyLoad, routeCapacity);
+    const lastMileRatio = hubDeliveredMonthlyLoad > 0 ? deliveredLoad / hubDeliveredMonthlyLoad : 1;
+    municipalityLastMileRatios.set(municipalityCode, lastMileRatio);
     const annualDemandUnits = rows.reduce((sum, item) => sum + item.annualDemandUnits, 0);
-    const annualDeliveredUnits = rows.reduce((sum, item) => sum + item.annualDemandUnits * totalRatio, 0);
+    const annualHubAvailableUnits = rows.reduce((sum, item) => {
+      const ratio = itemServiceRatios.get(region + "::" + item.productKey) ?? 0;
+      return sum + item.annualDemandUnits * ratio;
+    }, 0);
+    const annualDeliveredUnits = rows.reduce((sum, item) => {
+      const ratio = itemServiceRatios.get(region + "::" + item.productKey) ?? 0;
+      return sum + item.annualDemandUnits * ratio * lastMileRatio;
+    }, 0);
     const annualShortfallUnits = Math.max(0, annualDemandUnits - annualDeliveredUnits);
     municipalFlows.push({
       baseScenarioId,
@@ -487,11 +569,13 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       year: engineYear.year,
       municipalityCode,
       municipalityName: rows[0].municipalityName,
-      economicRegion: rows[0].economicRegion,
+      economicRegion: region,
       annualDemandUnits,
+      annualHubAvailableUnits,
       annualTransportedUnits: annualDeliveredUnits,
       annualLogisticsShortfallUnits: annualShortfallUnits,
       monthlyDemandLoadUnits: monthlyLoad,
+      monthlyHubAvailableLoadUnits: hubDeliveredMonthlyLoad,
       monthlyTransportedLoadUnits: deliveredLoad,
       monthlyLogisticsShortfallLoadUnits: Math.max(0, monthlyLoad - deliveredLoad),
       logisticsServiceLevel: annualDemandUnits > 0 ? annualDeliveredUnits / annualDemandUnits : 1,
@@ -509,7 +593,7 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       routeType: route.routeType,
       fromNodeId: route.fromNodeId,
       toNodeId: route.toNodeId,
-      economicRegion: rows[0].economicRegion,
+      economicRegion: region,
       municipalityCode,
       distanceKm: route.distanceKm,
       estimatedTransitHours: route.estimatedTransitHours,
@@ -522,12 +606,12 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       hubDispatchCapacityLoadUnits: null,
       evidenceType: route.evidenceType
     });
-
   }
 
   const itemFlows = demands.map(item => {
-    const municipality = municipalFlows.find(row => row.municipalityCode === item.municipalityCode);
-    const deliveryRatio = municipality?.logisticsServiceLevel ?? 0;
+    const regionRatio = itemServiceRatios.get(item.economicRegion + "::" + item.productKey) ?? 0;
+    const lastMileRatio = municipalityLastMileRatios.get(item.municipalityCode) ?? 0;
+    const deliveryRatio = regionRatio * lastMileRatio;
     return {
       baseScenarioId,
       logisticsScenarioId: logisticsScenario.id,
@@ -543,6 +627,7 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
         item.category,
         logisticsScenario.supplierBackupRecoveryRate
       ),
+      annualHubAvailableUnits: item.annualDemandUnits * regionRatio,
       annualTransportedUnits: item.annualDemandUnits * deliveryRatio,
       annualLogisticsShortfallUnits: item.annualDemandUnits * (1 - deliveryRatio),
       loadUnitsPerItem: item.loadUnitsPerItem
@@ -611,11 +696,16 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       lastMileUtilizationP95: Math.max(0, ...lastMileUtilizations),
       weightedAverageTransitHours: Number.isFinite(averageTransitHours) ? averageTransitHours : 0,
       municipalitiesWithLogisticsShortfall: municipalitiesWithShortfall,
+      annualRegionalTransfersLoadUnits: inventoryResult.annualTransferLoadUnits,
+      annualExpiredRegionalBufferLoadUnits: inventoryResult.annualExpiredBufferLoadUnits,
+      meanRegionalInventoryLoadUnits: inventoryResult.meanEndingInventoryLoadUnits,
       evidenceType: "synthetic_logistics_scenario_not_observed_delivery"
     },
     routeFlows,
     municipalFlows,
     itemFlows,
+    regionalInventoryFlows: inventoryResult.regionalInventoryFlows,
+    transferFlows: inventoryResult.transferFlows,
     supplierRisk: supplierShares.map(supplier => ({
       baseScenarioId,
       logisticsScenarioId: logisticsScenario.id,
@@ -664,19 +754,26 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
   const itemFlows = [];
   const supplierRisk = [];
   const regionalFlows = [];
+  const regionalInventoryFlows = [];
+  const transferFlows = [];
 
   for (const baseScenario of strategicSimulation.scenarios) {
-    for (const engineYear of baseScenario.years) {
-      if (!Array.isArray(engineYear.supply?.items)) {
-        throw new TypeError("Engine year is missing supply.items for " + baseScenario.id + "/" + engineYear.year);
-      }
-      const demands = buildDemandRows(config, engineYear);
-      for (const logisticsScenario of selectedScenarios) {
-        const result = allocateScenarioYear(network, demands, baseScenario.id, engineYear, logisticsScenario);
+    for (const logisticsScenario of selectedScenarios) {
+      const inventoryState = createRegionalInventoryState();
+      for (const engineYear of baseScenario.years) {
+        if (!Array.isArray(engineYear.supply?.items)) {
+          throw new TypeError("Engine year is missing supply.items for " + baseScenario.id + "/" + engineYear.year);
+        }
+        const demands = buildDemandRows(config, engineYear);
+        const result = allocateScenarioYear(
+          network, demands, baseScenario.id, engineYear, logisticsScenario, inventoryState
+        );
         annualSummary.push(result.summary);
         routeFlows.push(...result.routeFlows);
         municipalFlows.push(...result.municipalFlows);
         itemFlows.push(...result.itemFlows);
+        regionalInventoryFlows.push(...result.regionalInventoryFlows);
+        transferFlows.push(...result.transferFlows);
         supplierRisk.push(...result.supplierRisk);
         regionalFlows.push(...result.regionSummaries.map(row => ({
           baseScenarioId: baseScenario.id,
@@ -691,7 +788,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
 
   return {
     metadata: {
-      logisticsVersion: "0.1.0",
+      logisticsVersion: "0.2.0",
       modelVersion: "strategic-supply-capacity-0.6.0",
       dataClassification: config.metadata?.dataClassification ?? "synthetic_only",
       baseScenarioIds: strategicSimulation.scenarios.map(scenario => scenario.id),
@@ -699,7 +796,10 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       networkNodeCount: 1 + network.regionalHubs.length + network.municipalServicePoints.length,
       primaryRouteCount: network.primaryRoutes.length,
       lastMileRouteCount: network.lastMileRoutes.length,
+      interregionalTransferRouteCount: network.transferRoutes.length,
       stochastic: false,
+      bufferPolicy: "14-day synthetic opening buffer, 7-day target buffer, 60-day maximum hub storage; SKU-specific",
+      transferPolicy: "Reactive same-SKU lateral transfers, one monthly period lead time, limited by synthetic corridor capacity",
       demandBasis: "annual item-level p50 demand from the deterministic-seeded strategic simulation, divided evenly across twelve planning months",
       routeBasis: "synthetic distance, fleet, payload and throughput assumptions; no road-network or GPS routing",
       supplierBasis: "synthetic category-level supplier shares and backup-recovery assumptions",
@@ -711,6 +811,8 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
     regionalFlows,
     municipalFlows,
     itemFlows,
+    regionalInventoryFlows,
+    transferFlows,
     supplierRisk,
     limitations: [
       "The network is a planning abstraction: central, regional and municipal nodes do not represent verified warehouses, hospitals, clinics or distribution facilities.",
@@ -718,6 +820,9 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       "All route distances, travel speeds, fleet sizes, trips, payloads, hub capacities and supplier shares are synthetic assumptions requiring site calibration.",
       "Demand is annual item-level p50 demand divided evenly across twelve months; seasonality, daily dispatch windows, stochastic travel time, traffic, weather and vehicle breakdowns are not yet modeled.",
       "Supplier concentration and backup recovery are illustrative category-level controls, not observed procurement contracts, supplier market shares or vendor capacity commitments.",
+      "Regional buffer days, hub storage ceilings, inter-hub transfer fleet, route capacities and one-period transfer lead time are synthetic controls; transfer movements are not operational instructions.",
+      "Lateral transfers are restricted to the same normalized SKU across regions; products with a declared shelf life are excluded unless transferHandlingValidated is explicitly true. Expiry is preserved through the modeled transfer pipeline.",
+      "The monthly buffer model allocates hub dispatch capacity by criticality tier and SKU code; it does not optimize safety-stock levels, transfer costs or transport schedules.",
       "This layer estimates transport-constrained availability separately and does not modify the strategic engine inventory, purchase orders, receiving records or operational data.",
       "Load units are abstract category weights and cannot be interpreted as tonnes, cubic metres, pallets or actual vehicle payload without logistics master data."
     ]
