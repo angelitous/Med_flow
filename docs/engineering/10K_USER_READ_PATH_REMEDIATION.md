@@ -16,6 +16,19 @@ The first mixed-role profile queried full collections on every loop: active pati
 - Expose MEDFLOW_DB_POOL_MAX (default 10; validated 1–20 by the existing pool factory) in the synthetic Compose runtime. This permits controlled comparisons without changing the default or blindly enlarging the pool.
 - Sample the pool diagnostic endpoint at 500 ms instead of 2 seconds to reduce the chance of missing short queue bursts.
 
+## Active synthetic census fixture
+
+The mixed-role concurrency profile now seeds a deterministic, idempotent active census immediately before the read-only user ramp, after the transaction and 50-VU journey tests have completed. It uses only the isolated `synthetic_demo` database and the published/modelled Querétaro reference capacities already recorded in the synthetic hospital catalog:
+
+- SESEQ: 120 beds × 88% modeled occupancy = 106 active synthetic encounters.
+- IMSS HGR No. 1: 291 beds × 91% modeled occupancy = 265 active synthetic encounters.
+- ISSSTE: 90 beds × 84% modeled occupancy = 76 active synthetic encounters.
+- Total: 447 active encounters with 447 active bed assignments; the seed must reconcile occupied beds and active assignments with zero mismatches.
+
+The occupancy ratios are scenario assumptions, not observed hospital occupancy. The fixture uses deterministic UUIDs and patient references, distributes occupied beds proportionally across modeled services, writes append-only synthetic admission events, and fails closed on identifier, encounter, assignment or census discrepancies. It is safe to rerun against the same synthetic database. It does not change the normal demo seed, clinical Core, institutional records or production data.
+
+The 10,000-session k6 setup refuses to start the read ramp unless the 447 active encounters and bed assignments reconcile, and confirms that the first 50-patient page is populated and has a continuation cursor. This corrects the earlier profile's empty-active-census blind spot; it still measures only DEMO role headers, not authenticated OIDC identities or 10,000 real people.
+
 ## Pool-tuning protocol
 
 Do not raise the pool until a corrected baseline records waitingCount, app CPU/heap, database CPU/memory, active DB connections and per-role status counts. Compare pool sizes 10, 15 and 20 on the same machine, database seed, k6 script and ramp profile. Change one variable per run. Reject a larger pool if database CPU/latency or error rates worsen, even when application waitingCount falls.
