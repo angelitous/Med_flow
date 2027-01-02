@@ -58,6 +58,7 @@ Presentation workspaces:
 - [Hospital command center](http://127.0.0.1:4173/)
 - [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
 - [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
+- [Querétaro strategic planning laboratory](http://127.0.0.1:4173/strategic-planning.html)
 
 The command center task board reads the PostgreSQL-backed synthetic queue. Nine stable seed tasks load across the three modeled hospitals, and a requested consultation automatically creates a specialist follow-up task, while synthetic encounter discharge creates a quality follow-up task; both are linked to the encounter in their originating database transaction. DEMO users can advance tasks assigned to their selected role; Direction / IT can reassign or supervise. Each state change uses optimistic versioning, idempotency and append-only task events. For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI creates and completes a task, runs a synthetic encounter through transfer and discharge, restarts the application container and verifies that both histories remain queryable from PostgreSQL.
 
