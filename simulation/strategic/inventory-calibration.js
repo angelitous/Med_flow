@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { diagnoseEmpiricalProtectionDemand } from "./empirical-protection-demand-diagnostic.js";
 
-export const INVENTORY_CALIBRATION_VERSION = "0.2.0";
+export const INVENTORY_CALIBRATION_VERSION = "0.3.0";
 const DAYS_PER_MONTH = 30.4375;
 const CLASSIFICATIONS = new Set([
   "synthetic_fixture",
