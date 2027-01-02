@@ -106,7 +106,8 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.ok(item.recommendation.feasibleWithinStorage);
   assert.equal(item.recommendation.proposedConfigPatch.baseMonthlyDemandUnits, 99.2);
   const empirical = item.diagnostics.empiricalProtectionDemand;
-  assert.equal(empirical.status, "available");
+  assert.equal(empirical.status, "available_low_tail_resolution");
+  assert.equal(empirical.sourceTailSupportAdequate, false);
   assert.equal(empirical.diagnosticOnly, true);
   assert.equal(empirical.demandTrainingObservationCount, 15);
   assert.equal(empirical.completedOrderLeadTimeObservationCount, 5);
@@ -154,8 +155,8 @@ test("pairs monthly demand with completed orders in the same training month with
   const negativeJoint = negativelyCoupled.diagnostics.jointDemandLeadTime;
 
   assert.equal(positivelyCoupled.status, "ready_for_human_review");
-  assert.equal(negativeJoint.status, "available");
-  assert.equal(positiveJoint.status, "available");
+  assert.equal(negativeJoint.status, "available_low_tail_resolution");
+  assert.equal(positiveJoint.status, "available_low_tail_resolution");
   assert.equal(positiveJoint.matchedRegimeMonths, 15);
   assert.equal(positiveJoint.monthlyDemandLeadTimePearsonCorrelation, 1);
   assert.equal(negativeJoint.monthlyDemandLeadTimePearsonCorrelation, -1);
