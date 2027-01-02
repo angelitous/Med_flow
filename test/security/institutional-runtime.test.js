@@ -13,6 +13,7 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
     ...process.env,
     NODE_ENV: "production",
     MEDFLOW_RUNTIME_MODE: "institutional",
+    MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN: "b".repeat(64),
     PORT: String(port),
     MEDFLOW_DATABASE_URL: process.env.MEDFLOW_DATABASE_URL,
     MEDFLOW_IDENTITY_HMAC_KEYS_JSON: JSON.stringify({ v1: "a".repeat(64) }),
@@ -55,7 +56,7 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
   assert.equal(health.headers.get("x-content-type-options"), "nosniff");
   assert.equal(health.headers.get("x-frame-options"), "DENY");
 
-  for (const path of ["/", "/index.html", "/synthetic-hospital.html", "/api/health", "/api/session", "/api/beds", "/api/synthetic-hospital/scenarios", "/api/demo/manifest", "/api/demo/reset"]) {
+  for (const path of ["/", "/index.html", "/synthetic-hospital.html", "/api/health", "/api/session", "/api/beds", "/api/synthetic-hospital/scenarios", "/api/demo/manifest", "/api/demo/reset", "/_internal/medflow/load-diagnostics"]) {
     const response = await fetch(base + path, { headers: { "x-demo-role": "director" } });
     assert.equal(response.status, 404, "institutional runtime must not expose " + path);
   }
@@ -66,6 +67,11 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
     body: "{}"
   });
   assert.equal(demoReset.status, 404, "institutional runtime must not execute demo reset commands");
+
+  const diagnostics = await fetch(base + "/_internal/medflow/load-diagnostics", {
+    headers: { "x-medflow-load-diagnostics-token": "b".repeat(64) }
+  });
+  assert.equal(diagnostics.status, 404, "institutional runtime must never expose DEMO load diagnostics, even with the DEMO token");
 
   const spoofedCoreRequest = await fetch(base + "/core/v1/patients", {
     headers: { "x-demo-role": "director" }
