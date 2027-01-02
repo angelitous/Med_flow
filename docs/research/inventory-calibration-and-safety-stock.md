@@ -45,15 +45,15 @@ A SKU needs a complete monthly sequence for the configured fit window and tempor
 
 ### Procurement events
 
-Each event contains itemCode, orderedAt, status, orderedUnits and receivedUnits. A received event also contains receivedAt and unitCostMxn. Optional promisedAt supports reporting the number of fully fulfilled orders received on or before the promised date.
+Each order event contains itemCode, orderedAt, status, orderedUnits and cumulative receivedUnits. A received order also contains receivedAt and unitCostMxn. Optional promisedAt supports reporting fully fulfilled orders completed on or before the promised date. A dataset may additionally supply individual `receiptEvents`, each containing itemCode, orderRef, receiptRef, receivedAt, receivedUnits and unitCostMxn.
 
 Accepted statuses are fulfilled, partial, failed and cancelled. A fulfilled event must be received in full. A partial event must have a positive receipt smaller than its order. Failed and cancelled events cannot carry a receipt. Cancelled events are excluded from the supplier full-delivery reliability denominator; failed and partial events are not.
 
-The lead-time mean and sample standard deviation use only fully fulfilled orders with a valid receipt date. A partial receipt contributes its received units and realized cost to weighted unit-cost estimation and counts as a non-full event in the reliability denominator, but it does not define a completed-order lead time. If first-receipt latency or installment timing is needed, it requires a separate receipt-event contract. Supplier reliability is the share of non-cancelled events received in full. The weighted mean unit cost is weighted by all received units, including partial receipts. A dataset that omits failed, open or partial orders can bias these estimates; the report exposes event counts, but cannot repair incomplete source-system history.
+The replenishment lead-time mean and sample standard deviation use only fully fulfilled purchase orders, measured from order date to the date the complete quantity was received. Partial orders remain non-full outcomes in the reliability denominator and do not define completed-order lead time. When individual `receiptEvents` are available, the report additionally estimates time from order to first receipt and gaps between successive receipts. These are diagnostic supplier-flow metrics; they do not replace the completion lead time used in the reorder-point equation. Supplier reliability is the share of non-cancelled purchase orders received in full. The weighted mean unit cost is weighted by every individually received unit when detailed receipts are supplied, including partial receipts; legacy order-summary datasets use their cumulative received quantity and summarized unit cost. A dataset that omits failed, open or partial orders can bias these estimates; the report exposes event counts, but cannot repair incomplete source-system history.
 
 ## Readiness gates and outputs
 
-Default policy guardrails are 12 training months, 3 temporal holdout months, 5 fully completed lead-time observations, a maximum holdout WAPE of 0.50, and a 30-day review interval. These are transparent technical defaults that must be reviewed for each dataset. The cycle-service targets are mandatory policy inputs.
+Default policy guardrails are 12 training months, 3 temporal holdout months, 5 fully completed lead-time observations, a maximum holdout WAPE of 0.50, and a 30-day review interval. These are transparent technical defaults that must be reviewed for each dataset. Detailed receipt evidence is reconciled to each order summary before it is used; receipt rows never inflate the number of supplier orders or the full-delivery reliability denominator. The cycle-service targets are mandatory policy inputs.
 
 A SKU is marked ready_for_human_review only when:
 
@@ -106,7 +106,7 @@ Example policy structure (targets are deliberately illustrative):
 
 ## Verification and evidence boundaries
 
-Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states and the no-mutation contract.
+Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states, separate first-receipt and completion timing, receipt quantity/date reconciliation and the no-mutation contract.
 
 No Querétaro procurement records, hospital stock ledger, item master, supplier SLA, price catalogue or authorized site dataset are included in this implementation. It is therefore not possible to claim that any generated parameter is calibrated to a real hospital. For a future site run, reconcile SKU identity and units of measure first, document procurement-event completeness, validate price inclusions (tax, freight and discounts), and obtain logistics and clinical-operational sign-off on the cycle-service targets.
 
