@@ -439,10 +439,12 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       distanceKm: route.distanceKm,
       estimatedTransitHours: route.estimatedTransitHours,
       monthlyDemandLoadUnits: monthlyLoad,
-      monthlyTransportedLoadUnits: hubFlow,
-      monthlyCapacityLoadUnits: Math.min(routeCapacity, hubCapacity),
-      utilization: Math.min(1, hubFlow / Math.max(1e-9, Math.min(routeCapacity, hubCapacity))),
-      backlogLoadUnits: Math.max(0, monthlyLoad - hubFlow),
+      monthlyTransportedLoadUnits: primaryFlow,
+      monthlyCapacityLoadUnits: routeCapacity,
+      utilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
+      backlogLoadUnits: Math.max(0, postCentralLoad - primaryFlow),
+      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubFlow),
+      hubDispatchCapacityLoadUnits: hubCapacity,
       evidenceType: route.evidenceType
     });
     regionSummaries.push({
@@ -450,6 +452,8 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       monthlyDemandLoadUnits: monthlyLoad,
       monthlyDeliveredLoadUnits: hubFlow,
       monthlyShortfallLoadUnits: Math.max(0, monthlyLoad - hubFlow),
+      monthlyHubQueueLoadUnits: Math.max(0, primaryFlow - hubFlow),
+      hubDispatchCapacityLoadUnits: hubCapacity,
       primaryRouteUtilization: Math.min(1, primaryFlow / Math.max(1e-9, routeCapacity)),
       hubUtilization: Math.min(1, hubFlow / Math.max(1e-9, hubCapacity)),
       centralRatio,
@@ -514,6 +518,8 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       monthlyCapacityLoadUnits: routeCapacity,
       utilization: Math.min(1, deliveredLoad / Math.max(1e-9, routeCapacity)),
       backlogLoadUnits: Math.max(0, monthlyLoad - deliveredLoad),
+      monthlyHubQueueLoadUnits: 0,
+      hubDispatchCapacityLoadUnits: null,
       evidenceType: route.evidenceType
     });
 
@@ -598,8 +604,8 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       logisticsServiceLevel: totalDemandUnits > 0 ? totalTransportedUnits / totalDemandUnits : 1,
       loadServiceLevel: totalDemandLoadUnits > 0 ? totalTransportedLoadUnits / totalDemandLoadUnits : 1,
       supplierConcentrationHhi: supplierHhi,
-      centralWarehouseUtilization: centralMonthlyDemand > 0
-        ? Math.min(1, centralMonthlyDemand / Math.max(1e-9, centralMonthlyCapacity)) : 0,
+      centralWarehouseUtilization: supplierMonthlyLoad > 0
+        ? Math.min(1, supplierMonthlyLoad / Math.max(1e-9, centralMonthlyCapacity)) : 0,
       primaryRouteUtilizationP95: Math.max(0, ...primaryUtilizations),
       regionalHubUtilizationP95: Math.max(0, ...hubUtilizations),
       lastMileUtilizationP95: Math.max(0, ...lastMileUtilizations),
