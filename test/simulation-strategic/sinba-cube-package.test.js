@@ -256,7 +256,7 @@ test("SINBA intake reconciles each medical-unit key to official CLUES and writes
     assert.deepEqual(result.manifest.coverage.observedMonths, [1, 2]);
     assert.deepEqual(result.manifest.coverage.observedInstitutionCodes, ["OPD_IMSS_BIENESTAR", "SSA"]);
     assert.equal(result.manifest.coverage.uniqueCluesFacilitiesMatched, 3);
-    assert.match(result.outputCsv, /22014,Pedro Escobedo,SSA,2025,1/);
+    assert.match(result.outputCsv, /22014,Querétaro,SSA,2025,1/);
     assert.match(result.outputCsv, /22001,Amealco de Bonfil,OPD_IMSS_BIENESTAR,2025,2/);
     assert.match(result.outputCsv, /CONSULTA_GENERAL,15,,/);
     assert.doesNotMatch(result.outputCsv, /22SSA000001|22SSA000002|22IMB000001|Hospital confidencial|Calle confidencial|Contacto confidencial/);
@@ -414,7 +414,7 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
       cluesPath: fixture.cluesPath, cluesMapping: fixture.cluesMapping
     });
     assert.equal(result.manifest.quality.excludedNonSnapshotMonths, 1);
-    assert.match(result.outputCsv, /,2025,2,DIABETES CONTROL,12,/);
+    assert.match(result.outputCsv, /,2025,2,DIABETES CONTROL,DIABETES_CONTROL,12,/);
     assert.doesNotMatch(result.outputCsv, /,2025,1,DIABETES CONTROL/);
   });
 });
