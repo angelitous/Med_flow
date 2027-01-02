@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { diagnoseEmpiricalProtectionDemand } from "./empirical-protection-demand-diagnostic.js";
 import { diagnoseJointDemandLeadTimeRegimes } from "./joint-demand-lead-time-regime-diagnostic.js";
 
-export const INVENTORY_CALIBRATION_VERSION = "0.3.0";
+export const INVENTORY_CALIBRATION_VERSION = "0.4.0";
 const DAYS_PER_MONTH = 30.4375;
 const CLASSIFICATIONS = new Set([
   "synthetic_fixture",
@@ -765,10 +765,10 @@ export function calibrateInventoryPolicy({ config, dataset, policy }) {
     },
     items,
     limitations: [
-      "The safety-stock approximation assumes independent monthly demand and lead-time variation and a sufficiently well-behaved distribution; intermittent, highly skewed or lumpy-demand SKUs need a distribution-specific or empirical method.",
+      "The parametric safety-stock approximation and independent empirical bootstrap assume independent monthly demand and lead-time variation. The paired-month diagnostic separately checks observed contemporaneous co-movement but does not establish causality, serial persistence or emergency-regime behavior; intermittent, highly skewed or lumpy-demand SKUs need a distribution-specific method.",
       "Issued-unit observations in stockout months are censored and excluded unless the dataset explicitly supplies estimated unmet demand.",
       "A three-month holdout is a minimal temporal diagnostic, not proof of stationarity, forecast validity or clinical service adequacy.",
-      "Supplier reliability is the observed full-delivery event proportion; lead-time moments use received events and can be biased when failed or open orders are missing.",
+      "Supplier reliability is the observed full-delivery event proportion; lead-time moments use completed orders and can be biased when failed, open or partial outcomes are missing. The paired-month diagnostic is unavailable unless enough training months contain both uncensored demand and completed purchase orders.",
       "The proposed reorder point uses the configured review interval plus mean lead time. It does not optimize order quantity; holding cost, order cost, expiry loss and working-capital constraints are not inferred.",
       "Recommendations exceeding the configured storage capacity are blocked rather than silently capped.",
       "No proposed patch is applied to the strategic simulation configuration, and no purchase, requisition, stock movement or institutional database write is performed.",
