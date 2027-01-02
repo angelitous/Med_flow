@@ -351,7 +351,7 @@ export function importInventoryHistory({
     if (procurementKeys.has(key)) fail(path + ".order_id", "duplicates a configured SKU/order identifier");
     procurementKeys.add(key);
     const orderRef = createHash("sha256")
-      .update("medflow.inventory.order.v1\\0" + map.canonicalCode + "\\0" + orderId)
+      .update(JSON.stringify(["medflow.inventory.order.v1", map.canonicalCode, orderId]))
       .digest("hex");
     const status = text(row.status, path + ".status", 20);
     if (!PURCHASE_STATUSES.has(status)) {
@@ -434,6 +434,9 @@ export function importInventoryHistory({
       const orderKey = map.canonicalCode + "::" + orderId;
       const order = orderRecords.get(orderKey);
       if (!order) fail(path + ".order_id", "does not match a purchase-order line in procurement-events.csv");
+      if (sourceCode !== order.sourceCode) {
+        fail(path + ".source_item_code", "must match the source SKU on the referenced purchase-order line");
+      }
       if (order.status === "open" || order.status === "failed" || order.status === "cancelled") {
         fail(path + ".order_id", "cannot contain a receipt for an open, failed or cancelled order");
       }
@@ -449,7 +452,7 @@ export function importInventoryHistory({
       const unitCostSource = number(row.unit_cost_mxn, path + ".unit_cost_mxn", { min: 0, exclusiveMin: true });
       const unitCostMxn = unitCostSource / map.unitsPerSourceUnit;
       const receiptRef = createHash("sha256")
-        .update("medflow.inventory.receipt.v1\\0" + map.canonicalCode + "\\0" + orderId + "\\0" + receiptId)
+        .update(JSON.stringify(["medflow.inventory.receipt.v1", map.canonicalCode, orderId, receiptId]))
         .digest("hex");
       const receipt = {
         itemCode: map.canonicalCode,
