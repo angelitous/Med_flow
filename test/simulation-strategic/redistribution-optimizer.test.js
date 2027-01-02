@@ -53,7 +53,7 @@ test("objective favors the shorter route when priority and receiving deficit are
     }),
     candidate({
       id: "far", fromKey: "B::SKU-A", toKey: "C::SKU-A",
-      routeId: "B-C", distanceKm: 200, routeCapacityLoadUnits: 5
+      routeId: "B-C", distanceKm: 4000, routeCapacityLoadUnits: 5
     })
   ]);
   const allocations = new Map(result.allocations.map(row => [row.id, row.units]));
@@ -80,4 +80,8 @@ test("optimizer is deterministic, handles empty candidate sets and rejects inval
     candidates[0],
     { ...candidates[1], routeId: "A-B", routeCapacityLoadUnits: 999 }
   ]), /share the same residual capacity/);
+  assert.throws(() => optimizeRegionalRedistribution([
+    candidates[0],
+    { ...candidates[1], fromKey: candidates[0].fromKey, donorSurplusUnits: 999 }
+  ]), /share the same surplus/);
 });
