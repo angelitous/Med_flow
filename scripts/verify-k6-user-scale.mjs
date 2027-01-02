@@ -23,6 +23,7 @@ try {
   );
   if (report.result !== "CAPACITY_WITHIN_ENVELOPE") {
     process.stdout.write("Capacity profile requires review; see the machine-readable report.\n");
+    process.exitCode = 1;
   }
 } catch (error) {
   process.stderr.write("k6 user-scale verification failed: " + error.message + "\n");
