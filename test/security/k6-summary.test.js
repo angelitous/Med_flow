@@ -87,7 +87,17 @@ function userScaleFixture(overrides={}) {
     iterations:{count:3000,rate:80},
     vus_max:{value:10000,min:100,max:10000}
   };
-  return {metrics:{...metrics,...overrides}};
+  const roleMetrics={
+    synthetic_role_iterations_doctor:{count:1200,rate:40},
+    synthetic_role_iterations_nurse:{count:1000,rate:33},
+    synthetic_role_iterations_admissions:{count:350,rate:12},
+    synthetic_role_iterations_medical_records:{count:250,rate:8},
+    synthetic_role_iterations_pharmacy:{count:250,rate:8},
+    synthetic_role_iterations_quality:{count:180,rate:6},
+    synthetic_role_iterations_director:{count:140,rate:5},
+    synthetic_role_iterations_it_admin:{count:70,rate:2}
+  };
+  return {metrics:{...metrics,...roleMetrics,...overrides}};
 }
 
 const userScaleConsoleOutput=[
@@ -105,6 +115,11 @@ test("verifies 10000 distinct concurrent synthetic client sessions",()=>{
   assert.equal(result.execution_profile.target_virtual_users,10000);
   assert.equal(result.execution_profile.observed_max_virtual_users,10000);
   assert.equal(result.execution_profile.target_reached,true);
+  assert.deepEqual(result.execution_profile.expected_concurrent_users_by_role,{
+    doctor:3500,nurse:3000,admissions:1000,medical_records:700,
+    pharmacy:700,quality:500,director:400,it_admin:200
+  });
+  assert.equal(result.execution_profile.role_iteration_counts_are_unique_users,false);
   assert.ok(result.note.includes("does not validate OIDC"));
 });
 
