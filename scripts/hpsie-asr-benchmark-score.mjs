@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { mkdir, open, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   parseHpsiePredictionJsonl,
@@ -39,6 +40,54 @@ function printSafe(value) {
 function isWithin(rootPath, childPath) {
   const relative = path.relative(rootPath, childPath);
   return relative === "" || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+}
+
+async function readBoundedRegularFile(filePath, maxBytes) {
+  const flags = constants.O_RDONLY |
+    (typeof constants.O_NOFOLLOW === "number" ? constants.O_NOFOLLOW : 0) |
+    (typeof constants.O_NONBLOCK === "number" ? constants.O_NONBLOCK : 0);
+  const handle = await open(filePath, flags);
+  try {
+    const before = await handle.stat({ bigint: true });
+    if (!before.isFile()) {
+      const error = new Error("Input must be a regular file");
+      error.code = "INPUT_REGULAR_FILES_REQUIRED";
+      throw error;
+    }
+    if (before.size > BigInt(maxBytes)) {
+      const error = new Error("Input exceeds its configured size limit");
+      error.code = "INPUT_SIZE_LIMIT";
+      throw error;
+    }
+
+    const chunks = [];
+    let total = 0;
+    while (true) {
+      const remainingWithSentinel = maxBytes + 1 - total;
+      const chunk = Buffer.alloc(Math.min(64 * 1024, remainingWithSentinel));
+      const { bytesRead } = await handle.read(chunk, 0, chunk.length, null);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+      if (total > maxBytes) {
+        const error = new Error("Input grew beyond its configured size limit");
+        error.code = "INPUT_SIZE_LIMIT";
+        throw error;
+      }
+      chunks.push(chunk.subarray(0, bytesRead));
+    }
+
+    const after = await handle.stat({ bigint: true });
+    if (before.dev !== after.dev || before.ino !== after.ino ||
+        before.size !== after.size || before.mtimeNs !== after.mtimeNs ||
+        before.ctimeNs !== after.ctimeNs || BigInt(total) !== after.size) {
+      const error = new Error("Input changed while it was being read");
+      error.code = "INPUT_CHANGED_DURING_READ";
+      throw error;
+    }
+    return Buffer.concat(chunks, total);
+  } finally {
+    await handle.close();
+  }
 }
 
 async function writeAtomically(targetPath, content) {
@@ -90,25 +139,27 @@ async function main() {
   const predictionsPath = path.resolve(args.get("predictions"));
   const audioRoot = path.resolve(args.get("audio-root"));
   const outputPath = path.resolve(args.get("output"));
-  const [manifestStat, predictionsStat] = await Promise.all([lstat(manifestPath), lstat(predictionsPath)]);
-  if (manifestStat.isSymbolicLink() || predictionsStat.isSymbolicLink() ||
-      !manifestStat.isFile() || !predictionsStat.isFile()) {
-    printSafe({ status: "BLOCKED", issues: [{ code: "INPUT_REGULAR_FILES_REQUIRED", path: "inputs", message: "Manifest and predictions must be regular non-symlink files" }] });
-    process.exitCode = 2;
-    return;
-  }
-  if (manifestStat.size > 10_485_760 || predictionsStat.size > 104_857_600) {
-    printSafe({ status: "BLOCKED", issues: [{ code: "INPUT_SIZE_LIMIT", path: "inputs", message: "Manifest exceeds 10 MiB or predictions exceed 100 MiB" }] });
-    process.exitCode = 2;
-    return;
-  }
   if (outputPath === manifestPath || outputPath === predictionsPath) {
     printSafe({ status: "BLOCKED", issues: [{ code: "OUTPUT_OVERWRITES_INPUT", path: "output", message: "Report output cannot overwrite manifest or predictions input" }] });
     process.exitCode = 2;
     return;
   }
-  const manifestBytes = await readFile(manifestPath);
-  const predictionsBytes = await readFile(predictionsPath);
+  let manifestBytes;
+  let predictionsBytes;
+  try {
+    [manifestBytes, predictionsBytes] = await Promise.all([
+      readBoundedRegularFile(manifestPath, 10_485_760),
+      readBoundedRegularFile(predictionsPath, 104_857_600)
+    ]);
+  } catch (error) {
+    const code = ["INPUT_REGULAR_FILES_REQUIRED", "INPUT_SIZE_LIMIT", "INPUT_CHANGED_DURING_READ"].includes(error?.code)
+      ? error.code
+      : error?.code === "ELOOP" ? "INPUT_SYMLINK_NOT_ALLOWED"
+        : error?.code === "ENOENT" ? "INPUT_NOT_FOUND" : "INPUT_READ_FAILED";
+    printSafe({ status: "BLOCKED", issues: [{ code, path: "inputs", message: "Manifest and predictions must remain regular, bounded files while being read" }] });
+    process.exitCode = 2;
+    return;
+  }
   const manifest = JSON.parse(manifestBytes.toString("utf8"));
   const parsedPredictions = parseHpsiePredictionJsonl(predictionsBytes.toString("utf8"));
 

@@ -129,6 +129,8 @@ jobs:
           set -Eeuo pipefail
           MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=ci_demo_admin_password_0123456789abcdef \
           MEDFLOW_SYNTHETIC_DEMO_PASSWORD=ci_demo_runtime_password_0123456789abcdef \
+          MEDFLOW_DEMO_AUDIO_KEY_HEX=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+          MEDFLOW_DEMO_AUDIO_KEY_ID=ci-demo-audio-key-v1 \
             docker compose --file deployment/compose.demo.yaml config --quiet
       - run: node scripts/bootstrap-test-db.js
       - run: node scripts/migrate.js

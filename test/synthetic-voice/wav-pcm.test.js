@@ -53,5 +53,5 @@ test("strict WAV parser rejects truncated, mismatched, oversized and extended ch
   const tooLarge=Buffer.alloc(1_500_001);
   assert.throws(()=>parseSyntheticPcmWav(tooLarge),error=>error.code==="AUDIO_TOO_LARGE");
   assert.throws(()=>parseSyntheticPcmWav(buildWav({durationMs:50})),error=>error.code==="AUDIO_DURATION_OUT_OF_RANGE");
-  assert.throws(()=>parseSyntheticPcmWav(buildWav({durationMs:46000})),error=>error.code==="AUDIO_TOO_LARGE");
+  assert.throws(()=>parseSyntheticPcmWav(buildWav({durationMs:46000})),error=>error.code==="AUDIO_DURATION_OUT_OF_RANGE");
 });

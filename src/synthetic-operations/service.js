@@ -382,14 +382,38 @@ export function createSyntheticOperationsService({pool}) {
       [encounterId]
     );
     if(result.rowCount!==1) throw fail(404,"ENCOUNTER_NOT_FOUND","Encuentro sintético no encontrado.");
-    const [events,observations,evolutions,consultations,reviews]=await Promise.all([
+    const [events,observations,evolutions,consultations,reviews,voiceSessions,voiceEvents]=await Promise.all([
       pool.query("SELECT event_version,event_type,actor_role,payload,classification,recorded_at FROM synthetic_demo.encounter_events WHERE encounter_id=$1 ORDER BY event_version",[encounterId]),
       pool.query("SELECT metric_code,value_numeric,unit_code,observed_at,classification FROM synthetic_demo.observations WHERE encounter_id=$1 ORDER BY observed_at",[encounterId]),
       pool.query("SELECT note,author_role,classification,created_at FROM synthetic_demo.evolutions WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
       pool.query("SELECT specialty_code,status,requested_by_role,created_at FROM synthetic_demo.consultations WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
-      pool.query("SELECT review_decision,reviewer_role,review_type,clinical_attestation,note,reviewed_at FROM synthetic_demo.professional_reviews WHERE encounter_id=$1 ORDER BY reviewed_at",[encounterId])
+      pool.query("SELECT review_decision,reviewer_role,review_type,clinical_attestation,note,reviewed_at FROM synthetic_demo.professional_reviews WHERE encounter_id=$1 ORDER BY reviewed_at",[encounterId]),
+      pool.query(
+        "SELECT voice_session_id,status,source_sha256,source_byte_size,source_duration_ms,sample_rate_hz,channel_count,bits_per_sample,"+
+        "encryption_algorithm,encryption_key_id,storage_provider,transcript_sha256,transcript_revision,transcript_kind,"+
+        "review_type,review_decision,clinical_attestation,record_version,created_at,updated_at "+
+        "FROM synthetic_demo.voice_capture_sessions WHERE encounter_id=$1 ORDER BY created_at",
+        [encounterId]
+      ),
+      pool.query(
+        "SELECT voice_session_id,event_version,event_type,actor_role,payload,classification,recorded_at "+
+        "FROM synthetic_demo.voice_capture_events WHERE voice_session_id IN "+
+        "(SELECT voice_session_id FROM synthetic_demo.voice_capture_sessions WHERE encounter_id=$1) "+
+        "ORDER BY recorded_at,event_version",
+        [encounterId]
+      )
     ]);
-    return {encounter:result.rows[0],events:events.rows,observations:observations.rows,evolutions:evolutions.rows,consultations:consultations.rows,reviews:reviews.rows,environment:"SYNTHETIC_ONLY"};
+    return {
+      encounter:result.rows[0],
+      events:events.rows,
+      observations:observations.rows,
+      evolutions:evolutions.rows,
+      consultations:consultations.rows,
+      reviews:reviews.rows,
+      voiceSessions:voiceSessions.rows,
+      voiceEvents:voiceEvents.rows,
+      environment:"SYNTHETIC_ONLY"
+    };
   }
 
   async function createConsultationFollowUpTask(client, encounter, specialtyCode, actorRole) {

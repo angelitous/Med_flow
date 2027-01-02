@@ -321,6 +321,26 @@ async function createAndCompleteJourney(hospitals) {
     "Consultation task provenance was not persisted");
 
   const initialDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
+  const persistedVoiceSession = (initialDetail?.data?.voiceSessions || []).find(session =>
+    session.voice_session_id === voiceCustody.voiceSessionId
+  );
+  assert(persistedVoiceSession?.status === "demo_reviewed" &&
+    persistedVoiceSession?.source_sha256 === voiceCustody.sourceSha256 &&
+    persistedVoiceSession?.clinical_attestation === false,
+    "The operation detail must expose the exact custodied voice session linked to this encounter");
+  const expectedVoiceEventTypes = [
+    "voice.session_authorized",
+    "voice.audio_custodied",
+    "voice.transcript_candidate_added",
+    "voice.demo_reviewed"
+  ];
+  const operationVoiceEventTypes = (initialDetail?.data?.voiceEvents || [])
+    .filter(event => event.voice_session_id === voiceCustody.voiceSessionId)
+    .map(event => event.event_type);
+  for (const eventType of expectedVoiceEventTypes) {
+    assert(operationVoiceEventTypes.includes(eventType),
+      "The operation detail is missing the linked HPSIE event: " + eventType);
+  }
   const campusAfterCreate = (await request("/api/synthetic-operations/campus-projection"))?.data;
   assert(campusAfterCreate?.patients?.some(patient => patient.encounterId === encounterId),
     "The same encounter must appear in the campus projection immediately after durable creation");
@@ -328,8 +348,18 @@ async function createAndCompleteJourney(hospitals) {
     "The campus must project the PostgreSQL bed assignment for the same encounter");
   assert(campusAfterCreate?.events?.some(event => event.data?.encounterId === encounterId && event.type === "encounter.registered"),
     "The campus event feed must expose the encounter registration event");
-  const commandCenterPatients = await request("/api/patients");
-  assert(commandCenterPatients?.some(patient => patient.encounter_id === encounterId),
+  const campusVoiceEvents = (campusAfterCreate?.events || []).filter(event =>
+    event.data?.encounterId === encounterId &&
+    event.data?.voiceSessionId === voiceCustody.voiceSessionId
+  );
+  for (const eventType of expectedVoiceEventTypes) {
+    assert(campusVoiceEvents.some(event => event.type === eventType),
+      "The campus projection is missing the linked HPSIE event: " + eventType);
+  }
+  const commandCenterPatientsResponse = await request("/api/patients");
+  const commandCenterPatients = commandCenterPatientsResponse?.data;
+  assert(Array.isArray(commandCenterPatients) &&
+    commandCenterPatients.some(patient => patient.encounter_id === encounterId),
     "The same encounter must appear in the command-center census");
   const initialEvents = new Set((initialDetail?.data?.events || []).map((event) => event.event_type));
   for (const required of [
@@ -504,7 +534,7 @@ async function verifyPersistedTask(taskId) {
 }
 
 
-async function verifyPersistedEncounter(encounterId) {
+async function verifyPersistedEncounter(encounterId, expectedVoiceSessionId = null) {
   assert(/^[0-9a-f-]{36}$/i.test(encounterId), "Invalid encounter UUID supplied for persistence verification");
   const [detailResponse, journeysResponse, overviewResponse, taskBoardResponse, campusResponse] = await Promise.all([
     request("/api/synthetic-operations/journeys/" + encounterId),
@@ -521,6 +551,23 @@ async function verifyPersistedEncounter(encounterId) {
   assert(!campus?.patients?.some(patient => patient.encounterId === encounterId),
     "Discharged encounter must remain absent from the active campus census after restart");
   assert(detail?.encounter?.status === "discharged", "Encounter did not survive application restart in discharged state");
+  if (expectedVoiceSessionId) {
+    const voiceSession = (detail.voiceSessions || []).find(item => item.voice_session_id === expectedVoiceSessionId);
+    assert(voiceSession?.status === "demo_reviewed" && voiceSession.clinical_attestation === false,
+      "The encounter-linked HPSIE session did not survive application restart");
+    const voiceEventTypes = (detail.voiceEvents || [])
+      .filter(event => event.voice_session_id === expectedVoiceSessionId)
+      .map(event => event.event_type);
+    for (const eventType of [
+      "voice.session_authorized",
+      "voice.audio_custodied",
+      "voice.transcript_candidate_added",
+      "voice.demo_reviewed"
+    ]) {
+      assert(voiceEventTypes.includes(eventType),
+        "The encounter-linked HPSIE event did not survive application restart: " + eventType);
+    }
+  }
   assert((detail.events || []).some((event) => event.event_type === "encounter.transferred"),
     "Persisted transfer event is missing after application restart");
   assert((detail.events || []).some((event) => event.event_type === "encounter.discharged"),
@@ -574,7 +621,7 @@ async function main() {
   let persistence = null;
   let taskPersistence = null;
   if (verifyEncounterId) {
-    persistence = await verifyPersistedEncounter(verifyEncounterId);
+    persistence = await verifyPersistedEncounter(verifyEncounterId, verifyVoiceSessionId);
   }
   if (verifyTaskId) {
     taskPersistence = await verifyPersistedTask(verifyTaskId);

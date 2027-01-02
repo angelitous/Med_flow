@@ -84,6 +84,18 @@ async function showDetail(encounterId){
   const eventRows=detail.events.map(event=>'<li><span class="event-version">v'+event.event_version+'</span><div><strong>'+escapeHtml(event.event_type)+'</strong><small>'+escapeHtml(event.actor_role)+' · '+escapeHtml(new Date(event.recorded_at).toLocaleString("es-MX"))+'</small></div><span class="synthetic-label">SYNTHETIC_ONLY</span></li>').join("");
   const observationRows=detail.observations.map(item=>'<li>'+escapeHtml(item.metric_code)+': <b>'+escapeHtml(item.value_numeric)+' '+escapeHtml(item.unit_code)+'</b></li>').join("");
   const review=detail.reviews[0];
+  const voiceSessionRows=(detail.voiceSessions||[]).map(session=>
+    '<li><b>'+escapeHtml(session.status)+'</b> · '+escapeHtml(session.encryption_algorithm||"Sin audio custodiado")+
+    ' · SHA-256 '+escapeHtml(session.source_sha256||"pendiente")+
+    ' · revisión '+escapeHtml(session.review_type||"pendiente")+
+    ' · atestación clínica '+String(Boolean(session.clinical_attestation))+'</li>'
+  ).join("");
+  const voiceEventRows=(detail.voiceEvents||[]).map(event=>
+    '<li><span class="event-version">v'+escapeHtml(event.event_version)+'</span><div><strong>'+
+    escapeHtml(event.event_type)+'</strong><small>'+escapeHtml(event.actor_role)+' · '+
+    escapeHtml(new Date(event.recorded_at).toLocaleString("es-MX"))+'</small></div>'+
+    '<span class="synthetic-label">SYNTHETIC_ONLY</span></li>'
+  ).join("");
   const destinationHospitals=hospitals.filter(item=>item.id!==encounter.hospital_id);
   const canOperate=["director","nurse","admissions"].includes(role);
   const terminal=encounter.status==="discharged"||encounter.status==="cancelled";
@@ -97,7 +109,13 @@ async function showDetail(encounterId){
     '<section><h3>Datos asociados</h3><b>Observaciones sintéticas</b><ul>'+observationRows+'</ul>'+
     '<b>Notas de evolución</b><ul>'+detail.evolutions.map(item=>'<li>'+escapeHtml(item.note)+'</li>').join("")+'</ul>'+
     '<b>Consulta solicitada</b><ul>'+detail.consultations.map(item=>'<li>'+escapeHtml(item.specialty_code)+' · '+escapeHtml(item.status)+'</li>').join("")+'</ul>'+
-    '<div class="review-note"><b>Checkpoint de revisión</b><p>'+escapeHtml(review?.review_decision||"Sin revisión")+' · '+escapeHtml(review?.review_type||"")+'</p><small>Atestación clínica: '+String(Boolean(review?.clinical_attestation))+' (siempre false en este módulo).</small></div></section></div>'+
+    '<div class="review-note"><b>Checkpoint de revisión</b><p>'+escapeHtml(review?.review_decision||"Sin revisión")+' · '+escapeHtml(review?.review_type||"")+'</p><small>Atestación clínica: '+String(Boolean(review?.clinical_attestation))+' (siempre false en este módulo).</small></div>'+
+    '<div class="review-note"><b>HPSIE · Custodia de voz vinculada</b>'+
+    '<p>Sesiones persistidas en el mismo encuentro sintético: '+(detail.voiceSessions||[]).length+'</p>'+
+    '<ul>'+(voiceSessionRows||'<li>Sin sesiones de voz vinculadas.</li>')+'</ul>'+
+    '<b>Eventos de voz append-only</b><ol class="timeline">'+(voiceEventRows||'<li>Sin eventos de voz.</li>')+'</ol>'+
+    '<small>El original permanece en el volumen local cifrado. La transcripción es candidata y la revisión es simulada; no constituye firma clínica.</small>'+
+    '<p><a class="mini-btn" href="/synthetic-voice.html">Abrir HPSIE Voice Lab ↗</a></p></div></section></div>'+
     (canOperate&&!terminal?'<div class="transition-actions"><form id="transfer-form"><h3>Traslado sintético</h3><label>Hospital destino<select id="destination-hospital">'+destinationHospitals.map(item=>'<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.shortName)+'</option>').join("")+'</select></label><label>Servicio destino<select id="destination-service"></select></label><button type="submit" class="secondary-button">Trasladar</button></form><div class="discharge-action"><h3>Egreso</h3><p>Libera la cama y cierra el encuentro en una transacción.</p><button type="button" id="discharge-button" class="danger-button">Registrar egreso sintético</button></div></div>':'')+
     '<div id="detail-feedback" class="feedback" role="status"></div>';
   const dest=$("#destination-hospital");
