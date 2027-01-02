@@ -24,7 +24,9 @@ ROP = \mu_d(\mu_L+R)+SS
 
 The implementation converts all intervals to months before evaluating the equation. It uses the configured review interval (default 30 days) and a normal quantile zα. The formula assumes demand and lead-time variation are independent and uses an approximation for the distribution of demand over the protection interval. It is not appropriate by default for intermittent, highly skewed or lumpy demand; those cases need an empirical or distribution-specific method.
 
-The service-level input is a **cycle service level** target, not a fill-rate target. These measures are not interchangeable. All three criticality classes require explicit target values in the policy input. The illustrative policy values shown below are configuration examples, not MEDFLOW defaults, clinical standards or a recommendation for any health authority.
+A separate empirical diagnostic now resamples uncensored training-month demand and fully completed order lead times (20,000 scenarios by default) to estimate the protection-demand distribution. It reports empirical P50/P90/P95/P99 and the target-cycle-service empirical reorder-point quantile, then measures the simulated cycle service achieved by the parametric ROP. The simulation uses a SHA-256-derived deterministic seed based on the dataset, SKU, training values, lead-time observations and policy settings. It is diagnostic only: it does not replace, average with, or automatically modify the parametric recommendation.
+
+The service-level input is a **cycle service level** target, not a fill-rate target. These measures are not interchangeable. All three criticality classes require explicit target values in the policy input. The empirical diagnostic requires at least 30 simulated observations in the upper tail to label its resolution adequate. For very high targets, the default 20,000 simulations may be insufficient; the report warns rather than implying a precise tail estimate. Horizons longer than 24 months are marked unavailable by this diagnostic rather than truncated. The illustrative policy values shown below are configuration examples, not MEDFLOW defaults, clinical standards or a recommendation for any health authority.
 
 ## Historical data contract
 
@@ -67,8 +69,8 @@ A recommendation includes safetyStockUnits, reorderPointUnits, and a proposed pa
 
 Outputs:
 
-- inventory-calibration-report.json: evidence metadata, data-quality gates, per-SKU statistics, proposed safety stock/reorder point and explicit limitations.
-- inventory-calibration-proposals.csv: review-oriented SKU summary and proposed patch.
+- inventory-calibration-report.json: evidence metadata, data-quality gates, per-SKU statistics, parametric proposal, empirical protection-demand diagnostic and explicit limitations.
+- inventory-calibration-proposals.csv: review-oriented SKU summary, empirical diagnostic status, empirical ROP comparison and proposed patch.
 - inventory-calibration-manifest.json: input and report SHA-256 digests, source commit, runtime and no-write boundary.
 
 ready_for_human_review means eligible for review only. It does not mean approved, institutionally calibrated, statistically stable or clinically adequate. Do not relabel an input as institution_authorized unless the data owner has granted authorization and the reference is recorded.
@@ -85,7 +87,7 @@ node simulation/strategic/calibrate-inventory.js \
   --out=./artifacts/inventory-calibration
 ~~~
 
-The config must be a complete strategic simulation configuration accepted by validateStrategicConfig. The dataset must contain one monthly observation per SKU/month and procurement events in the declared period. The policy must specify cycleServiceLevelByCriticality for critical, essential and routine; other guardrails are optional and use the defaults above. A missing SKU history is reported as blocked, not silently backfilled from the synthetic configuration.
+The config must be a complete strategic simulation configuration accepted by validateStrategicConfig. The dataset must contain one monthly observation per SKU/month and procurement events in the declared period. The policy must specify cycleServiceLevelByCriticality for critical, essential and routine; other guardrails are optional and use the defaults above. `empiricalSimulationCount` defaults to 20,000 and accepts 1,000 to 100,000 simulations. It controls only the reproducible diagnostic, not the parametric reorder-point recommendation. A missing SKU history is reported as blocked, not silently backfilled from the synthetic configuration.
 
 Example policy structure (targets are deliberately illustrative):
 
@@ -100,13 +102,14 @@ Example policy structure (targets are deliberately illustrative):
   "minimumTrainingMonths": 12,
   "minimumLeadTimeEvents": 5,
   "maxValidationWape": 0.5,
-  "reviewPeriodDays": 30
+  "reviewPeriodDays": 30,
+  "empiricalSimulationCount": 20000
 }
 ~~~
 
 ## Verification and evidence boundaries
 
-Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states, separate first-receipt and completion timing, receipt quantity/date reconciliation and the no-mutation contract.
+Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states, separate first-receipt and completion timing, receipt quantity/date reconciliation, empirical bootstrap reproducibility, tail-resolution warnings, long-horizon fail-closed behavior and the no-mutation contract.
 
 No Querétaro procurement records, hospital stock ledger, item master, supplier SLA, price catalogue or authorized site dataset are included in this implementation. It is therefore not possible to claim that any generated parameter is calibrated to a real hospital. For a future site run, reconcile SKU identity and units of measure first, document procurement-event completeness, validate price inclusions (tax, freight and discounts), and obtain logistics and clinical-operational sign-off on the cycle-service targets.
 
