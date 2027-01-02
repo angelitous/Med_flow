@@ -36,10 +36,12 @@ jobs:
         run: |
           set -Eeuo pipefail
           umask 077
-          printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)" > deployment/demo.env
-          printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> deployment/demo.env
-          printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)" >> deployment/demo.env
-          printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\n' "redteam-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> deployment/demo.env
+          {
+            printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\n' "redteam-\${GITHUB_RUN_ID}-\${GITHUB_RUN_ATTEMPT}"
+          } > deployment/demo.env
           chmod 600 deployment/demo.env
 
       - name: Start ephemeral synthetic hospital
