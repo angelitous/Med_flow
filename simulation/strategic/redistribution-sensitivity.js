@@ -566,6 +566,32 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
     if (checkpointChanged) serviceLevelChangedCheckpointCount += 1;
   }
 
+  const factorResponseSummaries = factors.map(factor => {
+    const responses = effectRows.filter(row =>
+      row.effectType === "main" &&
+      row.factorIds[0] === factor.id &&
+      Number.isFinite(row.effectEstimate) &&
+      Math.abs(row.effectEstimate) > EPSILON
+    );
+    const responsiveMetricIds = [...new Set(responses.map(row => row.metricId))].sort();
+    const responsiveCheckpointCount = new Set(responses.map(row =>
+      keyFor(row)
+    )).size;
+    return {
+      factorId: factor.id,
+      responsive: responsiveMetricIds.length > 0,
+      responsiveMetricIds,
+      responsiveCheckpointCount,
+      maximumAbsoluteMainEffect: round(Math.max(
+        0,
+        ...responses.map(row => Math.abs(row.effectEstimate))
+      ))
+    };
+  });
+  const nonresponsiveFactorIds = factorResponseSummaries
+    .filter(row => !row.responsive)
+    .map(row => row.factorId);
+
   const activeTransferDesignPointIds = new Set(
     designRows.filter(row =>
       Number.isFinite(row.metrics.annual_regional_transfers_load_units) &&
@@ -617,6 +643,9 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
       activeTransferCheckpointCount: activeTransferCheckpointKeys.size,
       distinctTransferLoadValueCount,
       weightResponsiveTransferCheckpointCount,
+      factorResponseSummaries,
+      nonresponsiveFactorIds,
+      allFactorsHaveObservableMainEffects: nonresponsiveFactorIds.length === 0,
       roadNetworkMode: baseline.metadata.roadNetworkMode,
       roadNetworkValidation: baseline.metadata.roadNetworkMatrixValidation ?? null,
       weightsAreMonetaryCosts: false,

@@ -518,3 +518,17 @@ These multipliers are intentionally synthetic test controls, not recommended all
 ### Pareto reference inclusion
 
 Each scenario-year Pareto screen now retains the central `balanced_lp` reference in a separate `centralBaseline` object alongside the 64 factorial cells. The reference is used to define the service-level and shortfall guardrails and to compare the non-dominated set. It is marked `centralBaselineOnFront` when its objective vector is non-dominated; when another feasible point dominates it, it remains visible as a benchmark but is not forced into the Pareto front. The central reference is not counted as a 65th factorial cell and does not enter main-effect or interaction estimation. The Pareto CSV continues to contain only non-dominated points.
+
+## 25. Multi-donor optimizer identifiability design (v0.7)
+
+The original allocation-imbalance fixture remains available as a single-donor regression case. A second scenario, `regional_supply_allocation_multi_donor`, allocates replenishment asymmetrically to Centro and Sur (raw multipliers 1.55 and 1.35) while Semidesierto and Sierra Gorda receive a raw multiplier of 0.30. The multipliers are normalized by demand load so the weighted regional allocation totals one before route bottlenecks; route capacity is independently constrained to 5% of its nominal monthly corridor capacity in this stress case.
+
+The Querétaro synthetic planning configuration also adds one explicitly labeled, non-expiring routine-priority facility-consumables SKU. It exists only to create competition across critical, essential and routine priority tiers during optimizer experiments; it is not a statement about an observed procurement item or a recommended stock policy.
+
+Interregional corridors now use independent synthetic values for distance, average speed/estimated time and non-zero toll estimates. Their route attributes are deliberately not perfectly collinear, allowing the factorial experiment to distinguish distance, time and toll weight effects. They remain invented stress-test controls and are not measured journey times, traffic or toll quotations.
+
+The optimizer normalizes each corridor toll by nominal monthly route load capacity, not by the scenario-reduced residual capacity. This prevents a capacity squeeze from inflating the per-unit toll penalty merely because fewer load units remain available on a lane. The residual capacity still constrains the LP independently.
+
+Factorial metadata now records, for each of the six optimizer weights, the metrics and scenario-year checkpoints showing non-zero main effects. The dedicated four-region regression fixture requires two active donors, two recipients, at least three transferred SKUs, all three priority classes, non-zero tolls and distinct distance/time/toll values. The campaign gate rejects a full factorial run if any of the six declared weights has no observable main effect under the designated stress design.
+
+An observable main effect in this synthetic design demonstrates code-path identifiability under the declared test assumptions; it does not establish economic calibration, clinical benefit, causal validity in a real network or a recommended redistribution policy.

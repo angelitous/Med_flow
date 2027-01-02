@@ -533,6 +533,8 @@ const manifest = {
   logisticsScenarioIds: logistics.metadata.logisticsScenarioIds,
   regionalSupplyAllocationScenarioIds: logistics.metadata.regionalSupplyAllocationScenarioIds,
   regionalSupplyAllocationMethod: logistics.metadata.regionalSupplyAllocationMethod,
+  regionalSupplyAllocationStressProfiles: logistics.metadata.regionalSupplyAllocationStressProfiles,
+  transferCorridorCostBasis: logistics.network.metadata.transferCorridorCostBasis,
   sourceCommit: strategic.metadata.sourceCommit,
   configSha256: strategic.metadata.configSha256,
   network: {
@@ -597,6 +599,9 @@ const manifest = {
     activeTransferCheckpointCount: redistributionFactorial.metadata.activeTransferCheckpointCount,
     distinctTransferLoadValueCount: redistributionFactorial.metadata.distinctTransferLoadValueCount,
     weightResponsiveTransferCheckpointCount: redistributionFactorial.metadata.weightResponsiveTransferCheckpointCount,
+    factorResponseSummaries: redistributionFactorial.metadata.factorResponseSummaries,
+    nonresponsiveFactorIds: redistributionFactorial.metadata.nonresponsiveFactorIds,
+    allFactorsHaveObservableMainEffects: redistributionFactorial.metadata.allFactorsHaveObservableMainEffects,
     interactionEffectsMeasured: true,
     municipalServiceLevelInvariantAcrossDesign: redistributionFactorial.metadata.municipalServiceLevelInvariantAcrossDesign,
     municipalServiceLevelChangedCheckpointCount: redistributionFactorial.metadata.municipalServiceLevelChangedCheckpointCount,

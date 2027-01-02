@@ -134,7 +134,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
   },
   {
     id: "regional_supply_allocation_imbalance",
-    label: "Demand-weighted regional replenishment allocation imbalance",
+    label: "Single-donor regional replenishment allocation imbalance",
     supplierBackupRecoveryRate: 1,
     centralCapacityFactor: 1,
     primaryRouteCapacityFactor: 1,
@@ -144,6 +144,22 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     hubOutageRegion: null,
     regionalSupplyAllocationMultipliers: Object.freeze({ Centro: 1.25 }),
     defaultRegionalSupplyAllocationMultiplier: 0.70
+  },
+  {
+    id: "regional_supply_allocation_multi_donor",
+    label: "Multi-donor, multi-recipient allocation and corridor-choice stress",
+    supplierBackupRecoveryRate: 1,
+    centralCapacityFactor: 1,
+    primaryRouteCapacityFactor: 1,
+    hubCapacityFactor: 1,
+    lastMileCapacityFactor: 1,
+    transferCapacityFactor: 0.05,
+    hubOutageRegion: null,
+    regionalSupplyAllocationMultipliers: Object.freeze({
+      Centro: 1.55,
+      Sur: 1.35
+    }),
+    defaultRegionalSupplyAllocationMultiplier: 0.30
   }
 ]);
 
@@ -338,6 +354,16 @@ export function buildStrategicLogisticsNetwork(config, {
         fromRoute.payloadLoadUnitsPerTrip,
         toRoute.payloadLoadUnitsPerTrip
       );
+      const fromRegionIndex = regions.indexOf(fromHub.economicRegion);
+      const toRegionIndex = regions.indexOf(toHub.economicRegion);
+      const corridorClass = (fromRegionIndex * 3 + toRegionIndex * 5) % 4;
+      const averageSpeedKph = [30, 37, 46, 55][corridorClass];
+      const tollBandMxn = [55, 105, 170, 245][
+        (fromRegionIndex * 2 + toRegionIndex * 3) % 4
+      ];
+      const tollMxn = Math.round(
+        tollBandMxn + distanceKm * (0.35 + (toRegionIndex % 3) * 0.12)
+      );
       const vehicles = 1;
       const tripsPerVehiclePerMonth = 4;
       transferRoutes.push({
@@ -350,8 +376,10 @@ export function buildStrategicLogisticsNetwork(config, {
         fromRegion: fromHub.economicRegion,
         toRegion: toHub.economicRegion,
         distanceKm,
-        averageSpeedKph: 40,
-        estimatedTransitHours: Number((distanceKm / 40 + 1).toFixed(2)),
+        averageSpeedKph,
+        estimatedTransitHours: Number((distanceKm / averageSpeedKph + 1).toFixed(2)),
+        tollMxn,
+        tollEvidenceType: "synthetic_corridor_toll_assumption_not_observed",
         vehicles,
         tripsPerVehiclePerMonth,
         payloadLoadUnitsPerTrip,
@@ -370,6 +398,7 @@ export function buildStrategicLogisticsNetwork(config, {
       geographicScope: config.metadata?.geography ?? "configured planning nodes",
       regionalGroupingBasis: "Administrative economic regions used only as scenario strata; not validated health catchments or referral regions.",
       routeDistanceBasis: "Declared synthetic distance controls; no route geometry, road-network routing or GPS measurements are implied.",
+      transferCorridorCostBasis: "Corridor-specific synthetic average speeds and non-zero toll estimates vary independently of distance; they are stress-test parameters, not measured travel times or tariff quotations.",
       loadUnitBasis: "Category-specific synthetic logistics load units; not measured tonnes, pallet positions, cubic metres or standardized transport containers.",
       centralInboundCapacityLoadUnitsPerMonth,
       centralStorageCapacityLoadUnits
@@ -896,6 +925,12 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       regionalSupplyAllocationScenarioIds: selectedScenarios
         .filter(scenario => scenario.regionalSupplyAllocationMultipliers)
         .map(scenario => scenario.id),
+      regionalSupplyAllocationStressProfiles: selectedScenarios
+        .filter(scenario => scenario.regionalSupplyAllocationMultipliers)
+        .map(scenario => ({
+          scenarioId: scenario.id,
+          donorRegions: Object.keys(scenario.regionalSupplyAllocationMultipliers)
+        })),
       regionalSupplyAllocationMethod: "regional-demand-load-weighted-conservation-before-route-capacity",
       networkNodeCount: 1 + network.regionalHubs.length + network.municipalServicePoints.length,
       primaryRouteCount: network.primaryRoutes.length,

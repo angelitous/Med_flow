@@ -583,6 +583,7 @@ export function simulateRegionalInventoryYear({
         fromRegion: donorGroup.economicRegion,
         toRegion: recipientGroup.economicRegion,
         productKey: allocation.productKey,
+        criticality: recipientGroup.criticality,
         unitsDispatched: extraction.movedUnits,
         loadUnitsDispatched: movedLoadUnits,
         routeCapacityLoadUnits: allocation.routeCapacityBeforeOutage * allocation.outageFactor,

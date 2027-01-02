@@ -120,8 +120,11 @@ function solveBoundedMaximization(coefficients, limits, objective) {
 function objectivePerItem(candidate, weights) {
   const priority = weights.priority[candidate.criticality] ?? weights.priority.routine;
   const urgency = 1 + clamp(candidate.recipientUrgencyRatio ?? 0, 0, 2);
-  const routeLoadCapacity = Math.max(EPSILON, candidate.routeCapacityLoadUnits);
-  const normalizedToll = candidate.tollMxn / routeLoadCapacity;
+  const tollNormalizationCapacity = Math.max(
+    EPSILON,
+    candidate.tollNormalizationRouteCapacityLoadUnits ?? candidate.routeCapacityLoadUnits
+  );
+  const normalizedToll = candidate.tollMxn / tollNormalizationCapacity;
   const generalizedPenalty =
     candidate.distanceKm * weights.distancePerKm +
     candidate.transitHours * weights.transitHour +
@@ -177,6 +180,13 @@ export function optimizeRegionalRedistribution(candidates, {
       assertFinite(candidate[field], "candidates[" + index + "]." + field, field === "loadUnitsPerItem" ? EPSILON : 0);
     }
     assertFinite(candidate.recipientUrgencyRatio ?? 0, "candidates[" + index + "].recipientUrgencyRatio", 0);
+    if (candidate.tollNormalizationRouteCapacityLoadUnits !== undefined) {
+      assertFinite(
+        candidate.tollNormalizationRouteCapacityLoadUnits,
+        "candidates[" + index + "].tollNormalizationRouteCapacityLoadUnits",
+        EPSILON
+      );
+    }
     donorKeys.add(candidate.fromKey);
     recipientKeys.add(candidate.toKey);
     routeIds.add(candidate.routeId);
@@ -212,6 +222,7 @@ export function optimizeRegionalRedistribution(candidates, {
         constraintCount: 0,
         simplexIterations: 0,
         weights: mergedWeights,
+        tollNormalizationBasis: "nominal_route_monthly_capacity_load_units",
         currencyOptimized: false,
         operationalMovementsCreated: false,
         evidenceType: "synthetic_transfer_allocation_optimization_not_operational_execution"
@@ -268,6 +279,7 @@ export function optimizeRegionalRedistribution(candidates, {
       constraintCount: rows.length,
       simplexIterations: solved.iterations,
       weights: mergedWeights,
+      tollNormalizationBasis: "nominal_route_monthly_capacity_load_units",
       currencyOptimized: false,
       operationalMovementsCreated: false,
       evidenceType: "synthetic_transfer_allocation_optimization_not_operational_execution"

@@ -3,6 +3,25 @@ import {
   QUERETARO_STATE_REFERENCE
 } from "./queretaro-reference.js";
 
+const SYNTHETIC_ROUTINE_REDISTRIBUTION_SUPPLY = Object.freeze({
+  code: "ROUTINE-FACILITY-CONSUMABLES",
+  label: "Routine facility operating consumables (synthetic calibration SKU)",
+  category: "cleaning_sanitation",
+  criticality: "routine",
+  baseMonthlyDemandUnits: 2200,
+  initialOnHandUnits: 3200,
+  reorderPointUnits: 2400,
+  orderQuantityUnits: 2800,
+  maxStorageUnits: 12000,
+  averageLeadTimeMonths: 1.1,
+  leadTimeStdDevMonths: 0.35,
+  supplierReliability: 0.96,
+  demandVolatility: 0.12,
+  demandElasticity: 0.9,
+  unitCostMxn: 18,
+  maxDeliveryRetries: 1
+});
+
 export const QUERETARO_SYNTHETIC_CAPACITY_PROFILES = Object.freeze({
   large_population_node: {
     label: "Large-population hypothetical service node",
@@ -193,7 +212,10 @@ export function buildQueretaroGovernmentConfig(template, {
   const municipalities = getMunicipalPopulationEIC2025();
   const statePopulation = QUERETARO_STATE_REFERENCE.eic2025PopulationPrivateDwellings;
   const populationFactor = statePopulation / template.demography.population;
-  const supplyTemplates = template.supplies;
+  const supplyTemplates = [
+    ...template.supplies,
+    SYNTHETIC_ROUTINE_REDISTRIBUTION_SUPPLY
+  ];
 
   const config = structuredClone(template);
   config.metadata = {
@@ -227,6 +249,7 @@ export function buildQueretaroGovernmentConfig(template, {
       equipmentLifecycle: "Asset-equivalent counts, age, failure rates, repair time, preventive maintenance, replacement cycles and maintenance/capital budgets are synthetic planning assumptions, distributed by municipal population; they are not equipment-register observations, service contracts, maintenance work orders or audited budgets.",
       maintenanceSpareParts: "Four synthetic critical spare-part families share the same municipal procurement inventory as other supplies; their demand, lead times and stock availability are illustrative, not a hospital engineering bill of materials or observed consumption.",
       maintenanceWorkOrders: "Preventive windows, productive technician hours, repair labour and role assignments are synthetic planning assumptions; scheduled rows are fractional work-order equivalents, not actual CMMS instructions.",
+      redistributionCalibrationFixture: "One non-expiring routine-priority facility-consumables SKU is injected into this synthetic planning configuration solely to test priority-tier competition in the lateral-transfer optimizer; it is not an observed procurement item or demand series.",
       annualAgingDemandGrowthRate,
       annualEpidemiologicalDemandGrowthRate,
       annualPolicyDemandAdjustmentRate

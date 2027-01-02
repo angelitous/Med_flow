@@ -12,6 +12,10 @@ import {
   buildStrategicLogisticsNetwork,
   runStrategicLogisticsSimulation
 } from "../../simulation/strategic/logistics-network.js";
+import {
+  DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
+  runRegionalRedistributionFactorialAnalysis
+} from "../../simulation/strategic/redistribution-sensitivity.js";
 
 const execFileAsync = promisify(execFile);
 const runnerPath = fileURLToPath(new URL(
@@ -228,7 +232,7 @@ test("rejects duplicate or unknown logistics scenarios and invalid network nodes
   const invalid = structuredClone(config);
   invalid.municipalPlanningNodes[0].economicRegion = "";
   assert.throws(() => buildStrategicLogisticsNetwork(invalid), /economicRegion/);
-  assert.equal(STRATEGIC_LOGISTICS_SCENARIOS.length, 6);
+  assert.equal(STRATEGIC_LOGISTICS_SCENARIOS.length, 7);
 });
 
 test("regional allocation imbalance conserves aggregate primary load and activates same-SKU transfers", () => {
@@ -276,6 +280,107 @@ test("regional allocation imbalance conserves aggregate primary load and activat
   ]);
 });
 
+test("multi-donor factorial fixture identifies all six optimizer weights across priority tiers and corridor costs", () => {
+  const multiRegionNodes = [
+    { code: "22014", name: "Querétaro", population2025Estimate: 250000, surfaceKm2: 682.7, economicRegion: "Centro" },
+    { code: "22006", name: "Corregidora", population2025Estimate: 100000, surfaceKm2: 245.0, economicRegion: "Sur" },
+    { code: "22016", name: "San Joaquín", population2025Estimate: 80000, surfaceKm2: 499.0, economicRegion: "Semidesierto" },
+    { code: "22002", name: "Pinal de Amoles", population2025Estimate: 50000, surfaceKm2: 712.1, economicRegion: "Sierra Gorda" }
+  ];
+  const products = [
+    { key: "CRITICAL-GAS", category: "medical_gas", criticality: "critical" },
+    { key: "ESSENTIAL-LINEN", category: "linen_laundry", criticality: "essential" },
+    { key: "ROUTINE-FACILITY", category: "cleaning_sanitation", criticality: "routine" },
+    { key: "ESSENTIAL-IT", category: "it_digital", criticality: "essential" }
+  ];
+  const multiRegionConfig = {
+    metadata: {
+      dataClassification: "public_data_seeded_synthetic",
+      geography: "Four-region synthetic optimizer identifiability contract"
+    },
+    municipalPlanningNodes: multiRegionNodes,
+    supplies: multiRegionNodes.flatMap(node => products.map(product => ({
+      code: "QRO-" + node.code + "-" + product.key,
+      category: product.category,
+      criticality: product.criticality
+    })))
+  };
+  const input = {
+    metadata: {
+      configSha256: "b".repeat(64),
+      modelVersion: "strategic-supply-capacity-0.6.0",
+      sourceCommit: "multi-donor-factor-identifiability-test"
+    },
+    scenarios: [{
+      id: "baseline",
+      years: [{
+        year: 2027,
+        supply: {
+          items: multiRegionConfig.supplies.map(item => ({
+            code: item.code,
+            demandUnits: { p50: 120_000 },
+            fulfilledUnits: { p50: 108_000 },
+            shortageUnits: { p95: 12_000 }
+          }))
+        }
+      }]
+    }]
+  };
+
+  const network = buildStrategicLogisticsNetwork(multiRegionConfig);
+  const corridorRoutes = network.transferRoutes;
+  assert.ok(corridorRoutes.every(route => route.tollMxn > 0));
+  assert.ok(new Set(corridorRoutes.map(route => route.distanceKm)).size > 1);
+  assert.ok(new Set(corridorRoutes.map(route => route.averageSpeedKph)).size > 1);
+  assert.ok(new Set(corridorRoutes.map(route => route.tollMxn)).size > 1);
+
+  const baselinePrimary = runStrategicLogisticsSimulation(multiRegionConfig, input, {
+    logisticsScenarioIds: ["baseline"]
+  });
+  const stress = runStrategicLogisticsSimulation(multiRegionConfig, input, {
+    logisticsScenarioIds: ["regional_supply_allocation_multi_donor"],
+    redistributionPolicyId: "balanced_lp"
+  });
+  const primaryLoad = result => result.routeFlows
+    .filter(row => row.routeType === "central_to_regional")
+    .reduce((sum, row) => sum + row.monthlyTransportedLoadUnits, 0);
+  assert.ok(Math.abs(primaryLoad(baselinePrimary) - primaryLoad(stress)) < 1e-6);
+  assert.ok(stress.transferFlows.length > 0);
+  assert.ok(stress.redistributionOptimizationRuns.some(row => row.decisionVariableCount > 1));
+  assert.deepEqual(
+    [...new Set(stress.transferFlows.map(row => row.fromRegion))].sort(),
+    ["Centro", "Sur"]
+  );
+  assert.deepEqual(
+    [...new Set(stress.transferFlows.map(row => row.toRegion))].sort(),
+    ["Semidesierto", "Sierra Gorda"]
+  );
+  assert.ok(new Set(stress.transferFlows.map(row => row.productKey)).size >= 3);
+  assert.deepEqual(
+    [...new Set(stress.transferFlows.map(row => row.criticality))].sort(),
+    ["critical", "essential", "routine"]
+  );
+  assert.ok(stress.transferFlows.every(row => row.tollMxn > 0));
+  assert.ok(new Set(stress.transferFlows.map(row => row.tollMxn)).size > 1);
+  assert.ok(new Set(stress.transferFlows.map(row => row.distanceKm)).size > 1);
+  assert.ok(new Set(stress.transferFlows.map(row => row.estimatedTransitHours)).size > 1);
+
+  const factorial = runRegionalRedistributionFactorialAnalysis(multiRegionConfig, input, {
+    basePolicyId: "balanced_lp",
+    baseWeights: DEFAULT_REDISTRIBUTION_SENSITIVITY_WEIGHTS,
+    baselineResult: stress,
+    logisticsScenarioIds: ["regional_supply_allocation_multi_donor"],
+    relativeDelta: 0.25
+  });
+  assert.equal(factorial.metadata.factorCount, 6);
+  assert.equal(factorial.metadata.allFactorsHaveObservableMainEffects, true);
+  assert.deepEqual(factorial.metadata.nonresponsiveFactorIds, []);
+  assert.ok(factorial.metadata.factorResponseSummaries.every(row =>
+    row.responsive && row.responsiveMetricIds.length > 0
+  ));
+  assert.ok(factorial.metadata.weightResponsiveTransferCheckpointCount > 0);
+});
+
 test("Querétaro logistics runner writes auditable route, regional, municipal and supplier files", async () => {
   const outputDir = await mkdtemp(join(tmpdir(), "medflow-queretaro-logistics-"));
   try {
@@ -285,7 +390,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "--replications=1",
       "--seed=707",
       "--scenarios=baseline",
-      "--logistics-scenarios=regional_supply_allocation_imbalance",
+      "--logistics-scenarios=regional_supply_allocation_multi_donor",
       "--redistribution-sensitivity=true",
       "--redistribution-factorial=true",
       "--out=" + outputDir
@@ -384,7 +489,12 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.ok(contents[6].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[7].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[8].trim().split(/\r?\n/).length > 1);
-    assert.ok(contents[8].includes("regional_supply_allocation_imbalance"));
+    assert.ok(contents[8].includes("regional_supply_allocation_multi_donor"));
+    assert.ok(contents[8].includes("criticality"));
+    assert.ok(contents[8].split(/\r?\n/).slice(1).some(line => {
+      const cells = line.split(",");
+      return Number(cells[10]) > 0;
+    }));
     assert.ok(contents[9].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[9].split(/\r?\n/).slice(1).some(line => {
       const cells = line.split(",");
