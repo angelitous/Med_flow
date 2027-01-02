@@ -231,7 +231,9 @@ test("SINBA intake reconciles each medical-unit key to official CLUES and writes
       cluesMapping: fixture.cluesMapping
     });
     assert.equal(result.manifest.status, "RESEARCH_STAGING_AGGREGATES_CREATED");
-    assert.equal(result.manifest.quality.status, "STRUCTURE_AND_DECLARED_COVERAGE_VALIDATED");
+    assert.equal(result.manifest.quality.status, "STAGED_REVIEW_REQUIRED_COVERAGE_GAPS");
+    assert.equal(result.manifest.quality.municipalityCoverageComplete, false);
+    assert.equal(result.manifest.coverage.allStateMunicipalitiesRepresented, false);
     assert.equal(result.manifest.quality.sourceRows, 5);
     assert.equal(result.manifest.quality.includedUnitRows, 3);
     assert.equal(result.manifest.quality.excludedSubtotalRows, 1);
@@ -293,6 +295,43 @@ test("SINBA intake fails closed for unknown facilities, institution drift and wr
   });
 });
 
+
+test("SINBA intake rejects a source institution that conflicts with the CLUES institution", async () => {
+  await withDirectory(async directory => {
+    const fixture = await buildFixture(directory);
+    const source = fixture.sourceText.replace(
+      "22,014,22SSA000001,SECRETARIA DE SALUD,2025,1",
+      "22,014,22SSA000001,IMSS-BIENESTAR,2025,1"
+    );
+    await writeFile(fixture.sourcePath, source);
+    fixture.contract.sourceFileSha256 = HASH(source);
+    fixture.contract.sourceFileBytes = Buffer.byteLength(source);
+    await assert.rejects(importSinbaCubePackage({
+      contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
+      descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
+      cluesPath: fixture.cluesPath, cluesMapping: fixture.cluesMapping
+    }), { code: "SINBA_CLUES_INSTITUTION_MISMATCH" });
+  });
+});
+
+test("SINBA intake rejects a source municipality that conflicts with the CLUES facility crosswalk", async () => {
+  await withDirectory(async directory => {
+    const fixture = await buildFixture(directory);
+    const source = fixture.sourceText.replace(
+      "22,014,22SSA000001,SECRETARIA DE SALUD,2025,1",
+      "22,001,22SSA000001,SECRETARIA DE SALUD,2025,1"
+    );
+    await writeFile(fixture.sourcePath, source);
+    fixture.contract.sourceFileSha256 = HASH(source);
+    fixture.contract.sourceFileBytes = Buffer.byteLength(source);
+    await assert.rejects(importSinbaCubePackage({
+      contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
+      descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
+      cluesPath: fixture.cluesPath, cluesMapping: fixture.cluesMapping
+    }), { code: "SINBA_CLUES_MUNICIPALITY_MISMATCH" });
+  });
+});
+
 test("monthly SIS reports missing months as a coverage blocker and never fills them with zero", async () => {
   await withDirectory(async directory => {
     const fixture = await buildFixture(directory);
@@ -334,6 +373,7 @@ test("non-additive monthly snapshots retain only the declared latest month", asy
       aggregationRule: "select_latest_month_in_period",
       valueColumn: "VALOR",
       snapshotMonth: 2,
+      mutuallyExclusiveDimensions: ["facilityId", "institution", "serviceLine"],
       excludeSubtotalRows: true,
       subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
     };
@@ -394,6 +434,7 @@ test("rate outputs recompute the aggregate ratio from numerator and denominator 
       denominatorVariableCode: "ELIGIBLE",
       numeratorColumn: "NUMERADOR",
       denominatorColumn: "DENOMINADOR",
+      mutuallyExclusiveDimensions: ["facilityId", "institution", "month", "serviceLine"],
       excludeSubtotalRows: true,
       subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
     };

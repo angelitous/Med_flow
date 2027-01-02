@@ -168,7 +168,7 @@ The command writes three local files:
 - `sinba-cube-ingestion-manifest.json` — pinned release, source/dictionary/descriptor hashes, CLUES crosswalk provenance and output checksum;
 - `sinba-cube-quality-report.json` — temporal, institutional and municipal coverage, excluded rows, suppressed cells and issues.
 
-Rows with positive counts of five or fewer are suppressed after municipal aggregation. Missing municipalities, expected months or expected institutions are reported as missing coverage; they are never converted to zero. A coverage gap yields `STAGED_REVIEW_REQUIRED_COVERAGE_GAPS`, not calibration approval.
+Rows with positive counts of five or fewer are suppressed after municipal aggregation. Missing municipalities, expected months or expected institutions are reported as missing coverage; they are never converted to zero. A missing expected month, institution or municipal key yields `STAGED_REVIEW_REQUIRED_COVERAGE_GAPS`, not calibration approval. Missing municipality rows are never interpreted as zero demand.
 
 The output is a local research-staging artifact only:
 - no database import;

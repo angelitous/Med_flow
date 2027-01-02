@@ -612,7 +612,8 @@ export async function importSinbaCubePackage({
   }));
   const monthCoverageComplete = transformed.missingMonths.length === 0;
   const institutionCoverageComplete = transformed.missingInstitutions.length === 0;
-  const qualityStatus = monthCoverageComplete && institutionCoverageComplete
+  const municipalityCoverageComplete = transformed.municipalityCodes.length === MUNICIPALITIES.length;
+  const qualityStatus = monthCoverageComplete && institutionCoverageComplete && municipalityCoverageComplete
     ? "STRUCTURE_AND_DECLARED_COVERAGE_VALIDATED"
     : "STAGED_REVIEW_REQUIRED_COVERAGE_GAPS";
   const manifest = {
@@ -671,10 +672,11 @@ export async function importSinbaCubePackage({
       institutionMismatches: 0,
       municipalityMismatches: 0,
       suppressedSmallCells: transformed.suppressedCellCount,
+      municipalityCoverageComplete,
       issues: [
         ...(!monthCoverageComplete ? ["EXPECTED_MONTHS_MISSING:" + transformed.missingMonths.join(",")] : []),
         ...(!institutionCoverageComplete ? ["EXPECTED_INSTITUTIONS_NOT_OBSERVED:" + transformed.missingInstitutions.join(",")] : []),
-        ...(transformed.municipalityCodes.length < MUNICIPALITIES.length ? ["MUNICIPALITY_ROWS_NOT_PRESENT_FOR_ALL_18_KEYS; absence is not interpreted as zero demand"] : [])
+        ...(!municipalityCoverageComplete ? ["MUNICIPALITY_ROWS_NOT_PRESENT_FOR_ALL_18_KEYS; absence is not interpreted as zero demand"] : [])
       ]
     },
     measure: {
