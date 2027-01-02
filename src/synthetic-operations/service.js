@@ -386,6 +386,9 @@ export function createSyntheticOperationsService({pool}) {
       ? " AND (e.opened_at,e.encounter_id) < ($1::timestamptz,$2::uuid)"
       : "";
     const limitClause = page ? " LIMIT $" + String(values.length) : "";
+    const orderClause = page
+      ? " ORDER BY e.opened_at DESC,e.encounter_id DESC"
+      : " ORDER BY e.opened_at DESC,e.encounter_id";
     const result = await pool.query(
       "SELECT p.patient_reference,e.encounter_id,e.status,e.triage_acuity,e.opened_at,e.opened_at::text AS opened_at_cursor,e.admitted_at," +
       "h.hospital_id,h.short_name AS hospital_short_name,s.service_id,s.service_code,s.name AS service_name," +
@@ -396,10 +399,10 @@ export function createSyntheticOperationsService({pool}) {
       "LEFT JOIN synthetic_demo.bed_assignments a ON a.encounter_id=e.encounter_id AND a.released_at IS NULL " +
       "LEFT JOIN synthetic_demo.beds b ON b.bed_id=a.bed_id " +
       "WHERE e.status NOT IN ('discharged','cancelled')" + cursorFilter +
-      " ORDER BY e.opened_at DESC,e.encounter_id DESC" + limitClause,
+      orderClause + limitClause,
       values
     );
-    if (!page) return result.rows;
+    if (!page) return result.rows.map(({ opened_at_cursor, ...row }) => row);
     const paginated = paginateReadRows(result.rows, page.limit, row => ({
       openedAt: row.opened_at_cursor,
       encounterId: row.encounter_id
@@ -449,7 +452,7 @@ export function createSyntheticOperationsService({pool}) {
       " ORDER BY h.provider_code,s.service_code,b.bed_code,b.bed_id" + limitClause,
       values
     );
-    if (!page) return result.rows;
+    if (!page) return result.rows.map(({ provider_code, ...row }) => row);
     return paginateReadRows(result.rows, page.limit, row => ({
       providerCode: row.provider_code,
       serviceCode: row.service_code,
