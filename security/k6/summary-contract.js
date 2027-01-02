@@ -116,7 +116,7 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
     throw new TypeError("A k6 user-scale summary object and its console output are required.");
   }
 
-  const lines=consoleOutput.split(/\\r?\\n/);
+  const lines=consoleOutput.split(/\r?\n/);
   const observedMaxVus=summary.metrics.vus_max?.max;
   const completedIterations=summary.metrics.iterations?.count;
   if(!Number.isFinite(observedMaxVus) || observedMaxVus<1) {
@@ -127,10 +127,10 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
   }
 
   const parseConsoleCount=(label)=>{
-    const expression=new RegExp("^\\\\s*"+label+"[. ]*:");
+    const expression=new RegExp("^\\s*"+label+"[. ]*:");
     const line=lines.find(item=>expression.test(item));
     if(!line) throw new Error("The k6 console output does not contain "+label+".");
-    const match=line.match(new RegExp("^\\\\s*"+label+"[. ]*:\\\\s*([0-9,]+)"));
+    const match=line.match(new RegExp("^\\s*"+label+"[. ]*:\\s*([0-9,]+)"));
     if(!match) throw new Error("Cannot parse the k6 console count for "+label+".");
     return Number(match[1].replaceAll(",",""));
   };
@@ -165,7 +165,7 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
     if(!outputLine.includes(passed?"✓":"✗")) {
       throw new Error("The k6 console threshold status contradicts the measured user-scale value: "+expected.expression);
     }
-    const consoleMatch=outputLine.match(new RegExp(escapeRegex(expected.consoleKey)+"=([0-9]+(?:\\\\.[0-9]+)?)(ms|s|%)?"));
+    const consoleMatch=outputLine.match(new RegExp(escapeRegex(expected.consoleKey)+"=([0-9]+(?:\\.[0-9]+)?)(ms|s|%)?"));
     if(!consoleMatch) {
       throw new Error("Cannot parse the console observation for user-scale threshold "+expected.expression);
     }
