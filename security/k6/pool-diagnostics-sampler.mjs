@@ -23,6 +23,7 @@ while (!stopping) {
   try {
     const response = await fetch(url, {
       headers: { "x-medflow-load-diagnostics-token": token },
+      redirect: "error",
       signal: AbortSignal.timeout(3000)
     });
     if (!response.ok) throw new Error("MEDFLOW diagnostics endpoint returned HTTP " + response.status);
