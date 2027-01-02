@@ -220,11 +220,11 @@ test("preserves individual partial receipts, reconciles order totals and calibra
     calibrationProcurementEvents:6,
     excludedOpenOrders:1,
     skusWithCompleteMonthlyCoverage:1,
-    receiptEventRows:7,
+    receiptEventRows:8,
     ordersWithReceiptEvents:6,
     reconciledProcurementOrders:7
   });
-  assert.equal(imported.dataset.receiptEvents.length,7);
+  assert.equal(imported.dataset.receiptEvents.length,8);
   assert.equal(imported.dataset.procurementEvents.length,6);
   assert.match(imported.dataset.metadata.receiptEventsSha256,/^[a-f0-9]{64}$/);
   assert.equal(imported.dataset.metadata.receiptEventImportVersion,"0.1.0");
@@ -257,7 +257,7 @@ test("preserves individual partial receipts, reconciles order totals and calibra
   assert.equal(item.procurement.interReceiptGapCount,2);
   assert.equal(item.procurement.meanInterReceiptGapDays,10.5);
   assert.equal(item.procurement.fullDeliveryReliability,0.833333);
-  assert.equal(item.procurement.receivedEvents,7);
+  assert.equal(item.procurement.receivedEvents,8);
   assert.equal(item.procurement.weightedReceivedUnits,540);
   assert.equal(item.procurement.weightedMeanUnitCostMxn,5.0741);
   assert.deepEqual(input.config,originalConfig);
