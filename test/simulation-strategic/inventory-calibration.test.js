@@ -203,7 +203,9 @@ test("excludes holdout-month purchase orders and orders completed after the trai
   );
   const item = calibrateInventoryPolicy(input).items[0];
 
-  assert.equal(item.procurement.leadTimeEventCount, 7);
+  assert.equal(item.procurement.leadTimeEventCount, 5);
+  assert.equal(item.procurement.allCompletedLeadTimeEventCount, 7);
+  assert.equal(item.procurement.meanLeadTimeDays, 31.6);
   assert.equal(item.diagnostics.empiricalProtectionDemand.completedOrderLeadTimeObservationCount, 5);
   assert.equal(item.diagnostics.jointDemandLeadTime.matchedRegimeMonths, 5);
   assert.equal(item.diagnostics.jointDemandLeadTime.status, "unavailable");
