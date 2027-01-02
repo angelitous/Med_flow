@@ -16,7 +16,7 @@ finance:["Finanzas y ciclo de ingresos","GESTIÓN ADMINISTRATIVA","Procesos admi
 facilities:["Infraestructura y biomédica","SERVICIOS GENERALES","Mantenimiento y disponibilidad de activos."],
 intelligence:["Inteligencia institucional","ANALÍTICA GOBERNADA","Indicadores descriptivos y trazabilidad de métricas."]
 };
-let role="director",page="overview",session=null,admissionPatientId="DEMO-003",admissionNotice=null,intakePreview=null;
+let role="director",page="overview",session=null;
 async function api(path,options={}){const r=await fetch(path,{...options,headers:{"content-type":"application/json","x-demo-role":role,...options.headers}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||"Error de servicio");return j.data;}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function widthClass(value){const number=Number(value);const bounded=Number.isFinite(number)?Math.min(100,Math.max(0,number)):0;return "width-"+Math.round(bounded);}
@@ -24,64 +24,12 @@ function status(s){const map={open:["Pendiente","amber"],in_progress:["En proces
 function metric(label,value,detail,icon){return `<article class="metric"><div class="metric-top"><span>${label}</span><i>${icon}</i></div><strong>${value}</strong><small>${detail}</small></article>`;}
 function taskRows(tasks){return tasks.map(t=>{const canManage=(["director","it_admin"].includes(role)||t.assignedRole===role)&&!["completed","cancelled"].includes(t.status);return `<tr><td><b>${esc(t.title)}</b><small class="subline">${esc(t.taskKey)} · ${esc(t.kind)}</small></td><td>${esc(t.patient)}<small class="subline">${esc(t.hospitalShortName)} · ${esc(t.serviceName||"Servicio no especificado")}</small>${t.encounterId?`<small class="subline">Encuentro enlazado · ${esc(t.encounterId)}</small>`:""}</td><td>${esc(t.owner)}</td><td><span class="priority ${t.priority==="Crítica"?"critical":t.priority==="Alta"?"high":"normal"}">${esc(t.priority)}</span></td><td>${status(t.status)}</td><td><button class="mini-btn" data-task="${esc(t.id)}" ${canManage?"":"disabled"}>${["completed","cancelled"].includes(t.status)?"Cerrada":canManage?"Gestionar":"Sin permiso"}</button></td></tr>`;}).join("");}
 function patientRows(patients){return patients.map(p=>`<tr><td><b>${esc(p.patient_reference)}</b><small class="subline">${esc(p.encounter_id)}</small></td><td>${esc(p.hospital_short_name)}</td><td>${esc(p.service_name||"Sin servicio")}</td><td>${esc(p.bed_code||"—")}</td><td>${status(p.status)}</td><td>${esc(p.triage_acuity??"—")}</td></tr>`).join("");}
-function admissionWorkspace(patients,beds){
-const pending=patients.filter(p=>p.status==="Admisión pendiente"&&p.bed==="—");
-if(admissionNotice)return `<section class="panel admission-panel"><div class="panel-head"><div><h2>Admisión asistida</h2><p>Registro operativo del entorno de demostración</p></div><span class="pill green">Registrada</span></div><div class="admission-success"><b>✓ ${esc(admissionNotice)}</b><p>El censo DEMO se actualizó en memoria. No se creó ni modificó un expediente clínico real.</p><button class="mini-btn" id="admission-reset">Registrar otra admisión</button></div></section>`;
-if(!pending.length)return `<section class="panel admission-panel"><div class="panel-head"><div><h2>Admisión asistida</h2><p>Autollenado desde el padrón institucional sintético</p></div><span class="pill gray">Sin pendientes</span></div><div class="empty-state">No hay registros pendientes de admisión en esta muestra.</div></section>`;
-let selected=pending.find(p=>p.id===admissionPatientId)||pending[0];
-admissionPatientId=selected.id;
-const availableBeds=beds.filter(b=>b.status==="available"&&b.unit===selected.unit);
-return `
-<section class="panel admission-panel">
-<div class="panel-head"><div><h2>Admisión asistida</h2><p>Autollenado del expediente administrativo desde un registro existente</p></div><span class="autofill-status"><i></i> FUENTE DEMO DISPONIBLE</span></div>
-<div class="autofill-intro"><div><span class="eyebrow">AUTOLLENADO CONTROLADO</span><h3>Recupera los datos conocidos y revisa lo que falta</h3><p>Selecciona una referencia del padrón. MEDFLOW completa los campos disponibles y muestra su origen; no inventa ni infiere información clínica.</p></div><div class="autofill-count"><strong>6</strong><span>campos de origen</span></div></div>
-<form id="admission-form" class="admission-form">
-<div class="form-section-head"><span class="step-number">01</span><div><b>Identidad y episodio</b><small>Datos recuperados automáticamente · solo lectura</small></div><span class="source-chip">Padrón institucional DEMO</span></div>
-<div class="form-grid one-field"><label class="form-field"><span>Selecciona un registro pendiente</span><select id="admission-patient" name="patient_id">${pending.map(p=>`<option value="${esc(p.id)}" ${p.id===selected.id?"selected":""}>${esc(p.id)} · ${esc(p.name)}</option>`).join("")}</select><small>La selección determina el origen de los demás campos.</small></label></div>
-<div class="autofill-fields">
-<div class="autofill-field"><small>Referencia del paciente</small><strong>${esc(selected.id)}</strong><span>Autollenado · Padrón DEMO</span></div>
-<div class="autofill-field"><small>Nombre registrado</small><strong>${esc(selected.name)}</strong><span>Autollenado · Padrón DEMO</span></div>
-<div class="autofill-field"><small>Edad registrada</small><strong>${esc(selected.age)} años</strong><span>Autollenado · Padrón DEMO</span></div>
-<div class="autofill-field"><small>Sexo registrado</small><strong>${selected.sex==="F"?"Femenino":selected.sex==="M"?"Masculino":"No especificado"}</strong><span>Autollenado · Padrón DEMO</span></div>
-<div class="autofill-field"><small>Episodio / encuentro</small><strong>${esc(selected.encounter)}</strong><span>Autollenado · ADT DEMO</span></div>
-<div class="autofill-field"><small>Servicio actual</small><strong>${esc(selected.unit)}</strong><span>Autollenado · Padrón DEMO</span></div>
-</div>
-<label class="review-check"><input type="checkbox" name="identity_confirmed" required><span>He cotejado la identidad contra la fuente institucional disponible. El autollenado no sustituye esta revisión.</span></label>
-<div class="form-divider"></div>
-<div class="form-section-head"><span class="step-number">02</span><div><b>Datos administrativos de ingreso</b><small>Selecciona o confirma los datos que no existen en el registro recuperado</small></div><span class="manual-chip">Revisión manual</span></div>
-<div class="form-grid">
-<label class="form-field"><span>Tipo de admisión</span><select name="admission_type" required><option value="" disabled selected>Selecciona el tipo</option><option value="urgent">Urgente</option><option value="scheduled">Programada</option></select></label>
-<label class="form-field"><span>Procedencia</span><select name="origin" required><option value="" disabled selected>Selecciona la procedencia</option><option value="emergency">Urgencias</option><option value="outpatient">Consulta externa</option></select></label>
-</div>
-<div class="review-box"><label class="review-check"><input type="checkbox" name="administrative_data_confirmed" required><span>Confirmo que el tipo de admisión y la procedencia fueron revisados.</span></label></div>
-<div class="form-divider"></div>
-<div class="form-section-head"><span class="step-number">03</span><div><b>Destino y disponibilidad</b><small>La cama se filtra por el servicio actual del episodio</small></div><span class="manual-chip">Confirmación requerida</span></div>
-<div class="destination-summary"><span>Servicio de destino propuesto</span><strong>${esc(selected.unit)}</strong><small>Una cama de otro servicio requiere un flujo de traslado; no se asignará desde este formulario.</small></div>
-<div class="form-grid one-field"><label class="form-field"><span>Cama disponible</span><select name="bed_id" required ${availableBeds.length?"":"disabled"}>${availableBeds.length?'<option value="" disabled selected>Selecciona una cama disponible</option>':''}${availableBeds.map(b=>`<option value="${esc(b.id)}">${esc(b.id)} · ${esc(b.unit)} · Disponible</option>`).join("")||'<option value="">No hay camas disponibles en este servicio</option>'}</select><small>${availableBeds.length?availableBeds.length+" cama(s) disponible(s) en el servicio.": "Actualiza inventario o gestiona el traslado mediante el proceso autorizado."}</small></label></div>
-<label class="review-check"><input type="checkbox" name="destination_confirmed" required><span>He verificado el destino y la disponibilidad antes de asignar la cama.</span></label>
-<div class="form-actions"><div><b>Antes de registrar</b><small>Los tres bloques de revisión son obligatorios. La operación solo modifica el entorno DEMO.</small></div><button class="primary-btn" type="submit" ${availableBeds.length?"":"disabled"}>Registrar admisión <span>→</span></button></div>
-<div id="admission-feedback" class="admission-feedback" aria-live="polite"></div>
-</form>
-<div class="provenance-note"><b>Procedencia y límites del autollenado</b><p>Identidad, edad, sexo, referencia y episodio provienen del padrón sintético. Tipo de admisión, procedencia y cama requieren selección y confirmación humana. Esta versión no lee documentos, no usa OCR/IA y no consulta un HIS/EHR externo.</p></div>
-${structuredSourceImportWorkspace()}
-</section>`;
-}
-function structuredSourceImportWorkspace(){
-const labels={name:"Nombre",age:"Edad",sex:"Sexo registrado",encounter:"Episodio",service:"Servicio"};
-const fields=(intakePreview?.fields||[]).map(item=>{
-const state=item.comparison==="match"?"match":"discrepancy";
-const stateLabel=item.comparison==="match"?"Coincide con el padrón DEMO":"Discrepancia · requiere conciliación";
-return '<article class="source-result '+state+'"><div class="source-result-head"><b>'+esc(labels[item.field]||item.field)+'</b><span class="source-state">'+stateLabel+'</span></div><div class="source-value-grid"><div><small>Valor candidato</small><strong>'+esc(item.candidate_value)+'</strong></div><div><small>Valor actual</small><strong>'+esc(item.current_value)+'</strong></div></div><div class="source-meta"><span>'+esc(item.provenance.source_system)+'</span><span>'+esc(item.provenance.source_record_id)+'</span><span>Versión '+esc(item.provenance.source_record_version)+'</span><span>'+esc(item.provenance.retrieved_at)+'</span></div><small class="candidate-state">Estado: candidato · pendiente de revisión humana</small></article>';
-}).join("");
-const preview=intakePreview?'<div class="source-preview"><div class="source-preview-head"><b>Resultado de comparación</b><span class="source-pending">Pendiente de revisión</span></div><p>Referencia '+esc(intakePreview.patient_reference)+' · '+fields.length+' campo(s) recibidos. Ningún valor se aplicó al registro.</p><div class="source-results">'+fields+'</div></div>':'<div class="source-empty">Carga el JSON sintético de ejemplo para comparar valores y procedencia por campo.</div>';
-return '<section class="source-import-panel"><div class="source-import-heading"><div><span class="eyebrow">ADAPTADOR ESTRUCTURADO · DEMO</span><h3>Comparar una fuente externa estructurada</h3><p>Importación JSON sintética con procedencia individual por campo. No es una conexión HIS/EHR activa.</p></div><a class="source-sample-link" href="/sample-intake-source.json" download>Descargar JSON de ejemplo ↓</a></div><div class="source-import-controls"><label class="source-file-label">Paquete JSON<input id="structured-source-file" type="file" accept=".json,application/json"></label><button id="analyze-structured-source" class="mini-btn" type="button">Analizar y comparar</button></div><div id="source-import-feedback" class="source-import-feedback" aria-live="polite"></div>'+preview+'<p class="source-import-boundary">Solo datos DEMO · máximo 8 KiB · no se guarda el archivo · no se actualiza el expediente · coincidencia no equivale a identidad verificada.</p></section>';
-}
 function table(title,sub,headers,rows){return `<section class="panel"><div class="panel-head"><div><h2>${title}</h2><p>${sub}</p></div><span class="panel-count">${rows.length} registros</span></div><div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")||`<tr><td colspan="${headers.length}" class="empty">Sin registros disponibles</td></tr>`}</tbody></table></div></section>`;}
 function demoIntegrationPanel(manifest){
 const operations=manifest.workspaces.hospitalOperations;
 const campus=manifest.workspaces.syntheticHospital;
 const canReset=["director","it_admin"].includes(role);
-return `<section class="panel"><div class="panel-head"><div><h2>Entorno MEDFLOW integrado</h2><p>Los dos espacios DEMO originales siguen en memoria; Operación hospitalaria durable usa PostgreSQL en un esquema sintético aislado.</p></div><span class="live-tag">SERVIDOR COMPARTIDO</span></div><div class="two-col"><section class="callout"><b>Centro de operaciones hospitalarias</b><p>${esc(operations.institution)} · ${esc(operations.patientRecords)} referencias sintéticas · ${esc(operations.bedRecordsInSample)} registros de cama en muestra · ${esc(operations.activeTasks)} tareas activas.</p><p><a class="mini-btn" href="/">Abrir centro de mando</a></p></section><section class="callout"><b>Campus y simulación 2.5D</b><p>${esc(campus.institution)} · ${esc(campus.modeledBeds)} camas modeladas · ${esc(campus.trackedSyntheticPatients)} pacientes sintéticos · ${esc(campus.buildings)} edificios · ${esc(campus.networkSites)} nodos de red.</p><p><a class="mini-btn" href="/synthetic-hospital.html">Abrir hospital sintético ↗</a></p></section></div><div class="control-row"><span class="check">✓</span> El centro de mando y el campus comparten el proceso y el reinicio base; Operación sintética durable conserva sus encuentros en PostgreSQL.</div><div class="control-row"><span class="check">✓</span> Los conjuntos históricos del centro de mando y campus no se sincronizan automáticamente con el esquema operativo persistido; la vista de PostgreSQL se muestra por separado.</div><div class="control-row"><span class="check">✓</span> Sin escritura al Core clínico PostgreSQL ni a sistemas hospitalarios externos.</div>${canReset?`<div class="callout"><b>Control de demostración</b><p>Restablece solo el centro de mando y el campus DEMO en memoria. No elimina encuentros ni camas del módulo Operación sintética durable.</p><button id="demo-reset-environment" class="mini-btn" type="button">Reiniciar espacios base</button><span id="demo-reset-feedback" role="status"></span></div>`:""}</section>`;
+return '<section class="panel"><div class="panel-head"><div><h2>Entorno MEDFLOW integrado</h2><p>El centro de mando y el campus consumen los mismos encuentros, camas, tareas y eventos desde synthetic_demo.</p></div><span class="live-tag">FUENTE OPERATIVA ÚNICA</span></div><div class="two-col"><section class="callout"><b>Centro de operaciones hospitalarias</b><p>'+esc(operations.institution)+' · fuente '+esc(operations.sourceOfTruth)+' · persistencia '+esc(operations.persistence)+'.</p><p><a class="mini-btn" href="/">Abrir centro de mando</a></p></section><section class="callout"><b>Campus y simulación 2.5D</b><p>'+esc(campus.institution)+' · '+esc(campus.buildings)+' edificios · '+esc(campus.networkSites)+' nodos de referencia.</p><p>La geometría es conceptual; la ocupación, los pacientes y las tareas se proyectan desde PostgreSQL.</p><p><a class="mini-btn" href="/synthetic-hospital.html">Abrir hospital sintético ↗</a></p></section></div><div class="control-row"><span class="check">✓</span> Un solo registro operativo y un mismo flujo de eventos en el centro de mando, campus y Operación hospitalaria durable.</div><div class="control-row"><span class="check">✓</span> Los escenarios de campus pueden explorar alternativas, pero no escriben al censo operativo ni crean un segundo paciente.</div><div class="control-row"><span class="check">✓</span> Los registros son sintéticos; no se leen ni se escriben expedientes institucionales.</div>'+(canReset?'<div class="callout"><b>Control analítico</b><p>Restablece únicamente los resultados de escenarios del campus. Los encuentros, camas, tareas y eventos persistidos se conservan.</p><button id="demo-reset-environment" class="mini-btn" type="button">Restablecer escenarios</button><span id="demo-reset-feedback" role="status"></span></div>':'')+'</section>';
 }
 function syntheticOperationsPanel(data){
 if(!data)return `<section class="panel"><div class="panel-head"><div><h2>Censo operativo persistido</h2><p>La fuente PostgreSQL aislada no está disponible en este modo de ejecución.</p></div><span class="pill amber">NO CONFIGURADO</span></div><div class="callout"><b>Sin cifras operativas disponibles</b><p>El centro de mando no sustituye este censo con registros de memoria. Configura el esquema synthetic_demo para mostrar camas, encuentros y traslados persistidos.</p><p><a class="mini-btn" href="/synthetic-operations.html">Abrir operación sintética ↗</a></p></div></section>`;
@@ -259,77 +207,20 @@ $("#content").innerHTML=html;
 $("#content").querySelectorAll("[data-task]").forEach(b=>{b.addEventListener("click",()=>manageTask(b.dataset.task));});
 const demoResetButton=$("#demo-reset-environment");
 if(demoResetButton)demoResetButton.addEventListener("click",resetDemoEnvironment);
-const patientSelect=$("#admission-patient");
-if(patientSelect)patientSelect.addEventListener("change",()=>{admissionPatientId=patientSelect.value;admissionNotice=null;intakePreview=null;render().catch(e=>{$("#content").innerHTML=`<div class="notice error">${esc(e.message)}</div>`;});});
-const admissionForm=$("#admission-form");
-if(admissionForm)admissionForm.addEventListener("submit",submitAdmission);
-const resetAdmission=$("#admission-reset");
-if(resetAdmission)resetAdmission.addEventListener("click",()=>{admissionNotice=null;intakePreview=null;admissionPatientId="DEMO-003";render();});
-const analyzeSource=$("#analyze-structured-source");
-if(analyzeSource)analyzeSource.addEventListener("click",analyzeStructuredSource);
+
 }
 async function resetDemoEnvironment(){
-if(!confirm("¿Reiniciar solo el centro de mando y el campus DEMO en memoria? Los encuentros del módulo Operación sintética durable no se eliminarán."))return;
+if(!confirm("¿Restablecer los escenarios analíticos del campus? Los pacientes, camas, tareas y eventos de synthetic_demo se conservarán."))return;
 const button=$("#demo-reset-environment");
 const feedback=$("#demo-reset-feedback");
 button.disabled=true;
 feedback.textContent=" Reiniciando…";
 try{
 await api("/api/demo/reset",{method:"POST",body:JSON.stringify({})});
-admissionNotice=null;
-intakePreview=null;
-admissionPatientId="DEMO-003";
 await render();
 }catch(error){
 feedback.textContent=" "+error.message;
 button.disabled=false;
-}
-}
-async function analyzeStructuredSource(){
-const input=$("#structured-source-file");
-const feedback=$("#source-import-feedback");
-const file=input?.files?.[0];
-if(!file){feedback.textContent="Selecciona primero un archivo JSON.";feedback.className="source-import-feedback error";return;}
-if(file.size>8192){feedback.textContent="El archivo supera el límite de 8 KiB.";feedback.className="source-import-feedback error";return;}
-try{
-const parsed=JSON.parse(await file.text());
-if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("El archivo debe contener un objeto JSON.");
-const payload={...parsed,target_patient_id:admissionPatientId};
-intakePreview=await api("/api/intake/import-preview",{method:"POST",body:JSON.stringify(payload)});
-await render();
-}catch(error){
-intakePreview=null;
-feedback.textContent=error.message||"No fue posible analizar el archivo.";
-feedback.className="source-import-feedback error";
-}
-}
-async function submitAdmission(event){
-event.preventDefault();
-const form=event.currentTarget;
-const feedback=$("#admission-feedback");
-const submit=form.querySelector('button[type="submit"]');
-const values=new FormData(form);
-const payload={
-patient_id:values.get("patient_id"),
-bed_id:values.get("bed_id"),
-admission_type:values.get("admission_type"),
-origin:values.get("origin"),
-identity_confirmed:values.get("identity_confirmed")==="on",
-destination_confirmed:values.get("destination_confirmed")==="on",
-administrative_data_confirmed:values.get("administrative_data_confirmed")==="on"
-};
-submit.disabled=true;
-submit.textContent="Registrando…";
-try{
-const result=await api("/api/admissions",{method:"POST",body:JSON.stringify(payload)});
-admissionNotice=result.patient.id+" · cama "+result.bed.id;
-admissionPatientId=result.patient.id;
-await render();
-}catch(error){
-feedback.textContent=error.message;
-feedback.className="admission-feedback error";
-submit.disabled=false;
-submit.innerHTML='Registrar admisión <span>→</span>';
 }
 }
 async function manageTask(id){const board=await api("/api/synthetic-operations/tasks");const task=board.tasks.find(item=>item.id===id);if(!task)return;const next=task.status==="open"?"in_progress":task.status==="blocked"?"in_progress":task.status==="in_progress"?"completed":null;if(!next)return;if(!confirm(`¿Cambiar "${task.title}" a "${next}"? Esta transición quedará registrada en PostgreSQL sintético.`))return;try{await api("/api/synthetic-operations/tasks/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({expectedVersion:task.recordVersion,status:next,reasonCode:"demo_user_action",idempotencyKey:"task-update-"+crypto.randomUUID()})});await render();}catch(e){alert(e.message);}}
