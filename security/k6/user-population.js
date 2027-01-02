@@ -36,3 +36,14 @@ export function expectedRolePopulation(virtualUsers) {
   for(let id=1;id<=virtualUsers;id++)counts[roleForVirtualUser(id)]+=1;
   return counts;
 }
+
+export const ROLE_READ_PATHS = Object.freeze({
+  doctor: "/api/synthetic-operations/patients",
+  nurse: "/api/synthetic-operations/beds",
+  admissions: "/api/synthetic-operations/hospitals",
+  medical_records: "/api/synthetic-operations/patients",
+  pharmacy: "/api/synthetic-operations/tasks",
+  quality: "/api/piset/overview",
+  director: "/api/piset/overview",
+  it_admin: "/api/piset/overview"
+});
