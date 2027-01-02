@@ -2,6 +2,7 @@ import {
   createRegionalInventoryState,
   simulateRegionalInventoryYear
 } from "./regional-inventory.js";
+import { applyRoadNetworkMatrix } from "./road-network-matrix.js";
 
 const REGION_PROFILES = Object.freeze({
   Centro: {
@@ -420,7 +421,8 @@ function buildDemandRows(config, engineYear) {
 }
 
 function allocateScenarioYear(
-  network, demands, baseScenarioId, engineYear, logisticsScenario, inventoryState
+  network, demands, baseScenarioId, engineYear, logisticsScenario, inventoryState,
+  redistributionWeights
 ) {
   const centralMonthlyCapacity = network.metadata.centralInboundCapacityLoadUnitsPerMonth *
     logisticsScenario.centralCapacityFactor;
@@ -498,6 +500,10 @@ function allocateScenarioYear(
       municipalityCode: null,
       distanceKm: route.distanceKm,
       estimatedTransitHours: route.estimatedTransitHours,
+      tollMxn: route.tollMxn ?? 0,
+      routePreference: route.routePreference ?? "synthetic_assumption",
+      routeDataSource: route.routeDataSource ?? null,
+      routeStatus: route.routeStatus ?? "synthetic_assumption",
       monthlyDemandLoadUnits: monthlyLoad,
       monthlyTransportedLoadUnits: primaryFlow,
       monthlyCapacityLoadUnits: routeCapacity,
@@ -516,7 +522,8 @@ function allocateScenarioYear(
     hubDispatchCapacityByRegion,
     logisticsScenario,
     state: inventoryState,
-    year: engineYear.year
+    year: engineYear.year,
+    ...(redistributionWeights === undefined ? {} : { redistributionWeights })
   });
   const regionalRatios = new Map();
   const itemServiceRatios = inventoryResult.itemServiceRatios;
@@ -583,6 +590,10 @@ function allocateScenarioYear(
       lastMileUtilization: Math.min(1, deliveredLoad / Math.max(1e-9, routeCapacity)),
       distanceKm: route.distanceKm,
       estimatedTransitHours: route.estimatedTransitHours,
+      tollMxn: route.tollMxn ?? 0,
+      routePreference: route.routePreference ?? "synthetic_assumption",
+      routeDataSource: route.routeDataSource ?? null,
+      routeStatus: route.routeStatus ?? "synthetic_assumption",
       evidenceType: "synthetic_service_flow_estimate_not_observed_distribution"
     });
     routeFlows.push({
@@ -597,6 +608,10 @@ function allocateScenarioYear(
       municipalityCode,
       distanceKm: route.distanceKm,
       estimatedTransitHours: route.estimatedTransitHours,
+      tollMxn: route.tollMxn ?? 0,
+      routePreference: route.routePreference ?? "synthetic_assumption",
+      routeDataSource: route.routeDataSource ?? null,
+      routeStatus: route.routeStatus ?? "synthetic_assumption",
       monthlyDemandLoadUnits: monthlyLoad,
       monthlyTransportedLoadUnits: deliveredLoad,
       monthlyCapacityLoadUnits: routeCapacity,
@@ -699,6 +714,10 @@ function allocateScenarioYear(
       annualRegionalTransfersLoadUnits: inventoryResult.annualTransferLoadUnits,
       annualExpiredRegionalBufferLoadUnits: inventoryResult.annualExpiredBufferLoadUnits,
       meanRegionalInventoryLoadUnits: inventoryResult.meanEndingInventoryLoadUnits,
+      redistributionObjectiveValue: inventoryResult.redistributionOptimizationRuns.reduce(
+        (sum, row) => sum + row.objectiveValue, 0
+      ),
+      redistributionOptimizationMonths: inventoryResult.redistributionOptimizationRuns.length,
       evidenceType: "synthetic_logistics_scenario_not_observed_delivery"
     },
     routeFlows,
@@ -706,6 +725,7 @@ function allocateScenarioYear(
     itemFlows,
     regionalInventoryFlows: inventoryResult.regionalInventoryFlows,
     transferFlows: inventoryResult.transferFlows,
+    redistributionOptimizationRuns: inventoryResult.redistributionOptimizationRuns,
     supplierRisk: supplierShares.map(supplier => ({
       baseScenarioId,
       logisticsScenarioId: logisticsScenario.id,
@@ -732,7 +752,8 @@ function supplierRiskPush(supplier, values) {
 
 export function runStrategicLogisticsSimulation(config, strategicSimulation, {
   logisticsScenarioIds = STRATEGIC_LOGISTICS_SCENARIOS.map(item => item.id),
-  networkOptions = {}
+  networkOptions = {},
+  redistributionWeights
 } = {}) {
   assertConfig(config);
   if (!strategicSimulation || !Array.isArray(strategicSimulation.scenarios)) {
@@ -747,7 +768,14 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
     if (!scenario) throw new TypeError("Unknown logistics scenario: " + id);
     return scenario;
   });
-  const network = buildStrategicLogisticsNetwork(config, networkOptions);
+  const baseNetwork = buildStrategicLogisticsNetwork(config, networkOptions);
+  const roadMatrixResult = networkOptions.roadNetworkMatrix
+    ? applyRoadNetworkMatrix(baseNetwork, networkOptions.roadNetworkMatrix, {
+      routePreference: networkOptions.routePreference ?? "suggested",
+      expectedRncEdition: networkOptions.expectedRncEdition ?? "2026"
+    })
+    : null;
+  const network = roadMatrixResult?.network ?? baseNetwork;
   const annualSummary = [];
   const routeFlows = [];
   const municipalFlows = [];
@@ -756,6 +784,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
   const regionalFlows = [];
   const regionalInventoryFlows = [];
   const transferFlows = [];
+  const redistributionOptimizationRuns = [];
 
   for (const baseScenario of strategicSimulation.scenarios) {
     for (const logisticsScenario of selectedScenarios) {
@@ -766,7 +795,8 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
         }
         const demands = buildDemandRows(config, engineYear);
         const result = allocateScenarioYear(
-          network, demands, baseScenario.id, engineYear, logisticsScenario, inventoryState
+          network, demands, baseScenario.id, engineYear, logisticsScenario, inventoryState,
+          redistributionWeights
         );
         annualSummary.push(result.summary);
         routeFlows.push(...result.routeFlows);
@@ -774,6 +804,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
         itemFlows.push(...result.itemFlows);
         regionalInventoryFlows.push(...result.regionalInventoryFlows);
         transferFlows.push(...result.transferFlows);
+        redistributionOptimizationRuns.push(...result.redistributionOptimizationRuns);
         supplierRisk.push(...result.supplierRisk);
         regionalFlows.push(...result.regionSummaries.map(row => ({
           baseScenarioId: baseScenario.id,
@@ -797,11 +828,18 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       primaryRouteCount: network.primaryRoutes.length,
       lastMileRouteCount: network.lastMileRoutes.length,
       interregionalTransferRouteCount: network.transferRoutes.length,
+      roadNetworkMode: roadMatrixResult ? "inegi_rnc_public_routed_matrix" : "synthetic_assumption_routes",
+      roadNetworkMatrixValidation: roadMatrixResult?.validation ?? null,
       stochastic: false,
       bufferPolicy: "14-day synthetic opening buffer, 7-day target buffer, 60-day maximum hub storage; SKU-specific",
-      transferPolicy: "Reactive same-SKU lateral transfers, one monthly period lead time, limited by synthetic corridor capacity",
+      transferPolicy: "Monthly same-SKU lateral transfers allocated by deterministic LP under donor, recipient and shared route capacity constraints",
+      redistributionOptimizer: "Deterministic primal simplex; maximizes declared priority-weighted service gain minus generalized route penalties; not MXN cost optimization",
       demandBasis: "annual item-level p50 demand from the deterministic-seeded strategic simulation, divided evenly across twelve planning months",
-      routeBasis: "synthetic distance, fleet, payload and throughput assumptions; no road-network or GPS routing",
+      routeBasis: roadMatrixResult
+        ? "INEGI Red Nacional de Caminos " + roadMatrixResult.validation.roadNetworkEdition +
+          " SAKBÉ routing; municipal-seat proxies, not verified facilities or live traffic"
+        : "synthetic distance, fleet, payload and throughput assumptions; no road-network or GPS routing",
+      redistributionObjectiveBasis: "Linear program maximizes priority-weighted load-unit service benefit less distance, time and normalized toll penalties; weights are declared utility units, not MXN or a validated public-sector economic objective.",
       supplierBasis: "synthetic category-level supplier shares and backup-recovery assumptions",
       sourceConfigSha256: strategicSimulation.metadata?.configSha256 ?? null
     },
@@ -813,6 +851,7 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
     itemFlows,
     regionalInventoryFlows,
     transferFlows,
+    redistributionOptimizationRuns,
     supplierRisk,
     limitations: [
       "The network is a planning abstraction: central, regional and municipal nodes do not represent verified warehouses, hospitals, clinics or distribution facilities.",
@@ -822,7 +861,9 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
       "Supplier concentration and backup recovery are illustrative category-level controls, not observed procurement contracts, supplier market shares or vendor capacity commitments.",
       "Regional buffer days, hub storage ceilings, inter-hub transfer fleet, route capacities and one-period transfer lead time are synthetic controls; transfer movements are not operational instructions.",
       "Lateral transfers are restricted to the same normalized SKU across regions; products with a declared shelf life are excluded unless transferHandlingValidated is explicitly true. Expiry is preserved through the modeled transfer pipeline.",
-      "The monthly buffer model allocates hub dispatch capacity by criticality tier and SKU code; it does not optimize safety-stock levels, transfer costs or transport schedules.",
+      "The monthly buffer model allocates hub dispatch capacity by criticality tier and SKU code; its safety-stock levels remain fixed scenario controls.",
+      "Regional redistribution is an optimal solution only for the declared linear surrogate objective and constraints (donor SKU supply, recipient SKU deficit, shared route capacity); it is not a currency-cost optimum or a substitute for a validated fleet/warehouse operating plan.",
+      "When an INEGI road matrix is supplied, distance and optimal-condition time are RNC-derived estimates between municipal-seat proxies. These points do not identify real depots or health facilities; estimated time excludes live traffic and weather.",
       "This layer estimates transport-constrained availability separately and does not modify the strategic engine inventory, purchase orders, receiving records or operational data.",
       "Load units are abstract category weights and cannot be interpreted as tonnes, cubic metres, pallets or actual vehicle payload without logistics master data."
     ]
