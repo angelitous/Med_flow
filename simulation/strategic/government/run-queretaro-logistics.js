@@ -137,6 +137,10 @@ const strategic = runStrategicSimulation(config, {
 });
 const redistributionPolicyIds = listArgument(args, "redistribution-policies") ??
   [...DEFAULT_REDISTRIBUTION_POLICY_IDS];
+if (redistributionPolicyIds.length === 0 ||
+    new Set(redistributionPolicyIds).size !== redistributionPolicyIds.length) {
+  throw new TypeError("--redistribution-policies must contain at least one unique profile");
+}
 const unknownRedistributionPolicies = redistributionPolicyIds.filter(id =>
   !Object.hasOwn(REDISTRIBUTION_POLICY_PROFILES, id)
 );
@@ -327,7 +331,7 @@ const filesToWrite = {
     "annual_regional_transfers_load_units", "annual_expired_regional_buffer_load_units",
     "mean_regional_inventory_load_units", "weighted_average_transit_hours",
     "redistribution_objective_value", "redistribution_optimization_months",
-    "road_network_mode", "evidence_type"
+    "objective_value_comparability", "road_network_mode", "evidence_type"
   ], redistributionPolicyRuns.flatMap(({ redistributionPolicyId, profile, result }) =>
     result.annualSummary.map(row => [
       redistributionPolicyId,
@@ -344,6 +348,7 @@ const filesToWrite = {
       row.weightedAverageTransitHours,
       row.redistributionObjectiveValue,
       row.redistributionOptimizationMonths,
+      "within_policy_only_not_MXN",
       result.metadata.roadNetworkMode,
       row.evidenceType
     ])
@@ -390,6 +395,7 @@ const manifest = {
     weights: profile.weights
   })),
   primaryRedistributionPolicyId: logistics.metadata.redistributionPolicyId,
+  objectiveValuesComparableAcrossPolicies: false,
   policyComparisonRows: redistributionPolicyRuns.reduce((sum, run) => sum + run.result.annualSummary.length, 0),
   evidenceBoundary: {
     institutionalValidation: "not_assessed",

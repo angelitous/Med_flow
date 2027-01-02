@@ -275,6 +275,7 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
     assert.equal(manifest.evidenceBoundary.operationalOrdersOrMovementsExecuted, false);
     assert.equal(Object.keys(manifest.outputSha256).length, 12);
     assert.equal(manifest.primaryRedistributionPolicyId, "balanced_lp");
+    assert.equal(manifest.objectiveValuesComparableAcrossPolicies, false);
     assert.deepEqual(
       manifest.redistributionPolicies.map(row => row.redistributionPolicyId),
       ["balanced_lp", "priority_first", "route_efficiency", "no_lateral_transfers"]
