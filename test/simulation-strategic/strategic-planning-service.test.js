@@ -14,6 +14,10 @@ test("manifest exposes a bounded synthetic planning catalogue and provenance bou
   assert.equal(result.body.data.scenarioCatalogue.length, 7);
   assert.equal(result.body.data.maxHorizonYears, 10);
   assert.equal(result.body.data.maxWorkloadUnits, 250);
+  assert.equal(result.body.data.geographicModel.level, "MUNICIPAL_PLANNING_NODE");
+  assert.equal(result.body.data.geographicModel.populationReferenceBasis, "residents_in_occupied_private_dwellings");
+  assert.equal(result.body.data.geographicModel.municipalities.length, 18);
+  assert.ok(result.body.data.geographicModel.capacityMethod.includes("no representan inventarios"));
   assert.ok(result.body.data.boundaries.some(item => item.includes("does not read or write patient records")));
 });
 
