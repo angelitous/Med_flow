@@ -190,13 +190,17 @@ export function createSyntheticOperationsService({pool}) {
       bedInventory(),
       listTasks(),
       pool.query(
-        "SELECT COALESCE(SUM(planned_positions),0)::int AS planned_positions," +
-        "COUNT(*) FILTER (WHERE a.status='assigned')::int AS assigned_positions," +
-        "COUNT(*) FILTER (WHERE a.status='absent')::int AS absent_positions " +
-        "FROM synthetic_demo.workforce_planning_targets p " +
-        "LEFT JOIN synthetic_demo.workforce_assignments a ON a.hospital_id=p.hospital_id " +
-        "AND a.service_id=p.service_id AND a.shift_code=p.shift_code " +
-        "AND a.workforce_role_code=p.workforce_role_code AND a.shift_date=CURRENT_DATE"
+        "WITH active AS (SELECT hospital_id,service_id,shift_code,workforce_role_code," +
+        "COUNT(*) FILTER (WHERE status='assigned')::int AS assigned_positions," +
+        "COUNT(*) FILTER (WHERE status='absent')::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_assignments WHERE shift_date=CURRENT_DATE " +
+        "GROUP BY hospital_id,service_id,shift_code,workforce_role_code) " +
+        "SELECT COALESCE(SUM(p.planned_positions),0)::int AS planned_positions," +
+        "COALESCE(SUM(a.assigned_positions),0)::int AS assigned_positions," +
+        "COALESCE(SUM(a.absent_positions),0)::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_planning_targets p LEFT JOIN active a " +
+        "ON a.hospital_id=p.hospital_id AND a.service_id=p.service_id " +
+        "AND a.shift_code=p.shift_code AND a.workforce_role_code=p.workforce_role_code"
       ),
       pool.query(
         "SELECT source,event_type,event_version,actor_role,payload,recorded_at,patient_reference,encounter_id " +
