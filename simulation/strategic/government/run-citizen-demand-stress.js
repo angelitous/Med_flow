@@ -6,6 +6,7 @@ import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
 import {
   buildCitizenDemandStressCases,
   buildCitizenDemandStressCsvRows,
+  buildCitizenDemandMunicipalCapacityCsvRows,
   runCitizenDemandStressStudy
 } from "./citizen-demand-stress.js";
 
@@ -64,6 +65,8 @@ const study = runCitizenDemandStressStudy(config, {
 });
 const rows = buildCitizenDemandStressCsvRows(study);
 const csvHeaders = Object.keys(rows[0] ?? {});
+const municipalCapacityRows = buildCitizenDemandMunicipalCapacityCsvRows(study);
+const municipalCapacityHeaders = Object.keys(municipalCapacityRows[0] ?? {});
 const evidenceCases = buildCitizenDemandStressCases({ profileIds });
 const caseCatalog = {
   metadata: study.metadata,
@@ -84,6 +87,13 @@ const summary = study.cases.map(item => {
     workforce_gap_fte_p95: finalYear.workforceGapFteP95,
     equipment_availability_p05: finalYear.equipmentAvailabilityP05,
     first_breach: JSON.stringify(item.firstBreach),
+    delta_supply_shortage_units_p95: finalYear.deltaSupplyShortageUnitsP95,
+    delta_supply_shortage_pct_vs_reference: finalYear.deltaSupplyShortagePctVsReference,
+    delta_fill_rate_pp_vs_reference: finalYear.deltaSupplyFillRatePpVsReference,
+    delta_max_capacity_utilization_pp_vs_reference: finalYear.deltaMaximumCapacityUtilizationPpVsReference,
+    delta_capacity_gap_units_p95: finalYear.deltaCapacityGapUnitsP95,
+    delta_equipment_availability_pp_vs_reference: finalYear.deltaEquipmentAvailabilityPpVsReference,
+    delta_workforce_gap_fte_p95: finalYear.deltaWorkforceGapFteP95,
     affected_municipalities: item.affectedMunicipalityCodes.join("|")
   };
 });
@@ -93,6 +103,7 @@ const manifest = {
   caseCatalogSha256: sha256(JSON.stringify(caseCatalog)),
   outputsSha256: {
     "annual-stress-results.csv": sha256(writeCsv(csvHeaders, rows)),
+    "municipal-capacity-stress.csv": sha256(writeCsv(municipalCapacityHeaders, municipalCapacityRows)),
     "stress-summary.csv": sha256(writeCsv(Object.keys(summary[0] ?? {}), summary))
   },
   generatedAt: new Date().toISOString(),
@@ -103,6 +114,7 @@ await Promise.all([
   writeFile(resolve(outputDirectory, "citizen-demand-stress-study.json"), JSON.stringify(study, null, 2) + "\n"),
   writeFile(resolve(outputDirectory, "stress-case-catalog.json"), JSON.stringify(caseCatalog, null, 2) + "\n"),
   writeFile(resolve(outputDirectory, "annual-stress-results.csv"), writeCsv(csvHeaders, rows)),
+  writeFile(resolve(outputDirectory, "municipal-capacity-stress.csv"), writeCsv(municipalCapacityHeaders, municipalCapacityRows)),
   writeFile(resolve(outputDirectory, "stress-summary.csv"), writeCsv(Object.keys(summary[0] ?? {}), summary)),
   writeFile(resolve(outputDirectory, "reproduction-manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
 ]);
@@ -111,6 +123,7 @@ console.log(JSON.stringify({
   classification: study.metadata.classification,
   cases: study.cases.length,
   profileCount: new Set(study.cases.map(item => item.profileId)).size - 1,
+  municipalCapacityRows: municipalCapacityRows.length,
   years,
   replications,
   seed,
