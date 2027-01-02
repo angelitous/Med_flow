@@ -218,10 +218,16 @@ test("semver compatibility supports caret, tilde and exact contract ranges", () 
 });
 
 
-test("pending feature PRs do not claim database migrations without a domain-owned ADR", () => {
+test("completed integration modules preserve source PR traceability and require domain-owned ADR migration policy", () => {
   const pendingModules = catalog.modules.filter(module => module.status === "pending_pr");
-  assert.ok(pendingModules.length > 0);
-  assert.ok(pendingModules.every(module => module.migrationPolicy === "none"));
+  assert.equal(pendingModules.length, 0, "the combined candidate must not leave staged modules unimplemented");
+  const sourcePullRequests = new Set(plan.sequence.map(item => item.pullRequest));
+  for (const pullRequest of [76, 77, 78, 79, 95]) {
+    assert.ok(sourcePullRequests.has(pullRequest), "source PR #" + pullRequest + " must remain traceable until canonical acceptance");
+  }
+  const workforceCensus = catalog.modules.find(module => module.moduleId === "workforce-census");
+  assert.equal(workforceCensus.status, "implemented");
+  assert.equal(workforceCensus.migrationPolicy, "requires_cross_domain_adr");
   const invalid = structuredClone(catalog);
   invalid.modules.find(module => module.moduleId === "population-health-signals").migrationPolicy = "unreviewed";
   assert.ok(validateModuleCatalog(invalid).errors.some(error => error.startsWith("invalid_migration_policy:")));

@@ -28,8 +28,8 @@ test("suppresses every workforce group when any group has fewer than five assign
 
 test("supports service-scoped aggregates and deterministic ordering", () => {
   const snapshot = buildWorkforceSnapshot([
-    { service_code: "Z", workforce_role_code: "RN", active_assignments: 2 },
-    { service_code: "A", workforce_role_code: "MD", active_assignments: 3 }
+    { service_code: "Z", workforce_role_code: "RN", active_assignments: 6 },
+    { service_code: "A", workforce_role_code: "MD", active_assignments: 5 }
   ], { scope: "service" });
   assert.equal(snapshot.scope, "service");
   assert.deepEqual(snapshot.groups.map(row => row.service_code), ["A", "Z"]);
