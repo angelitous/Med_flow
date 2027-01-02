@@ -131,7 +131,7 @@ test("pairs monthly demand with completed orders in the same training month with
     input.dataset.demandObservations = input.dataset.demandObservations.map((row, index) =>
       index < 15 ? { ...row, demandUnits: 100 + index * 5 } : row
     );
-    const leadTimes = Array.from({ length: 15 }, (_, index) => 10 + index * 4);
+    const leadTimes = Array.from({ length: 15 }, (_, index) => 2 + index * 2);
     input.dataset.procurementEvents = leadTimes.map((_, index) => {
       const days = reverseLeadTimes ? leadTimes[leadTimes.length - index - 1] : leadTimes[index];
       const ordered = Date.UTC(2025, index, 1);
