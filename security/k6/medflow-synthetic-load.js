@@ -72,7 +72,7 @@ export function setup() {
       || left.serviceId.localeCompare(right.serviceId));
   const selected = candidates[0];
   if (!selected || selected.availableBeds < 50) {
-    throw new Error("The 50-VU admission profile requires a non-ICU synthetic service with at least 50 initially available beds.");
+    throw new Error("The 20-VU endurance profile requires a non-ICU synthetic service with at least 50 initially available beds.");
   }
   console.log("k6 selected synthetic service:", JSON.stringify({
     hospitalId: selected.hospitalId, serviceId: selected.serviceId,
