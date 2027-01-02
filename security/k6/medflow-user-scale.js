@@ -67,6 +67,36 @@ export function setup() {
     throw new Error("Expected exactly three hospitals in the synthetic network.");
   }
 
+  const census = http.get(base + "/api/synthetic-operations/overview", {
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-active-census" }
+  });
+  const censusOk = check(census, {
+    "active synthetic census and bed assignments reconcile": response => {
+      if (response.status !== 200 || !response.body.includes("SYNTHETIC_ONLY")) return false;
+      const data = response.json("data");
+      return data?.totals?.activeEncounters === 447 &&
+        data?.totals?.occupiedBeds === 447 &&
+        data?.reconciliation?.activeBedAssignments === 447 &&
+        data?.reconciliation?.bedStatusDiscrepancies === 0;
+    }
+  });
+  if (!censusOk) throw new Error("The 10,000-session profile requires the reconciled 447-encounter synthetic census.");
+
+  const censusPage = http.get(base + "/api/synthetic-operations/patients?limit=50", {
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-census-page" }
+  });
+  const censusPageOk = check(censusPage, {
+    "active patient census page is populated and continues": response => {
+      const items = response.json("data.items");
+      const pagination = response.json("data.pagination");
+      return response.status === 200 && Array.isArray(items) && items.length === 50 &&
+        pagination?.limit === 50 && pagination.hasMore === true;
+    }
+  });
+  if (!censusPageOk) throw new Error("The active synthetic patient census is not available as a populated first page.");
+
   const beds = http.get(base + "/api/synthetic-operations/beds", {
     headers: baseHeaders,
     tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-beds" }
