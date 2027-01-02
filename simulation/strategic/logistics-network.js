@@ -85,6 +85,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     centralCapacityFactor: 1,
     primaryRouteCapacityFactor: 1,
     hubCapacityFactor: 1,
+    hubOutageCapacityFactor: 1,
     lastMileCapacityFactor: 1,
     hubOutageRegion: null
   },
@@ -104,7 +105,8 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     supplierBackupRecoveryRate: 1,
     centralCapacityFactor: 1,
     primaryRouteCapacityFactor: 1,
-    hubCapacityFactor: 0.15,
+    hubCapacityFactor: 1,
+    hubOutageCapacityFactor: 0.15,
     lastMileCapacityFactor: 1,
     hubOutageRegion: "Sierra Gorda"
   },
@@ -115,6 +117,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     centralCapacityFactor: 0.70,
     primaryRouteCapacityFactor: 0.60,
     hubCapacityFactor: 0.55,
+    hubOutageCapacityFactor: 1,
     lastMileCapacityFactor: 0.50,
     hubOutageRegion: null
   }
@@ -415,8 +418,9 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
     const primaryFlow = Math.min(postCentralLoad, routeCapacity);
     const primaryRatio = postCentralLoad > 0 ? primaryFlow / postCentralLoad : 1;
     const isOutage = logisticsScenario.hubOutageRegion === region;
-    const hubFactor = isOutage ? logisticsScenario.hubCapacityFactor :
-      logisticsScenario.hubCapacityFactor;
+    const hubFactor = isOutage
+      ? (logisticsScenario.hubOutageCapacityFactor ?? logisticsScenario.hubCapacityFactor)
+      : logisticsScenario.hubCapacityFactor;
     const hubCapacity = hub.monthlyDispatchCapacityLoadUnits * hubFactor;
     const hubFlow = Math.min(primaryFlow, hubCapacity);
     const hubRatio = primaryFlow > 0 ? hubFlow / primaryFlow : 1;
@@ -513,14 +517,6 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
       evidenceType: route.evidenceType
     });
 
-    for (const item of rows) {
-      const itemSupplierFactor = supplierAvailabilityFactor(
-        item.category,
-        logisticsScenario.supplierBackupRecoveryRate
-      );
-      item._transportedUnitsForThisNode = item.annualDemandUnits * totalRatio;
-      item._supplierAvailableUnits = item.annualDemandUnits * itemSupplierFactor;
-    }
   }
 
   const itemFlows = demands.map(item => {
@@ -568,7 +564,7 @@ function allocateScenarioYear(network, demands, baseScenarioId, engineYear, logi
   for (const supplier of supplierShares) {
     const share = supplier.demandShare;
     const affected = logisticsScenario.supplierBackupRecoveryRate < 1 &&
-      supplier.id.endsWith("-A");
+      supplier.supplierId.endsWith("-A");
     supplierRiskPush(supplier, {
       baseScenarioId,
       logisticsScenarioId: logisticsScenario.id,
