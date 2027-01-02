@@ -9,12 +9,17 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   assert.deepEqual(ids, [
     "synthea",
     "dgis_hospital_discharges",
+    "dgis_egresos_records_2023",
+    "dgis_egresos_records_2024",
+    "dgis_egresos_records_2025",
     "sinba_egresos_2025",
     "sinba_urgencias_2025",
     "sinba_sis_consolidated_2025",
     "sinba_sis_consolidated_2026",
     "dgis_resources",
     "clues_official_catalog_2026_09",
+    "clues_annual_2023",
+    "clues_annual_2024",
     "clues_annual_2025",
     "clues_monthly_2026_11",
     "dgis_resources_sectorial_2025",
@@ -62,12 +67,25 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   assert.equal(catalog.find(source => source.id === "dgis_resources_ssa_imb_2025").institutionalUniverse, "SSA_AND_IMSS_BIENESTAR_ONLY");
   assert.equal(catalog.find(source => source.id === "dgis_resources_ssa_imb_2025").referencePeriod, "2025 SSA and IMSS-Bienestar resource reporting");
   assert.equal(catalog.find(source => source.id === "conapo_municipal_projections_2020_2040").licenseReviewStatus, "CC_BY_4_0_ATTRIBUTION_REQUIRED");
+  for (const [id, revision] of [
+    ["dgis_egresos_records_2023", "2024-05-31"],
+    ["dgis_egresos_records_2024", "2025-05-22"],
+    ["dgis_egresos_records_2025", "2026-06-05"]
+  ]) {
+    const source = catalog.find(item => item.id === id);
+    assert.equal(source.latestKnownPublicationRevision, revision);
+    assert.equal(source.accessClass, "PUBLIC_MICRODATA_RESTRICTED_HANDLING");
+    assert.equal(source.dataPlane, "RESEARCH_STAGING");
+  }
+  assert.equal(catalog.find(item => item.id === "dgis_egresos_records_2025").dataValidationStatus, "CUBE_LABEL_AND_VALIDATION_CAVEAT_CONFLICT_SLICE_LEVEL_RECONCILIATION_REQUIRED");
+  assert.equal(catalog.find(item => item.id === "clues_annual_2023").latestKnownPublicationRevision, "2024-04-23");
+  assert.equal(catalog.find(item => item.id === "clues_annual_2024").latestKnownPublicationRevision, "2025-10-13");
 });
 
 test("registry does not claim unconnected sources or clinical Core eligibility", () => {
   const registry = buildDataSourceRegistry();
   assert.equal(registry.connectedSources, 0);
-  assert.equal(registry.sources.length, 19);
+  assert.equal(registry.sources.length, 24);
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
