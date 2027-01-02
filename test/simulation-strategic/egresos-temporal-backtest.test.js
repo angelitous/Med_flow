@@ -90,8 +90,8 @@ function annualRecords(year,prefix,countPerMonth,stayDays,months=12) {
       const monthText=String(month).padStart(2,"0");
       rows.push([
         facility,
-        monthText+"/10/"+year,
-        monthText+"/15/"+year,
+        "10/"+monthText+"/"+year,
+        "15/"+monthText+"/"+year,
         stayDays,
         "PERSON_IDENTIFIER_"+folio,
         "DIAGNOSIS_CONFIDENTIAL",
