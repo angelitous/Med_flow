@@ -39,10 +39,15 @@ export function verifyK6Summary(summary,consoleOutput) {
     if(!outputLine.includes(passed?"✓":"✗")) {
       throw new Error("The k6 console threshold status contradicts the measured value: "+expected.expression);
     }
-    const consoleMatch=outputLine.match(new RegExp(escapeRegex(expected.consoleKey)+"=([0-9]+(?:\\.[0-9]+)?)(%|ms)?"));
+    const consoleMatch=outputLine.match(new RegExp(escapeRegex(expected.consoleKey)+"=([0-9]+(?:\\.[0-9]+)?)(ms|s|%)?"));
     if(!consoleMatch)throw new Error("Cannot parse the console observation for "+expected.expression);
-    const consoleValue=Number(consoleMatch[1])*expected.scale;
-    const tolerance=Math.max(0.02,Math.abs(observed)*0.002);
+    const consoleNumber=Number(consoleMatch[1]);
+    const consoleUnit=consoleMatch[2]||"";
+    const unitScale=consoleUnit==="s"?1000:consoleUnit==="%"?0.01:1;
+    const consoleValue=consoleNumber*unitScale;
+    const decimalPlaces=(consoleMatch[1].split(".")[1]||"").length;
+    const displayPrecisionTolerance=0.51*Math.pow(10,-decimalPlaces)*unitScale;
+    const tolerance=Math.max(0.02,displayPrecisionTolerance);
     if(Math.abs(consoleValue-observed)>tolerance) {
       throw new Error("The k6 console and JSON metric values disagree for "+expected.metric+" "+expected.expression);
     }
