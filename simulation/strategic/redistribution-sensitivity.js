@@ -519,6 +519,16 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
       factorialCandidateCount: rows.length,
       feasibleCandidateCount: feasible.length + 1,
       centralBaselineIncluded: true,
+      centralBaselineOnFront: front.some(point =>
+        point.designPointId === "CENTRAL_BASELINE" ||
+        point.equivalentDesignPointIds.includes("CENTRAL_BASELINE")
+      ),
+      centralBaseline: {
+        designPointId: "CENTRAL_BASELINE",
+        factorLevels: Object.fromEntries(factors.map(factor => [factor.id, 0])),
+        weights,
+        objectives: baselineObjectives
+      },
       unscorableCandidateCount,
       distinctObjectiveVectors: candidates.length,
       nondominatedObjectiveVectors: front.length,

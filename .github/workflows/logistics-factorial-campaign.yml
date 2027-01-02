@@ -105,8 +105,10 @@ jobs:
           if (factorial.metadata.paretoIncludesCentralBaseline !== true) fail('Pareto fronts must include the balanced central reference');
           if (!factorial.paretoFronts.every(front =>
             front.centralBaselineIncluded === true &&
-            front.designPoints.some(point => point.designPointId === 'CENTRAL_BASELINE')
-          )) fail('A scenario-year Pareto front omitted its central reference');
+            front.centralBaseline?.designPointId === 'CENTRAL_BASELINE' &&
+            typeof front.centralBaselineOnFront === 'boolean' &&
+            Object.values(front.centralBaseline.objectives ?? {}).every(Number.isFinite)
+          )) fail('A scenario-year Pareto screen omitted its central reference benchmark');
 
           const expectedFiles = [
             'logistics-redistribution-factorial.json',
