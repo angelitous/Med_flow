@@ -753,7 +753,8 @@ function supplierRiskPush(supplier, values) {
 export function runStrategicLogisticsSimulation(config, strategicSimulation, {
   logisticsScenarioIds = STRATEGIC_LOGISTICS_SCENARIOS.map(item => item.id),
   networkOptions = {},
-  redistributionWeights
+  redistributionWeights,
+  redistributionPolicyId = redistributionWeights === undefined ? "balanced_lp" : "custom"
 } = {}) {
   assertConfig(config);
   if (!strategicSimulation || !Array.isArray(strategicSimulation.scenarios)) {
@@ -762,6 +763,9 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
   if (!Array.isArray(logisticsScenarioIds) || logisticsScenarioIds.length === 0 ||
       new Set(logisticsScenarioIds).size !== logisticsScenarioIds.length) {
     throw new TypeError("logisticsScenarioIds must be a non-empty array with unique values");
+  }
+  if (typeof redistributionPolicyId !== "string" || redistributionPolicyId.trim().length === 0) {
+    throw new TypeError("redistributionPolicyId must be a non-empty string");
   }
   const selectedScenarios = logisticsScenarioIds.map(id => {
     const scenario = SCENARIO_BY_ID.get(id);
@@ -839,6 +843,13 @@ export function runStrategicLogisticsSimulation(config, strategicSimulation, {
         ? "INEGI Red Nacional de Caminos " + roadMatrixResult.validation.roadNetworkEdition +
           " SAKBÉ routing; municipal-seat proxies, not verified facilities or live traffic"
         : "synthetic distance, fleet, payload and throughput assumptions; no road-network or GPS routing",
+      redistributionPolicyId,
+      redistributionWeights: redistributionWeights ?? {
+        priority: { critical: 100, essential: 50, routine: 10 },
+        distancePerKm: 0.05,
+        transitHour: 0.2,
+        tollPerRouteLoadUnit: 10
+      },
       redistributionObjectiveBasis: "Linear program maximizes priority-weighted load-unit service benefit less distance, time and normalized toll penalties; weights are declared utility units, not MXN or a validated public-sector economic objective.",
       supplierBasis: "synthetic category-level supplier shares and backup-recovery assumptions",
       sourceConfigSha256: strategicSimulation.metadata?.configSha256 ?? null

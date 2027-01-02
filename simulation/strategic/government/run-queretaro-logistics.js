@@ -10,7 +10,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
 const allowedArgs = new Set([
   "years", "replications", "seed", "scenarios", "logistics-scenarios",
-  "road-matrix", "road-route", "out"
+  "road-matrix", "road-route", "redistribution-policies", "out"
 ]);
 
 function parseArgs(argv) {
@@ -55,6 +55,49 @@ function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+const REDISTRIBUTION_POLICY_PROFILES = Object.freeze({
+  balanced_lp: Object.freeze({
+    description: "Reference objective using the current MEDFLOW default priority and generalized route-penalty weights.",
+    weights: Object.freeze({
+      priority: Object.freeze({ critical: 100, essential: 50, routine: 10 }),
+      distancePerKm: 0.05,
+      transitHour: 0.2,
+      tollPerRouteLoadUnit: 10
+    })
+  }),
+  priority_first: Object.freeze({
+    description: "Strongly prioritizes clinical criticality and urgency; route penalties are deliberately weak.",
+    weights: Object.freeze({
+      priority: Object.freeze({ critical: 250, essential: 80, routine: 10 }),
+      distancePerKm: 0.005,
+      transitHour: 0.025,
+      tollPerRouteLoadUnit: 0.25
+    })
+  }),
+  route_efficiency: Object.freeze({
+    description: "Retains priority tiers while applying stronger distance, transit-time and normalized toll penalties.",
+    weights: Object.freeze({
+      priority: Object.freeze({ critical: 100, essential: 50, routine: 10 }),
+      distancePerKm: 0.2,
+      transitHour: 0.6,
+      tollPerRouteLoadUnit: 20
+    })
+  }),
+  no_lateral_transfers: Object.freeze({
+    description: "Counterfactual reference with zero redistribution benefit; quantifies outcomes without lateral transfers.",
+    weights: Object.freeze({
+      priority: Object.freeze({ critical: 0, essential: 0, routine: 0 }),
+      distancePerKm: 0,
+      transitHour: 0,
+      tollPerRouteLoadUnit: 0
+    })
+  })
+});
+
+const DEFAULT_REDISTRIBUTION_POLICY_IDS = Object.freeze([
+  "balanced_lp", "priority_first", "route_efficiency", "no_lateral_transfers"
+]);
+
 const args = parseArgs(process.argv.slice(2));
 const years = numberArgument(args, "years", 3);
 const replications = numberArgument(args, "replications", 10);
@@ -92,12 +135,27 @@ const strategic = runStrategicSimulation(config, {
   scenarioIds,
   sourceCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided"
 });
-const logistics = runStrategicLogisticsSimulation(config, strategic, {
-  ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
-  ...(roadNetworkMatrix === null ? {} : {
-    networkOptions: { roadNetworkMatrix, routePreference: roadMatrixRoutePreference }
-  })
+const redistributionPolicyIds = listArgument(args, "redistribution-policies") ??
+  [...DEFAULT_REDISTRIBUTION_POLICY_IDS];
+const unknownRedistributionPolicies = redistributionPolicyIds.filter(id =>
+  !Object.hasOwn(REDISTRIBUTION_POLICY_PROFILES, id)
+);
+if (unknownRedistributionPolicies.length > 0) {
+  throw new TypeError("Unknown redistribution policy IDs: " + unknownRedistributionPolicies.join(", "));
+}
+const redistributionPolicyRuns = redistributionPolicyIds.map(redistributionPolicyId => {
+  const profile = REDISTRIBUTION_POLICY_PROFILES[redistributionPolicyId];
+  const result = runStrategicLogisticsSimulation(config, strategic, {
+    ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+    ...(roadNetworkMatrix === null ? {} : {
+      networkOptions: { roadNetworkMatrix, routePreference: roadMatrixRoutePreference }
+    }),
+    redistributionWeights: profile.weights,
+    redistributionPolicyId
+  });
+  return { redistributionPolicyId, profile, result };
 });
+const logistics = redistributionPolicyRuns[0].result;
 
 const annualHeaders = [
   "base_scenario", "logistics_scenario", "year",
@@ -253,14 +311,43 @@ const filesToWrite = {
     row.optimizationObjectiveUnitValue, row.optimizationObjectiveContribution, row.evidenceType
   ])),
   "logistics-transfer-optimization.csv": writeCsv([
-    "year", "month", "algorithm", "objective", "objective_value",
+    "redistribution_policy_id", "year", "month", "algorithm", "objective", "objective_value",
     "decision_variable_count", "constraint_count", "simplex_iterations",
     "optimality", "currency_optimized", "evidence_type"
   ], logistics.redistributionOptimizationRuns.map(row => [
-    row.year, row.month, row.algorithm, row.objective, row.objectiveValue,
-    row.decisionVariableCount, row.constraintCount, row.simplexIterations,
-    row.optimality, row.currencyOptimized, "synthetic_allocation_decision_not_operational"
+    logistics.metadata.redistributionPolicyId, row.year, row.month, row.algorithm,
+    row.objective, row.objectiveValue, row.decisionVariableCount, row.constraintCount,
+    row.simplexIterations, row.optimality, row.currencyOptimized,
+    "synthetic_allocation_decision_not_operational"
   ])),
+  "logistics-redistribution-policy-comparison.csv": writeCsv([
+    "redistribution_policy_id", "policy_description", "weights_json",
+    "base_scenario", "logistics_scenario", "year",
+    "logistics_service_level", "annual_logistics_shortfall_units_estimate",
+    "annual_regional_transfers_load_units", "annual_expired_regional_buffer_load_units",
+    "mean_regional_inventory_load_units", "weighted_average_transit_hours",
+    "redistribution_objective_value", "redistribution_optimization_months",
+    "road_network_mode", "evidence_type"
+  ], redistributionPolicyRuns.flatMap(({ redistributionPolicyId, profile, result }) =>
+    result.annualSummary.map(row => [
+      redistributionPolicyId,
+      profile.description,
+      JSON.stringify(profile.weights),
+      row.baseScenarioId,
+      row.logisticsScenarioId,
+      row.year,
+      row.logisticsServiceLevel,
+      row.annualLogisticsShortfallUnits,
+      row.annualRegionalTransfersLoadUnits,
+      row.annualExpiredRegionalBufferLoadUnits,
+      row.meanRegionalInventoryLoadUnits,
+      row.weightedAverageTransitHours,
+      row.redistributionObjectiveValue,
+      row.redistributionOptimizationMonths,
+      result.metadata.roadNetworkMode,
+      row.evidenceType
+    ])
+  )),
   "road-network-matrix.json": roadMatrixContents === null
     ? JSON.stringify({ status: "not_supplied", routePreference: null }, null, 2) + "\n"
     : roadMatrixContents
@@ -297,6 +384,13 @@ const manifest = {
     matrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
     inputSha256: roadMatrixContents === null ? null : sha256(roadMatrixContents)
   },
+  redistributionPolicies: redistributionPolicyRuns.map(({ redistributionPolicyId, profile }) => ({
+    redistributionPolicyId,
+    description: profile.description,
+    weights: profile.weights
+  })),
+  primaryRedistributionPolicyId: logistics.metadata.redistributionPolicyId,
+  policyComparisonRows: redistributionPolicyRuns.reduce((sum, run) => sum + run.result.annualSummary.length, 0),
   evidenceBoundary: {
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed",
@@ -340,6 +434,10 @@ console.log(JSON.stringify({
   regionalInventoryRows: logistics.regionalInventoryFlows.length,
   interregionalTransferRows: logistics.transferFlows.length,
   redistributionOptimizationRows: logistics.redistributionOptimizationRuns.length,
+  redistributionPolicyIds,
+  primaryRedistributionPolicyId: logistics.metadata.redistributionPolicyId,
+  policyComparisonRows: filesToWrite["logistics-redistribution-policy-comparison.csv"]
+    .trim().split(/\r?\n/).length - 1,
   roadNetworkMode: logistics.metadata.roadNetworkMode,
   roadNetworkMatrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
   evidenceBoundary: manifest.evidenceBoundary

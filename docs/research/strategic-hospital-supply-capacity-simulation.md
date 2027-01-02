@@ -406,3 +406,30 @@ References:
 - INEGI. API de Ruteo — SAKBÉ v3.1, developer guide and terms of use. https://www.inegi.org.mx/servicios/api-ruteo/
 - Xu, Y., & Szmerekovsky, J. (2023). The impact of transshipment on an integrated platelet supply chain: A multi-stage stochastic programming approach. Computers & Industrial Engineering. https://doi.org/10.1016/j.cie.2023.108991
 
+## 20. Comparative redistribution policy experiment (v0.3.1)
+
+The logistics runner now evaluates multiple declared redistribution objectives against the same strategic simulation output, logistics scenarios, road-matrix artifact and seed. Each policy receives a fresh regional inventory state; no policy run inherits transfers or stock from another. This isolates the effect of the redistribution objective rather than confounding it with a different demand trajectory or opening inventory.
+
+The default experiment contains four profiles:
+
+| Policy | Objective profile |
+|---|---|
+| \`balanced_lp\` | Current reference weights: critical 100, essential 50, routine 10; distance 0.05, transit time 0.2 and normalized toll penalty 10. |
+| \`priority_first\` | Critical 250, essential 80, routine 10; route penalties are deliberately weak. |
+| \`route_efficiency\` | Current priority weights with stronger distance 0.2, transit time 0.6 and normalized toll penalty 20. |
+| \`no_lateral_transfers\` | All objective weights are zero, producing a counterfactual without lateral redistribution. |
+
+All profiles retain the same feasibility constraints: same normalized SKU, donor transferable surplus, recipient target-buffer deficit, shared directed-corridor capacity, one-month transfer lead time, lot-level FEFO extraction and the explicit perishable-handling gate. The profile changes the declared utility objective, not the underlying stock or safety rules.
+
+Run the default four-policy experiment:
+
+~~~powershell
+npm run simulation:government:logistics -- --years=3 --replications=10 --seed=20270101 --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress --road-matrix=./artifacts/queretaro-road-network-matrix.json --road-route=suggested --redistribution-policies=balanced_lp,priority_first,route_efficiency,no_lateral_transfers --out=./artifacts/queretaro-logistics-policy-comparison
+~~~
+
+The runner executes each profile independently and emits \`logistics-redistribution-policy-comparison.csv\`. Rows report the base and logistics scenarios, year, municipal service level, annual shortfall units, lateral-transfer load, expired-buffer load, mean regional inventory and weighted estimated transit time. The reproduction manifest records each profile's exact weights, the primary profile, the input matrix hash and a hash for the comparison output. The first listed profile supplies the primary projection and transfer detail files; the comparison CSV retains the outcomes for every requested profile.
+
+**Interpretation rule:** compare service level, shortfall, expiry, inventory and transit metrics across profiles. Do not rank policies by raw \`redistribution_objective_value\` across different weight profiles: each objective is a different declared utility scale. None of the profiles minimizes MXN procurement, storage, fuel, labor or transfer costs. The profiles are scenario experiments whose weights require sensitivity analysis and institutional approval before they could support a real allocation recommendation.
+
+The no-transfer profile is a counterfactual baseline, not a recommendation to suspend transfers in an operating system. The experiment only models synthetic candidate allocations; it does not create movement orders, reserve stock, change strategic inventory or perform a warehouse action.
+
