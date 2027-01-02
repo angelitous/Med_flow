@@ -122,6 +122,25 @@ test("excludes stockout-censored issue data instead of treating constrained issu
     "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06"
   ]);
   assert.equal(item.recommendation, null);
+
+  const sufficientEvidence = makeInput();
+  sufficientEvidence.dataset.procurementEvents.push({
+    itemCode: "TEST-SKU",
+    orderedAt: "2025-06-01",
+    promisedAt: "2025-06-20",
+    receivedAt: "2025-06-30",
+    status: "partial",
+    orderedUnits: 100,
+    receivedUnits: 50,
+    unitCostMxn: 20
+  });
+  const sufficientItem = calibrateInventoryPolicy(sufficientEvidence).items[0];
+  assert.equal(sufficientItem.status, "ready_for_human_review");
+  assert.equal(sufficientItem.procurement.leadTimeEventCount, 5);
+  assert.equal(sufficientItem.procurement.receivedEvents, 6);
+  assert.equal(sufficientItem.procurement.meanLeadTimeDays, 31.6);
+  assert.equal(sufficientItem.procurement.fullDeliveryReliability, 0.833333);
+  assert.equal(sufficientItem.procurement.weightedMeanUnitCostMxn, 12.7273);
 });
 
 test("uses explicitly supplied unmet-demand estimates for stockout-censored issue data", () => {
