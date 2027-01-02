@@ -320,7 +320,7 @@ export function createSyntheticVoiceService({ pool, objectStore } = {}) {
         [sessionId]
       );
       if (current.rowCount !== 1) throw fail(404, "VOICE_SESSION_NOT_FOUND", "No se encontró la sesión de voz.");
-      if (!["source_available", "candidate_pending_review"].includes(current.rows[0].status)) {
+      if (!["source_available", "candidate_pending_review", "demo_returned"].includes(current.rows[0].status)) {
         throw fail(409, "TRANSCRIPT_SOURCE_NOT_AVAILABLE", "La transcripción requiere un audio original custodiado y disponible.");
       }
       const version = current.rows[0].record_version + 1;
