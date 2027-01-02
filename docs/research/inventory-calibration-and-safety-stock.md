@@ -26,6 +26,10 @@ The implementation converts all intervals to months before evaluating the equati
 
 A separate empirical diagnostic now resamples uncensored training-month demand and fully completed order lead times (20,000 scenarios by default) to estimate the protection-demand distribution. It reports empirical P50/P90/P95/P99 and the target-cycle-service empirical reorder-point quantile, then measures the simulated cycle service achieved by the parametric ROP. The simulation uses a SHA-256-derived deterministic seed based on the dataset, SKU, training values, lead-time observations and policy settings. It is diagnostic only: it does not replace, average with, or automatically modify the parametric recommendation.
 
+A second diagnostic tests **observed month-level dependence** between demand and completed-order lead time. It joins each uncensored training month to the mean lead time of purchase orders placed in that same calendar month, requiring at least 12 matched months by default. The bootstrap resamples paired monthly regimes rather than independently shuffling the demand and lead-time series. It reports the month-level Pearson correlation, paired empirical reorder-point quantile, difference from the independent bootstrap, and the cycle-service estimate achieved by the parametric ROP under the paired regimes.
+
+This paired diagnostic is not causal: a purchase order's placement month is used as a shared operating-regime label, not proof that demand caused the supplier delay or vice versa. Multiple completed orders in one month are summarized to one monthly mean so high-order-volume months do not become multiple independent calendar months. Months without a completed order are not imputed. The diagnostic assumes the observed monthly demand rate persists across the protection interval and does not model serial persistence, emergency counterfactuals, supplier capacity, budget constraints or inter-hospital redistribution. When matched coverage is below the minimum, it reports unavailable instead of manufacturing a dependence estimate.
+
 The service-level input is a **cycle service level** target, not a fill-rate target. These measures are not interchangeable. All three criticality classes require explicit target values in the policy input. The empirical diagnostic requires at least 30 simulated observations in the upper tail to label its resolution adequate. For very high targets, the default 20,000 simulations may be insufficient; the report warns rather than implying a precise tail estimate. Horizons longer than 24 months are marked unavailable by this diagnostic rather than truncated. The illustrative policy values shown below are configuration examples, not MEDFLOW defaults, clinical standards or a recommendation for any health authority.
 
 ## Historical data contract
@@ -70,7 +74,7 @@ A recommendation includes safetyStockUnits, reorderPointUnits, and a proposed pa
 Outputs:
 
 - inventory-calibration-report.json: evidence metadata, data-quality gates, per-SKU statistics, parametric proposal, empirical protection-demand diagnostic and explicit limitations.
-- inventory-calibration-proposals.csv: review-oriented SKU summary, empirical diagnostic status, empirical ROP comparison and proposed patch.
+- inventory-calibration-proposals.csv: review-oriented SKU summary, independent and paired-joint diagnostic status, month-level correlation, empirical ROP comparisons, warnings and proposed patch.
 - inventory-calibration-manifest.json: input and report SHA-256 digests, source commit, runtime and no-write boundary.
 
 ready_for_human_review means eligible for review only. It does not mean approved, institutionally calibrated, statistically stable or clinically adequate. Do not relabel an input as institution_authorized unless the data owner has granted authorization and the reference is recorded.
@@ -87,7 +91,7 @@ node simulation/strategic/calibrate-inventory.js \
   --out=./artifacts/inventory-calibration
 ~~~
 
-The config must be a complete strategic simulation configuration accepted by validateStrategicConfig. The dataset must contain one monthly observation per SKU/month and procurement events in the declared period. The policy must specify cycleServiceLevelByCriticality for critical, essential and routine; other guardrails are optional and use the defaults above. `empiricalSimulationCount` defaults to 20,000 and accepts 1,000 to 100,000 simulations. It controls only the reproducible diagnostic, not the parametric reorder-point recommendation. A missing SKU history is reported as blocked, not silently backfilled from the synthetic configuration.
+The config must be a complete strategic simulation configuration accepted by validateStrategicConfig. The dataset must contain one monthly observation per SKU/month and procurement events in the declared period. The policy must specify cycleServiceLevelByCriticality for critical, essential and routine; other guardrails are optional and use the defaults above. `empiricalSimulationCount` defaults to 20,000 and accepts 1,000 to 100,000 simulations. It controls the reproducible empirical diagnostics, not the parametric reorder-point recommendation. `minimumJointRegimeMonths` defaults to 12 and accepts 6 to 120; lower thresholds should be explicitly justified and reported as limited evidence. A missing SKU history is reported as blocked, not silently backfilled from the synthetic configuration.
 
 Example policy structure (targets are deliberately illustrative):
 
@@ -103,13 +107,14 @@ Example policy structure (targets are deliberately illustrative):
   "minimumLeadTimeEvents": 5,
   "maxValidationWape": 0.5,
   "reviewPeriodDays": 30,
-  "empiricalSimulationCount": 20000
+  "empiricalSimulationCount": 20000,
+  "minimumJointRegimeMonths": 12
 }
 ~~~
 
 ## Verification and evidence boundaries
 
-Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states, separate first-receipt and completion timing, receipt quantity/date reconciliation, empirical bootstrap reproducibility, tail-resolution warnings, long-horizon fail-closed behavior and the no-mutation contract.
+Automated tests cover the variable-demand/variable-lead-time pathway, explicit service-level targets, temporal holdout, censoring of stockout months, provided unmet-demand estimates, sparse procurement history, storage infeasibility, source metadata, inconsistent event states, separate first-receipt and completion timing, receipt quantity/date reconciliation, independent and paired bootstrap reproducibility, positive/negative month-level dependence, insufficient paired-month coverage, tail-resolution warnings, long-horizon fail-closed behavior and the no-mutation contract.
 
 No Querétaro procurement records, hospital stock ledger, item master, supplier SLA, price catalogue or authorized site dataset are included in this implementation. It is therefore not possible to claim that any generated parameter is calibrated to a real hospital. For a future site run, reconcile SKU identity and units of measure first, document procurement-event completeness, validate price inclusions (tax, freight and discounts), and obtain logistics and clinical-operational sign-off on the cycle-service targets.
 
