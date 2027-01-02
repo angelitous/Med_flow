@@ -84,7 +84,7 @@ export const MEXICO_SYNTHETIC_STATE_COMPARATORS = Object.freeze([
       populationSourceId: "INEGI_EIC_2025_QRO",
       populationSourceUrl: "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/ei/EIC2025-def_QRO.pdf",
       growthSourceId: "INEGI_EIC_2025_ENTITY_GROWTH",
-      accessGapSourceId: "INEGI_COV_EVAL_ENIGH_2024_HEALTH_ACCESS",
+      accessGapSourceId: "INEGI_MULTIDIMENSIONAL_POVERTY_2024_HEALTH_ACCESS",
       accessGapSourceUrl: "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2025/pm/pm2025_RR_08.pdf"
     }),
     archetype: "target_state_calibration",
@@ -100,7 +100,7 @@ export const MEXICO_SYNTHETIC_STATE_COMPARATORS = Object.freeze([
     evidence: Object.freeze({
       populationSourceId: "INEGI_EIC_2025_ENTITY",
       growthSourceId: "INEGI_EIC_2025_ENTITY_GROWTH",
-      accessGapSourceId: "INEGI_COV_EVAL_ENIGH_2024_HEALTH_ACCESS",
+      accessGapSourceId: "INEGI_MULTIDIMENSIONAL_POVERTY_2024_HEALTH_ACCESS",
       planSourceId: "SLP_PED_2021_2027",
       planSourceUrl: "https://slp.gob.mx/secult/pdf/220408-PED-2021-2027-Completo.pdf"
     }),
@@ -117,7 +117,7 @@ export const MEXICO_SYNTHETIC_STATE_COMPARATORS = Object.freeze([
     evidence: Object.freeze({
       populationSourceId: "INEGI_EIC_2025_ENTITY",
       growthSourceId: "INEGI_EIC_2025_ENTITY_GROWTH",
-      accessGapSourceId: "INEGI_COV_EVAL_ENIGH_2024_HEALTH_ACCESS"
+      accessGapSourceId: "INEGI_MULTIDIMENSIONAL_POVERTY_2024_HEALTH_ACCESS"
     }),
     archetype: "unmet_access_and_first_contact_stress",
     stressDimensions: Object.freeze(["potential_unmet_access", "primary_care_coverage", "territorial_equity"])
@@ -126,13 +126,13 @@ export const MEXICO_SYNTHETIC_STATE_COMPARATORS = Object.freeze([
     stateCode: "15",
     stateName: "Estado de México",
     role: "population_scale_comparator",
-    populationPrivateDwellings2025: 17561791,
+    populationPrivateDwellings2025: 17561797,
     annualPopulationGrowth2020To2025Pct: 0.6,
     healthAccessDeprivation2024Pct: 40.2,
     evidence: Object.freeze({
       populationSourceId: "INEGI_EIC_2025_ENTITY",
       growthSourceId: "INEGI_EIC_2025_ENTITY_GROWTH",
-      accessGapSourceId: "INEGI_COV_EVAL_ENIGH_2024_HEALTH_ACCESS",
+      accessGapSourceId: "INEGI_MULTIDIMENSIONAL_POVERTY_2024_HEALTH_ACCESS",
       planSourceId: "EDOMEX_PROGRAMA_SECTORIAL_2024_2029"
     }),
     archetype: "high_population_scale_and_capacity_stress",
@@ -148,7 +148,7 @@ export const MEXICO_SYNTHETIC_STATE_COMPARATORS = Object.freeze([
     evidence: Object.freeze({
       populationSourceId: "INEGI_EIC_2025_ENTITY",
       growthSourceId: "INEGI_EIC_2025_ENTITY_GROWTH",
-      accessGapSourceId: "INEGI_COV_EVAL_ENIGH_2024_HEALTH_ACCESS"
+      accessGapSourceId: "INEGI_MULTIDIMENSIONAL_POVERTY_2024_HEALTH_ACCESS"
     }),
     archetype: "adjacent_state_scale_and_network_stress",
     stressDimensions: Object.freeze(["regional_population_scale", "interstate_coordination", "cross_boundary_referral_sensitivity"])
@@ -225,7 +225,7 @@ export function buildCitizenDemandCalibrationPack() {
     ],
     stateComparators: MEXICO_SYNTHETIC_STATE_COMPARATORS.map(item => ({
       ...item,
-      populationScaleRelativeToQuerétaro: Number(
+      populationScaleRelativeToQueretaro: Number(
         (item.populationPrivateDwellings2025 / reference.populationPrivateDwellings2025).toFixed(6)
       ),
       accessGapIndicator: {
@@ -266,7 +266,7 @@ export function buildStateComparatorCsvRows(pack = buildCitizenDemandCalibration
     population_private_dwellings_2025: item.populationPrivateDwellings2025,
     annual_population_growth_2020_2025_pct: item.annualPopulationGrowth2020To2025Pct,
     health_access_deprivation_2024_pct: item.healthAccessDeprivation2024Pct,
-    population_scale_relative_to_queretaro: item.populationScaleRelativeToQuerétaro,
+    population_scale_relative_to_queretaro: item.populationScaleRelativeToQueretaro,
     stress_dimensions: item.stressDimensions.join("|"),
     population_source_id: item.evidence.populationSourceId,
     growth_source_id: item.evidence.growthSourceId,
