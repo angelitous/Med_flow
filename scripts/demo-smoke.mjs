@@ -1,17 +1,29 @@
 import { randomUUID } from "node:crypto";
-import { writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
-import { resolve } from "node:path";
 
-const origin = (process.env.MEDFLOW_DEMO_ORIGIN || "http://127.0.0.1:4173").replace(/\/+$/, "");
+function resolveLocalDemoOrigin(value) {
+  let url;
+  try { url = new URL(value); }
+  catch { throw new Error("MEDFLOW_DEMO_ORIGIN must be an absolute loopback URL"); }
+  const rawHostname = url.hostname.toLowerCase();
+  const hostname = rawHostname.startsWith("[") && rawHostname.endsWith("]")
+    ? rawHostname.slice(1, -1)
+    : rawHostname;
+  if (!["http:", "https:"].includes(url.protocol) ||
+      !["127.0.0.1", "localhost", "::1"].includes(hostname) ||
+      url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
+    throw new Error("MEDFLOW_DEMO_ORIGIN is restricted to a local loopback origin");
+  }
+  return url.origin;
+}
+
+const origin = resolveLocalDemoOrigin(process.env.MEDFLOW_DEMO_ORIGIN || "http://127.0.0.1:4173");
 const args = process.argv.slice(2);
 const exercise = args.includes("--exercise");
 const verifyArg = args.find((arg) => arg.startsWith("--verify-encounter="));
 const verifyEncounterId = verifyArg ? verifyArg.slice("--verify-encounter=".length) : null;
 const verifyTaskArg = args.find((arg) => arg.startsWith("--verify-task="));
 const verifyTaskId = verifyTaskArg ? verifyTaskArg.slice("--verify-task=".length) : null;
-const resultArg = args.find((arg) => arg.startsWith("--result-path="));
-const resultPath = resultArg ? resolve(resultArg.slice("--result-path=".length)) : null;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -390,7 +402,6 @@ async function main() {
     persistence,
     taskPersistence
   };
-  if (resultPath) await writeFile(resultPath, JSON.stringify(result, null, 2) + "\n", { mode: 0o600 });
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 }
 

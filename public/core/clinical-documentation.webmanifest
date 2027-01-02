@@ -1,0 +1,22 @@
+{
+  "id": "/core/clinical-documentation.html",
+  "name": "MEDFLOW Clinical Capture",
+  "short_name": "MEDFLOW",
+  "description": "Captura clínica móvil online. Prototipo institucional con datos sintéticos.",
+  "start_url": "/core/clinical-documentation.html",
+  "scope": "/core/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1522",
+  "theme_color": "#101c2c",
+  "lang": "es-MX",
+  "categories": ["medical", "productivity"],
+  "icons": [
+    {
+      "src": "/core/clinical-documentation-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

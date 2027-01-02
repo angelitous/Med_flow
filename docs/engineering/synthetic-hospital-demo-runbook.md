@@ -13,6 +13,9 @@ For Linux/macOS use the equivalent commands in `deployment/README.md`. Do not us
 
 ## Read-only smoke check
 
+The `scripts/demo-smoke.mjs` utility is a local-only probe. `MEDFLOW_DEMO_ORIGIN`, when set, must use `127.0.0.1`, `localhost` or `::1`; credentials, non-root paths, query strings and fragments are rejected. The utility prints its JSON result to stdout and does not accept a result-file path. CI captures that output in a shell variable, extracts the opaque encounter/task IDs in-process, restarts the application container and passes the IDs to the persistence verifier. Do not turn this smoke client into an arbitrary remote URL fetcher or write its HTTP-derived result to a caller-controlled file.
+
+
 With the stack running, execute `npm run medflow:demo:smoke`. The check verifies the health endpoint, the three user-facing workspaces, PostgreSQL-backed synthetic operations, the three-hospital catalogue, Workforce read model, persisted task queue and synthetic campus routes. It performs no writes.
 
 A synthetic consultation request also creates a specialist follow-up task linked by the opaque synthetic encounter UUID. The consultation row, `consultation.requested` event, task row and `task.created` event share the encounter-creation transaction; an idempotent replay returns the same task rather than creating another. Discharging a synthetic encounter also creates one quality follow-up task linked by the opaque synthetic encounter UUID. Task creation, its `task.created` event and encounter discharge share a PostgreSQL transaction; an idempotent replay returns the existing task rather than creating another.

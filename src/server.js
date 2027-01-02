@@ -67,6 +67,11 @@ const oidcWorkforceBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectUriEnv: "MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_WORKFORCE_CLIENT_ID"
 });
+const oidcClinicalDocumentationBrowserConfig = loadOidcBrowserConfig(process.env, {
+  redirectPath: "/core/clinical-documentation.html",
+  redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI",
+  clientIdEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID"
+});
 if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
@@ -230,6 +235,10 @@ const server=http.createServer(async(req,res)=>{
     if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/workforce/config"){
       if(!oidcWorkforceBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Workforce browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcWorkforceBrowserConfig});
+    }
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/clinical-documentation/config"){
+      if(!oidcClinicalDocumentationBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Clinical-documentation browser OIDC is not configured; register the MEDFLOW clinical documentation redirect URI"}});
+      return json(res,200,{oidc:oidcClinicalDocumentationBrowserConfig});
     }
     if(url.pathname.startsWith("/scim/v2")){
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"SCIM endpoint not found"}});
