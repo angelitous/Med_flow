@@ -136,7 +136,7 @@ jobs:
                   raise SystemExit(0)
               raise
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write("tls_blocked=false\\n")
+              output.write("tls_blocked=false\n")
           if len(html) > 5_000_000:
               raise SystemExit("DGIS index exceeded the 5 MB safety limit")
 
