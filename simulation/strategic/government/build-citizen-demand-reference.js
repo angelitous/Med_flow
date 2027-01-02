@@ -1,6 +1,5 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import {
   buildCitizenDemandCalibrationPack,
   buildStateComparatorCsvRows
@@ -23,7 +22,6 @@ for (const argument of process.argv.slice(2)) {
   if (args.has(match[1])) throw new Error("Duplicate argument: --" + match[1]);
   args.set(match[1], match[2]);
 }
-const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const outputDirectory = resolve(args.get("out") ?? resolve(process.cwd(), "artifacts/medflow-citizen-demand-reference"));
 const pack = buildCitizenDemandCalibrationPack();
 const comparatorRows = buildStateComparatorCsvRows(pack);
