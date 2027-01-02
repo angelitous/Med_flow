@@ -6,11 +6,16 @@ const connectionString = process.env.MEDFLOW_SYNTHETIC_DEMO_MIGRATION_DATABASE_U
 if (!connectionString) {
   throw new Error("MEDFLOW_SYNTHETIC_DEMO_MIGRATION_DATABASE_URL is required for the isolated synthetic census fixture.");
 }
-if (process.env.MEDFLOW_DATABASE_URL && connectionString === process.env.MEDFLOW_DATABASE_URL) {
-  throw new Error("The load-census fixture must never use the institutional clinical Core database.");
+if (process.env.MEDFLOW_DATABASE_URL) {
+  throw new Error("The load-census fixture refuses to run when a clinical Core database URL is present.");
 }
 if (connectionString === process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) {
   throw new Error("The load-census fixture requires its isolated synthetic-demo administrative connection.");
+}
+const databaseUrl = new URL(connectionString);
+const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\\/+/, ""));
+if (databaseName !== "medflow_synthetic_demo") {
+  throw new Error("The load-census fixture may write only to the medflow_synthetic_demo database.");
 }
 
 const pool = new Pool({
