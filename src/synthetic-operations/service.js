@@ -291,7 +291,7 @@ export function createSyntheticOperationsService({pool}) {
         snapshotAt,
         stateVersion: events.length ? events[events.length - 1].stateVersion : 0,
         clockMinute: new Date(snapshotAt).toISOString(),
-        counters: { arrivals: activePatients.length, admissionsAccepted: occupiedBeds, diagnosticOrders: 0, diagnosticsCompleted: 0 },
+        counters: { arrivals: activePatients.length, admissionsAccepted: occupiedBeds, transfers: overviewData.totals.transfers, diagnosticOrders: 0, diagnosticsCompleted: 0 },
         patientStatuses: { boarding, admitted: activePatients.length - boarding },
         taskStatuses: {
           open: taskBoard.counts.open,
