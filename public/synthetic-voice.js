@@ -11,6 +11,7 @@ const state = {
   chunks: [],
   timer: null,
   startedAt: 0,
+  recordingSampleRate: 48000,
   busy: false
 };
 
@@ -229,6 +230,7 @@ async function startRecording() {
     renderSession(created);
     state.chunks = [];
     state.audioContext = new AudioContext();
+    state.recordingSampleRate = state.audioContext.sampleRate;
     await state.audioContext.audioWorklet.addModule("/synthetic-voice-worklet.js");
     state.sourceNode = state.audioContext.createMediaStreamSource(state.stream);
     state.processorNode = new AudioWorkletNode(state.audioContext, "medflow-voice-capture", {
@@ -263,7 +265,7 @@ async function startRecording() {
 }
 
 async function uploadRecordedAudio() {
-  const sourceRate = state.audioContext?.sampleRate || 48000;
+  const sourceRate = state.recordingSampleRate || 48000;
   const samples = resample(flattenChunks(state.chunks), sourceRate, 16000);
   if (samples.length < 1600) throw new Error("La narración fue demasiado corta; graba al menos 0.1 segundos.");
   if (samples.length > 720000) throw new Error("La narración supera el límite de 45 segundos.");
@@ -288,7 +290,6 @@ async function stopRecording() {
   updateControls();
   setStatus($("#capture-status"), "Deteniendo micrófono y convirtiendo a PCM WAV…");
   try {
-    const context = state.audioContext;
     await releaseMicrophone();
     await uploadRecordedAudio();
   } catch (error) {
