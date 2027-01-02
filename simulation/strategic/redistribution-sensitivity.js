@@ -474,6 +474,18 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
     }
 
     const uniqueVectors = new Map();
+    const baselineObjectives = factorialObjectiveVector(baselineRow.metrics);
+    if (!baselineObjectives) {
+      throw new Error("Balanced reference cannot be scored for Pareto screening at " + checkpointKey);
+    }
+    const baselineVectorKey = PARETO_OBJECTIVES.map(id => baselineObjectives[id]).join("|");
+    uniqueVectors.set(baselineVectorKey, {
+      designPointId: "CENTRAL_BASELINE",
+      equivalentDesignPointIds: ["CENTRAL_BASELINE"],
+      factorLevels: Object.fromEntries(factors.map(factor => [factor.id, 0])),
+      weights,
+      objectives: baselineObjectives
+    });
     for (const candidate of feasible) {
       const vectorKey = PARETO_OBJECTIVES.map(id => candidate.objectives[id]).join("|");
       const existing = uniqueVectors.get(vectorKey);
@@ -503,8 +515,10 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
         minimumLogisticsServiceLevel: round(baselineRow.metrics.logistics_service_level),
         maximumAnnualShortfallUnits: round(baselineRow.metrics.annual_logistics_shortfall_units)
       },
-      candidateCount: rows.length,
-      feasibleCandidateCount: feasible.length,
+      candidateCount: rows.length + 1,
+      factorialCandidateCount: rows.length,
+      feasibleCandidateCount: feasible.length + 1,
+      centralBaselineIncluded: true,
       unscorableCandidateCount,
       distinctObjectiveVectors: candidates.length,
       nondominatedObjectiveVectors: front.length,
@@ -610,6 +624,7 @@ export function runRegionalRedistributionFactorialAnalysis(config, strategicSimu
       serviceLevelEffectEvidence: "synthetic_model_counterfactual_not_observed",
       serviceLevelIsEmpiricallyValidated: false,
       paretoMethod: "nondominated_screening_with_service_and_shortfall_guardrails",
+      paretoIncludesCentralBaseline: true,
       paretoObjectiveMetricIds: [...PARETO_OBJECTIVES],
       paretoObjectivesAreMonetaryCosts: false,
       paretoDecisionEligible: false,

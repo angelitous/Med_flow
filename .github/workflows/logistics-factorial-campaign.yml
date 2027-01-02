@@ -102,6 +102,11 @@ jobs:
           if (factorial.rows.length !== 64 * checkpoints) fail('Factorial cell/checkpoint row count mismatch');
           if (factorial.effects.length !== 189 * checkpoints) fail('Main and interaction effect row count mismatch');
           if (factorial.paretoFronts.length !== checkpoints) fail('Pareto checkpoint count mismatch');
+          if (factorial.metadata.paretoIncludesCentralBaseline !== true) fail('Pareto fronts must include the balanced central reference');
+          if (!factorial.paretoFronts.every(front =>
+            front.centralBaselineIncluded === true &&
+            front.designPoints.some(point => point.designPointId === 'CENTRAL_BASELINE')
+          )) fail('A scenario-year Pareto front omitted its central reference');
 
           const expectedFiles = [
             'logistics-redistribution-factorial.json',

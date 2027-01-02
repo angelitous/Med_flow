@@ -138,6 +138,10 @@ test("runs a full 2^6 factorial design and estimates main and two-factor interac
   assert.equal(result.rows.length, 64);
   assert.equal(result.effects.length, 189);
   assert.equal(result.paretoFronts.length, 1);
+  assert.equal(result.paretoFronts[0].centralBaselineIncluded, true);
+  assert.ok(result.paretoFronts[0].designPoints.some(point =>
+    point.designPointId === "CENTRAL_BASELINE"
+  ));
   assert.ok(result.paretoFronts[0].nondominatedObjectiveVectors >= 1);
   assert.ok(result.paretoFronts[0].nondominatedObjectiveVectors <= 64);
   assert.equal(new Set(result.designPoints.map(point => JSON.stringify(point.factorLevels))).size, 64);
