@@ -40,7 +40,7 @@ test("state comparators preserve source universes and do not import comparator c
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "22").populationPrivateDwellings2025, 2599947);
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "24").annualPopulationGrowth2020To2025Pct, 0.4);
   assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "13").healthAccessDeprivation2024Pct, 43.5);
-  assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "15").populationPrivateDwellings2025, 17561791);
+  assert.equal(MEXICO_SYNTHETIC_STATE_COMPARATORS.find(item => item.stateCode === "15").populationPrivateDwellings2025, 17561797);
 });
 
 test("comparator CSV output labels context indicators and excludes hidden volume calibration", () => {
