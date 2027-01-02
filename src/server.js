@@ -346,7 +346,6 @@ const server=http.createServer(async(req,res)=>{
         const result=await syntheticOperations.handle("PATCH","/api/synthetic-operations/tasks/"+taskMatch[1],body,role);
         return json(res,result.status,envelope("task",result.body.data));
       }
-      }
       return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
     }
     if(req.method!=="GET"&&req.method!=="HEAD"){res.writeHead(405);return res.end();}
