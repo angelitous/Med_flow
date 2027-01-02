@@ -56,15 +56,16 @@ async function finishCommand(client,key,response) {
   await client.query("UPDATE synthetic_demo.commands SET response=$2::jsonb WHERE idempotency_key=$1",[key,JSON.stringify(response)]);
 }
 async function appendEvent(client,encounterId,eventType,actorRole,payload) {
-  const versionResult = await client.query(
-    "SELECT COALESCE(MAX(event_version),0)::int+1 AS next_version FROM synthetic_demo.encounter_events WHERE encounter_id=$1",
-    [encounterId]
+  // Existing encounter mutations hold the encounter row FOR UPDATE. A new
+  // encounter is transaction-local until commit. Keep that serialization
+  // contract while calculating the next version and inserting in one round-trip.
+  const result = await client.query(
+    "INSERT INTO synthetic_demo.encounter_events(event_id,encounter_id,event_version,event_type,actor_role,payload) " +
+    "VALUES($1,$2,(SELECT COALESCE(MAX(event_version),0)::int+1 FROM synthetic_demo.encounter_events WHERE encounter_id=$2),$3,$4,$5::jsonb) " +
+    "RETURNING event_version",
+    [randomUUID(),encounterId,eventType,actorRole,JSON.stringify(payload)]
   );
-  const version = versionResult.rows[0].next_version;
-  await client.query(
-    "INSERT INTO synthetic_demo.encounter_events(event_id,encounter_id,event_version,event_type,actor_role,payload) VALUES($1,$2,$3,$4,$5,$6::jsonb)",
-    [randomUUID(),encounterId,version,eventType,actorRole,JSON.stringify(payload)]
-  );
+  const version = result.rows[0].event_version;
   return {version,eventType,actorRole,payload,classification:"SYNTHETIC_ONLY"};
 }
 async function updateEncounter(client,encounterId,values) {
@@ -84,13 +85,17 @@ function validateObservations(observations) {
     return {metricCode:item.metricCode,value:item.value,unitCode};
   });
 }
-async function hospitalExists(client,hospitalId) {
-  const result=await client.query("SELECT hospital_id FROM synthetic_demo.hospitals WHERE hospital_id=$1",[hospitalId]);
+async function ensureHospitalServiceExists(client,hospitalId,serviceId) {
+  const result=await client.query(
+    "SELECT h.hospital_id,s.service_id FROM synthetic_demo.hospitals h " +
+    "LEFT JOIN synthetic_demo.services s ON s.hospital_id=h.hospital_id AND s.service_id=$2 " +
+    "WHERE h.hospital_id=$1",
+    [hospitalId,serviceId]
+  );
   if(result.rowCount!==1) throw fail(404,"HOSPITAL_NOT_FOUND","Hospital sintético no encontrado.");
-}
-async function serviceExists(client,hospitalId,serviceId) {
-  const result=await client.query("SELECT service_id FROM synthetic_demo.services WHERE hospital_id=$1 AND service_id=$2",[hospitalId,serviceId]);
-  if(result.rowCount!==1) throw fail(404,"SERVICE_NOT_FOUND","Servicio sintético no encontrado en el hospital seleccionado.");
+  if(result.rows[0].service_id===null) {
+    throw fail(404,"SERVICE_NOT_FOUND","Servicio sintético no encontrado en el hospital seleccionado.");
+  }
 }
 async function lockEncounter(client,encounterId) {
   const result=await client.query(
@@ -182,6 +187,149 @@ export function createSyntheticOperationsService({pool}) {
     return Array.from(map.values());
   }
 
+  async function campusProjection() {
+    const [overviewData, hospitalData, patientRows, bedRows, taskBoard, workforceCounts, eventRows] = await Promise.all([
+      overview(),
+      hospitals(),
+      patientCensus(),
+      bedInventory(),
+      listTasks(),
+      pool.query(
+        "WITH active AS (SELECT hospital_id,service_id,shift_code,workforce_role_code," +
+        "COUNT(*) FILTER (WHERE status='assigned')::int AS assigned_positions," +
+        "COUNT(*) FILTER (WHERE status='absent')::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_assignments WHERE shift_date=CURRENT_DATE " +
+        "GROUP BY hospital_id,service_id,shift_code,workforce_role_code) " +
+        "SELECT COALESCE(SUM(p.planned_positions),0)::int AS planned_positions," +
+        "COALESCE(SUM(a.assigned_positions),0)::int AS assigned_positions," +
+        "COALESCE(SUM(a.absent_positions),0)::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_planning_targets p LEFT JOIN active a " +
+        "ON a.hospital_id=p.hospital_id AND a.service_id=p.service_id " +
+        "AND a.shift_code=p.shift_code AND a.workforce_role_code=p.workforce_role_code"
+      ),
+      pool.query(
+        "SELECT source,event_type,event_version,actor_role,payload,recorded_at,patient_reference,encounter_id " +
+        "FROM (" +
+        "SELECT 'encounter'::text AS source,ee.event_type,ee.event_version,ee.actor_role,ee.payload,ee.recorded_at," +
+        "p.patient_reference,ee.encounter_id FROM synthetic_demo.encounter_events ee " +
+        "JOIN synthetic_demo.encounters e ON e.encounter_id=ee.encounter_id " +
+        "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id " +
+        "UNION ALL " +
+        "SELECT 'task'::text AS source,te.event_type,te.event_version,te.actor_role,te.payload,te.recorded_at," +
+        "t.related_reference AS patient_reference,t.encounter_id FROM synthetic_demo.task_events te " +
+        "JOIN synthetic_demo.tasks t ON t.task_id=te.task_id " +
+        "UNION ALL " +
+        "SELECT 'voice'::text AS source,ve.event_type,ve.event_version,ve.actor_role," +
+        "ve.payload || jsonb_build_object('voiceSessionId',v.voice_session_id),ve.recorded_at," +
+        "p.patient_reference,v.encounter_id FROM synthetic_demo.voice_capture_events ve " +
+        "JOIN synthetic_demo.voice_capture_sessions v ON v.voice_session_id=ve.voice_session_id " +
+        "JOIN synthetic_demo.encounters e ON e.encounter_id=v.encounter_id " +
+        "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id" +
+        ") AS unified_events ORDER BY recorded_at DESC,event_version DESC LIMIT 40"
+      )
+    ]);
+    const activePatients = patientRows.map(row => ({
+      id: row.patient_reference,
+      reference: row.patient_reference,
+      encounterId: row.encounter_id,
+      hospitalId: row.hospital_id,
+      hospitalShortName: row.hospital_short_name,
+      serviceId: row.service_id,
+      serviceCode: row.service_code,
+      targetDepartmentId: row.service_code,
+      status: row.bed_id ? "admitted" : "boarding",
+      bedId: row.bed_code || null,
+      triageAcuity: row.triage_acuity,
+      classification: "SYNTHETIC_ONLY"
+    }));
+    const beds = bedRows.map(row => ({
+      id: row.bed_id,
+      bedId: row.bed_id,
+      code: row.bed_code,
+      bedCode: row.bed_code,
+      status: row.status,
+      floorId: row.service_code,
+      serviceCode: row.service_code,
+      serviceId: row.service_id,
+      hospitalId: row.hospital_id,
+      hospitalShortName: row.hospital_short_name,
+      patientId: row.patient_reference || null,
+      encounterId: row.encounter_id || null,
+      classification: "SYNTHETIC_ONLY"
+    }));
+    const tasks = taskBoard.tasks.map(task => ({
+      id: task.id,
+      title: task.title,
+      patientId: task.relatedReference,
+      encounterId: task.encounterId,
+      ownerRole: task.assignedRole,
+      status: task.status,
+      updatedAt: task.updatedAt,
+      classification: task.classification
+    }));
+    const events = eventRows.rows.slice().reverse().map(row => ({
+      type: row.event_type,
+      minute: new Date(row.recorded_at).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+      recordedAt: row.recorded_at,
+      stateVersion: row.event_version,
+      actorRole: row.actor_role,
+      source: "PostgreSQL synthetic_demo." + (row.source === "voice" ? "voice_capture_events" : row.source + "_events"),
+      data: {
+        ...(row.payload || {}),
+        patientId: row.patient_reference || row.payload?.patientReference || null,
+        encounterId: row.encounter_id || row.payload?.sourceEncounterId || null
+      }
+    }));
+    const plannedPositions = workforceCounts.rows[0]?.planned_positions || 0;
+    const assignedPositions = workforceCounts.rows[0]?.assigned_positions || 0;
+    const snapshotAt = overviewData.provenance.period.snapshotAt;
+    const occupiedBeds = beds.filter(item => item.status === "occupied").length;
+    const boarding = activePatients.filter(item => item.status === "boarding").length;
+    return {
+      environment: "SYNTHETIC_ONLY",
+      persistence: "postgresql-dedicated-synthetic-schema",
+      clinicalCoreWriteback: false,
+      projectionVersion: "medflow.synthetic-campus-operational-projection.v1",
+      sourceSchema: "synthetic_demo",
+      sourceTables: ["hospitals", "services", "beds", "bed_assignments", "patients", "encounters", "encounter_events", "tasks", "task_events", "voice_capture_sessions", "voice_capture_events", "workforce_assignments"],
+      snapshotAt,
+      overview: overviewData,
+      hospitals: hospitalData,
+      patients: activePatients,
+      beds,
+      tasks,
+      events,
+      runtime: {
+        snapshotAt,
+        stateVersion: events.length ? events[events.length - 1].stateVersion : 0,
+        clockMinute: new Date(snapshotAt).toISOString(),
+        counters: { arrivals: activePatients.length, admissionsAccepted: occupiedBeds, transfers: overviewData.totals.transfers, diagnosticOrders: 0, diagnosticsCompleted: 0 },
+        patientStatuses: { boarding, admitted: activePatients.length - boarding },
+        taskStatuses: {
+          open: taskBoard.counts.open,
+          in_progress: taskBoard.counts.inProgress,
+          blocked: taskBoard.counts.blocked,
+          completed: taskBoard.counts.completed,
+          cancelled: taskBoard.counts.cancelled
+        },
+        staff: { available: Math.max(0, plannedPositions - assignedPositions), busy: assignedPositions },
+        provenance: { projectionVersion: "medflow.synthetic-campus-operational-projection.v1", schema: "synthetic_demo", snapshotAt }
+      },
+      workforce: {
+        plannedPositions,
+        assignedPositions,
+        absentPositions: workforceCounts.rows[0]?.absent_positions || 0
+      },
+      reconciliation: overviewData.reconciliation,
+      limitations: [
+        "El centro de mando y el campus leen los mismos pacientes, camas, tareas y eventos de synthetic_demo.",
+        "La geometría del campus y sus escenarios de sensibilidad son un modelo conceptual separado; no modifican el censo operativo.",
+        "Los puestos y asignaciones son perfiles laborales sintéticos, no personal real ni suficiencia de cobertura.",
+        "El selector de rol DEMO no constituye IAM ni autenticación clínica.",
+        "Este esquema no consulta ni escribe el expediente clínico institucional."
+      ]
+    };
+  }
   async function pisetProjection() {
     const result=await pool.query(
       "SELECT h.hospital_id,h.short_name,h.provider,h.municipality,h.model_version,h.source_references,h.capacity_reference_beds,COUNT(b.bed_id)::int AS inventory_beds,COUNT(a.assignment_id)::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,COUNT(*) FILTER (WHERE b.bed_id IS NOT NULL AND ((b.status='occupied') <> (a.assignment_id IS NOT NULL)))::int AS bed_status_discrepancies,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,statement_timestamp() AS snapshot_at FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL GROUP BY h.hospital_id ORDER BY h.provider_code"
@@ -239,14 +387,38 @@ export function createSyntheticOperationsService({pool}) {
       [encounterId]
     );
     if(result.rowCount!==1) throw fail(404,"ENCOUNTER_NOT_FOUND","Encuentro sintético no encontrado.");
-    const [events,observations,evolutions,consultations,reviews]=await Promise.all([
+    const [events,observations,evolutions,consultations,reviews,voiceSessions,voiceEvents]=await Promise.all([
       pool.query("SELECT event_version,event_type,actor_role,payload,classification,recorded_at FROM synthetic_demo.encounter_events WHERE encounter_id=$1 ORDER BY event_version",[encounterId]),
       pool.query("SELECT metric_code,value_numeric,unit_code,observed_at,classification FROM synthetic_demo.observations WHERE encounter_id=$1 ORDER BY observed_at",[encounterId]),
       pool.query("SELECT note,author_role,classification,created_at FROM synthetic_demo.evolutions WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
       pool.query("SELECT specialty_code,status,requested_by_role,created_at FROM synthetic_demo.consultations WHERE encounter_id=$1 ORDER BY created_at",[encounterId]),
-      pool.query("SELECT review_decision,reviewer_role,review_type,clinical_attestation,note,reviewed_at FROM synthetic_demo.professional_reviews WHERE encounter_id=$1 ORDER BY reviewed_at",[encounterId])
+      pool.query("SELECT review_decision,reviewer_role,review_type,clinical_attestation,note,reviewed_at FROM synthetic_demo.professional_reviews WHERE encounter_id=$1 ORDER BY reviewed_at",[encounterId]),
+      pool.query(
+        "SELECT voice_session_id,status,source_sha256,source_byte_size,source_duration_ms,sample_rate_hz,channel_count,bits_per_sample,"+
+        "encryption_algorithm,encryption_key_id,storage_provider,transcript_sha256,transcript_revision,transcript_kind,"+
+        "review_type,review_decision,clinical_attestation,record_version,created_at,updated_at "+
+        "FROM synthetic_demo.voice_capture_sessions WHERE encounter_id=$1 ORDER BY created_at",
+        [encounterId]
+      ),
+      pool.query(
+        "SELECT voice_session_id,event_version,event_type,actor_role,payload,classification,recorded_at "+
+        "FROM synthetic_demo.voice_capture_events WHERE voice_session_id IN "+
+        "(SELECT voice_session_id FROM synthetic_demo.voice_capture_sessions WHERE encounter_id=$1) "+
+        "ORDER BY recorded_at,event_version",
+        [encounterId]
+      )
     ]);
-    return {encounter:result.rows[0],events:events.rows,observations:observations.rows,evolutions:evolutions.rows,consultations:consultations.rows,reviews:reviews.rows,environment:"SYNTHETIC_ONLY"};
+    return {
+      encounter:result.rows[0],
+      events:events.rows,
+      observations:observations.rows,
+      evolutions:evolutions.rows,
+      consultations:consultations.rows,
+      reviews:reviews.rows,
+      voiceSessions:voiceSessions.rows,
+      voiceEvents:voiceEvents.rows,
+      environment:"SYNTHETIC_ONLY"
+    };
   }
 
   async function createConsultationFollowUpTask(client, encounter, specialtyCode, actorRole) {
@@ -340,8 +512,7 @@ export function createSyntheticOperationsService({pool}) {
         await client.query("COMMIT");
         return {status:200,body:{environment:"SYNTHETIC_ONLY",replayed:true,data:command.response}};
       }
-      await hospitalExists(client,hospitalId);
-      await serviceExists(client,hospitalId,serviceId);
+      await ensureHospitalServiceExists(client,hospitalId,serviceId);
       const patientId=randomUUID();
       const encounterId=randomUUID();
       const patientReference="SYN-"+patientId.toUpperCase();
@@ -443,8 +614,7 @@ export function createSyntheticOperationsService({pool}) {
       const encounter=await lockEncounter(client,encounterId);
       if(["discharged","cancelled"].includes(encounter.status)) throw fail(409,"TERMINAL_ENCOUNTER","No se puede trasladar un encuentro cerrado.");
       if(encounter.hospital_id===destinationHospitalId) throw fail(409,"SAME_HOSPITAL_TRANSFER","El hospital destino debe ser distinto.");
-      await hospitalExists(client,destinationHospitalId);
-      await serviceExists(client,destinationHospitalId,destinationServiceId);
+      await ensureHospitalServiceExists(client,destinationHospitalId,destinationServiceId);
       const sourceBed=await lockActiveBed(client,encounterId);
       const target=await client.query(
         "SELECT bed_id,bed_code FROM synthetic_demo.beds WHERE hospital_id=$1 AND service_id=$2 AND status='available' ORDER BY bed_code LIMIT 1 FOR UPDATE SKIP LOCKED",
@@ -1286,6 +1456,7 @@ export function createSyntheticOperationsService({pool}) {
     const workforceRelease=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/release$","i"));
     if(method==="POST"&&workforceRelease) return changeWorkforceAssignmentStatus(workforceRelease[1],body,role,"released");
     if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/campus-projection") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await campusProjection()}};
     if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
     if(method==="GET"&&path==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus()}};
     if(method==="GET"&&path==="/api/synthetic-operations/beds") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await bedInventory()}};
@@ -1301,5 +1472,5 @@ export function createSyntheticOperationsService({pool}) {
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection,listTasks,taskDetail});
+  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection,listTasks,taskDetail,campusProjection});
 }

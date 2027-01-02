@@ -1,0 +1,141 @@
+import http from "k6/http";
+import { check, sleep } from "k6";
+import { Counter } from "k6/metrics";
+import { canReadPiset, ROLE_DISTRIBUTION, ROLE_READ_PATHS, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
+import { WORKSPACE_STATUS_BUCKETS, workspaceStatusBucket, workspaceStatusMetricName } from "./workspace-status.js";
+
+const TARGET_VIRTUAL_USERS = 10000;
+const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
+const expectedPisetForbidden = http.expectedStatuses(403);
+const roleSessionCounters = Object.fromEntries(
+  ROLE_DISTRIBUTION.map(item => [item.role, new Counter("synthetic_role_iterations_" + item.role)])
+);
+const workspaceStatusCounters = Object.fromEntries(
+  ROLE_DISTRIBUTION.flatMap(({role}) =>
+    WORKSPACE_STATUS_BUCKETS.map(bucket => [
+      role + ":" + bucket,
+      new Counter(workspaceStatusMetricName(role,bucket))
+    ])
+  )
+);
+
+
+
+export const options = {
+  scenarios: {
+    hospital_user_population_10000: {
+      executor: "ramping-vus",
+      startVUs: 100,
+      stages: [
+        { duration: "30s", target: 500 },
+        { duration: "30s", target: 1000 },
+        { duration: "30s", target: 2500 },
+        { duration: "30s", target: 5000 },
+        { duration: "60s", target: TARGET_VIRTUAL_USERS },
+        { duration: "45s", target: TARGET_VIRTUAL_USERS },
+        { duration: "20s", target: 0 }
+      ],
+      gracefulRampDown: "20s"
+    }
+  },
+  thresholds: {
+    http_req_failed: ["rate<0.01"],
+    checks: ["rate>0.99"],
+    http_req_duration: ["p(95)<1500", "p(99)<3000"]
+  },
+  summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)", "p(99)"],
+  noConnectionReuse: false
+};
+
+export function setup() {
+  const baseHeaders = { "x-demo-role": "admissions" };
+  const hospitals = http.get(base + "/api/synthetic-operations/hospitals", {
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-hospitals" }
+  });
+  const hospitalsOk = check(hospitals, {
+    "synthetic hospital registry is available": response =>
+      response.status === 200 &&
+      response.body.includes("SYNTHETIC_ONLY")
+  });
+  if (!hospitalsOk) {
+    throw new Error("The 10,000-user profile requires the synthetic hospital registry.");
+  }
+
+  const registry = hospitals.json("data");
+  if (!Array.isArray(registry) || registry.length !== 3) {
+    throw new Error("Expected exactly three hospitals in the synthetic network.");
+  }
+
+  const beds = http.get(base + "/api/synthetic-operations/beds", {
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-beds" }
+  });
+  const bedsOk = check(beds, {
+    "synthetic bed registry is available": response =>
+      response.status === 200 &&
+      response.body.includes("SYNTHETIC_ONLY")
+  });
+  if (!bedsOk) {
+    throw new Error("The 10,000-user profile requires the synthetic bed registry.");
+  }
+
+  const population = expectedRolePopulation(TARGET_VIRTUAL_USERS);
+  console.log("Synthetic concurrent user target:", TARGET_VIRTUAL_USERS);
+  console.log("Synthetic-only role workload assumptions (not real hospital staffing):", JSON.stringify(population));
+  console.log("One k6 VU represents one distinct concurrent client session; x-demo-role is not OIDC authentication.");
+  return { hospitalCount: registry.length, expectedRolePopulation: population };
+}
+
+export default function userSession() {
+  // A fixed VU-to-role mapping produces a reproducible mixed population.
+  // The role header exercises DEMO route behavior, not the institutional identity provider.
+  const role = roleForVirtualUser(__VU);
+  roleSessionCounters[role].add(1);
+
+  const sessionHeaders = {
+    "x-demo-role": role,
+    "x-medflow-synthetic-vu": String(__VU)
+  };
+
+  const session = http.get(base + "/api/session", {
+    headers: sessionHeaders,
+    timeout: "10s",
+    tags: { profile: "mixed-hospital-user-population-10000", role, operation: "resolve-demo-session" }
+  });
+  check(session, {
+    ["DEMO session resolves the assigned synthetic role (" + role + ")"]: response =>
+      response.status === 200 &&
+      response.body.includes('"role":"' + role + '"')
+  });
+
+  const route = ROLE_READ_PATHS[role];
+  const response = http.get(base + route, {
+    headers: sessionHeaders,
+    timeout: "10s",
+    tags: { profile: "mixed-hospital-user-population-10000", role, operation: "read-role-workspace" }
+  });
+  workspaceStatusCounters[role + ":" + workspaceStatusBucket(response.status)].add(1);
+  const expectedType = route === "/api/piset/overview" ? '"type":"piset-overview"' : "SYNTHETIC_ONLY";
+  check(response, {
+    ["role-specific read workspace remains available (" + role + ")"]: result =>
+      result.status === 200 && result.body.includes(expectedType)
+  });
+
+  if (!canReadPiset(role)) {
+    // A deliberate 403 is a successful security outcome, not an HTTP load failure.
+    const denied = http.get(base + "/api/piset/overview", {
+      headers: sessionHeaders,
+      timeout: "10s",
+      responseCallback: expectedPisetForbidden,
+      tags: { profile: "mixed-hospital-user-population-10000", role, operation: "verify-piset-role-denial" }
+    });
+    check(denied, {
+      ["PISET blocks roles without DEMO permission (" + role + ")"]: result => result.status === 403
+    });
+  }
+
+  // Independent client sessions stay active with staggered 20-30 second think time.
+  // All requests are read-only: no encounters, bed assignments, transfers or inventory writes.
+  sleep(20 + (__VU % 11));
+}

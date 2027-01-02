@@ -116,6 +116,19 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 108,
+      "branch": "integration/clinical-contract-mobile-first-20261225",
+      "after": [],
+      "sharedFiles": [],
+      "notes": "Current clinical integration train. Exact parent HEAD passed 9/9 required PR workflows. HPSIE foundation PR #123 is explicitly stacked on this immutable head; no merge is implied.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "c3cececcab147764f084ef37120067d6f68cc333",
+      "headSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "staged_on_integration"
     }
   ],
   "sharedPathOwners": {
@@ -160,11 +173,11 @@
   "sharedPathResolution": {
     "package.json": "Keep every valid package script from #76, #77 and #78; reconcile dependencies and keep package-lock.json consistent.",
     ".github/workflows/test.yml": "Retain existing CI jobs; add the integration readiness check exactly once; verify workflow order and actionlint.",
-    "README.md": "Append links and descriptions from #77, #78 and #95; preserve the current integration, Querétaro and diagnostic evidence content.",
+    "README.md": "Retain current platform and Querétaro content; describe the live workforce assignment aggregate, its purpose restriction, small-cell suppression and explicit non-FTE interpretation.",
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
-    "src/piset/repository.js": "Three-way semantic composition of #77 signal persistence, #79 provenance fingerprinting, and #78 read-only workforce aggregate; retain tenant/facility/purpose scoping and audit.",
+    "src/piset/repository.js": "Preserve #77 population-health screening and #79 source-version/denominator fingerprinting, then add #78 workforce aggregate only through identity.piset_workforce_assignment_snapshot(); do not expose raw workforce rows or replace the full repository file.",
     "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
-    "public/core/piset.js": "Integrate workforce snapshot display without removing current PISET resource, signal or review surfaces."
+    "public/core/piset.js": "Preserve current PISET resources, signal and review surfaces; show only the workforce aggregate and explicitly state that assignment counts are not people, FTE or shift coverage."
   },
   "validationRules": [
     "PR head SHA and base SHA must be refreshed after every rebase or new commit.",
@@ -173,7 +186,19 @@
     "All feature PRs must be retargeted to the same current integration branch before final merge.",
     "The exact candidate merge commit must pass all mandatory checks.",
     "PR #98 is deferred from the staged merge sequence until its upstream branch is stable and its aggregate authorization, source/denominator provenance and small-cell suppression contract has been revalidated.",
-    "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge."
+    "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
+    "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
+    "PRs #76/#95 and #77/#79 are semantically composed into candidate PR #131; preserve their sequence, pinned heads and shared-path ownership records until the candidate is accepted into the canonical integration train.",
+    "PR #78 workforce census is semantically composed into candidate PR #131 with a dedicated aggregate-only SQL bridge; preserve the source PR sequence and pinned head until the candidate is accepted into the canonical integration train."
   ],
-  "approvedStacks": []
+  "approvedStacks": [
+    {
+      "parentPullRequest": 108,
+      "branch": "feat/hpsie-foundation-current-train-20261231",
+      "baseBranch": "integration/clinical-contract-mobile-first-20261225",
+      "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
+      "sharedFiles": [],
+      "notes": "PR #123 remains a draft HPSIE Stage 1/2 reconciliation stacked on the exact PR #108 head. Its files are disjoint from PR #108 (0 shared paths). Stack metadata establishes branch ancestry only; it does not authorize merge or Stage 3 audio changes."
+    }
+  ]
 }

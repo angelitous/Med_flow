@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { withAuthorizedTransaction } from "../infrastructure/postgres/transaction.js";
 import { buildPisetOverview, buildPisetCandidateAlerts } from "./engine.js";
+import { buildPopulationHealthSignals } from "./population-health-signals.js";
+import { buildWorkforceSnapshot } from "./workforce-snapshot.js";
 
 function httpError(status, code, message) {
   const error = new Error(message); error.status = status; error.code = code; return error;
@@ -29,6 +31,26 @@ function canonicalize(value) {
   return JSON.stringify(value);
 }
 function sha256(value) { return createHash("sha256").update(value).digest("hex"); }
+
+export function buildPisetAlertFingerprint(candidate) {
+  const evidence = candidate?.evidence || {};
+  return sha256(canonicalize({
+    alert_code:candidate?.alert_code || null,
+    source_code:evidence.source_code || null,
+    dataset_code:evidence.dataset_code || null,
+    source_version:evidence.source_version || null,
+    geography_code:candidate?.geography_code || null,
+    geography_level:evidence.geography_level || candidate?.geography_level || null,
+    measure_code:candidate?.measure_code || null,
+    unit_code:evidence.unit_code || null,
+    period_start:evidence.period_start || null,
+    period_end:evidence.period_end || candidate?.as_of || null,
+    dimension_code:evidence.dimension_code || null,
+    dimension_value:evidence.dimension_value || null,
+    case_definition_ref:evidence.case_definition_ref || null,
+    denominator_source_code:evidence.denominator_source_code || null
+  }));
+}
 function assertIdempotency(key) {
   if (typeof key !== "string" || !/^[A-Za-z0-9._~-]{8,128}$/.test(key)) {
     throw httpError(400, "INVALID_IDEMPOTENCY_KEY", "A valid Idempotency-Key header is required");
@@ -79,7 +101,7 @@ async function audit(client, context, { action, resourceType, resourceId, correl
 }
 async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSERVATION_LIMIT) {
   const result = await client.query(
-    `SELECT b.source_code,b.dataset_code,
+    `SELECT b.source_code,b.dataset_code,b.source_version,
             o.geography_code AS geo_code,o.geography_label AS geo_label,o.geography_level,
             o.measure_code,o.dimension_code,o.dimension_value,o.value_numeric::float8 AS value,
             o.unit_code,o.case_definition_ref,o.denominator_source_code,o.period_start::text,o.period_end::text
@@ -94,17 +116,10 @@ async function selectObservations(client, context, limit = PISET_ANALYTICS_OBSER
   return assertPisetAnalyticsObservationLimit(result.rows,limit);
 }
 async function persistCandidateAlerts(client, context, observations, correlationId) {
-  const candidates = buildPisetCandidateAlerts(observations);
+  const candidates = [...buildPisetCandidateAlerts(observations), ...buildPopulationHealthSignals(observations)];
   let created = 0;
   for (const candidate of candidates) {
-    const fingerprint = sha256(canonicalize({
-      alert_code:candidate.alert_code, source_code:candidate.evidence?.source_code || null,
-      geography_code:candidate.geography_code, measure_code:candidate.measure_code,
-      period_start:candidate.evidence?.period_start || null, as_of:candidate.as_of,
-      dimension_code:candidate.evidence?.dimension_code || null, dimension_value:candidate.evidence?.dimension_value || null,
-      case_definition_ref:candidate.evidence?.case_definition_ref || null,
-      denominator_source_code:candidate.evidence?.denominator_source_code || null
-    }));
+    const fingerprint = buildPisetAlertFingerprint(candidate);
     const inserted = await client.query(
       `INSERT INTO intelligence.piset_alerts (
         tenant_id,facility_id,purpose_code,alert_fingerprint,alert_code,severity,status,payload,
@@ -214,18 +229,38 @@ export async function getPisetOverview(pool,context,{correlationId=randomUUID()}
       };
       await audit(client,context,{action:"read",resourceType:"piset_operational_capacity",resourceId:null,correlationId});
     }
+    let operationalWorkforce={
+      source_code:"MEDFLOW_WORKFORCE_ASSIGNMENTS",
+      scope:context.serviceId?"service":"facility",
+      status:"purpose_restricted",
+      observed_at:new Date().toISOString(),
+      total_active_assignments:null,
+      groups:[],
+      interpretation:"Counts active assignment records, not unique people, FTE, scheduled shifts or staffing adequacy."
+    };
+    if(context.purposeCode==="operations"){
+      const workforceResult=await client.query(
+        "SELECT service_code,workforce_role_code,active_assignments FROM identity.piset_workforce_assignment_snapshot()"
+      );
+      operationalWorkforce=buildWorkforceSnapshot(workforceResult.rows,{
+        scope:context.serviceId?"service":"facility",
+        observedAt:new Date().toISOString()
+      });
+      await audit(client,context,{action:"read",resourceType:"piset_operational_workforce",resourceId:null,correlationId});
+    }
     const resourceIntegrations=[
       {domain:"bed_capacity",state:operationalCapacity.status==="available"?"connected_live_aggregate":
         operationalCapacity.status==="not_provisioned"?"adapter_connected_source_not_provisioned":operationalCapacity.status,
         source_code:"MEDFLOW_BED_LEDGER",mode:"read_only_facility_aggregate"},
-      {domain:"workforce",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"staff_fte_snapshot_only_no_HR_or_shift_connector"},
+      {domain:"workforce",state:operationalWorkforce.status==="available"?"connected_live_aggregate":operationalWorkforce.status,
+        source_code:"MEDFLOW_WORKFORCE_ASSIGNMENTS",mode:"read_only_active_assignment_aggregate_no_FTE_or_shift_inference"},
       {domain:"pharmacy_inventory",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_stock_dispense_counts_only_no_lot_or_expiry_connector"},
       {domain:"diagnostics_equipment",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"equipment_unit_counts_only_no_CMMS_or_functional_state_connector"},
       {domain:"financial_ledger",state:"aggregate_import_only",source_code:"INSTITUTION_AGGREGATE",mode:"aggregate_values_only_no_ERP_reconciliation"}
     ];
     await audit(client,context,{action:"read",resourceType:"piset_import_batch",resourceId:null,correlationId});
     return {mode:"institutional",overview,batches:batches.rows,operational_capacity:operationalCapacity,
-      resource_integrations:resourceIntegrations,
+      operational_workforce:operationalWorkforce,resource_integrations:resourceIntegrations,
       alerts_summary:Object.fromEntries(alertCounts.rows.map(row=>[row.status,row.count]))};
   });
 }

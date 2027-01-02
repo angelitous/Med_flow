@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1523">
+  <title>MEDFLOW · Laboratorio de planeación estratégica</title>
+  <link rel="stylesheet" href="/strategic-planning.css">
+  <script type="module" src="/strategic-planning.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">M</span>
+        <span><strong>MEDFLOW</strong><small>HOSPITAL OPERATING SYSTEM</small></span>
+      </a>
+      <div class="top-meta">
+        <span class="status-dot"></span>
+        <span>ENTORNO LOCAL · DEMO</span>
+        <span class="separator">/</span>
+        <a class="back-link" href="/">← CENTRO DE MANDO</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">QUERÉTARO · STRATEGIC PLANNING LAB</div>
+          <h1>Planear antes<br><span>de que aparezca el cuello de botella.</span></h1>
+          <p>Compara escenarios de demanda, abasto, presupuesto, capacidad, fuerza laboral, equipamiento y carga digital con el motor estratégico de MEDFLOW.</p>
+        </div>
+        <div class="hero-badges">
+          <span class="badge badge-cyan">SYNTHETIC / PUBLIC-SEEDED</span>
+          <span class="badge badge-amber">NOT CALIBRATED</span>
+          <span class="badge">LOCAL · ON-PREMISES DESIGN</span>
+          <a class="badge badge-cyan" href="/synthetic-hospital.html">HOSPITAL SIMULADO ↗</a>
+        </div>
+      </section>
+
+      <section class="notice" role="note">
+        <strong>Laboratorio de escenarios, no pronóstico oficial.</strong>
+        La población de referencia y las fuentes públicas se distinguen de las capacidades, inventarios, plantillas, presupuestos, proveedores y presiones futuras que son supuestos sintéticos. Ningún resultado ejecuta compras, transferencias, mantenimiento, contratación ni decisiones clínicas.
+      </section>
+
+      <div class="planning-grid">
+        <section class="panel controls-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">01 · CONFIGURACIÓN DEL EXPERIMENTO</div>
+              <h2>Selecciona los escenarios</h2>
+              <p>La misma semilla mantiene la comparación reproducible.</p>
+            </div>
+            <span class="panel-index">BOUNDED RUN</span>
+          </div>
+
+          <form id="planning-form">
+            <div class="form-grid">
+              <label>
+                <span>Horizonte</span>
+                <select id="horizon-years" name="horizonYears">
+                  <option value="1">1 año</option>
+                  <option value="3">3 años</option>
+                  <option value="5" selected>5 años</option>
+                  <option value="10">10 años</option>
+                </select>
+              </label>
+              <label>
+                <span>Réplicas</span>
+                <select id="replications" name="replications">
+                  <option value="1">1</option>
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="20">20</option>
+                </select>
+              </label>
+              <label class="seed-field">
+                <span>Semilla reproducible</span>
+                <input id="seed" name="seed" type="number" min="0" max="4294967295" step="1" value="20270102" required>
+              </label>
+            </div>
+
+            <fieldset class="scenario-fieldset">
+              <legend>Escenarios de presión y respuesta</legend>
+              <div id="scenario-options" class="scenario-options">
+                <p class="muted">Cargando catálogo del modelo…</p>
+              </div>
+            </fieldset>
+
+            <div class="form-footer">
+              <p id="run-budget" class="muted">La ejecución está acotada para proteger el entorno de demostración.</p>
+              <button id="run-button" type="submit" disabled>Ejecutar comparación</button>
+            </div>
+            <p id="run-feedback" class="feedback" aria-live="polite">Preparando el motor de planeación…</p>
+          </form>
+        </section>
+
+        <section class="panel model-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">02 · LINAJE DEL MODELO</div>
+              <h2>Qué está modelando MEDFLOW</h2>
+              <p>El registro de ejecución acompaña los resultados.</p>
+            </div>
+            <span class="panel-index">EVIDENCE</span>
+          </div>
+          <dl id="model-metadata" class="metadata-list">
+            <div><dt>Modelo</dt><dd>Consultando…</dd></div>
+          </dl>
+          <ul id="model-boundaries" class="boundary-list"></ul>
+        </section>
+      </div>
+
+      <section class="panel results-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">03 · RESULTADOS AGREGADOS</div>
+            <h2>Comparación de escenarios</h2>
+            <p>Los percentiles representan la dispersión del experimento bajo sus supuestos, no probabilidades clínicas ni garantías.</p>
+          </div>
+          <div class="export-actions">
+            <button id="download-csv" class="secondary-button" type="button" disabled>Exportar CSV</button>
+            <button id="download-json" class="secondary-button" type="button" disabled>Exportar manifiesto</button>
+          </div>
+        </div>
+        <div id="result-summary" class="empty-state">
+          <strong>Aún no hay una ejecución en esta sesión.</strong>
+          <span>Selecciona escenarios y ejecuta la comparación para generar indicadores y brechas por año.</span>
+        </div>
+        <div id="scenario-cards" class="scenario-result-grid"></div>
+        <div class="table-wrap">
+          <table id="annual-results">
+            <thead>
+              <tr>
+                <th>Escenario</th>
+                <th>Año</th>
+                <th>Abasto<br>fill rate p05</th>
+                <th>Faltante<br>unidades p95</th>
+                <th>Capacidad<br>utilización p95</th>
+                <th>Fuerza laboral<br>brecha FTE p95</th>
+                <th>Equipo<br>disponibilidad p05</th>
+                <th>Señales</th>
+              </tr>
+            </thead>
+            <tbody><tr><td colspan="8" class="muted">Los resultados aparecerán aquí.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="run-provenance" class="run-provenance"></div>
+      </section>
+
+      <section class="panel interpretation-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">04 · INTERPRETACIÓN</div>
+            <h2>Cómo usar este resultado</h2>
+          </div>
+          <span class="panel-index">HUMAN REVIEW</span>
+        </div>
+        <div class="interpretation-grid">
+          <article><strong>Identificar</strong><p>Ubica el recurso, año y municipio/ámbito donde aparece la señal de presión.</p></article>
+          <article><strong>Explicar</strong><p>Revisa qué supuesto de demanda, presupuesto, inventario, proveedor o capacidad mueve el resultado.</p></article>
+          <article><strong>Contrastar</strong><p>Solicita la fuente institucional correspondiente y compara el resultado con observaciones históricas no usadas para calibrar.</p></article>
+          <article><strong>Decidir</strong><p>Evalúa alternativas con responsables institucionales. El simulador no autoriza ni ejecuta acciones.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      MEDFLOW · PROTOTIPO FUNCIONAL PARA EVALUACIÓN INSTITUCIONAL · DATOS SINTÉTICOS Y REFERENCIAS PÚBLICAS IDENTIFICADAS
+    </footer>
+  </div>
+</body>
+</html>

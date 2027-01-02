@@ -278,7 +278,9 @@ export function buildPisetCandidateAlerts(observations = []) {
     const numeratorMatches=latestRows.filter(candidate=>
       candidate.source_code===row.source_code &&
       keyOf(candidate)===keyOf(row) &&
+      candidate.dimension_code===row.dimension_code &&
       candidate.dimension_value===row.dimension_value &&
+      candidate.unit_code===row.unit_code &&
       candidate.case_definition_ref===row.case_definition_ref &&
       periodKey(candidate)===periodKey(row)
     );
@@ -312,40 +314,9 @@ export function buildPisetCandidateAlerts(observations = []) {
     });
   }
 
-  for (const row of observations.filter(item => item.measure_code === "incident_cases")) {
-    const latestRows = latestRowsForMeasure(observations,"incident_cases");
-    if (!latestRows.includes(row)) continue;
-    const currentDuration = daysInPeriod(row);
-    const history = observations.filter(item =>
-      item.measure_code === "incident_cases" &&
-      item.geography_level === row.geography_level &&
-      item.geo_code === row.geo_code &&
-      item.dimension_value === row.dimension_value &&
-      item.case_definition_ref === row.case_definition_ref &&
-      item.source_code === row.source_code &&
-      item.period_end < row.period_end &&
-      currentDuration !== null &&
-      daysInPeriod(item) !== null &&
-      Math.abs(daysInPeriod(item) - currentDuration) <= 3
-    ).sort((a,b) => (a.period_end || "").localeCompare(b.period_end || ""));
-    if (history.length < 6) continue;
-    const values = history.slice(-12).map(item => Number(item.value));
-    const mean = sum(values)/values.length;
-    const variance = sum(values.map(value=>(value-mean)**2))/values.length;
-    const sd = Math.sqrt(variance);
-    if (Number(row.value) >= mean + 2*sd && Number(row.value) >= 5) alerts.push({
-      alert_code:"EPI_TEMPORAL_INCREASE_CANDIDATE",severity:"high",status:"candidate",
-      title:"Aumento temporal que requiere validación",
-      summary:"El conteo agregado supera la línea histórica descriptiva de la misma fuente, geografía, definición y duración de periodo. No constituye declaración de brote ni evidencia causal.",
-      geography_code:row.geo_code,geography_label:row.geo_label,geography_level:row.geography_level || "unknown",
-      measure_code:row.measure_code,as_of:row.period_end,
-      evidence:{current_count:Number(row.value),historical_mean:Number(mean.toFixed(2)),
-        historical_sd:Number(sd.toFixed(2)),observations:values.length,case_definition_ref:row.case_definition_ref || null,
-        source_code:row.source_code || "unknown"},
-      limitations:["Regla descriptiva sin ajuste estacional","Revisar cobertura y cambios de notificación",
-        "Confirmar denominador, definición de caso y calidad de datos"]
-    });
-  }
+  // Temporal anomaly screening is owned exclusively by the robust,
+  // versioned population-health signal engine. Keeping the former mean/SD
+  // heuristic here would emit duplicate, differently-calibrated alerts.
 
   const financial = observations.filter(row => ["budget_mxn","expenditure_mxn"].includes(row.measure_code));
   const latestFinancial = financial.filter(row => latestRowsForMeasure(observations,row.measure_code).includes(row));

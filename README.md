@@ -19,6 +19,8 @@ The enterprise target architecture is documented separately from implementation 
 These are target architecture documents, not a claim that every capability is implemented, validated or production-ready.
 
 ## Current demonstrable prototype
+
+For the institutional evaluation objective, see the [Querétaro functional-prototype delivery and presentation plan](docs/roadmap/queretaro-institutional-prototype-delivery-plan.md). It defines the three demonstrable journeys, the distinction between synthetic/public evidence and uncalibrated assumptions, the audit disposition, the local presentation runbook and the gates before any institutional pilot.
 The development branch includes a visual hospital command center with role-specific workspaces for hospital leadership, physicians, nursing, admissions, medical records, quality/safety, pharmacy and IT administration. It includes synthetic patient-flow records, bed state, task queues, operational indicators, governance/integration status and demonstrable task-state changes.
 
 ### Run locally
@@ -56,6 +58,7 @@ Presentation workspaces:
 - [Hospital command center](http://127.0.0.1:4173/)
 - [Persisted synthetic operations](http://127.0.0.1:4173/synthetic-operations.html)
 - [Synthetic hospital and scenario laboratory](http://127.0.0.1:4173/synthetic-hospital.html)
+- [Querétaro strategic planning laboratory](http://127.0.0.1:4173/strategic-planning.html)
 
 The command center task board reads the PostgreSQL-backed synthetic queue. Nine stable seed tasks load across the three modeled hospitals, and a requested consultation automatically creates a specialist follow-up task, while synthetic encounter discharge creates a quality follow-up task; both are linked to the encounter in their originating database transaction. DEMO users can advance tasks assigned to their selected role; Direction / IT can reassign or supervise. Each state change uses optimistic versioning, idempotency and append-only task events. For a read-only runtime check run `npm run medflow:demo:smoke` while the stack is running. CI creates and completes a task, runs a synthetic encounter through transfer and discharge, restarts the application container and verifies that both histories remain queryable from PostgreSQL.
 
@@ -552,3 +555,7 @@ Output is written to the ignored local path `.local/medflow-data-sources/synthet
 ## Data acquisition and ingestion resilience
 
 The resumable downloader, archive-integrity gates, idempotent batch contract, late-arrival handling, PostgreSQL rollback/restart test and SHA-256 provenance chain are documented in [`docs/runbooks/data-acquisition-ingestion-resilience.md`](docs/runbooks/data-acquisition-ingestion-resilience.md). Run the local synthetic campaign with `npm run medflow:data-acquisition-resilience`.
+
+## PISET workforce assignment aggregate
+
+PISET now reads a tenant/facility/service-scoped aggregate of active workforce assignment records through a dedicated read-only SQL projection. Only service code, role code and count are returned; assignment groups below five are suppressed. The count is not unique-person headcount, FTE, scheduled-shift coverage or a staffing adequacy metric. See [ADR-034](docs/adr/ADR-034-piset-workforce-aggregate.md) and the [PISET operational census adapter design](docs/architecture/piset-operational-census-adapters.md).

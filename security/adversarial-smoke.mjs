@@ -52,6 +52,15 @@ await check("institutional API stays closed in synthetic demo even with spoofed 
   assert.equal(response.status, 404);
 });
 
+await check("internal load diagnostics are hidden without the ephemeral token", async () => {
+  const missing = await request("/_internal/medflow/load-diagnostics");
+  assert.equal(missing.status, 404);
+  const invalid = await request("/_internal/medflow/load-diagnostics", {
+    headers: { "x-medflow-load-diagnostics-token": "invalid-token" }
+  });
+  assert.equal(invalid.status, 404);
+});
+
 await check("synthetic hospital endpoint explicitly identifies synthetic data", async () => {
   const response = await request("/api/synthetic-hospital/overview");
   assert.equal(response.status, 200);

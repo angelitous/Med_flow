@@ -1,9 +1,7 @@
 name: MEDFLOW isolated adversarial testing
 on:
-  push:
-    branches: [main, "feat/**"]
   pull_request:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "integration/**"]
   schedule:
     - cron: "37 5 * * 3"
   workflow_dispatch:
@@ -14,9 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   synthetic-red-team:
-    name: ZAP active scan and bounded traffic simulation (synthetic only)
+    name: ZAP, transactional simulation and 10k synthetic-user scale test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -31,14 +29,34 @@ jobs:
           docker pull grafana/k6:1.8.2
           docker pull node:22-trixie-slim
 
+      - name: Create ephemeral synthetic-only credentials
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          {
+            printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)"
+            printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\n' "redteam-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            printf 'MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN=%s\n' "$(openssl rand -hex 32)"
+          } > deployment/demo.env
+          chmod 600 deployment/demo.env
+
       - name: Start ephemeral synthetic hospital
         run: |
           set -Eeuo pipefail
           mkdir -p security/reports
           chmod 777 security/reports
-          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
-          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
-            docker compose -p medflow-security -f deployment/compose.demo.yaml up --build -d
+          docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml up --build --detach
+
+      - name: Diagnose failed synthetic environment startup
+        if: failure()
+        run: |
+          if [ -f deployment/demo.env ]; then
+            docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml ps --all || true
+            docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml logs --no-color --tail=160 || true
+          fi
 
       - name: Verify synthetic app and isolated network
         shell: bash
@@ -79,10 +97,13 @@ jobs:
               -T 5 \
               -r /zap/wrk/zap-full-report.html \
               -J /zap/wrk/zap-full-report.json \
-              -I
 
-      - name: Run bounded 20-virtual-user synthetic burst
+      - name: Run 10000 synthetic admission-to-discharge journeys at 20 transaction VUs
+        id: k6
+        shell: bash
         run: |
+          set -Eeuo pipefail
+          set +e
           docker run --rm \
             --network medflow-security_isolated-demo \
             -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
@@ -90,13 +111,144 @@ jobs:
             -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
             grafana/k6:1.8.2 \
             run --summary-export=/reports/k6-summary.json /scripts/medflow-synthetic-load.js 2>&1 | tee security/reports/k6-console-summary.txt
+          k6_status="${PIPESTATUS[0]}"
+          set -e
+          printf 'exit_code=%s\n' "$k6_status" >> "$GITHUB_OUTPUT"
 
       - name: Verify k6 threshold status and machine-readable summary
+        if: always() && steps.k6.outcome != 'skipped'
+        shell: bash
+        env:
+          K6_EXIT_CODE: ${{ steps.k6.outputs.exit_code }}
         run: |
+          set -Eeuo pipefail
           node scripts/verify-k6-summary.mjs \
             security/reports/k6-summary.json \
             security/reports/k6-console-summary.txt \
             security/reports/k6-threshold-verification.json
+          test "${K6_EXIT_CODE:-}" = "0"
+
+      - name: Run bounded 50-VU transaction peak-load envelope
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            grafana/k6:1.8.2 \
+            run --summary-export=/reports/k6-peak-summary.json /scripts/medflow-peak-load.js 2>&1 | tee security/reports/k6-peak-console-summary.txt
+
+      - name: Run 10000 concurrent mixed-role users and capture resources
+        id: k6_user_scale
+        if: always() && steps.k6.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          mkdir -p security/reports
+          printf 'timestamp|container|cpu_percent|memory_usage|memory_percent|network_io|block_io\n' > security/reports/k6-user-scale-containers.log
+          printf 'timestamp|max_connections|total_connections|active_connections|active_waiting_connections|lock_waiting_connections|deadlocks|xact_commit|xact_rollback|database_bytes\n' > security/reports/k6-user-scale-postgres.log
+          memory_total_kb="$(awk '/MemTotal:/ {print $2}' /proc/meminfo)"
+          memory_available_kb="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+          printf 'cpu_count=%s\nmemory_total_kb=%s\nmemory_available_before_kb=%s\ntimestamp|load_1m|memory_available_kb\n' "$(nproc)" "$memory_total_kb" "$memory_available_kb" > security/reports/k6-user-scale-runner-host.txt
+
+          diagnostics_token="$(sed -n 's/^MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN=//p' deployment/demo.env)"
+          test "${#diagnostics_token}" = 64
+          docker run --detach --name medflow-pool-sampler \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_LOAD_DIAGNOSTICS_URL=http://medflow-demo:4173/_internal/medflow/load-diagnostics \
+            -e MEDFLOW_LOAD_DIAGNOSTICS_TOKEN="$diagnostics_token" \
+            -e MEDFLOW_POOL_DIAGNOSTICS_OUTPUT=/reports/k6-user-scale-pool-diagnostics.jsonl \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            --entrypoint node node:22-trixie-slim /scripts/pool-diagnostics-sampler.mjs
+          unset diagnostics_token
+
+          docker run --rm --name medflow-k6-user-scale \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            grafana/k6:1.8.2 \
+            run --summary-export=/reports/k6-user-scale-summary.json /scripts/medflow-user-scale.js \
+            > security/reports/k6-user-scale-console-summary.txt 2>&1 &
+          k6_pid="$!"
+
+          while kill -0 "$k6_pid" 2>/dev/null; do
+            timestamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            host_load_1m="$(awk '{print $1}' /proc/loadavg)"
+            host_memory_available_kb="$(awk '/MemAvailable:/ {print $2}' /proc/meminfo)"
+            printf '%s|%s|%s\n' "$timestamp" "$host_load_1m" "$host_memory_available_kb" >> security/reports/k6-user-scale-runner-host.txt
+            docker stats --no-stream \
+              --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.BlockIO}}' \
+              medflow-synthetic-demo medflow-synthetic-demo-db medflow-k6-user-scale medflow-pool-sampler 2>/dev/null \
+              | while IFS= read -r sample; do
+                  printf '%s|%s\n' "$timestamp" "$sample" >> security/reports/k6-user-scale-containers.log
+                done || true
+
+            pg_sample="$(docker exec \
+              -e MEDFLOW_RESOURCE_SQL="SELECT current_setting('max_connections')::int,COUNT(*)::int,COUNT(*) FILTER (WHERE state='active')::int,COUNT(*) FILTER (WHERE state='active' AND wait_event IS NOT NULL)::int,COUNT(*) FILTER (WHERE state='active' AND wait_event_type='Lock')::int,(SELECT deadlocks::int FROM pg_stat_database WHERE datname=current_database()),(SELECT xact_commit::int FROM pg_stat_database WHERE datname=current_database()),(SELECT xact_rollback::int FROM pg_stat_database WHERE datname=current_database()),pg_database_size(current_database())::bigint FROM pg_stat_activity;" \
+              medflow-synthetic-demo-db \
+              sh -lc 'PGPASSWORD="$POSTGRES_PASSWORD" psql -X -qAt -F "|" -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "$MEDFLOW_RESOURCE_SQL"' 2>/dev/null || true)"
+            if [ -n "$pg_sample" ]; then
+              printf '%s|%s\n' "$timestamp" "$pg_sample" >> security/reports/k6-user-scale-postgres.log
+            fi
+            sleep 2
+          done
+
+          if wait "$k6_pid"; then
+            k6_status=0
+          else
+            k6_status="$?"
+          fi
+          docker stop --time 10 medflow-pool-sampler >/dev/null 2>&1 || true
+          docker logs medflow-pool-sampler > security/reports/k6-user-scale-pool-sampler.log 2>&1 || true
+          printf 'exit_code=%s\n' "$k6_status" >> "$GITHUB_OUTPUT"
+          cat security/reports/k6-user-scale-console-summary.txt
+          if [ ! -s security/reports/k6-user-scale-summary.json ]; then
+            echo "The mixed 10000-user profile did not produce a machine-readable k6 summary." >&2
+            exit 1
+          fi
+          if [ "$k6_status" -ne 0 ]; then
+            echo "k6 marked the 10000-user performance envelope as failed; retaining its summary and resource telemetry." >&2
+            exit "$k6_status"
+          fi
+
+      - name: Verify 10000-user target and measured capacity envelope
+        if: always() && steps.k6_user_scale.outcome != 'skipped'
+        shell: bash
+        env:
+          K6_EXIT_CODE: ${{ steps.k6_user_scale.outputs.exit_code }}
+        run: |
+          set -Eeuo pipefail
+          node scripts/verify-k6-user-scale.mjs \
+            security/reports/k6-user-scale-summary.json \
+            security/reports/k6-user-scale-console-summary.txt \
+            security/reports/k6-user-scale-verification.json
+          test "${K6_EXIT_CODE:-}" = "0"
+
+      - name: Summarize application, PostgreSQL and k6 resource saturation
+        if: always() && steps.k6_user_scale.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node scripts/summarize-k6-resource-telemetry.mjs \
+            security/reports/k6-user-scale-containers.log \
+            security/reports/k6-user-scale-postgres.log \
+            security/reports/k6-user-scale-runner-host.txt security/reports/k6-user-scale-resource-summary.json
+
+      - name: Summarize direct node-postgres pool queue observations
+        if: always() && steps.k6_user_scale.outcome != 'skipped'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          node scripts/summarize-k6-pool-diagnostics.mjs \
+            security/reports/k6-user-scale-pool-diagnostics.jsonl \
+            security/reports/k6-user-scale-pool-summary.json
 
       - name: Upload synthetic security reports
         if: always()
@@ -110,6 +262,8 @@ jobs:
       - name: Stop and remove ephemeral environment
         if: always()
         run: |
-          MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
-          MEDFLOW_SYNTHETIC_DEMO_PASSWORD=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb \
-            docker compose -p medflow-security -f deployment/compose.demo.yaml down --volumes --remove-orphans
+          docker rm -f medflow-pool-sampler >/dev/null 2>&1 || true
+          if [ -f deployment/demo.env ]; then
+            docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml down --volumes --remove-orphans
+            rm -f deployment/demo.env
+          fi

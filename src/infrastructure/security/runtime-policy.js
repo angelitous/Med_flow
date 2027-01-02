@@ -11,7 +11,13 @@ const CORE_ASSETS = new Set([
   "core/piset.js",
   "core/workforce.html",
   "core/workforce.css",
-  "core/workforce.js"
+  "core/workforce.js",
+  "core/clinical-documentation.html",
+  "core/clinical-documentation.css",
+  "core/clinical-documentation.js",
+  "core/clinical-documentation.webmanifest",
+  "core/clinical-documentation-icon.svg",
+  "core/clinical-documentation-sw.js"
 ]);
 
 export function resolveRuntimeMode(env = process.env) {
@@ -48,6 +54,7 @@ export function securityHeadersFor(mode) {
       "font-src 'self' data:; connect-src 'self' https:; form-action 'self' https:; " +
       "base-uri 'none'; object-src 'none'; frame-ancestors 'none'";
   } else if (mode === "demo") {
+    headers["permissions-policy"] = "camera=(), microphone=(self), geolocation=()";
     headers["content-security-policy"] =
       "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; style-src-attr 'none'; " +
       "img-src 'self' data:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self'; " +

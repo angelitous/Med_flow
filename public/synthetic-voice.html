@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#091726">
+  <title>MEDFLOW · HPSIE Voice Lab DEMO</title>
+  <link rel="stylesheet" href="/synthetic-voice.css">
+  <script type="module" src="/synthetic-voice.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">M</span>
+        <span><strong>MEDFLOW</strong><small>HOSPITAL OPERATING SYSTEM</small></span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="/">Centro de mando</a>
+        <a href="/synthetic-operations.html">Operación</a>
+        <a href="/synthetic-hospital.html">Campus</a>
+      </nav>
+      <label class="role-picker">Perfil DEMO
+        <select id="role-select" aria-label="Perfil de demostración">
+          <option value="director">Director DEMO</option>
+          <option value="doctor">Médico DEMO</option>
+          <option value="nurse">Enfermería DEMO</option>
+          <option value="admissions">Admisiones DEMO</option>
+          <option value="quality">Calidad DEMO</option>
+          <option value="specialist">Especialista DEMO</option>
+        </select>
+      </label>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">HPSIE · VOICE CAPTURE & CUSTODY LAB</div>
+          <h1>La voz se conserva.<br><span>La interpretación se revisa.</span></h1>
+          <p>Captura local push-to-talk, custodia del archivo original cifrado y una transcripción candidata para revisión. Este laboratorio no ejecuta ASR ni genera documentación clínica automática.</p>
+        </div>
+        <div class="hero-tags">
+          <span>DEMO · SYNTHETIC_ONLY</span>
+          <span>AES-256-GCM</span>
+          <span>LOCAL STORAGE</span>
+        </div>
+      </section>
+
+      <section class="notice notice-critical" role="note">
+        <strong>Prohibido introducir información real de pacientes, personal o expedientes.</strong>
+        Usa exclusivamente narraciones inventadas. El audio no sale de esta instalación. La transcripción se escribe manualmente; la revisión es simulada y no constituye firma, validación clínica ni atestación profesional.
+      </section>
+
+      <div class="workspace">
+        <section class="panel capture-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">01 · AUTORIZACIÓN Y CAPTURA</div>
+              <h2>Nueva sesión de voz sintética</h2>
+              <p>Una sesión se vincula a un encuentro ficticio activo ya registrado en PostgreSQL.</p>
+            </div>
+            <span class="panel-index">PUSH-TO-TALK</span>
+          </div>
+
+          <label class="field">
+            <span>Encuentro sintético activo</span>
+            <select id="encounter-select" required>
+              <option value="">Cargando encuentros…</option>
+            </select>
+          </label>
+
+          <div class="acknowledgements">
+            <label class="ack">
+              <input id="ack-demo" type="checkbox">
+              <span><strong>Confirmo el aviso de demostración.</strong><small>Entiendo que se trata de una prueba de software sin uso clínico.</small></span>
+            </label>
+            <label class="ack">
+              <input id="ack-fictional" type="checkbox">
+              <span><strong>Confirmo que la narración es completamente ficticia.</strong><small>No diré nombres, teléfonos, direcciones, números de expediente ni datos de una persona real.</small></span>
+            </label>
+          </div>
+
+          <div class="capture-controls">
+            <button id="start-recording" type="button" disabled> <span class="record-dot"></span> Conceder micrófono y grabar</button>
+            <button id="stop-recording" type="button" class="secondary" disabled>Detener y custodiar</button>
+          </div>
+          <div class="recording-meter">
+            <div id="recording-indicator" class="recording-indicator"></div>
+            <span id="recording-time">00:00 / 00:45</span>
+          </div>
+          <p id="capture-status" class="status" role="status" aria-live="polite">Preparando el laboratorio de voz local…</p>
+          <p class="technical-note">Perfil de captura admitido: WAV PCM firmado de 16 bits, 16 kHz, mono, 0.1–45 segundos, máximo 1.5 MB. Los formatos distintos se rechazan. El servidor cifra el original con AES-256-GCM y verifica el SHA-256 al almacenarlo y recuperarlo.</p>
+        </section>
+
+        <section class="panel custody-panel">
+          <div class="panel-heading">
+            <div>
+              <div class="eyebrow">02 · CUSTODIA DEL ORIGINAL</div>
+              <h2>Manifiesto criptográfico</h2>
+              <p>El archivo fuente permanece inmutable desde la perspectiva del usuario.</p>
+            </div>
+            <span id="custody-state" class="panel-index">SIN AUDIO</span>
+          </div>
+          <dl id="custody-metadata" class="metadata">
+            <div><dt>Sesión</dt><dd>—</dd></div>
+            <div><dt>SHA-256</dt><dd>—</dd></div>
+            <div><dt>Formato / duración</dt><dd>—</dd></div>
+            <div><dt>Cifrado / clave</dt><dd>—</dd></div>
+            <div><dt>Almacenamiento</dt><dd>—</dd></div>
+          </dl>
+          <div class="audio-preview">
+            <label for="original-audio">Original custodiado</label>
+            <audio id="original-audio" controls preload="none"></audio>
+            <p>La reproducción recupera y autentica el original desde el volumen local cifrado. No hay URL pública ni proveedor externo.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel transcript-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">03 · CANDIDATO DOCUMENTAL</div>
+            <h2>Transcripción manual</h2>
+            <p>No existe inferencia automática en este flujo. El texto se introduce manualmente después de conservar el audio.</p>
+          </div>
+          <span class="panel-index">NO ASR</span>
+        </div>
+        <label class="field">
+          <span>Texto candidato (solo narración inventada)</span>
+          <textarea id="transcript-text" rows="5" maxlength="4000" placeholder="Ejemplo ficticio: “Escenario de demostración. La persona simulada refiere…”" disabled></textarea>
+        </label>
+        <div class="transcript-actions">
+          <button id="save-transcript" type="button" disabled>Guardar candidato para revisión</button>
+          <span id="transcript-hash" class="hash-label">Sin candidato</span>
+        </div>
+        <div id="review-box" class="review-box" hidden>
+          <div>
+            <strong>Revisión de demostración</strong>
+            <p>Confirma o devuelve el texto únicamente como ejercicio de flujo. No es una decisión clínica.</p>
+          </div>
+          <div class="review-actions">
+            <button id="accept-transcript" type="button">Aceptar en DEMO</button>
+            <button id="return-transcript" type="button" class="secondary">Devolver para corrección</button>
+          </div>
+        </div>
+        <p id="transcript-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">04 · TRAZABILIDAD</div>
+            <h2>Sesiones recientes</h2>
+            <p>Estados y revisiones recuperados desde PostgreSQL synthetic_demo.</p>
+          </div>
+          <button id="refresh-sessions" type="button" class="secondary">Actualizar</button>
+        </div>
+        <div id="session-history" class="history-list"><p class="muted">Cargando sesiones…</p></div>
+      </section>
+    </main>
+
+    <footer>MEDFLOW · HPSIE Voice Lab DEMO · Audio ficticio, custodia local, revisión simulada · No habilita PHI ni uso clínico.</footer>
+  </div>
+</body>
+</html>

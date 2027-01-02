@@ -56,6 +56,7 @@ jobs:
           umask 077
           printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)" > deployment/demo.env
           printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> deployment/demo.env
+          printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)" >> deployment/demo.env
           chmod 600 deployment/demo.env
 
       - name: Validate and start the complete synthetic stack
@@ -88,15 +89,17 @@ jobs:
           docker inspect --format '{{json .NetworkSettings.Ports}}' medflow-synthetic-demo-db || true
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml logs --no-color --tail=160 medflow-demo medflow-demo-migrate synthetic-demo-db
 
-      - name: Exercise the persisted synthetic hospital journey
-        run: node scripts/demo-smoke.mjs --exercise --result-path=/tmp/medflow-demo-e2e.json
-
-      - name: Restart the application and verify durable state
+      - name: Exercise, restart and verify durable synthetic state
+        shell: bash
         run: |
+          result="$(node scripts/demo-smoke.mjs --exercise)"
+          printf '%s\n' "$result"
+          encounter_id="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.journey?.encounterId) process.exit(2); process.stdout.write(r.journey.encounterId)')"
+          task_id="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.task?.taskId) process.exit(2); process.stdout.write(r.task.taskId)')"
+          voice_session_id="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.journey?.voiceSessionId) process.exit(2); process.stdout.write(r.journey.voiceSessionId)')"
+          voice_sha256="$(printf '%s' "$result" | node -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (!r.journey?.voiceSourceSha256) process.exit(2); process.stdout.write(r.journey.voiceSourceSha256)')"
           docker compose --project-name medflow-demo --env-file deployment/demo.env -f deployment/compose.demo.yaml restart medflow-demo
-          encounter_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).journey.encounterId)" /tmp/medflow-demo-e2e.json)"
-          task_id="$(node -e "process.stdout.write(JSON.parse(require('node:fs').readFileSync(process.argv[1], 'utf8')).task.taskId)" /tmp/medflow-demo-e2e.json)"
-          node scripts/demo-smoke.mjs "--verify-encounter=$encounter_id" "--verify-task=$task_id"
+          node scripts/demo-smoke.mjs "--verify-encounter=$encounter_id" "--verify-task=$task_id" "--verify-voice-session=$voice_session_id" "--verify-voice-sha256=$voice_sha256"
 
       - name: Tear down ephemeral demo
         if: always()

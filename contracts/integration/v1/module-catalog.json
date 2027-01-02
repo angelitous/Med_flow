@@ -146,11 +146,14 @@
       "moduleId": "adaptive-clinical-learning-runtime",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 76,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/orchestrator.js",
-        "src/clinical-learning/source-adapter.js"
+        "src/clinical-learning/source-adapter.js",
+        "src/clinical-learning/dataset-builder.js",
+        "simulation/clinical-learning/run.js",
+        "test/clinical-learning/adaptive-learning.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {
@@ -181,10 +184,13 @@
       "moduleId": "population-health-signals",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 77,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/population-health-signals.js"
+        "src/piset/population-health-signals.js",
+        "src/piset/engine.js",
+        "src/piset/repository.js",
+        "test/piset/engine.test.js",
+        "test/piset/population-health-signals.test.js"
       ],
       "dependsOn": [
         {
@@ -205,10 +211,11 @@
       "moduleId": "population-alert-provenance",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 79,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/repository.js"
+        "src/piset/repository.js",
+        "test/piset/alert-fingerprint.test.js",
+        "test/piset/population-health-signals.test.js"
       ],
       "dependsOn": [
         {
@@ -233,10 +240,16 @@
       "moduleId": "workforce-census",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 78,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/workforce-snapshot.js"
+        "src/piset/workforce-snapshot.js",
+        "db/migrations/0055_piset_workforce_assignment_snapshot.sql",
+        "src/piset/repository.js",
+        "public/core/piset.js",
+        "test/piset/workforce-snapshot.test.js",
+        "test/piset/postgres.integration.test.js",
+        "docs/adr/ADR-034-piset-workforce-aggregate.md",
+        "docs/architecture/piset-operational-census-adapters.md"
       ],
       "dependsOn": [
         {
@@ -256,7 +269,7 @@
       "writesTo": [
         "piset"
       ],
-      "migrationPolicy": "none"
+      "migrationPolicy": "requires_cross_domain_adr"
     },
     {
       "moduleId": "health-system-registry",
@@ -307,12 +320,14 @@
       "moduleId": "clinical-diagnostic-learning-gate",
       "owner": "clinical-intelligence",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 95,
+      "status": "implemented",
       "requiredPaths": [
         "src/clinical-learning/dataset-builder.js",
         "src/clinical-learning/diagnostic-maturity-gate.js",
-        "src/clinical-learning/eligibility.js"
+        "src/clinical-learning/eligibility.js",
+        "src/clinical-learning/source-adapter.js",
+        "test/clinical-learning/adaptive-learning.test.js",
+        "test/clinical-learning/source-adapter.test.js"
       ],
       "dependsOn": [
         {
@@ -360,6 +375,129 @@
         "synthetic-hospital"
       ],
       "migrationPolicy": "none"
+    },
+    {
+      "moduleId": "workflow-runtime",
+      "owner": "workflow",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/workflow/workflow-repository.js",
+        "src/workflow/evidence-resolver.js",
+        "db/migrations/0012_durable_workflow_task_runtime.sql"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "workflow",
+      "readsFrom": [
+        "integration-events"
+      ],
+      "writesTo": [
+        "workflow"
+      ],
+      "migrationPolicy": "owned_domain_only"
+    },
+    {
+      "moduleId": "clinical-documentation-runtime",
+      "owner": "clinical-documentation",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "src/clinical-documentation/clinical-document-contract.js",
+        "src/clinical-documentation/clinical-document-repository.js",
+        "db/migrations/0051_clinical_documentation_runtime.sql",
+        "test/clinical-documentation/clinical-document-contract.test.js",
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/clinical-documentation/clinical-evolution-contract.js",
+        "test/clinical-documentation/clinical-evolution-contract.test.js",
+        "contracts/v2/clinical-evolution-draft-create.schema.json",
+        "db/migrations/0052_clinical_document_authored_source_provenance.sql",
+        "src/server.js",
+        "public/core/clinical-documentation.html",
+        "public/core/clinical-documentation.css",
+        "public/core/clinical-documentation.js",
+        "public/core/clinical-documentation.webmanifest",
+        "public/core/clinical-documentation-icon.svg",
+        "public/core/clinical-documentation-sw.js",
+        "public/core/oidc-pkce-client.js",
+        "test/infrastructure/oidc-browser-config.test.js",
+        "test/clinical-documentation/clinical-documentation-pwa.test.js"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "integration-events",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workflow-runtime",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-documentation",
+      "readsFrom": [
+        "patient-administration",
+        "integration-events",
+        "workflow"
+      ],
+      "writesTo": [
+        "clinical-documentation"
+      ],
+      "migrationPolicy": "owned_domain_only"
+    },
+    {
+      "moduleId": "clinical-document-configuration-governance",
+      "owner": "clinical-documentation",
+      "contractVersion": "1.0.0",
+      "status": "implemented",
+      "requiredPaths": [
+        "contracts/v1/clinical-document-configuration.schema.json",
+        "src/clinical-documentation/clinical-configuration-contract.js",
+        "src/clinical-documentation/clinical-configuration-repository.js",
+        "db/migrations/0053_clinical_document_configuration_governance.sql",
+        "test/clinical-documentation/clinical-configuration-contract.test.js",
+        "test/infrastructure/clinical-document.integration.test.js",
+        "src/http/core-v1-router.js",
+        "src/clinical-documentation/clinical-document-repository.js",
+        "contracts/v1/clinical-authority-source.schema.json",
+        "db/migrations/0054_clinical_authority_source_registry.sql",
+        "src/clinical-documentation/clinical-authority-source-contract.js",
+        "src/clinical-documentation/clinical-authority-source-repository.js",
+        "test/clinical-documentation/clinical-authority-source-contract.test.js",
+        "docs/research/clinical-authority-source-registry-20261226.md",
+        "docs/adr/ADR-059-clinical-authority-source-verification.md"
+      ],
+      "dependsOn": [
+        {
+          "moduleId": "clinical-documentation-runtime",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "patient-administration",
+          "contractRange": "^1.0.0"
+        },
+        {
+          "moduleId": "workforce",
+          "contractRange": "^1.0.0"
+        }
+      ],
+      "domainId": "clinical-documentation",
+      "readsFrom": [
+        "clinical-documentation",
+        "patient-administration",
+        "workforce"
+      ],
+      "writesTo": [
+        "clinical-documentation"
+      ],
+      "migrationPolicy": "owned_domain_only"
     }
   ]
 }

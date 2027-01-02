@@ -3,19 +3,18 @@ import { check, sleep } from "k6";
 import { Trend } from "k6/metrics";
 
 const journeyDuration = new Trend("synthetic_journey_duration", true);
+const admissionDuration = new Trend("synthetic_admission_duration", true);
+const encounterReadDuration = new Trend("synthetic_encounter_read_duration", true);
+const dischargeDuration = new Trend("synthetic_discharge_duration", true);
 
 export const options = {
   scenarios: {
-    bounded_synthetic_burst: {
-      executor: "ramping-vus",
-      startVUs: 1,
-      stages: [
-        { duration: "10s", target: 10 },
-        { duration: "15s", target: 20 },
-        { duration: "10s", target: 20 },
-        { duration: "10s", target: 0 }
-      ],
-      gracefulRampDown: "5s"
+    bounded_20_vu_10000_journey_run: {
+      executor: "shared-iterations",
+      vus: 20,
+      iterations: 10000,
+      maxDuration: "25m",
+      gracefulStop: "30s"
     }
   },
   thresholds: {
@@ -32,20 +31,57 @@ const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
 const expectedNotFound = http.expectedStatuses(404);
 
 export function setup() {
-  const response = http.get(base + "/api/synthetic-operations/hospitals", {
-    headers: { "x-demo-role": "admissions" },
-    tags: { probe: "synthetic-operations-setup" }
+  const headers = { "x-demo-role": "admissions" };
+  const hospitalResponse = http.get(base + "/api/synthetic-operations/hospitals", {
+    headers, tags: { probe: "synthetic-operations-setup" }
   });
-  const ok = check(response, {
+  const hospitalOk = check(hospitalResponse, {
     "persistent synthetic hospitals are available": result =>
       result.status === 200 && result.body.includes("SYNTHETIC_ONLY")
   });
-  if (!ok) throw new Error("Persistent synthetic hospital registry is unavailable to the load test.");
-  const payload = response.json("data");
-  if (!Array.isArray(payload) || payload.length !== 3 || !payload[0]?.services?.length) {
-    throw new Error("Expected three synthetic hospitals with a service model.");
+  if (!hospitalOk) throw new Error("Persistent synthetic hospital registry is unavailable to the load test.");
+  const hospitals = hospitalResponse.json("data");
+  if (!Array.isArray(hospitals) || hospitals.length !== 3) throw new Error("Expected the three-hospital synthetic network.");
+
+  const bedResponse = http.get(base + "/api/synthetic-operations/beds", {
+    headers, tags: { probe: "synthetic-operations-capacity-setup" }
+  });
+  const bedsOk = check(bedResponse, {
+    "persistent synthetic bed inventory is available": result =>
+      result.status === 200 && result.body.includes("SYNTHETIC_ONLY")
+  });
+  if (!bedsOk) throw new Error("Persistent synthetic bed inventory is unavailable to the load test.");
+  const beds = bedResponse.json("data");
+  if (!Array.isArray(beds) || beds.length === 0) throw new Error("The synthetic network has no bed inventory.");
+
+  const hospitalById = new Map(hospitals.map(hospital => [hospital.id, hospital]));
+  const availableByService = new Map();
+  for (const bed of beds) {
+    if (bed.status !== "available") continue;
+    const key = bed.hospital_id + "::" + bed.service_id;
+    const current = availableByService.get(key) || {
+      hospitalId: bed.hospital_id, serviceId: bed.service_id,
+      serviceCode: bed.service_code, availableBeds: 0
+    };
+    current.availableBeds += 1;
+    availableByService.set(key, current);
   }
-  return { hospitalId: payload[0].id, serviceId: payload[0].services[0].id };
+  const candidates = [...availableByService.values()]
+    .filter(candidate => candidate.serviceCode !== "ICU")
+    .filter(candidate => hospitalById.get(candidate.hospitalId)?.services
+      .some(service => service.id === candidate.serviceId))
+    .sort((left, right) => right.availableBeds - left.availableBeds
+      || left.hospitalId.localeCompare(right.hospitalId)
+      || left.serviceId.localeCompare(right.serviceId));
+  const selected = candidates[0];
+  if (!selected || selected.availableBeds < 50) {
+    throw new Error("The 20-VU endurance profile requires a non-ICU synthetic service with at least 50 initially available beds.");
+  }
+  console.log("k6 selected synthetic service:", JSON.stringify({
+    hospitalId: selected.hospitalId, serviceId: selected.serviceId,
+    serviceCode: selected.serviceCode, availableBedsAtSetup: selected.availableBeds
+  }));
+  return selected;
 }
 
 export default function (data) {
@@ -71,6 +107,7 @@ export default function (data) {
 
   const started = Date.now();
   const key = "k6-create-" + __VU + "-" + __ITER + "-" + started;
+  const admissionStarted = Date.now();
   const created = http.post(
     base + "/api/synthetic-operations/journeys",
     JSON.stringify({
@@ -92,21 +129,25 @@ export default function (data) {
       tags: { probe: "synthetic-admission-write" }
     }
   );
+  admissionDuration.add(Date.now() - admissionStarted);
   const createdOk = check(created, {
     "synthetic admission is transactionally persisted": response =>
       response.status === 201 && response.body.includes("SYNTHETIC_ONLY")
   });
   if (createdOk) {
     const encounterId = created.json("data.encounter.id");
+    const detailStarted = Date.now();
     const detail = http.get(base + "/api/synthetic-operations/journeys/" + encounterId, {
       headers: { "x-demo-role": "admissions" },
       tags: { probe: "synthetic-encounter-read" }
     });
+    encounterReadDuration.add(Date.now() - detailStarted);
     check(detail, {
       "persisted encounter exposes event history": response =>
         response.status === 200 && response.body.includes("encounter.registered")
     });
 
+    const dischargeStarted = Date.now();
     const discharged = http.post(
       base + "/api/synthetic-operations/journeys/" + encounterId + "/discharge",
       JSON.stringify({
@@ -118,6 +159,7 @@ export default function (data) {
         tags: { probe: "synthetic-discharge-write" }
       }
     );
+    dischargeDuration.add(Date.now() - dischargeStarted);
     const dischargeOk = check(discharged, {
       "synthetic discharge releases the active bed": response =>
         response.status === 201 && response.body.includes('"status":"discharged"')

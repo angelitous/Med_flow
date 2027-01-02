@@ -25,6 +25,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        MEDFLOW_GIT_COMMIT: ${MEDFLOW_GIT_COMMIT:-${GITHUB_SHA:-not-provided}}
     image: medflow:synthetic-demo
     container_name: medflow-synthetic-demo-migrate
     entrypoint: ["/nodejs/bin/node", "scripts/migrate-synthetic-demo.js"]
@@ -43,6 +45,8 @@ services:
     build:
       context: ..
       dockerfile: Dockerfile
+      args:
+        MEDFLOW_GIT_COMMIT: ${MEDFLOW_GIT_COMMIT:-${GITHUB_SHA:-not-provided}}
     image: medflow:synthetic-demo
     container_name: medflow-synthetic-demo
     init: true
@@ -50,7 +54,11 @@ services:
     environment:
       NODE_ENV: development
       MEDFLOW_RUNTIME_MODE: demo
+      MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN: ${MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN:-}
       MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL: postgres://medflow_synthetic_demo_runtime:${MEDFLOW_SYNTHETIC_DEMO_PASSWORD}@synthetic-demo-db:5432/medflow_synthetic_demo
+      MEDFLOW_DEMO_AUDIO_KEY_HEX: ${MEDFLOW_DEMO_AUDIO_KEY_HEX:?Set a local-only 256-bit voice custody key in deployment/demo.env}
+      MEDFLOW_DEMO_AUDIO_KEY_ID: ${MEDFLOW_DEMO_AUDIO_KEY_ID:-demo-local-v1}
+      MEDFLOW_DEMO_AUDIO_STORAGE_DIR: /var/lib/medflow-demo-media
       PORT: "4173"
     depends_on:
       synthetic-demo-db:
@@ -60,6 +68,8 @@ services:
     ports:
       - "127.0.0.1:4173:4173"
     read_only: true
+    volumes:
+      - synthetic-demo-media:/var/lib/medflow-demo-media
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
     cap_drop:
@@ -75,6 +85,7 @@ services:
 
 volumes:
   synthetic-demo-postgres:
+  synthetic-demo-media:
 
 networks:
   isolated-demo:

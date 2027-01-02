@@ -1,13 +1,14 @@
 import http from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {extname,join,normalize,relative,sep,isAbsolute} from "node:path";
 import {fileURLToPath} from "node:url";
 import {demoSeed} from "./demo/seed.js";
-import {assertRole,assertTaskPatch,assertAdmissionCreate,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
+import {assertRole,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
-import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intake/structured-source-adapter.js";
+
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
@@ -18,6 +19,10 @@ import {loadFileSecrets} from "./infrastructure/config/load-file-secrets.js";
 import {loadScimConnectorConfig} from "./workforce/scim-config.js";
 import {createScimV2Handler} from "./workforce/scim-http-handler.js";
 import {createDataSourceService} from "./data-sources/service.js";
+import { createStrategicPlanningService } from "./strategic-planning/service.js";
+import { createSyntheticDemoVoiceKeyProvider } from "./synthetic-voice/demo-key-provider.js";
+import { createSyntheticDemoVoiceObjectStore } from "./synthetic-voice/encrypted-wav-store.js";
+import { createSyntheticVoiceService } from "./synthetic-voice/service.js";
 import {resolveRuntimeMode,isInstitutionalStaticAsset,securityHeadersFor,statusForError} from "./infrastructure/security/runtime-policy.js";
 await loadFileSecrets(process.env);
 const runtimeMode=resolveRuntimeMode(process.env);
@@ -67,6 +72,11 @@ const oidcWorkforceBrowserConfig = loadOidcBrowserConfig(process.env, {
   redirectUriEnv: "MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI",
   clientIdEnv: "MEDFLOW_OIDC_WORKFORCE_CLIENT_ID"
 });
+const oidcClinicalDocumentationBrowserConfig = loadOidcBrowserConfig(process.env, {
+  redirectPath: "/core/clinical-documentation.html",
+  redirectUriEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI",
+  clientIdEnv: "MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID"
+});
 if(runtimeMode==="institutional"&&(!oidcBrowserConfig||!oidcSetupBrowserConfig||!oidcPisetBrowserConfig)){
   throw new Error("Institutional runtime requires both identity-review and institution-setup browser OIDC clients");
 }
@@ -74,8 +84,19 @@ const handleCoreV1 = createCoreV1Handler({pool:corePool,verifyAccessToken,identi
 const syntheticHospital = runtimeMode==="demo" ? createSyntheticHospitalService() : null;
 const syntheticDemoPool = runtimeMode==="demo" && Boolean(process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) ? createSyntheticDemoPool() : null;
 const syntheticOperations = syntheticDemoPool ? createSyntheticOperationsService({pool:syntheticDemoPool}) : null;
+const syntheticVoiceKeyProvider = syntheticDemoPool && process.env.MEDFLOW_DEMO_AUDIO_KEY_HEX
+  ? createSyntheticDemoVoiceKeyProvider()
+  : null;
+const syntheticVoiceStore = syntheticVoiceKeyProvider
+  ? createSyntheticDemoVoiceObjectStore({keyProvider:syntheticVoiceKeyProvider})
+  : null;
+const syntheticVoice = syntheticVoiceStore && syntheticDemoPool
+  ? createSyntheticVoiceService({pool:syntheticDemoPool,objectStore:syntheticVoiceStore})
+  : null;
+if (syntheticVoice) await syntheticVoice.reconcilePending();
 const pisetDemo = runtimeMode==="demo" ? createPisetDemoService() : null;
 const dataSourceService = createDataSourceService();
+const strategicPlanning = runtimeMode === "demo" ? await createStrategicPlanningService() : null;
 
 function buildDemoManifest() {
   const campus = syntheticHospital.getOverview();
@@ -97,11 +118,10 @@ function buildDemoManifest() {
         bedInventoryEndpoint: persistent ? "/api/synthetic-operations/beds" : null,
         overviewEndpoint: persistent ? "/api/synthetic-operations/overview" : null,
         persistence: persistent ? "postgresql-dedicated-synthetic-schema" : "not_configured",
+        operationalSource: persistent ? "synthetic_demo" : "not_configured",
         legacyVolatileData: {
-          patientRecords: state.patients.length,
-          bedRecordsInSample: state.beds.length,
-          activeTasks: state.tasks.filter(task => task.status !== "completed").length,
-          persistence: "volatile-memory",
+          enabled: false,
+          persistence: "deprecated",
           consumedByCanonicalCensus: false
         }
       },
@@ -109,11 +129,14 @@ function buildDemoManifest() {
         route: "/synthetic-hospital.html",
         institution: campus.hospital.name,
         modeledBeds: campus.metrics.totalBeds,
-        trackedSyntheticPatients: campus.metrics.trackedSyntheticPatients,
         buildings: campus.metrics.buildingCount,
         networkSites: campus.metrics.networkSiteCount,
-        persistence: "volatile-memory",
-        sharedWithCanonicalCensus: false
+        persistence: persistent ? "static-geometry-plus-postgresql-operational-projection" : "not_configured",
+        operationalProjectionEndpoint: persistent ? "/api/synthetic-operations/campus-projection" : null,
+        sharedWithCanonicalCensus: persistent,
+        geometryIsOperationalInventory: false,
+        scenarioRunner: "/api/synthetic-hospital/run",
+        scenarioResultsModifyOperationalState: false
       },
       workforce: {
         route: "/",
@@ -133,21 +156,25 @@ function buildDemoManifest() {
     },
     integration: {
       sharedLocalServer: true,
-      sharedPatientRegistry: false,
-      sharedOperationalState: false,
+      sharedPatientRegistry: persistent,
+      sharedOperationalState: persistent,
+      commonOperationalEventStream: persistent ? "synthetic_demo.encounter_events+task_events" : "not_configured",
       dashboardPatientCensusSource: persistent ? "synthetic_demo" : "not_configured",
       dashboardBedInventorySource: persistent ? "synthetic_demo" : "not_configured",
+      dashboardTaskQueueSource: persistent ? "synthetic_demo" : "not_configured",
+      campusOperationalProjectionSource: persistent ? "synthetic_demo" : "not_configured",
       dashboardWorkforceSource: persistent ? "synthetic_demo" : "not_configured",
       pisetOperationalProjection: persistent ? "versioned_governed_aggregate" : "not_connected",
-      legacyVolatileEndpointsRemain: ["/api/patients", "/api/beds", "/api/overview", "/api/tasks", "/api/synthetic-hospital/*"],
+      legacyVolatileEndpointsRemain: [],
+      legacyOperationalCommands: "disabled_with_410_and_canonical_endpoint",
       clinicalCoreWriteback: false,
       coordinatedDemoReset: false,
-      persistentOperationsReset: "not_included_in_legacy-demo-reset"
+      persistentOperationsReset: "preserved_by_scenario_reset"
     },
     boundaries: [
-      "The main patient census, bed inventory and operational overview read from the dedicated synthetic_demo PostgreSQL schema when configured.",
-      "Legacy /api/patients, /api/beds, /api/overview and /api/tasks endpoints remain volatile demonstration data and are not consumed by the canonical census views.",
-      "The 2.5D synthetic hospital campus remains an independent in-memory simulation and is not added to the persisted operational census.",
+      "The command center and campus operational projection read the same canonical patients, encounters, beds, assignments, tasks and append-only events from the dedicated synthetic_demo PostgreSQL schema.",
+      "Legacy in-memory patient, bed, task and admission commands are disabled; supported reads are projected from synthetic_demo and legacy writes return HTTP 410 with the canonical operational endpoint.",
+      "The campus keeps static conceptual geometry and separate what-if scenario results, but live patient/bed/task/event counters are projected from the same synthetic_demo source as the command center.",
       "The demo Workforce roster, planning targets, assignments and append-only events are persisted only in synthetic_demo; they never query or reuse institutional identity.workforce_assignments.",
       "Demo staffing targets are scenario parameters and do not represent actual employees, professional credentials, legal staffing ratios or evidence of care adequacy.",
       "PISET receives only versioned read-only facility aggregates; small cells are suppressed and patient-level identifiers or encounter rows are not exported.",
@@ -163,40 +190,100 @@ function resetDemoState() {
   Object.assign(state, structuredClone(demoSeed));
   const syntheticReset = syntheticHospital.handle("POST", "/api/synthetic-hospital/reset", {});
   if (!syntheticReset || syntheticReset.status !== 200) {
-    throw new Error("No fue posible reiniciar el entorno hospitalario sintético.");
+    throw new Error("No fue posible reiniciar los escenarios del campus.");
   }
   return {
     reset: true,
     resetAt: new Date().toISOString(),
-    workspaces: ["hospitalOperations", "syntheticHospital"]
+    workspaces: ["syntheticHospitalScenarios"],
+    operationalRecordsPreserved: true,
+    operationalSource: syntheticOperations ? "synthetic_demo" : "not_configured"
   };
 }
 const workspaceData = {"diagnostics":{"title":"Diagnóstico y laboratorio","description":"Seguimiento de solicitudes y resultados sintéticos.","columns":["Solicitud","Paciente","Servicio","Estado","Responsable"],"rows":[["LAB-DEMO-201","DEMO-002","Laboratorio","Pendiente de reconocimiento","Equipo médico"],["IMG-DEMO-114","DEMO-004","Imagenología","Estudio realizado · informe pendiente","Radiología"],["LAB-DEMO-202","DEMO-001","Laboratorio","En proceso","Laboratorio"]]},"pharmacy":{"title":"Farmacia y medicamentos","description":"Vista operativa de conciliación, dispensación e inventario ficticio. No permite prescribir.","columns":["Elemento","Referencia","Existencia","Estado"],"rows":[["Medicamento DEMO A","MED-001","120 unidades","Disponible"],["Medicamento DEMO B","MED-002","18 unidades","Reposición sugerida"],["Conciliación DEMO-001","ENC-DEMO-1001","Pendiente","Revisión profesional"]]},"supply":{"title":"Abasto y suministros","description":"Existencias y solicitudes de reposición de ejemplo.","columns":["Insumo","Almacén","Existencia","Estado"],"rows":[["Material de curación","Central","64 cajas","Disponible"],["Equipo de protección","Central","12 cajas","Reposición sugerida"],["Solución DEMO","Farmacia","31 unidades","Disponible"]]},"finance":{"title":"Finanzas y ciclo de ingresos","description":"Indicadores administrativos sintéticos; no representan contabilidad oficial.","columns":["Proceso","Referencia","Estado","Área responsable"],"rows":[["Cuenta hospitalaria","FIN-DEMO-01","En conciliación","Finanzas"],["Autorización","FIN-DEMO-02","Pendiente","Trabajo social"],["Corte operativo","FIN-DEMO-03","Preparado","Administración"]]},"facilities":{"title":"Infraestructura y biomédica","description":"Disponibilidad de equipo e incidencias de mantenimiento ficticias.","columns":["Activo","Ubicación","Orden","Estado"],"rows":[["Monitor DEMO-01","Urgencias","MTTO-101","Operativo"],["Bomba DEMO-04","Medicina Interna","MTTO-102","Mantenimiento programado"],["Elevador DEMO-02","Edificio A","MTTO-103","Operativo"]]},"intelligence":{"title":"Inteligencia institucional","description":"Indicadores descriptivos de ejemplo; requieren definición y validación institucional.","columns":["Indicador","Valor DEMO","Ventana","Nota"],"rows":[["Ocupación hospitalaria","78.9%","Corte diario","Denominador sintético"],["Tiempo de asignación de cama","42 min","Últimos 7 días","No validado"],["Tareas con responsable","94%","Corte diario","Indicador de workflow"]]}};
 const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
 const json=(res,status,payload)=>{res.writeHead(status,{"content-type":"application/json; charset=utf-8","cache-control":"no-store"});res.end(JSON.stringify(payload));};
 const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>maxBytes)throw Object.assign(new Error("Payload demasiado grande"),{status:413,code:"PAYLOAD_TOO_LARGE"});}try{return JSON.parse(raw||"{}");}catch{throw Object.assign(new Error("JSON inválido"),{status:400,code:"INVALID_JSON"});}};
+const readRawBody=async(req,maxBytes)=>{const chunks=[];let length=0;for await(const chunk of req){const bytes=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);length+=bytes.length;if(length>maxBytes)throw Object.assign(new Error("Audio demasiado grande"),{status:413,code:"AUDIO_TOO_LARGE"});chunks.push(bytes);}return Buffer.concat(chunks,length);};
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
 function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
+const syntheticLoadDiagnosticsToken = process.env.MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN || "";
+function hasLoadDiagnosticsAccess(req) {
+  const supplied = req.headers["x-medflow-load-diagnostics-token"];
+  if (!syntheticLoadDiagnosticsToken || typeof supplied !== "string") return false;
+  const expectedBytes = Buffer.from(syntheticLoadDiagnosticsToken);
+  const suppliedBytes = Buffer.from(supplied);
+  return expectedBytes.length === suppliedBytes.length && timingSafeEqual(expectedBytes, suppliedBytes);
+}
 const server=http.createServer(async(req,res)=>{
   for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   const url=new URL(req.url,"http://localhost");
   try{
+    if (url.pathname === "/_internal/medflow/load-diagnostics") {
+      if (runtimeMode !== "demo" || !syntheticDemoPool || !hasLoadDiagnosticsAccess(req)) {
+        return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
+      }
+      if (req.method !== "GET") {
+        return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      }
+      const memory = process.memoryUsage();
+      const cpu = process.cpuUsage();
+      return json(res, 200, {
+        environment: "SYNTHETIC_ONLY",
+        sampled_at: new Date().toISOString(),
+        postgres_pool: {
+          max: syntheticDemoPool.options.max,
+          total_count: syntheticDemoPool.totalCount,
+          idle_count: syntheticDemoPool.idleCount,
+          waiting_count: syntheticDemoPool.waitingCount
+        },
+        process: {
+          uptime_seconds: process.uptime(),
+          cpu_microseconds: { user: cpu.user, system: cpu.system },
+          memory_bytes: {
+            rss: memory.rss,
+            heap_used: memory.heapUsed,
+            heap_total: memory.heapTotal,
+            external: memory.external,
+            array_buffers: memory.arrayBuffers
+          }
+        }
+      });
+    }
     if (runtimeMode === "demo" && url.pathname.startsWith("/api/data-sources")) {
       const result = dataSourceService.handle(req.method, url.pathname);
       if (result) return json(res, result.status, envelope("data-source-registry", result.data));
     }
     if (url.pathname === "/api/demo/manifest") {
+      if (runtimeMode !== "demo") return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
       if (req.method !== "GET") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       return json(res, 200, envelope("demo-manifest", buildDemoManifest()));
     }
     if (url.pathname === "/api/demo/reset") {
+      if (runtimeMode !== "demo") return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
       if (req.method !== "POST") return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
       const command = await readBody(req);
       if (Object.keys(command).length) return json(res, 400, { error: { code: "UNKNOWN_FIELD", message: "El reinicio no acepta parámetros." } });
       return json(res, 200, envelope("demo-reset", resetDemoState()));
     }
+    if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-voice/")){
+      if(!syntheticVoice)return json(res,503,{error:{code:"SYNTHETIC_VOICE_NOT_CONFIGURED",message:"La custodia local de voz requiere PostgreSQL synthetic_demo, clave AES-256-GCM y volumen local configurados."}});
+      if(req.method==="POST"&&/^\/api\/synthetic-voice\/sessions\/[0-9a-f-]{36}\/audio$/i.test(url.pathname)){
+        const contentType=String(req.headers["content-type"]||"").split(";")[0].trim().toLowerCase();
+        if(contentType!=="audio/wav")return json(res,415,{error:{code:"UNSUPPORTED_MEDIA_TYPE",message:"La captura DEMO solo acepta audio/wav PCM."}});
+        const bytes=await readRawBody(req,1500000);
+        const result=await syntheticVoice.handle(req.method,url.pathname,bytes,roleOf(req));
+        return json(res,result.status,result.body);
+      }
+      const result=await syntheticVoice.handle(req.method,url.pathname,req.method==="POST"?await readBody(req,8192):undefined,roleOf(req));
+      if(result.body && Buffer.isBuffer(result.body)){
+        res.writeHead(result.status,{"content-type":result.contentType||"application/octet-stream",...(result.headers||{})});
+        return res.end(result.body);
+      }
+      return json(res,result.status,result.body);
+    }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-operations/")){
-      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas no está configurada. El padrón DEMO original permanece separado."}});
+      if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La base de operaciones sintéticas es obligatoria. No existe una fuente operativa volátil alternativa."}});
       if(!["GET","POST","PATCH"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=["POST","PATCH"].includes(req.method)?await readBody(req,65536):undefined;
       const result=await syntheticOperations.handle(req.method,url.pathname,body,roleOf(req));
@@ -209,7 +296,22 @@ const server=http.createServer(async(req,res)=>{
       if(result)return json(res,result.status,result.body);
       return json(res,404,{error:{code:"NOT_FOUND",message:"Ruta del registro sanitario no encontrada."}});
     }
+    if (url.pathname.startsWith("/api/strategic-planning/")) {
+      if (runtimeMode !== "demo" || !strategicPlanning) {
+        return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
+      }
+      if (!["GET", "POST"].includes(req.method)) {
+        return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      }
+      const body = req.method === "POST" ? await readBody(req, 16384) : undefined;
+      const result = strategicPlanning.handle(req.method, url.pathname, body);
+      return json(res, result.status, result.body);
+    }
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/synthetic-hospital/")){
+      const legacyOperationalRoutes = new Set(["/api/synthetic-hospital/state","/api/synthetic-hospital/events","/api/synthetic-hospital/tasks","/api/synthetic-hospital/patients","/api/synthetic-hospital/beds","/api/synthetic-hospital/commands"]);
+      if(legacyOperationalRoutes.has(url.pathname)){
+        return json(res,410,{error:{code:"CAMPUS_OPERATIONAL_STATE_MOVED",message:"El estado operativo del campus usa la proyección PostgreSQL canónica.",canonicalEndpoint:"/api/synthetic-operations/campus-projection"}});
+      }
       if(!["GET","POST"].includes(req.method))return json(res,405,{error:{code:"METHOD_NOT_ALLOWED",message:"Método no permitido."}});
       const body=req.method==="POST"?await readBody(req):undefined;
       const result=syntheticHospital.handle(req.method,url.pathname,body);
@@ -231,6 +333,10 @@ const server=http.createServer(async(req,res)=>{
       if(!oidcWorkforceBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Workforce browser OIDC is not configured"}});
       return json(res,200,{oidc:oidcWorkforceBrowserConfig});
     }
+    if(runtimeMode==="institutional"&&req.method==="GET"&&url.pathname==="/core/clinical-documentation/config"){
+      if(!oidcClinicalDocumentationBrowserConfig||!verifyAccessToken)return json(res,503,{error:{code:"OIDC_BROWSER_NOT_CONFIGURED",message:"Clinical-documentation browser OIDC is not configured; register the MEDFLOW clinical documentation redirect URI"}});
+      return json(res,200,{oidc:oidcClinicalDocumentationBrowserConfig});
+    }
     if(url.pathname.startsWith("/scim/v2")){
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"SCIM endpoint not found"}});
       return await handleScimV2(req,res,url);
@@ -239,7 +345,7 @@ const server=http.createServer(async(req,res)=>{
       if(runtimeMode!=="institutional")return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
       return await handleCoreV1(req,res,url);
     }
-    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:syntheticDemoPool?"mixed-volatile-and-postgresql-demo":"volatile-memory",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured"}));
+    if(runtimeMode==="demo"&&req.method==="GET"&&url.pathname==="/api/health")return json(res,200,envelope("health",{status:"ok",mode:"synthetic-demo",persistence:syntheticDemoPool?"postgresql-canonical-operational-state":"not-configured",syntheticOperationsPersistence:syntheticDemoPool?"dedicated-postgresql-schema":"not-configured",database:"clinical-core-not-configured",syntheticVoiceCustody:syntheticVoice?"local-aes256gcm":"not-configured"}));
     if(runtimeMode==="demo"&&url.pathname.startsWith("/api/")){
       const role=roleOf(req);
       if(url.pathname==="/api/piset/overview"&&req.method==="GET"){
@@ -267,46 +373,31 @@ const server=http.createServer(async(req,res)=>{
         return json(res,200,envelope("piset-alert-review",result));
       }
       if(req.method==="GET"&&url.pathname==="/api/session")return json(res,200,envelope("session",{role,label:ROLE_LABELS[role],modules:MODULES[role],institution:state.institution}));
-      if(req.method==="GET"&&url.pathname==="/api/overview")return json(res,200,envelope("overview",{institution:state.institution,metrics:state.metrics,activity:state.activity,tasks:state.tasks.filter(t=>t.status!=="completed").slice(0,5)}));
-      if(req.method==="GET"&&url.pathname==="/api/patients")return json(res,200,envelope("patients",state.patients));
-      if(req.method==="GET"&&url.pathname==="/api/beds"){if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});return json(res,200,envelope("beds",state.beds));}
-      if(req.method==="GET"&&url.pathname==="/api/tasks")return json(res,200,envelope("tasks",state.tasks));
+      if(req.method==="GET"&&url.pathname==="/api/overview"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El censo operativo requiere PostgreSQL synthetic_demo."}});
+        const data=await syntheticOperations.overview();
+        const taskResult=await syntheticOperations.handle("GET","/api/synthetic-operations/tasks",undefined,role);
+        return json(res,200,envelope("overview",{institution:state.institution,metrics:data.totals,activity:[],tasks:taskResult.body.data.tasks.filter(task=>!["completed","cancelled"].includes(task.status)).slice(0,5),provenance:data.provenance}));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/patients"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El censo operativo requiere PostgreSQL synthetic_demo."}});
+        return json(res,200,envelope("patients",await syntheticOperations.patientCensus()));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/beds"){
+        if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El inventario de camas requiere PostgreSQL synthetic_demo."}});
+        return json(res,200,envelope("beds",await syntheticOperations.bedInventory()));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/tasks"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La bandeja de tareas requiere PostgreSQL synthetic_demo."}});
+        const result=await syntheticOperations.handle("GET","/api/synthetic-operations/tasks",undefined,role);
+        return json(res,result.status,envelope("tasks",result.body.data.tasks));
+      }
       if(req.method==="POST"&&url.pathname==="/api/admissions"){
-        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede registrar admisiones."}});
-        const command=assertAdmissionCreate(await readBody(req));
-        const patient=state.patients.find(p=>p.id===command.patient_id);
-        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
-        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"El registro ya no está pendiente de admisión."}});
-        const bed=state.beds.find(b=>b.id===command.bed_id);
-        if(!bed)return json(res,404,{error:{code:"BED_NOT_FOUND",message:"La cama seleccionada no existe en el inventario DEMO."}});
-        if(bed.status!=="available")return json(res,409,{error:{code:"BED_NOT_AVAILABLE",message:"La cama ya no está disponible. Actualiza el inventario."}});
-        if(bed.unit!==patient.unit)return json(res,409,{error:{code:"BED_UNIT_MISMATCH",message:"La cama seleccionada no pertenece al servicio actual. Requiere un flujo de traslado autorizado."}});
-        const timestamp=new Intl.DateTimeFormat("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:state.institution.timezone}).format(new Date());
-        bed.status="occupied";
-        bed.patient="Paciente "+patient.id;
-        bed.since=timestamp;
-        patient.bed=bed.id;
-        patient.status="Hospitalizada";
-        patient.updated=timestamp;
-        patient.admission_type=command.admission_type;
-        patient.admission_origin=command.origin;
-        patient.pending="Revisión documental";
-        const identityTask=state.tasks.find(t=>t.id==="TASK-001"&&t.patient===patient.id);
-        if(identityTask){identityTask.status="completed";identityTask.last_note="Identidad y datos administrativos revisados en la interfaz DEMO";identityTask.updated_at=new Date().toISOString();identityTask.updated_by=ROLE_LABELS[role];}
-        state.metrics.occupied_beds+=1;
-        state.metrics.admissions_today+=1;
-        state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
-        state.activity.unshift({time:timestamp,title:"Admisión registrada · "+patient.id,detail:"Cama "+bed.id+" · "+bed.unit+" · borrador operativo DEMO",actor:ROLE_LABELS[role]});
-        return json(res,201,envelope("admission",{patient,bed,encounter:patient.encounter,admission_type:command.admission_type,origin:command.origin,autofill_source:"padrón institucional sintético",environment:"DEMO"}));
+        return json(res,410,{error:{code:"LEGACY_VOLATILE_ADMISSION_DISABLED",message:"La admisión volátil está deshabilitada. Usa el flujo operativo persistido.",canonicalEndpoint:"/api/synthetic-operations/journeys"}});
       }
       if(req.method==="POST"&&url.pathname==="/api/intake/import-preview"){
-        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede revisar fuentes de admisión."}});
-        const command=assertStructuredIntakeImport(await readBody(req));
-        const patient=state.patients.find(p=>p.id===command.target_patient_id);
-        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
-        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"La fuente solo puede compararse con un registro pendiente de admisión."}});
-        const preview=buildStructuredIntakePreview(command,patient);
-        return json(res,200,envelope("intake-import-preview",preview));
+        return json(res,410,{error:{code:"LEGACY_VOLATILE_INTAKE_DISABLED",message:"La comparación de admisión volátil está deshabilitada; el flujo operativo debe partir de un encuentro sintético persistido.",canonicalEndpoint:"/api/synthetic-operations/journeys"}});
       }
       const workspaceMatch=url.pathname.startsWith("/api/workspaces/")?url.pathname.slice("/api/workspaces/".length):null;
       if(req.method==="GET"&&workspaceMatch){
@@ -320,16 +411,12 @@ const server=http.createServer(async(req,res)=>{
         return json(res,200,envelope("workspace",workspaceData[name]));
       }
       if(req.method==="GET"&&url.pathname==="/api/governance"){if(!can(role,"governance"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a gobernanza."}});return json(res,200,envelope("governance",{environment:"DEMO",audit_events:state.activity.length,source_of_truth:"Datos sintéticos locales",integrations:[{name:"HIS/EHR",state:"simulado"},{name:"LIS",state:"simulado"},{name:"RIS/PACS",state:"no conectado"}],controls:["Trazabilidad de eventos","Borradores clínicos sujetos a revisión","Datos sintéticos sin PHI","Sin escritura a sistemas externos"]}));}
-      const taskMatch=url.pathname.match(/^\/api\/tasks\/([A-Z0-9-]+)$/);
+      const taskMatch=url.pathname.match(/^\/api\/tasks\/([0-9a-f-]{36})$/i);
       if(req.method==="PATCH"&&taskMatch){
-        if(!can(role,"task_update"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede modificar tareas."}});
-        const patch=assertTaskPatch(await readBody(req));
-        const task=state.tasks.find(t=>t.id===taskMatch[1]);
-        if(!task)return json(res,404,{error:{code:"NOT_FOUND",message:"Tarea no encontrada."}});
-        task.status=patch.status;task.last_note=patch.note;task.updated_at=new Date().toISOString();task.updated_by=ROLE_LABELS[role];
-        state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
-        state.activity.unshift({time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),title:"Tarea actualizada: "+task.title,detail:"Estado: "+task.status,actor:ROLE_LABELS[role]});
-        return json(res,200,envelope("task",task));
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"Las transiciones de tareas requieren PostgreSQL synthetic_demo."}});
+        const body=await readBody(req,16384);
+        const result=await syntheticOperations.handle("PATCH","/api/synthetic-operations/tasks/"+taskMatch[1],body,role);
+        return json(res,result.status,envelope("task",result.body.data));
       }
       return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
     }

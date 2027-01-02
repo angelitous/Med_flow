@@ -35,7 +35,7 @@ export function assertExpectedVersion(body){exactKeys(body,["expected_version"])
 export function assertWorkforceSuspension(body){exactKeys(body,["expected_version","reason_code"]);const expectedVersion=assertExpectedVersion({expected_version:body.expected_version});if(!SUSPENSION_REASONS.has(body.reason_code))fail("INVALID_SUSPENSION_REASON","Unsupported suspension reason");return {expectedVersion,reasonCode:body.reason_code};}
 
 
-const SERVICE_SELECTOR_ALLOWED_PREFIXES = ["organization.services.", "workforce."];
+const SERVICE_SELECTOR_ALLOWED_PREFIXES = ["organization.services.", "workforce.", "clinical.configuration."];
 const PATIENT_SERVICE_SCOPED = new Set([
   "patient.read", "patient.create", "encounter.read", "encounter.create",
   "encounter.update", "bed.read", "bed.assign",
