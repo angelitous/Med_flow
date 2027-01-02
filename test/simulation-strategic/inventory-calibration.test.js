@@ -121,6 +121,60 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.deepEqual(input.config, originalConfig);
 });
 
+test("pairs monthly demand with completed orders in the same training month without changing the parametric proposal", () => {
+  function pairedInput(reverseLeadTimes = false) {
+    const input = makeInput();
+    input.dataset.demandObservations = input.dataset.demandObservations.map((row, index) =>
+      index < 15 ? { ...row, demandUnits: 100 + index * 5 } : row
+    );
+    const leadTimes = Array.from({ length: 15 }, (_, index) => 10 + index * 4);
+    input.dataset.procurementEvents = leadTimes.map((_, index) => {
+      const days = reverseLeadTimes ? leadTimes[leadTimes.length - index - 1] : leadTimes[index];
+      const ordered = Date.UTC(2025, index, 1);
+      const received = ordered + days * 86400000;
+      return {
+        itemCode: "TEST-SKU",
+        orderedAt: new Date(ordered).toISOString().slice(0, 10),
+        receivedAt: new Date(received).toISOString().slice(0, 10),
+        status: "fulfilled",
+        orderedUnits: 100,
+        receivedUnits: 100,
+        unitCostMxn: 10 + index
+      };
+    });
+    input.policy.empiricalSimulationCount = 5000;
+    return input;
+  }
+
+  const positivelyCoupled = calibrateInventoryPolicy(pairedInput(false)).items[0];
+  const negativelyCoupled = calibrateInventoryPolicy(pairedInput(true)).items[0];
+  const positiveJoint = positivelyCoupled.diagnostics.jointDemandLeadTime;
+  const negativeJoint = negativelyCoupled.diagnostics.jointDemandLeadTime;
+
+  assert.equal(positivelyCoupled.status, "ready_for_human_review");
+  assert.equal(negativeJoint.status, "available");
+  assert.equal(positiveJoint.status, "available");
+  assert.equal(positiveJoint.matchedRegimeMonths, 15);
+  assert.equal(positiveJoint.monthlyDemandLeadTimePearsonCorrelation, 1);
+  assert.equal(negativeJoint.monthlyDemandLeadTimePearsonCorrelation, -1);
+  assert.equal(positiveJoint.completedOrdersRepresented, 15);
+  assert.ok(positiveJoint.jointEmpiricalReorderPointUnits >
+    negativeJoint.jointEmpiricalReorderPointUnits);
+  assert.equal(
+    positiveJoint.independentEmpiricalReorderPointUnits,
+    negativelyCoupled.diagnostics.empiricalProtectionDemand.empiricalReorderPointUnits
+  );
+  assert.equal(
+    positiveJoint.parametricReorderPointUnits,
+    positivelyCoupled.recommendation.reorderPointUnits
+  );
+  assert.equal(
+    positiveJoint.parametricReorderPointUnits,
+    negativeJoint.parametricReorderPointUnits
+  );
+  assert.ok(positivelyCoupled.recommendation.proposedConfigPatch);
+});
+
 test("excludes stockout-censored issue data instead of treating constrained issues as true demand", () => {
   const input = makeInput({
     demandBasis: "issued_units",
