@@ -28,7 +28,7 @@ function response(kind, data, status = 200) {
     body: {
       kind,
       version: "1.0.0",
-      environment: "SYNTHETIC_ONLY",
+      environment: "DEMO",
       data
     }
   };
