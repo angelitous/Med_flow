@@ -62,18 +62,37 @@ function renderManifest(manifest) {
   $("#model-boundaries").innerHTML = [...manifest.boundaries, ...geographicNotes].map(value =>
     "<li>" + escapeHtml(value) + "</li>"
   ).join("");
-  $("#run-budget").textContent = "Límite interactivo: " + manifest.maxWorkloadUnits +
-    " unidades de trabajo (años × réplicas × escenarios).";
-  $("#run-button").disabled = false;
+  updateWorkloadBudget();
 }
 
 function selectedScenarioIds() {
   return [...document.querySelectorAll('input[name="scenarioIds"]:checked')].map(input => input.value);
 }
 
+function currentWorkloadUnits() {
+  const years = Number($("#horizon-years").value);
+  const replications = Number($("#replications").value);
+  const scenarios = selectedScenarioIds().length;
+  return { years, replications, scenarios, units: years * replications * scenarios };
+}
+
+function updateWorkloadBudget() {
+  if (!state.manifest) return;
+  const workload = currentWorkloadUnits();
+  const valid = workload.scenarios >= 1 &&
+    workload.scenarios <= state.manifest.maxScenarios &&
+    workload.units <= state.manifest.maxWorkloadUnits;
+  $("#run-budget").textContent =
+    workload.units + " / " + state.manifest.maxWorkloadUnits +
+    " unidades de trabajo · " + workload.scenarios + " escenarios × " +
+    workload.years + " años × " + workload.replications + " réplicas." +
+    (valid ? "" : " Reduce escenarios, horizonte o réplicas para continuar.");
+  $("#run-button").disabled = state.busy || !valid;
+}
+
 function updateBusy(busy) {
   state.busy = busy;
-  $("#run-button").disabled = busy || !state.manifest;
+  updateWorkloadBudget();
   $("#run-button").textContent = busy ? "Ejecutando…" : "Ejecutar comparación";
   $("#download-csv").disabled = busy || !state.result;
   $("#download-json").disabled = busy || !state.result;
@@ -215,6 +234,12 @@ function downloadJson() {
 async function runScenarios(event) {
   event.preventDefault();
   if (!state.manifest || state.busy) return;
+  const workload = currentWorkloadUnits();
+  if (workload.scenarios < 1 || workload.units > state.manifest.maxWorkloadUnits) {
+    updateWorkloadBudget();
+    setFeedback("La combinación supera el límite interactivo. Ajusta la selección antes de ejecutar.", "error");
+    return;
+  }
   const body = {
     horizonYears: Number($("#horizon-years").value),
     replications: Number($("#replications").value),
@@ -241,6 +266,7 @@ async function runScenarios(event) {
 
 async function initialize() {
   $("#planning-form").addEventListener("submit", runScenarios);
+  $("#planning-form").addEventListener("change", updateWorkloadBudget);
   $("#download-csv").addEventListener("click", downloadCsv);
   $("#download-json").addEventListener("click", downloadJson);
   try {
