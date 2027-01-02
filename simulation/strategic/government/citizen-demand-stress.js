@@ -287,6 +287,49 @@ function summarizeAnnualRows(result, stressCase) {
   });
 }
 
+function summarizeMunicipalCapacityRows(result, stressCase, config) {
+  const sourceByCode = new Map(config.hospitalCapacity.map(item => [item.code, item]));
+  return result.scenarios[0].years.flatMap(year =>
+    (year.hospitalCapacity ?? []).map(resource => {
+      const source = sourceByCode.get(resource.code);
+      if (!source) throw new TypeError("Missing municipal capacity source metadata for " + resource.code);
+      const risk = year.riskFlags.find(flag =>
+        flag.domain === "hospital_capacity" && flag.code === resource.code
+      );
+      return {
+        caseId: stressCase.id,
+        profileId: stressCase.profileId,
+        intensity: stressCase.intensity,
+        year: year.year,
+        municipalityCode: source.municipalCode,
+        municipalityName: source.municipalName,
+        economicRegion: source.economicRegion,
+        populationDensity2025PerKm2: source.populationDensity2025PerKm2,
+        resourceCode: resource.code,
+        capacityUnit: source.capacityUnit,
+        demandP50: resource.demandUnits.p50,
+        capacityP50: resource.capacityUnits.p50,
+        equipmentAvailabilityFactorP50: resource.equipmentAvailabilityFactor.p50,
+        utilizationP50: resource.utilization.p50,
+        utilizationP95: resource.utilization.p95,
+        gapUnitsP50: resource.gapUnits.p50,
+        gapUnitsP95: resource.gapUnits.p95,
+        riskStatus: risk?.status ?? "within_threshold"
+      };
+    })
+  );
+}
+
+function metricDelta(value, reference) {
+  if (!Number.isFinite(value) || !Number.isFinite(reference)) return null;
+  return Number((value - reference).toFixed(6));
+}
+
+function metricDeltaPct(value, reference) {
+  if (!Number.isFinite(value) || !Number.isFinite(reference) || reference === 0) return null;
+  return Number((((value / reference) - 1) * 100).toFixed(4));
+}
+
 export function runCitizenDemandStressStudy(configInput, {
   seed = 20270102,
   replications = 20,
@@ -303,7 +346,7 @@ export function runCitizenDemandStressStudy(configInput, {
   }
 
   const cases = buildCitizenDemandStressCases({ profileIds, includeBaseline });
-  const rows = [];
+  const municipalCapacityRows = [];
   const caseSummaries = [];
   for (const stressCase of cases) {
     const stressedConfig = applyCitizenDemandStressCase(configInput, stressCase);
@@ -314,7 +357,7 @@ export function runCitizenDemandStressStudy(configInput, {
       sourceCommit
     });
     const annualRows = summarizeAnnualRows(result, stressCase);
-    rows.push(...annualRows);
+    municipalCapacityRows.push(...summarizeMunicipalCapacityRows(result, stressCase, stressedConfig));
     caseSummaries.push({
       caseId: stressCase.id,
       profileId: stressCase.profileId,
@@ -333,6 +376,25 @@ export function runCitizenDemandStressStudy(configInput, {
     });
   }
 
+  const referenceCase = caseSummaries.find(item => item.profileId === "baseline");
+  const referenceByYear = new Map((referenceCase?.annualMetrics ?? []).map(row => [row.year, row]));
+  for (const item of caseSummaries) {
+    item.annualMetrics = item.annualMetrics.map(row => {
+      const reference = referenceByYear.get(row.year);
+      return {
+        ...row,
+        deltaSupplyShortageUnitsP95: reference ? metricDelta(row.supplyShortageUnitsP95, reference.supplyShortageUnitsP95) : null,
+        deltaSupplyShortagePctVsReference: reference ? metricDeltaPct(row.supplyShortageUnitsP95, reference.supplyShortageUnitsP95) : null,
+        deltaSupplyFillRatePpVsReference: reference ? metricDelta(row.supplyFillRateP05, reference.supplyFillRateP05) * 100 : null,
+        deltaMaximumCapacityUtilizationPpVsReference: reference ? metricDelta(row.maximumCapacityUtilizationP95, reference.maximumCapacityUtilizationP95) * 100 : null,
+        deltaCapacityGapUnitsP95: reference ? metricDelta(row.totalCapacityGapUnitsP95, reference.totalCapacityGapUnitsP95) : null,
+        deltaEquipmentAvailabilityPpVsReference: reference ? metricDelta(row.equipmentAvailabilityP05, reference.equipmentAvailabilityP05) * 100 : null,
+        deltaWorkforceGapFteP95: reference ? metricDelta(row.workforceGapFteP95, reference.workforceGapFteP95) : null
+      };
+    });
+  }
+
+  const annualMetrics = caseSummaries.flatMap(item => item.annualMetrics);
   return {
     metadata: {
       studyId: "medflow-queretaro-citizen-demand-stress",
@@ -346,7 +408,8 @@ export function runCitizenDemandStressStudy(configInput, {
       sourceCommit,
       randomNumberComparisonMethod: "common_random_numbers_same_seed_per_case",
       calibrationStatus: "not_calibrated",
-      noCitizenPrioritySharesUsedAsDemandMultipliers: true
+      noCitizenPrioritySharesUsedAsDemandMultipliers: true,
+      annualDeltasReferenceCase: "citizen_demand_reference_baseline"
     },
     limitations: [
       "Low/medium/high bands are explicit exploratory assumptions, not parameter estimates from citizen consultation, state plans, utilization or hospital observations.",
@@ -356,14 +419,18 @@ export function runCitizenDemandStressStudy(configInput, {
       "The workforce model is aggregate; psychologists and other allied-health disciplines are not separately rostered.",
       "General epidemiological demand pressure applies across modeled service resources and is not a diagnosis-specific or age-specific disease model.",
       "The lower-density municipal proxy does not identify Indigenous populations, validated catchments or actual patient travel/referral routes.",
+      "The synthetic reference baseline can itself show supply, workforce or capacity pressure because its fixture parameters are exploratory; compare stress cases only against this synthetic reference, never as observed state deficits.",
+      "The CI run uses a finite number of Monte Carlo replications; percentiles are scenario summaries, not forecast probabilities or statistically calibrated confidence intervals.",
       "No result is an official forecast, an estimate of current hospital operations or evidence of institutional validation."
     ],
+    annualMetrics,
+    municipalCapacityRows,
     cases: caseSummaries
   };
 }
 
 export function buildCitizenDemandStressCsvRows(study) {
-  return study.cases.flatMap(item => item.annualMetrics.map(row => ({
+  return study.annualMetrics.map(row => ({
     case_id: row.caseId,
     profile_id: row.profileId,
     source_scenario_id: row.sourceScenarioId ?? "",
@@ -385,6 +452,36 @@ export function buildCitizenDemandStressCsvRows(study) {
     platform_storage_utilization_p95: row.platformStorageUtilizationP95,
     platform_write_utilization_p95: row.platformWriteUtilizationP95,
     platform_concurrent_utilization_p95: row.platformConcurrentUtilizationP95,
+    delta_supply_shortage_units_p95: row.deltaSupplyShortageUnitsP95,
+    delta_supply_shortage_pct_vs_reference: row.deltaSupplyShortagePctVsReference,
+    delta_supply_fill_rate_pp_vs_reference: row.deltaSupplyFillRatePpVsReference,
+    delta_max_capacity_utilization_pp_vs_reference: row.deltaMaximumCapacityUtilizationPpVsReference,
+    delta_capacity_gap_units_p95: row.deltaCapacityGapUnitsP95,
+    delta_equipment_availability_pp_vs_reference: row.deltaEquipmentAvailabilityPpVsReference,
+    delta_workforce_gap_fte_p95: row.deltaWorkforceGapFteP95,
     risk_flags: JSON.stringify(row.riskFlags)
-  })));
+  }));
+}
+
+export function buildCitizenDemandMunicipalCapacityCsvRows(study) {
+  return study.municipalCapacityRows.map(row => ({
+    case_id: row.caseId,
+    profile_id: row.profileId,
+    intensity: row.intensity,
+    year: row.year,
+    municipality_code: row.municipalityCode,
+    municipality: row.municipalityName,
+    economic_region: row.economicRegion,
+    population_density_2025_per_km2: row.populationDensity2025PerKm2,
+    resource_code: row.resourceCode,
+    capacity_unit: row.capacityUnit,
+    demand_p50: row.demandP50,
+    capacity_p50: row.capacityP50,
+    equipment_availability_factor_p50: row.equipmentAvailabilityFactorP50,
+    utilization_p50: row.utilizationP50,
+    utilization_p95: row.utilizationP95,
+    gap_units_p50: row.gapUnitsP50,
+    gap_units_p95: row.gapUnitsP95,
+    risk_status: row.riskStatus
+  }));
 }
