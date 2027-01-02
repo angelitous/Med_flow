@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:medflow:schema:resolution-case-report:1.0.0",
+  "title": "MEDFLOW Internal Resolution Case Report v1",
+  "description": "Minimal report envelope. Tenant, facility, actor identity, permissions and case identifiers are resolved server-side and are forbidden in the request body.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "event_type",
+    "category_code",
+    "summary",
+    "reported_severity",
+    "observed_at",
+    "evidence_refs",
+    "reporter_visibility",
+    "source_channel"
+  ],
+  "properties": {
+    "domain": {
+      "enum": [
+        "patient_safety",
+        "operational",
+        "technical",
+        "data_quality",
+        "privacy_security"
+      ]
+    },
+    "event_type": {
+      "enum": [
+        "adverse_event",
+        "near_miss",
+        "unsafe_condition",
+        "operational_issue",
+        "handoff_failure",
+        "service_delay",
+        "technical_incident",
+        "integration_failure",
+        "service_outage",
+        "data_quality_exception",
+        "duplicate_record",
+        "incomplete_record",
+        "stale_record",
+        "security_incident",
+        "suspected_unauthorized_access",
+        "data_disclosure"
+      ]
+    },
+    "category_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,63}$",
+      "maxLength": 64
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 280,
+      "description": "Short protected summary. Do not include patient names, national identifiers, credentials or unnecessary clinical detail. The API does not yet provide automated de-identification."
+    },
+    "reported_severity": {
+      "enum": ["low", "moderate", "high", "critical", "unknown"]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 date-time with explicit timezone; impossible calendar dates are rejected."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "pattern": "^urn:medflow:evidence:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+      }
+    },
+    "reporter_visibility": {
+      "enum": ["identified", "confidential"]
+    },
+    "source_channel": {
+      "enum": [
+        "staff_ui",
+        "authorized_monitor",
+        "institutional_integration",
+        "workflow_handoff"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "domain": { "const": "patient_safety" } } },
+      "then": { "properties": { "event_type": { "enum": ["adverse_event", "near_miss", "unsafe_condition"] } } }
+    },
+    {
+      "if": { "properties": { "domain": { "const": "operational" } } },
+      "then": { "properties": { "event_type": { "enum": ["operational_issue", "handoff_failure", "service_delay"] } } }
+    },
+    {
+      "if": { "properties": { "domain": { "const": "technical" } } },
+      "then": { "properties": { "event_type": { "enum": ["technical_incident", "integration_failure", "service_outage"] } } }
+    },
+    {
+      "if": { "properties": { "domain": { "const": "data_quality" } } },
+      "then": { "properties": { "event_type": { "enum": ["data_quality_exception", "duplicate_record", "incomplete_record", "stale_record"] } } }
+    },
+    {
+      "if": { "properties": { "domain": { "const": "privacy_security" } } },
+      "then": { "properties": { "event_type": { "enum": ["security_incident", "suspected_unauthorized_access", "data_disclosure"] } } }
+    }
+  ]
+}

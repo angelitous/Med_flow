@@ -55,6 +55,21 @@ Use one institution-managed PostgreSQL cluster for the initial on-premises deplo
 
 The patient-create command accepts an empty JSON object and generates its opaque PT-UUID reference inside the service. Client-provided names, demographic values, external medical-record numbers and arbitrary display identifiers are not accepted by this first endpoint. External identity linking is deferred to a governed integration/identity-matching adapter.
 
+### Narrow exception for cross-staff assignment eligibility
+
+The ordinary `medflow_app` role remains `NOLOGIN`, `NOSUPERUSER`, and `NOBYPASSRLS`. Identity tables continue to force RLS and expose only the caller's own principal, membership and role-binding rows.
+
+The internal-resolution assignment command has one constrained need: validate that a different recipient is an active principal with an active tenant/facility membership, role binding and permission. The application must not gain general SELECT access to other staff identities to perform that check.
+
+Migration 0024 therefore uses a dedicated `medflow_resolution_target_checker` role with these properties:
+- `NOLOGIN`, `NOSUPERUSER`, `NOCREATEDB`, `NOCREATEROLE`, `NOINHERIT`, and `BYPASSRLS`.
+- Column-level SELECT only for tenant/facility active status, principal issuer/subject/status, membership identity/status, role binding identity/role/validity, and role permission/purpose/status.
+- It owns one SQL `SECURITY DEFINER` function in the non-exposed `identity_private` schema. The function returns only a boolean; it does not return staff identity data.
+- The function binds its query to the transaction's tenant, facility, purpose and assignment permission, pins `search_path` to trusted system schemas, schema-qualifies all table references, and revokes EXECUTE from `PUBLIC`. Only `medflow_app` receives EXECUTE.
+- The web/runtime login is never granted membership in this checker role. The migration owner may be granted membership solely to create the function under the checker owner; this must be an explicit DBA operation.
+
+This is a deliberate, bounded RLS-bypass exception, not a change to ordinary identity-table RLS. Its narrow privileges and boolean-only contract are required controls. A separate adversarial test must continue to demonstrate that ordinary `medflow_app` SELECT cannot retrieve another staff principal while the authorized assignment command can validate that recipient.
+
 The first schemas are:
 - organization: tenants and facilities.
 - identity: principals, memberships, role bindings, permission grants, token revocation and command idempotency.
@@ -128,6 +143,7 @@ A green test run is evidence for those tested paths only. It does not establish 
 
 - RFC 9068, JSON Web Token (JWT) Profile for OAuth 2.0 Access Tokens: https://www.rfc-editor.org/rfc/rfc9068
 - PostgreSQL, Row Security Policies: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+- PostgreSQL, CREATE FUNCTION and secure SECURITY DEFINER guidance: https://www.postgresql.org/docs/current/sql-createfunction.html
 - PostgreSQL, System Administration Functions (set_config): https://www.postgresql.org/docs/current/functions-admin.html
 - node-postgres documentation: https://node-postgres.com/
 - jose package documentation: https://github.com/panva/jose
