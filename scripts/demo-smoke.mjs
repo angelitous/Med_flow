@@ -110,6 +110,9 @@ async function smoke() {
     "The bounded Querétaro strategic scenario did not return its public-data-seeded synthetic/not-calibrated governance metadata");
   assert(planningRun?.data?.metadata?.horizonYears === 5 && planningRun?.data?.metadata?.replications === 10,
     "The strategic planning lab did not complete the default interactive horizon and replication count");
+  assert(typeof planningRun?.data?.metadata?.sourceCommit === "string" &&
+    planningRun.data.metadata.sourceCommit !== "not-provided",
+    "The strategic planning image did not embed its source commit for result reproducibility");
   assert(planningRun?.data?.scenarios?.length === 3 && planningRun.data.scenarios.every(scenario => scenario.years?.length === 5),
     "The strategic planning lab did not return the three five-year default scenarios");
   const scenarios = await request("/api/synthetic-hospital/scenarios");
