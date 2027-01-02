@@ -63,8 +63,8 @@ export function diagnoseEmpiricalProtectionDemand({
   if (!Number.isInteger(simulationCount) || simulationCount < 1000 || simulationCount > 100000) {
     throw new TypeError("simulationCount must be an integer between 1000 and 100000");
   }
-  if (typeof seedKey !== "string" || !seedKey.trim() || seedKey.length > 256) {
-    throw new TypeError("seedKey must be a non-empty string of at most 256 characters");
+  if (typeof seedKey !== "string" || !seedKey.trim() || seedKey.length > 512) {
+    throw new TypeError("seedKey must be a non-empty string of at most 512 characters");
   }
   if (parametricReorderPointUnits !== null &&
       (typeof parametricReorderPointUnits !== "number" ||
