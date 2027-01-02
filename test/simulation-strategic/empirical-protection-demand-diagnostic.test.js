@@ -16,8 +16,11 @@ test("empirical protection-demand diagnostic is deterministic and returns ordere
   const second = diagnoseEmpiricalProtectionDemand(input);
 
   assert.deepEqual(first, second);
-  assert.equal(first.status, "available");
+  assert.equal(first.status, "available_low_tail_resolution");
   assert.equal(first.diagnosticOnly, true);
+  assert.equal(first.sourceTailSupportAdequate, false);
+  assert.equal(first.expectedSourceUpperTailObservations, 0.05);
+  assert.ok(first.warnings.includes("empirical_source_tail_support_below_minimum"));
   assert.equal(first.simulationCount, 5000);
   assert.equal(first.demandTrainingObservationCount, 12);
   assert.equal(first.completedOrderLeadTimeObservationCount, 5);
@@ -41,7 +44,9 @@ test("constant demand and lead time produce the deterministic protection-period 
     seedKey: "constant-demand-and-lead-time"
   });
 
-  assert.equal(result.status, "available");
+  assert.equal(result.status, "available_low_tail_resolution");
+  assert.equal(result.sourceTailSupportAdequate, false);
+  assert.ok(result.expectedSourceUpperTailObservations < result.minimumSourceUpperTailObservations);
   assert.equal(result.protectionDemandP50Units, 198);
   assert.equal(result.protectionDemandP90Units, 198);
   assert.equal(result.protectionDemandP95Units, 198);
@@ -62,7 +67,8 @@ test("low sample resolution in the upper tail is disclosed instead of treated as
   assert.equal(result.status, "available_low_tail_resolution");
   assert.equal(result.tailResolutionAdequate, false);
   assert.ok(result.expectedUpperTailSamples < result.minimumUpperTailSamples);
-  assert.ok(result.warnings.includes("empirical_tail_resolution_below_minimum"));
+  assert.ok(result.warnings.includes("empirical_monte_carlo_tail_resolution_below_minimum"));
+  assert.ok(result.warnings.includes("empirical_source_tail_support_below_minimum"));
   assert.equal(result.assessment, "insufficient_tail_resolution");
 });
 
