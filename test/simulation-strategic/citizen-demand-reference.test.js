@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildCitizenDemandCalibrationPack,
+  buildCrossStateCitizenDemandScenarioCsvRows,
   buildStateComparatorCsvRows,
   MEXICO_SYNTHETIC_STATE_COMPARATORS,
   QUERETARO_CITIZEN_PRIORITY_REFERENCE
@@ -66,6 +67,12 @@ test("comparator CSV output labels context indicators and excludes hidden volume
   assert.ok(rows.every(row => row.evidence_class === "observed_state_level_context_not_hospital_calibration"));
   assert.ok(rows.every(row => row.capacity_parameters_imported === false));
   assert.ok(rows.every(row => row.service_volume_imported === false));
+  assert.ok(rows.every(row => row.citizen_demand_source_id));
+  assert.ok(rows.every(row => row.citizen_demand_signals.length > 0));
+  const demandScenarios = buildCrossStateCitizenDemandScenarioCsvRows();
+  assert.equal(demandScenarios.length, 6);
+  assert.ok(demandScenarios.every(row => row.demand_volume_adjustment === null));
+  assert.ok(demandScenarios.every(row => row.evidence_class === "qualitative_citizen_signal_scenario_unquantified"));
 });
 
 test("package remains a prototype prior and does not claim institutional calibration", () => {
