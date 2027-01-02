@@ -12,6 +12,15 @@ const containers=[
   "2027-01-02T10:00:02Z|medflow-k6-user-scale|72.00%|400MiB / 1GiB|39.06%|20MB / 15MB|4MB / 0B"
 ].join("\n");
 
+const host=[
+  "cpu_count=4",
+  "memory_total_kb=8192000",
+  "memory_available_before_kb=6000000",
+  "timestamp|load_1m|memory_available_kb",
+  "2027-01-02T10:00:00Z|1.20|5900000",
+  "2027-01-02T10:00:02Z|2.40|5700000"
+].join("\n");
+
 const postgres=[
   "timestamp|max_connections|total_connections|active_connections|waiting_connections|deadlocks|xact_commit|xact_rollback|database_bytes",
   "2027-01-02T10:00:00Z|100|12|4|0|0|1000|3|12000000",
@@ -19,16 +28,19 @@ const postgres=[
 ].join("\n");
 
 test("summarizes app postgres and k6 generator CPU and memory peaks",()=>{
-  const result=summarizeResourceTelemetry(containers,postgres);
+  const result=summarizeResourceTelemetry(containers,postgres,host);
   assert.equal(result.result,"CAPTURED");
   assert.equal(result.containers["medflow-synthetic-demo"].peak_cpu_percent,70);
   assert.equal(result.containers["medflow-synthetic-demo"].peak_memory_percent,58.59);
   assert.equal(result.containers["medflow-k6-user-scale"].peak_memory_bytes,400*1024**2);
   assert.equal(result.interpretation.generator_included,true);
+  assert.equal(result.host_runner.logical_cpu_count,4);
+  assert.equal(result.host_runner.peak_load_average_1m,2.4);
+  assert.equal(result.host_runner.minimum_available_memory_bytes,5700000*1024);
 });
 
 test("reports postgres connection saturation indicators and transaction deltas",()=>{
-  const result=summarizeResourceTelemetry(containers,postgres);
+  const result=summarizeResourceTelemetry(containers,postgres,host);
   assert.equal(result.postgresql.peak_total_connections,40);
   assert.equal(result.postgresql.peak_active_connections,15);
   assert.equal(result.postgresql.peak_waiting_connections,2);
