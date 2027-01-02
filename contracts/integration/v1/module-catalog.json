@@ -240,10 +240,16 @@
       "moduleId": "workforce-census",
       "owner": "piset",
       "contractVersion": "1.0.0",
-      "status": "pending_pr",
-      "pullRequest": 78,
+      "status": "implemented",
       "requiredPaths": [
-        "src/piset/workforce-snapshot.js"
+        "src/piset/workforce-snapshot.js",
+        "db/migrations/0055_piset_workforce_assignment_snapshot.sql",
+        "src/piset/repository.js",
+        "public/core/piset.js",
+        "test/piset/workforce-snapshot.test.js",
+        "test/piset/postgres.integration.test.js",
+        "docs/adr/ADR-034-piset-workforce-aggregate.md",
+        "docs/architecture/piset-operational-census-adapters.md"
       ],
       "dependsOn": [
         {
@@ -263,7 +269,7 @@
       "writesTo": [
         "piset"
       ],
-      "migrationPolicy": "none"
+      "migrationPolicy": "requires_cross_domain_adr"
     },
     {
       "moduleId": "health-system-registry",

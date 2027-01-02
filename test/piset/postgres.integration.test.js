@@ -228,6 +228,20 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
       [tenantA,facilityA,encounterIds,bedIds.slice(0,5),issuer,subject]
     );
 
+    // A read-only PISET projection exposes assignment counts, never personnel identities.
+    const workforceServiceId=randomUUID();
+    await admin.query(
+      "INSERT INTO organization.hospital_services (tenant_id,facility_id,id,service_code,name,service_type,status,created_by_issuer,created_by_subject,approved_by_issuer,approved_by_subject,approved_at,activated_by_issuer,activated_by_subject,activated_at) " +
+      "VALUES ($1,$2,$3,'GENERAL_MEDICINE','Servicio de medicina general','clinical','active',$4,$5,$4,$5,now(),$4,$5,now())",
+      [tenantA,facilityA,workforceServiceId,issuer,subject]
+    );
+    await admin.query(
+      "INSERT INTO identity.workforce_assignments (tenant_id,facility_id,issuer,subject,service_id,workforce_role_code,authorization_role_code,source_code,status,valid_from,created_by_issuer,created_by_subject,approved_by_issuer,approved_by_subject,approved_at) " +
+      "SELECT $1,$2,$3,$4,$5,'nurse','piset_steward','manual','active',now()-(offset_value||' seconds')::interval,$3,$4,$3,$4,now() " +
+      "FROM generate_series(0,4) AS x(offset_value)",
+      [tenantA,facilityA,issuer,subject,workforceServiceId]
+    );
+
     const overviewResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers()});
     assert.equal(overviewResponse.status,200);
     const overviewPayload=(await overviewResponse.json()).data;
@@ -251,7 +265,14 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"patient_id"),false);
     assert.equal(Object.hasOwn(overviewPayload.operational_capacity,"encounter_id"),false);
     assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="bed_capacity"&&item.state==="connected_live_aggregate"));
-    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="aggregate_import_only"));
+    assert.equal(overviewPayload.operational_workforce.status,"available");
+    assert.equal(overviewPayload.operational_workforce.total_active_assignments,5);
+    assert.deepEqual(overviewPayload.operational_workforce.groups,[{
+      service_code:"GENERAL_MEDICINE",workforce_role_code:"nurse",active_assignments:5
+    }]);
+    assert.deepEqual(Object.keys(overviewPayload.operational_workforce.groups[0]).sort(),
+      ["active_assignments","service_code","workforce_role_code"]);
+    assert.ok(overviewPayload.resource_integrations.some(item=>item.domain==="workforce"&&item.state==="connected_live_aggregate"));
 
     // Application role cannot read assignment rows directly with piset.read.
     const directRows=await withAuthorizedTransaction(app,readContext,client=>
@@ -285,7 +306,10 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
 
     const qualityOverviewResponse=await fetch(base+"/core/v1/piset/overview",{headers:headers(tenantA,facilityA,"quality")});
     assert.equal(qualityOverviewResponse.status,200);
-    const qualityCapacity=(await qualityOverviewResponse.json()).data.operational_capacity;
+    const qualityOverviewPayload=(await qualityOverviewResponse.json()).data;
+    const qualityCapacity=qualityOverviewPayload.operational_capacity;
+    assert.equal(qualityOverviewPayload.operational_workforce.status,"purpose_restricted");
+    assert.equal(qualityOverviewPayload.operational_workforce.total_active_assignments,null);
     assert.equal(qualityCapacity.status,"purpose_restricted");
     assert.equal(qualityCapacity.totals,null);
     const qualitySourcesResponse=await fetch(base+"/core/v1/piset/sources",{headers:headers(tenantA,facilityA,"quality")});
@@ -322,7 +346,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.equal(isolatedPayload.operational_capacity.totals,null);
 
     const audit=await admin.query(
-      "SELECT action,resource_type FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type IN ('piset_import_batch','piset_alert','piset_operational_capacity')",
+      "SELECT action,resource_type FROM audit.access_events WHERE tenant_id=$1 AND facility_id=$2 AND resource_type IN ('piset_import_batch','piset_alert','piset_operational_capacity','piset_operational_workforce')",
       [tenantA,facilityA]
     );
     assert.ok(audit.rows.some(row=>row.action==="create"&&row.resource_type==="piset_import_batch"));
@@ -330,6 +354,7 @@ test("PISET PostgreSQL vertical enforces permissions, RLS, provenance, idempoten
     assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_import_batch"));
     assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_alert"));
     assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_operational_capacity"));
+    assert.ok(audit.rows.some(row=>row.action==="read"&&row.resource_type==="piset_operational_workforce"));
 
     const sourceRead=await fetch(base+"/core/v1/piset/sources",{headers:headers()});
     assert.equal(sourceRead.status,200);

@@ -552,3 +552,7 @@ Output is written to the ignored local path `.local/medflow-data-sources/synthet
 ## Data acquisition and ingestion resilience
 
 The resumable downloader, archive-integrity gates, idempotent batch contract, late-arrival handling, PostgreSQL rollback/restart test and SHA-256 provenance chain are documented in [`docs/runbooks/data-acquisition-ingestion-resilience.md`](docs/runbooks/data-acquisition-ingestion-resilience.md). Run the local synthetic campaign with `npm run medflow:data-acquisition-resilience`.
+
+## PISET workforce assignment aggregate
+
+PISET now reads a tenant/facility/service-scoped aggregate of active workforce assignment records through a dedicated read-only SQL projection. Only service code, role code and count are returned; assignment groups below five are suppressed. The count is not unique-person headcount, FTE, scheduled-shift coverage or a staffing adequacy metric. See [ADR-034](docs/adr/ADR-034-piset-workforce-aggregate.md) and the [PISET operational census adapter design](docs/architecture/piset-operational-census-adapters.md).
