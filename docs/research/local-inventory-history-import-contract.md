@@ -83,7 +83,7 @@ source_item_code,order_id,ordered_at,promised_at,received_at,status,ordered_unit
 - failed and cancelled require zero received quantity and no receipt date.
 - open requires zero received quantity and no receipt date; open orders are excluded from the calibrator's lead-time and supplier-reliability denominator and counted separately in the import report.
 
-If an order line received multiple deliveries, aggregate cumulative received quantity in the source export. For a completed order, received_at should be the date the ordered quantity was fully received. For a partially received order, it should be the date of the latest summarized receipt. Do not emit each partial receipt as a new full purchase-order row: doing so would duplicate the order denominator and bias the reliability estimate. If the source system cannot provide a defensible order-line summary, keep it out of this importer until a separate receipt-event adapter is defined.
+If an order line received multiple deliveries, aggregate cumulative received quantity in the source export. For a completed order, received_at should be the date the ordered quantity was fully received. For a partially received order, it should be the date of the latest summarized receipt. Do not emit each partial receipt as a new full purchase-order row: doing so would duplicate the order denominator and bias the reliability estimate. A partial row contributes its received units to realized cost and its non-full outcome to delivery reliability, but it does not contribute to the completed-order lead-time distribution. If the source system cannot provide a defensible order-line summary, keep it out of this importer until a separate receipt-event adapter is defined.
 
 ## Execution
 
