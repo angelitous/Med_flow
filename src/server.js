@@ -7,7 +7,7 @@ import {assertRole,envelope,MODULES,ROLE_LABELS} from "./contracts/v1.js";
 import {createPostgresPool} from "./infrastructure/postgres/pool.js";
 import {createOidcAccessTokenVerifier} from "./infrastructure/identity/oidc-access-token.js";
 import {createCoreV1Handler} from "./http/core-v1-router.js";
-import {assertStructuredIntakeImport,buildStructuredIntakePreview} from "./intake/structured-source-adapter.js";
+
 import {loadIdentifierKeyring} from "./patient-administration/identifier-tokenization.js";
 import {loadOidcBrowserConfig} from "./infrastructure/identity/oidc-browser-config.js";
 import {createSyntheticHospitalService} from "./synthetic-hospital/service.js";
@@ -301,46 +301,31 @@ const server=http.createServer(async(req,res)=>{
         return json(res,200,envelope("piset-alert-review",result));
       }
       if(req.method==="GET"&&url.pathname==="/api/session")return json(res,200,envelope("session",{role,label:ROLE_LABELS[role],modules:MODULES[role],institution:state.institution}));
-      if(req.method==="GET"&&url.pathname==="/api/overview")return json(res,200,envelope("overview",{institution:state.institution,metrics:state.metrics,activity:state.activity,tasks:state.tasks.filter(t=>t.status!=="completed").slice(0,5)}));
-      if(req.method==="GET"&&url.pathname==="/api/patients")return json(res,200,envelope("patients",state.patients));
-      if(req.method==="GET"&&url.pathname==="/api/beds"){if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});return json(res,200,envelope("beds",state.beds));}
-      if(req.method==="GET"&&url.pathname==="/api/tasks")return json(res,200,envelope("tasks",state.tasks));
+      if(req.method==="GET"&&url.pathname==="/api/overview"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El censo operativo requiere PostgreSQL synthetic_demo."}});
+        const data=await syntheticOperations.overview();
+        const taskResult=await syntheticOperations.handle("GET","/api/synthetic-operations/tasks",undefined,role);
+        return json(res,200,envelope("overview",{institution:state.institution,metrics:data.totals,activity:[],tasks:taskResult.body.data.tasks.filter(task=>!["completed","cancelled"].includes(task.status)).slice(0,5),provenance:data.provenance}));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/patients"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El censo operativo requiere PostgreSQL synthetic_demo."}});
+        return json(res,200,envelope("patients",await syntheticOperations.patientCensus()));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/beds"){
+        if(!can(role,"beds"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a camas."}});
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"El inventario de camas requiere PostgreSQL synthetic_demo."}});
+        return json(res,200,envelope("beds",await syntheticOperations.bedInventory()));
+      }
+      if(req.method==="GET"&&url.pathname==="/api/tasks"){
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"La bandeja de tareas requiere PostgreSQL synthetic_demo."}});
+        const result=await syntheticOperations.handle("GET","/api/synthetic-operations/tasks",undefined,role);
+        return json(res,result.status,envelope("tasks",result.body.data.tasks));
+      }
       if(req.method==="POST"&&url.pathname==="/api/admissions"){
-        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede registrar admisiones."}});
-        const command=assertAdmissionCreate(await readBody(req));
-        const patient=state.patients.find(p=>p.id===command.patient_id);
-        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
-        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"El registro ya no está pendiente de admisión."}});
-        const bed=state.beds.find(b=>b.id===command.bed_id);
-        if(!bed)return json(res,404,{error:{code:"BED_NOT_FOUND",message:"La cama seleccionada no existe en el inventario DEMO."}});
-        if(bed.status!=="available")return json(res,409,{error:{code:"BED_NOT_AVAILABLE",message:"La cama ya no está disponible. Actualiza el inventario."}});
-        if(bed.unit!==patient.unit)return json(res,409,{error:{code:"BED_UNIT_MISMATCH",message:"La cama seleccionada no pertenece al servicio actual. Requiere un flujo de traslado autorizado."}});
-        const timestamp=new Intl.DateTimeFormat("es-MX",{hour:"2-digit",minute:"2-digit",timeZone:state.institution.timezone}).format(new Date());
-        bed.status="occupied";
-        bed.patient="Paciente "+patient.id;
-        bed.since=timestamp;
-        patient.bed=bed.id;
-        patient.status="Hospitalizada";
-        patient.updated=timestamp;
-        patient.admission_type=command.admission_type;
-        patient.admission_origin=command.origin;
-        patient.pending="Revisión documental";
-        const identityTask=state.tasks.find(t=>t.id==="TASK-001"&&t.patient===patient.id);
-        if(identityTask){identityTask.status="completed";identityTask.last_note="Identidad y datos administrativos revisados en la interfaz DEMO";identityTask.updated_at=new Date().toISOString();identityTask.updated_by=ROLE_LABELS[role];}
-        state.metrics.occupied_beds+=1;
-        state.metrics.admissions_today+=1;
-        state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
-        state.activity.unshift({time:timestamp,title:"Admisión registrada · "+patient.id,detail:"Cama "+bed.id+" · "+bed.unit+" · borrador operativo DEMO",actor:ROLE_LABELS[role]});
-        return json(res,201,envelope("admission",{patient,bed,encounter:patient.encounter,admission_type:command.admission_type,origin:command.origin,autofill_source:"padrón institucional sintético",environment:"DEMO"}));
+        return json(res,410,{error:{code:"LEGACY_VOLATILE_ADMISSION_DISABLED",message:"La admisión volátil está deshabilitada. Usa el flujo operativo persistido.",canonicalEndpoint:"/api/synthetic-operations/journeys"}});
       }
       if(req.method==="POST"&&url.pathname==="/api/intake/import-preview"){
-        if(!can(role,"admissions"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede revisar fuentes de admisión."}});
-        const command=assertStructuredIntakeImport(await readBody(req));
-        const patient=state.patients.find(p=>p.id===command.target_patient_id);
-        if(!patient)return json(res,404,{error:{code:"PATIENT_NOT_FOUND",message:"Referencia de paciente no encontrada en el padrón DEMO."}});
-        if(patient.status!=="Admisión pendiente"||patient.bed!=="—")return json(res,409,{error:{code:"ADMISSION_NOT_PENDING",message:"La fuente solo puede compararse con un registro pendiente de admisión."}});
-        const preview=buildStructuredIntakePreview(command,patient);
-        return json(res,200,envelope("intake-import-preview",preview));
+        return json(res,410,{error:{code:"LEGACY_VOLATILE_INTAKE_DISABLED",message:"La comparación de admisión volátil está deshabilitada; el flujo operativo debe partir de un encuentro sintético persistido.",canonicalEndpoint:"/api/synthetic-operations/journeys"}});
       }
       const workspaceMatch=url.pathname.startsWith("/api/workspaces/")?url.pathname.slice("/api/workspaces/".length):null;
       if(req.method==="GET"&&workspaceMatch){
@@ -354,16 +339,13 @@ const server=http.createServer(async(req,res)=>{
         return json(res,200,envelope("workspace",workspaceData[name]));
       }
       if(req.method==="GET"&&url.pathname==="/api/governance"){if(!can(role,"governance"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no tiene acceso a gobernanza."}});return json(res,200,envelope("governance",{environment:"DEMO",audit_events:state.activity.length,source_of_truth:"Datos sintéticos locales",integrations:[{name:"HIS/EHR",state:"simulado"},{name:"LIS",state:"simulado"},{name:"RIS/PACS",state:"no conectado"}],controls:["Trazabilidad de eventos","Borradores clínicos sujetos a revisión","Datos sintéticos sin PHI","Sin escritura a sistemas externos"]}));}
-      const taskMatch=url.pathname.match(/^\/api\/tasks\/([A-Z0-9-]+)$/);
+      const taskMatch=url.pathname.match(/^\/api\/tasks\/([0-9a-f-]{36})$/i);
       if(req.method==="PATCH"&&taskMatch){
-        if(!can(role,"task_update"))return json(res,403,{error:{code:"FORBIDDEN",message:"Tu perfil no puede modificar tareas."}});
-        const patch=assertTaskPatch(await readBody(req));
-        const task=state.tasks.find(t=>t.id===taskMatch[1]);
-        if(!task)return json(res,404,{error:{code:"NOT_FOUND",message:"Tarea no encontrada."}});
-        task.status=patch.status;task.last_note=patch.note;task.updated_at=new Date().toISOString();task.updated_by=ROLE_LABELS[role];
-        state.metrics.open_tasks=state.tasks.filter(t=>t.status!=="completed").length;
-        state.activity.unshift({time:new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"}),title:"Tarea actualizada: "+task.title,detail:"Estado: "+task.status,actor:ROLE_LABELS[role]});
-        return json(res,200,envelope("task",task));
+        if(!syntheticOperations)return json(res,503,{error:{code:"SYNTHETIC_DATABASE_NOT_CONFIGURED",message:"Las transiciones de tareas requieren PostgreSQL synthetic_demo."}});
+        const body=await readBody(req,16384);
+        const result=await syntheticOperations.handle("PATCH","/api/synthetic-operations/tasks/"+taskMatch[1],body,role);
+        return json(res,result.status,envelope("task",result.body.data));
+      }
       }
       return json(res,404,{error:{code:"NOT_FOUND",message:"Endpoint no encontrado."}});
     }
