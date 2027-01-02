@@ -1,8 +1,8 @@
 # MEDFLOW — First Institutional Demo Runbook
 
 **Release target:** First integrated institutional demonstration  
-**Deployment:** Local/on-premises Node.js process  
-**Data class:** Synthetic only  
+**Deployment:** Local/on-premises Docker Compose stack  
+**Data class:** Synthetic operational demo; public-data-seeded synthetic planning model  
 **Clinical use:** Not permitted
 
 ## 1. Start the demo
