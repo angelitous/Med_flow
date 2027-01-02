@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { diagnoseEmpiricalProtectionDemand } from "./empirical-protection-demand-diagnostic.js";
 
 export const INVENTORY_CALIBRATION_VERSION = "0.2.0";
 const DAYS_PER_MONTH = 30.4375;
@@ -128,12 +129,19 @@ function validatePolicy(policy) {
   const minimumLeadTimeEvents = policy.minimumLeadTimeEvents ?? 5;
   const maxValidationWape = policy.maxValidationWape ?? 0.5;
   const reviewPeriodDays = policy.reviewPeriodDays ?? 30;
+  const empiricalSimulationCount = policy.empiricalSimulationCount ?? 20000;
   requireFinite(validationMonths, "policy.validationMonths", { min: 1, max: 12 });
   requireFinite(minimumTrainingMonths, "policy.minimumTrainingMonths", { min: 6, max: 120 });
   requireFinite(minimumLeadTimeEvents, "policy.minimumLeadTimeEvents", { min: 3, max: 10000 });
   requireFinite(maxValidationWape, "policy.maxValidationWape", { min: 0, max: 5 });
   requireFinite(reviewPeriodDays, "policy.reviewPeriodDays", { min: 1, max: 366 });
-  for (const [key, value] of Object.entries({ validationMonths, minimumTrainingMonths, minimumLeadTimeEvents })) {
+  requireFinite(empiricalSimulationCount, "policy.empiricalSimulationCount", { min: 1000, max: 100000 });
+  for (const [key, value] of Object.entries({
+    validationMonths,
+    minimumTrainingMonths,
+    minimumLeadTimeEvents,
+    empiricalSimulationCount
+  })) {
     if (!Number.isInteger(value)) fail("policy." + key, "must be an integer");
   }
   return {
@@ -142,6 +150,7 @@ function validatePolicy(policy) {
     minimumLeadTimeEvents,
     maxValidationWape,
     reviewPeriodDays,
+    empiricalSimulationCount,
     cycleServiceLevelByCriticality: { ...policy.cycleServiceLevelByCriticality }
   };
 }
@@ -450,7 +459,8 @@ function calculateDemandProfile(code, rows, datasetInfo, policy) {
     holdoutWape: wape === null ? null : round(wape),
     holdoutForecastBiasUnits: round(bias),
     missingPeriods,
-    censoredPeriods
+    censoredPeriods,
+    trainingDemandUnits: [...trainingDemand]
   };
 }
 
@@ -529,11 +539,14 @@ function calculateProcurementProfile(events, policy, detailedReceiptEvents = [],
     onTimeEvents: leadTimeEvents.filter(event =>
       event._promisedAt !== null && event._receivedAt <= event._promisedAt
     ).length,
-    eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length
+    eventsWithPromisedDate: leadTimeEvents.filter(event => event._promisedAt !== null).length,
+    leadTimeSamplesDays: [...leadTimesDays]
   };
 }
 
-function buildItemResult(item, demand, procurement, policy) {
+function buildItemResult(item, demand, procurement, policy, datasetId) {
+  const { trainingDemandUnits = [], ...publicDemand } = demand;
+  const { leadTimeSamplesDays = [], ...publicProcurement } = procurement;
   const problems = [];
   if (!demand.ready) problems.push(...demand.problems);
   if (!procurement.ready) problems.push("insufficient_completed_procurement_events_for_lead_time");
@@ -594,6 +607,25 @@ function buildItemResult(item, demand, procurement, policy) {
     };
     if (!feasibleWithinStorage) problems.push("recommended_reorder_point_exceeds_storage_capacity");
   }
+  let empiricalProtectionDemand = {
+    status: "unavailable",
+    reason: demand.ready
+      ? "insufficient_completed_order_lead_time_evidence"
+      : "demand_training_window_not_ready",
+    diagnosticOnly: true
+  };
+  if (demand.ready && leadTimeSamplesDays.length >= policy.minimumLeadTimeEvents) {
+    empiricalProtectionDemand = diagnoseEmpiricalProtectionDemand({
+      demandSamples: trainingDemandUnits,
+      leadTimeSamplesDays,
+      reviewPeriodDays: policy.reviewPeriodDays,
+      cycleServiceLevel: policy.cycleServiceLevelByCriticality[item.criticality],
+      parametricReorderPointUnits: recommendation?.reorderPointUnits ?? null,
+      simulationCount: policy.empiricalSimulationCount,
+      seedKey: datasetId + "::" + item.code
+    });
+  }
+
   const status = problems.length === 0
     ? "ready_for_human_review"
     : "blocked";
@@ -607,8 +639,11 @@ function buildItemResult(item, demand, procurement, policy) {
     status,
     eligibleForHumanReview: status === "ready_for_human_review",
     problems: [...new Set(problems)],
-    demand,
-    procurement,
+    demand: publicDemand,
+    procurement: publicProcurement,
+    diagnostics: {
+      empiricalProtectionDemand
+    },
     recommendation
   };
 }
@@ -630,7 +665,13 @@ export function calibrateInventoryPolicy({ config, dataset, policy }) {
       datasetInfo.receiptEventsByCode.get(item.code) ?? [],
       datasetInfo.hasDetailedReceiptEvents
     );
-    return buildItemResult(item, demand, procurement, normalizedPolicy);
+    return buildItemResult(
+      item,
+      demand,
+      procurement,
+      normalizedPolicy,
+      datasetInfo.metadata.datasetId
+    );
   });
   const readyItems = items.filter(item => item.eligibleForHumanReview).length;
   return {
