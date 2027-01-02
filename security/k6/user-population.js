@@ -47,3 +47,9 @@ export const ROLE_READ_PATHS = Object.freeze({
   director: "/api/piset/overview",
   it_admin: "/api/piset/overview"
 });
+
+export const PISET_READ_ROLES = Object.freeze(["director","quality","it_admin"]);
+
+export function canReadPiset(role) {
+  return PISET_READ_ROLES.includes(role);
+}
