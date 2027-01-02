@@ -55,7 +55,7 @@ for (const key of required) {
     throw new Error(
       "Usage: node import-inventory-history.js --config=simulation-config.json " +
       "--profile=import-profile.json --sku-map=sku-map.csv --demand=monthly-demand.csv " +
-      "--procurement=procurement-events.csv --out=new-private-output-directory"
+      "--procurement=procurement-events.csv [--receipts=receipt-events.csv] --out=new-private-output-directory"
     );
   }
 }
@@ -67,6 +67,7 @@ const inputPaths = {
   demand: resolve(args.get("demand")),
   procurement: resolve(args.get("procurement"))
 };
+if (args.has("receipts")) inputPaths.receipts = resolve(args.get("receipts"));
 const inputBytes = {};
 for (const [key, path] of Object.entries(inputPaths)) {
   inputBytes[key] = await readFile(path);
@@ -83,7 +84,10 @@ const { dataset, report } = importInventoryHistory({
   profile,
   skuMapCsv: decodeUtf8(inputBytes.skuMap, "sku-map.csv"),
   demandCsv: decodeUtf8(inputBytes.demand, "monthly-demand.csv"),
-  procurementCsv: decodeUtf8(inputBytes.procurement, "procurement-events.csv")
+  procurementCsv: decodeUtf8(inputBytes.procurement, "procurement-events.csv"),
+  ...(inputBytes.receipts === undefined
+    ? {}
+    : { receiptEventsCsv: decodeUtf8(inputBytes.receipts, "receipt-events.csv") })
 });
 
 const outputDir = resolve(args.get("out"));
@@ -131,5 +135,9 @@ console.log(JSON.stringify({
   demandObservationRows: report.summary.demandObservationRows,
   calibrationProcurementEvents: report.summary.calibrationProcurementEvents,
   excludedOpenOrders: report.summary.excludedOpenOrders,
-  skusWithCompleteMonthlyCoverage: report.summary.skusWithCompleteMonthlyCoverage
+  skusWithCompleteMonthlyCoverage: report.summary.skusWithCompleteMonthlyCoverage,
+  ...(report.summary.receiptEventRows === undefined ? {} : {
+    receiptEventRows: report.summary.receiptEventRows,
+    reconciledProcurementOrders: report.summary.reconciledProcurementOrders
+  })
 }, null, 2));
