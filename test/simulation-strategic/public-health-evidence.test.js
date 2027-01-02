@@ -224,9 +224,6 @@ test("official September 2026 CLUES catalogue XLSX is accepted only at its pinne
     assert.equal(result.manifest.source.id, "clues_official_catalog_2026_09");
     assert.equal(result.manifest.source.sourceVersion, "2026-10-27");
     assert.equal(result.manifest.provenance.inputFormat, "XLSX");
-    assert.equal(result.manifest.provenance.inputBytes, (await import("node:fs/promises")).stat
-      ? result.manifest.provenance.inputBytes
-      : result.manifest.provenance.inputBytes);
     assert.equal(result.manifest.provenance.sourceRowCount, 4);
     assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 3);
     assert.equal(result.manifest.evidence.uniqueFacilityKeysObserved, 3);
