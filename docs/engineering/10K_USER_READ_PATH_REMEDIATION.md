@@ -27,7 +27,7 @@ The mixed-role concurrency profile now seeds a deterministic, idempotent active 
 
 The occupancy ratios are scenario assumptions, not observed hospital occupancy. The fixture uses deterministic UUIDs and patient references, distributes occupied beds proportionally across modeled services, writes append-only synthetic admission events, and fails closed on identifier, encounter, assignment or census discrepancies. It is safe to rerun against the same synthetic database. It does not change the normal demo seed, clinical Core, institutional records or production data.
 
-The 10,000-session k6 setup refuses to start the read ramp unless the 447 active encounters and bed assignments reconcile, and confirms that the first 50-patient page is populated and has a continuation cursor. This corrects the earlier profile's empty-active-census blind spot; it still measures only DEMO role headers, not authenticated OIDC identities or 10,000 real people.
+The 10,000-session k6 setup refuses to start the read ramp unless the 447 active encounters and bed assignments reconcile. It traverses all nine patient-census pages (50 rows per page, with 47 on the final page), asserting 447 unique encounter references, non-repeating cursors and a terminal page without a continuation cursor. This corrects the earlier profile's empty-active-census blind spot; it still measures only DEMO role headers, not authenticated OIDC identities or 10,000 real people.
 
 ## Pool-tuning protocol
 
