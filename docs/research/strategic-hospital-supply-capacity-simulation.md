@@ -490,3 +490,11 @@ The runner adds:
 - logistics-redistribution-pareto-front.csv — non-dominated points after service/shortfall guardrails.
 
 All outputs remain synthetic or public-data-seeded synthetic according to their inputs. A supplied road matrix changes route evidence provenance only; the factorial analysis does not turn proxy facility locations, synthetic inventory policies or modeled transfers into observed operations. No operational stock is changed, no transfer is dispatched, and no purchase or budget action is authorized.
+
+## 23. Reproducible GitHub Actions campaign (v0.5)
+
+The branch-specific workflow `.github/workflows/logistics-factorial-campaign.yml` runs the reference three-year, ten-replication campaign on a GitHub-hosted runner after relevant pushes to the strategic simulation branch. It also supports manual `workflow_dispatch`. The run is intentionally isolated from institutional systems and uses the generated Querétaro route assumptions because no RNC road matrix has been supplied to this campaign.
+
+The workflow runs the baseline, supplier-disruption and combined-stress strategic scenarios against the five logistics scenarios, four redistribution policy profiles, OAT sensitivity and the complete (2^6) factorial design. It validates the expected factorial cell/effect counts, service and causal-attribution guardrails, Pareto non-decision status, synthetic road-network mode and every SHA-256 entry before uploading the full output directory as a 30-day GitHub Actions artifact.
+
+The artifact name includes the source commit SHA. The workflow does not commit generated campaign output back to the repository, modify inventory, execute transfers, initiate procurement or access production systems. The run must not be described as route-calibrated or institution-validated. A later run with an authorized RNC matrix must retain the matrix edition, source, retrieval timestamp and matrix hash in the reproduction manifest.
