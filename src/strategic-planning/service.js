@@ -50,10 +50,6 @@ function percentile(summary, key) {
   return Number.isFinite(value) ? value : null;
 }
 
-function numericSum(values) {
-  return values.reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0);
-}
-
 function summarizeYear(year) {
   const capacity = year.hospitalCapacity.map(resource => ({
     code: resource.code,
@@ -80,7 +76,7 @@ function summarizeYear(year) {
     },
     capacity: {
       worstUtilizationP95: capacity[0]?.utilizationP95 ?? null,
-      totalGapUnitsP95: numericSum(capacity.map(item => item.gapUnitsP95)),
+      resourceProfilesWithGap: capacity.filter(item => Number.isFinite(item.gapUnitsP95) && item.gapUnitsP95 > 0).length,
       hotspots: capacity.slice(0, 8)
     },
     equipment: {
