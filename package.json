@@ -42,7 +42,20 @@
     "medflow:experiment": "node scripts/validate-research-experiment.js",
     "medflow:cohort:audit": "node scripts/research-cohort-audit.js",
     "medflow:demo:smoke": "node scripts/demo-smoke.mjs",
-    "medflow:demo:e2e": "node scripts/demo-smoke.mjs --exercise"
+    "medflow:demo:e2e": "node scripts/demo-smoke.mjs --exercise",
+    "simulation:strategic": "node simulation/strategic/run.js",
+    "simulation:government:queretaro": "node simulation/strategic/government/run-queretaro-lab.js",
+    "simulation:government:evidence": "node simulation/strategic/government/import-public-health-evidence.js",
+    "simulation:government:resources:inspect": "node simulation/strategic/government/inspect-dgis-resource-package.js",
+    "simulation:government:resources:import": "node simulation/strategic/government/import-dgis-resource-package.js",
+    "simulation:government:sensitivity": "node simulation/strategic/government/run-queretaro-sensitivity.js",
+    "simulation:government:budget-optimize": "node simulation/strategic/government/run-queretaro-budget-optimization.js",
+    "simulation:government:logistics": "node simulation/strategic/government/run-queretaro-logistics.js",
+    "simulation:government:road-matrix": "node simulation/strategic/government/build-queretaro-road-matrix.js",
+    "simulation:government:citizen-demand-stress": "node simulation/strategic/government/run-citizen-demand-stress.js",
+    "simulation:government:sinba:import": "node simulation/strategic/government/import-sinba-cube-package.js",
+    "simulation:government:egresos:inspect": "node simulation/strategic/government/run-egresos-temporal-backtest.js",
+    "simulation:government:egresos:backtest": "node simulation/strategic/government/run-egresos-temporal-backtest.js"
   },
   "dependencies": {
     "jose": "6.3.1",
