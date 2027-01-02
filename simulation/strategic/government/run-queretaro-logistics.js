@@ -1,0 +1,245 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { runStrategicSimulation } from "../engine.js";
+import { runStrategicLogisticsSimulation } from "../logistics-network.js";
+import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
+const allowedArgs = new Set([
+  "years", "replications", "seed", "scenarios", "logistics-scenarios", "out"
+]);
+
+function parseArgs(argv) {
+  const args = new Map();
+  for (const argument of argv) {
+    const match = /^--([a-z-]+)=(.*)$/.exec(argument);
+    if (!match) throw new Error("Invalid argument: " + argument);
+    if (!allowedArgs.has(match[1])) throw new Error("Unknown argument: --" + match[1]);
+    if (args.has(match[1])) throw new Error("Duplicate argument: --" + match[1]);
+    args.set(match[1], match[2]);
+  }
+  return args;
+}
+
+function numberArgument(args, key, fallback) {
+  if (!args.has(key)) return fallback;
+  const value = Number(args.get(key));
+  if (!Number.isFinite(value)) throw new Error("--" + key + " must be numeric");
+  return value;
+}
+
+function listArgument(args, key) {
+  if (!args.has(key)) return undefined;
+  const values = args.get(key).split(",").map(value => value.trim()).filter(Boolean);
+  if (values.length === 0 || new Set(values).size !== values.length) {
+    throw new Error("--" + key + " must contain unique comma-separated values");
+  }
+  return values;
+}
+
+function csvValue(value) {
+  if (value === null || value === undefined) return "";
+  const text = String(value);
+  return /[",\n\r]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+function writeCsv(headers, rows) {
+  return [headers, ...rows].map(row => row.map(csvValue).join(",")).join("\n") + "\n";
+}
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+const args = parseArgs(process.argv.slice(2));
+const years = numberArgument(args, "years", 3);
+const replications = numberArgument(args, "replications", 10);
+const seed = numberArgument(args, "seed", 20270101);
+if (!Number.isInteger(years) || years < 1 || years > 25) {
+  throw new RangeError("--years must be an integer from 1 through 25");
+}
+if (!Number.isInteger(replications) || replications < 1 || replications > 1000) {
+  throw new RangeError("--replications must be an integer from 1 through 1000");
+}
+if (!Number.isInteger(seed) || seed < 0 || seed > 2 ** 32 - 1) {
+  throw new RangeError("--seed must be a 32-bit unsigned integer");
+}
+const scenarioIds = listArgument(args, "scenarios") ?? [
+  "baseline", "supplier_disruption", "combined_stress"
+];
+const logisticsScenarioIds = listArgument(args, "logistics-scenarios");
+const outputDir = resolve(args.get("out") ??
+  resolve(process.cwd(), "artifacts/queretaro-logistics-network"));
+
+const template = JSON.parse(await readFile(templatePath, "utf8"));
+const config = buildQueretaroGovernmentConfig(template, { horizonYears: years });
+const strategic = runStrategicSimulation(config, {
+  seed,
+  replications,
+  scenarioIds,
+  sourceCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided"
+});
+const logistics = runStrategicLogisticsSimulation(config, strategic, {
+  ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds })
+});
+
+const annualHeaders = [
+  "base_scenario", "logistics_scenario", "year",
+  "annual_demand_units_p50", "annual_transported_units_estimate",
+  "annual_logistics_shortfall_units_estimate", "logistics_service_level",
+  "annual_demand_load_units", "annual_transported_load_units",
+  "annual_logistics_shortfall_load_units", "load_service_level",
+  "supplier_concentration_hhi", "central_warehouse_utilization",
+  "primary_route_utilization_max", "regional_hub_utilization_max",
+  "last_mile_utilization_max", "weighted_average_transit_hours",
+  "municipalities_with_logistics_shortfall", "evidence_type"
+];
+const annualRows = logistics.annualSummary.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year,
+  row.annualDemandUnits, row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
+  row.logisticsServiceLevel, row.annualDemandLoadUnits, row.annualTransportedLoadUnits,
+  row.annualLogisticsShortfallLoadUnits, row.loadServiceLevel, row.supplierConcentrationHhi,
+  row.centralWarehouseUtilization, row.primaryRouteUtilizationP95,
+  row.regionalHubUtilizationP95, row.lastMileUtilizationP95,
+  row.weightedAverageTransitHours, row.municipalitiesWithLogisticsShortfall, row.evidenceType
+]);
+const routeHeaders = [
+  "base_scenario", "logistics_scenario", "year", "route_id", "route_type",
+  "from_node_id", "to_node_id", "economic_region", "municipality_code",
+  "distance_km_synthetic", "estimated_transit_hours_synthetic",
+  "monthly_demand_load_units", "monthly_transported_load_units",
+  "monthly_capacity_load_units", "utilization", "backlog_load_units", "evidence_type"
+];
+const routeRows = logistics.routeFlows.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year, row.routeId, row.routeType,
+  row.fromNodeId, row.toNodeId, row.economicRegion, row.municipalityCode,
+  row.distanceKm, row.estimatedTransitHours, row.monthlyDemandLoadUnits,
+  row.monthlyTransportedLoadUnits, row.monthlyCapacityLoadUnits,
+  row.utilization, row.backlogLoadUnits, row.evidenceType
+]);
+const regionalHeaders = [
+  "base_scenario", "logistics_scenario", "year", "economic_region",
+  "monthly_demand_load_units", "monthly_delivered_load_units",
+  "monthly_shortfall_load_units", "primary_route_utilization",
+  "hub_utilization", "regional_service_ratio", "evidence_type"
+];
+const regionalRows = logistics.regionalFlows.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year, row.economicRegion,
+  row.monthlyDemandLoadUnits, row.monthlyDeliveredLoadUnits, row.monthlyShortfallLoadUnits,
+  row.primaryRouteUtilization, row.hubUtilization, row.regionalServiceRatio, row.evidenceType
+]);
+const municipalHeaders = [
+  "base_scenario", "logistics_scenario", "year", "municipality_code", "municipality",
+  "economic_region", "annual_demand_units_p50", "annual_transported_units_estimate",
+  "annual_logistics_shortfall_units_estimate", "logistics_service_level",
+  "monthly_demand_load_units", "monthly_transported_load_units",
+  "monthly_logistics_shortfall_load_units", "regional_service_ratio",
+  "last_mile_utilization", "distance_km_synthetic", "estimated_transit_hours_synthetic",
+  "evidence_type"
+];
+const municipalRows = logistics.municipalFlows.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year, row.municipalityCode,
+  row.municipalityName, row.economicRegion, row.annualDemandUnits,
+  row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
+  row.logisticsServiceLevel, row.monthlyDemandLoadUnits,
+  row.monthlyTransportedLoadUnits, row.monthlyLogisticsShortfallLoadUnits,
+  row.regionalServiceRatio, row.lastMileUtilization, row.distanceKm,
+  row.estimatedTransitHours, row.evidenceType
+]);
+const itemHeaders = [
+  "base_scenario", "logistics_scenario", "year", "municipality_code", "municipality",
+  "economic_region", "supply_code", "category", "criticality",
+  "annual_demand_units_p50", "annual_supplier_available_units_estimate",
+  "annual_transported_units_estimate", "annual_logistics_shortfall_units_estimate",
+  "load_units_per_item", "evidence_type"
+];
+const itemRows = logistics.itemFlows.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year, row.municipalityCode,
+  row.municipalityName, row.economicRegion, row.supplyCode, row.category,
+  row.criticality, row.annualDemandUnits, row.annualSupplierAvailableUnits,
+  row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
+  row.loadUnitsPerItem, "synthetic_item_flow_estimate_not_observed_distribution"
+]);
+const supplierHeaders = [
+  "base_scenario", "logistics_scenario", "year", "supplier_id",
+  "monthly_demand_load_units", "demand_share", "hhi_contribution",
+  "disrupted", "evidence_type"
+];
+const supplierRows = logistics.supplierRisk.map(row => [
+  row.baseScenarioId, row.logisticsScenarioId, row.year, row.supplierId,
+  row.monthlyDemandLoadUnits, row.demandShare, row.concentrationHhiContribution,
+  row.disrupted, row.evidenceType
+]);
+
+const filesToWrite = {
+  "logistics-projection.json": JSON.stringify({
+    metadata: logistics.metadata,
+    network: logistics.network,
+    annualSummary: logistics.annualSummary,
+    limitations: logistics.limitations
+  }, null, 2) + "\n",
+  "logistics-annual-metrics.csv": writeCsv(annualHeaders, annualRows),
+  "logistics-routes.csv": writeCsv(routeHeaders, routeRows),
+  "logistics-regional-flows.csv": writeCsv(regionalHeaders, regionalRows),
+  "logistics-municipal-flows.csv": writeCsv(municipalHeaders, municipalRows),
+  "logistics-item-flows.csv": writeCsv(itemHeaders, itemRows),
+  "logistics-supplier-risk.csv": writeCsv(supplierHeaders, supplierRows)
+};
+const manifest = {
+  status: "research_prototype_public_data_seeded_synthetic",
+  modelName: "MEDFLOW Strategic Multilevel Logistics Network Simulation",
+  strategicModelVersion: strategic.metadata.modelVersion,
+  logisticsVersion: logistics.metadata.logisticsVersion,
+  dataClassification: config.metadata.dataClassification,
+  configurationVersion: config.metadata.configurationVersion,
+  seed,
+  replications,
+  horizonYears: years,
+  strategicScenarioIds: strategic.scenarios.map(scenario => scenario.id),
+  logisticsScenarioIds: logistics.metadata.logisticsScenarioIds,
+  sourceCommit: strategic.metadata.sourceCommit,
+  configSha256: strategic.metadata.configSha256,
+  network: {
+    centralDistributionNodes: 1,
+    regionalDistributionNodes: logistics.network.regionalHubs.length,
+    municipalServiceNodes: logistics.network.municipalServicePoints.length,
+    primaryRoutes: logistics.network.primaryRoutes.length,
+    lastMileRoutes: logistics.network.lastMileRoutes.length
+  },
+  evidenceBoundary: {
+    institutionalValidation: "not_assessed",
+    siteCalibration: "not_performed",
+    routeDistancesObserved: false,
+    facilityLocationsObserved: false,
+    supplierSharesObserved: false,
+    operationalOrdersOrMovementsExecuted: false,
+    existingStrategicInventoryModified: false
+  },
+  limitations: logistics.limitations,
+  outputSha256: Object.fromEntries(
+    Object.entries(filesToWrite).map(([name, content]) => [name, sha256(content)])
+  ),
+  generatedAt: new Date().toISOString(),
+  nodeVersion: process.version
+};
+filesToWrite["reproduction-manifest.json"] = JSON.stringify(manifest, null, 2) + "\n";
+await mkdir(outputDir, { recursive: true });
+await Promise.all(Object.entries(filesToWrite).map(([name, content]) =>
+  writeFile(resolve(outputDir, name), content)
+));
+
+console.log(JSON.stringify({
+  outputDir,
+  dataClassification: config.metadata.dataClassification,
+  network: manifest.network,
+  strategicScenarios: manifest.strategicScenarioIds,
+  logisticsScenarios: manifest.logisticsScenarioIds,
+  annualRows: annualRows.length,
+  routeRows: routeRows.length,
+  municipalRows: municipalRows.length,
+  supplierRows: supplierRows.length,
+  evidenceBoundary: manifest.evidenceBoundary
+}, null, 2));
