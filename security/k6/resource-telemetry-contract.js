@@ -71,6 +71,55 @@ function parsePostgresRows(source) {
   return rows;
 }
 
+
+function parseHostTelemetry(source) {
+  const lines=source.split(/\\r?\\n/).map(item=>item.trim()).filter(Boolean);
+  const metadata={};
+  const samples=[];
+  let readingSamples=false;
+  for(const line of lines) {
+    if(line==="timestamp|load_1m|memory_available_kb") {
+      readingSamples=true;
+      continue;
+    }
+    if(!readingSamples) {
+      const split=line.indexOf("=");
+      if(split>0)metadata[line.slice(0,split)]=line.slice(split+1);
+      continue;
+    }
+    const parts=line.split("|");
+    if(parts.length!==3)throw new Error("Malformed host runner telemetry row.");
+    const load=Number(parts[1]);
+    const available=Number(parts[2]);
+    if(!Number.isFinite(load)||load<0||!Number.isSafeInteger(available)||available<0) {
+      throw new Error("Invalid host runner telemetry value.");
+    }
+    samples.push({timestamp:parts[0],load1m:load,memoryAvailableBytes:available*1024});
+  }
+  const cpuCount=Number(metadata.cpu_count);
+  const totalKb=Number(metadata.memory_total_kb);
+  const availableBeforeKb=Number(metadata.memory_available_before_kb);
+  if(!Number.isSafeInteger(cpuCount)||cpuCount<1||
+     !Number.isSafeInteger(totalKb)||totalKb<1||
+     !Number.isSafeInteger(availableBeforeKb)||availableBeforeKb<0) {
+    throw new Error("Host runner telemetry is missing CPU or memory capacity metadata.");
+  }
+  if(samples.length===0)throw new Error("No host runner resource samples were captured.");
+  const peakLoad=Math.max(...samples.map(sample=>sample.load1m));
+  return {
+    logical_cpu_count:cpuCount,
+    total_memory_bytes:totalKb*1024,
+    available_memory_at_start_bytes:availableBeforeKb*1024,
+    samples:samples.length,
+    peak_load_average_1m:peakLoad,
+    peak_load_per_logical_cpu:peakLoad/cpuCount,
+    minimum_available_memory_bytes:Math.min(...samples.map(sample=>sample.memoryAvailableBytes)),
+    last_available_memory_bytes:samples.at(-1).memoryAvailableBytes,
+    first_sample_at:samples[0].timestamp,
+    last_sample_at:samples.at(-1).timestamp
+  };
+}
+
 export function summarizeResourceTelemetry(containerLog,postgresLog) {
   if(typeof containerLog!=="string"||typeof postgresLog!=="string") {
     throw new TypeError("Container and PostgreSQL telemetry logs must be strings.");
