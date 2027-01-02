@@ -94,6 +94,20 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(initialBedProjection.length,501);
     assert.equal(initialBedProjection.filter(item=>item.status==="occupied").length,3);
 
+    const campusProjection=await service.campusProjection();
+    assert.equal(campusProjection.environment,"SYNTHETIC_ONLY");
+    assert.equal(campusProjection.persistence,"postgresql-dedicated-synthetic-schema");
+    assert.equal(campusProjection.sourceSchema,"synthetic_demo");
+    assert.equal(campusProjection.projectionVersion,"medflow.synthetic-campus-operational-projection.v1");
+    assert.equal(campusProjection.hospitals.length,3);
+    assert.equal(campusProjection.patients.length,3);
+    assert.equal(campusProjection.beds.length,501);
+    assert.equal(campusProjection.beds.filter(item=>item.status==="occupied").length,3);
+    assert.equal(campusProjection.runtime.patientStatuses.admitted,3);
+    assert.ok(campusProjection.tasks.some(task=>journeys.some(item=>task.encounterId===item.created.body.data.encounter.id)));
+    assert.ok(campusProjection.events.some(event=>event.type==="encounter.registered"));
+    assert.ok(campusProjection.events.every(event=>event.source.startsWith("PostgreSQL synthetic_demo.")));
+
     const source=journeys[0];
     const destination=journeys[1];
     const encounterId=source.created.body.data.encounter.id;
