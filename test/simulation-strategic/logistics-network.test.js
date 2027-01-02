@@ -108,6 +108,17 @@ test("supplier concentration, transport squeeze and regional hub outage reduce s
     row.logisticsScenarioId === "regional_hub_outage" && row.municipalityCode === "22002"
   );
   assert.ok(sierra.logisticsServiceLevel < centro.logisticsServiceLevel);
+  const sierraRegional = result.regionalFlows.find(row =>
+    row.logisticsScenarioId === "regional_hub_outage" && row.economicRegion === "Sierra Gorda"
+  );
+  const sierraPrimaryRoute = result.routeFlows.find(row =>
+    row.logisticsScenarioId === "regional_hub_outage" &&
+    row.routeType === "central_to_regional" && row.economicRegion === "Sierra Gorda"
+  );
+  assert.ok(sierraRegional.monthlyHubQueueLoadUnits > 0);
+  assert.ok(sierraRegional.hubDispatchCapacityLoadUnits > 0);
+  assert.ok(sierraPrimaryRoute.monthlyTransportedLoadUnits >
+    sierraRegional.monthlyDeliveredLoadUnits);
 });
 
 test("logistics simulation is deterministic and does not mutate the strategic result", () => {
