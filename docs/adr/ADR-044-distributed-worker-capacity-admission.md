@@ -84,3 +84,27 @@ CI must run the full unit/integration test suite, database migrations, core and 
 - PostgreSQL, *CREATE POLICY* — UPDATE policies also apply to `SELECT FOR UPDATE`: https://www.postgresql.org/docs/current/sql-createpolicy.html
 - PostgreSQL, *SELECT* — `FOR UPDATE`, `SKIP LOCKED` and locking clauses: https://www.postgresql.org/docs/current/sql-select.html
 - PostgreSQL, *Row Security Policies* — policy evaluation and forced row security: https://www.postgresql.org/docs/current/ddl-rowsecurity.html
+
+## 2027-01-02 — Canonical implementation and competing proposal disposition
+
+The current MEDFLOW integration train selects the PostgreSQL advisory-lock and reservation implementation from PR #67, not the alternate PR #66 migration/design. The canonical migration sequence on this branch is:
+
+- `0030_partner_worker_global_capacity.sql`: tenant-wide and per-facility admission limits for `partner_sandbox_poll`, with transaction-scoped advisory locking, opaque reservation IDs, and fenced job leases.
+- `0045_partner_worker_admission_rate_budget.sql`: database-time token-bucket control for **job admissions** (default 60 admissions/minute, configurable 1–3600). This is not an outbound HTTP/FHIR request-rate guarantee.
+- PR #69's exact-reservation release behavior is represented in the current repository implementation: successful completion, shutdown release, retry and quarantine remove the reservation in the same authorized transaction as the job state transition.
+
+### Superseded alternative
+
+PR #66 (`0028_partner_worker_distributed_capacity.sql`) is **superseded for this integration train**. It reintroduces a conflicting migration number and a separate `partner_fhir_poll` service policy, changes the capacity manager permission and reservation model, and serializes through a policy-row mutex/database triggers. Merging it alongside the selected implementation would create two incompatible policy models and migration collisions.
+
+Its useful rate-budget idea is already retained, with a versioned forward migration, by `0045_partner_worker_admission_rate_budget.sql`. Do not cherry-pick the #66 migration or replace the current repository wholesale.
+
+### Required operational posture
+
+- PR #67 is the selected baseline design; PR #69 is its required lease-release correction; PR #74 is the admission token-bucket extension.
+- Treat PR #66 as a superseded proposal, not as another staged unit to merge.
+- Preserve tenant/facility RLS, fencing, fail-closed admission, audit attribution, rate-budget semantics and the PostgreSQL-only coordination plane.
+- The selected implementation is a partner-sandbox worker control, not a universal scheduler for every MEDFLOW service. It does not guarantee CPU/RAM/socket budgets, fairness or an HTTP request ceiling.
+- No institutional worker should be rolled out merely because synthetic CI passes; production rollout still needs a controlled migration and worker-version cutover.
+
+This decision is specific to the versioned MEDFLOW integration candidate and does not alter `main`.
