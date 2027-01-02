@@ -3,6 +3,9 @@ import { check, sleep } from "k6";
 import { Trend } from "k6/metrics";
 
 const journeyDuration = new Trend("synthetic_journey_duration", true);
+const admissionDuration = new Trend("synthetic_admission_duration", true);
+const encounterReadDuration = new Trend("synthetic_encounter_read_duration", true);
+const dischargeDuration = new Trend("synthetic_discharge_duration", true);
 
 export const options = {
   scenarios: {
@@ -104,6 +107,7 @@ export default function (data) {
 
   const started = Date.now();
   const key = "k6-create-" + __VU + "-" + __ITER + "-" + started;
+  const admissionStarted = Date.now();
   const created = http.post(
     base + "/api/synthetic-operations/journeys",
     JSON.stringify({
@@ -125,21 +129,25 @@ export default function (data) {
       tags: { probe: "synthetic-admission-write" }
     }
   );
+  admissionDuration.add(Date.now() - admissionStarted);
   const createdOk = check(created, {
     "synthetic admission is transactionally persisted": response =>
       response.status === 201 && response.body.includes("SYNTHETIC_ONLY")
   });
   if (createdOk) {
     const encounterId = created.json("data.encounter.id");
+    const detailStarted = Date.now();
     const detail = http.get(base + "/api/synthetic-operations/journeys/" + encounterId, {
       headers: { "x-demo-role": "admissions" },
       tags: { probe: "synthetic-encounter-read" }
     });
+    encounterReadDuration.add(Date.now() - detailStarted);
     check(detail, {
       "persisted encounter exposes event history": response =>
         response.status === 200 && response.body.includes("encounter.registered")
     });
 
+    const dischargeStarted = Date.now();
     const discharged = http.post(
       base + "/api/synthetic-operations/journeys/" + encounterId + "/discharge",
       JSON.stringify({
@@ -151,6 +159,7 @@ export default function (data) {
         tags: { probe: "synthetic-discharge-write" }
       }
     );
+    dischargeDuration.add(Date.now() - dischargeStarted);
     const dischargeOk = check(discharged, {
       "synthetic discharge releases the active bed": response =>
         response.status === 201 && response.body.includes('"status":"discharged"')

@@ -127,6 +127,18 @@ jobs:
             security/reports/k6-threshold-verification.json
           test "${K6_EXIT_CODE:-}" = "0"
 
+      - name: Run bounded 50-VU peak-load envelope
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker run --rm \
+            --network medflow-security_isolated-demo \
+            -e MEDFLOW_BASE_URL=http://medflow-demo:4173 \
+            -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
+            -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
+            grafana/k6:1.8.2 \
+            run --summary-export=/reports/k6-peak-summary.json /scripts/medflow-peak-load.js 2>&1 | tee security/reports/k6-peak-console-summary.txt
+
       - name: Upload synthetic security reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

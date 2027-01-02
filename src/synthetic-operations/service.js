@@ -56,15 +56,16 @@ async function finishCommand(client,key,response) {
   await client.query("UPDATE synthetic_demo.commands SET response=$2::jsonb WHERE idempotency_key=$1",[key,JSON.stringify(response)]);
 }
 async function appendEvent(client,encounterId,eventType,actorRole,payload) {
-  const versionResult = await client.query(
-    "SELECT COALESCE(MAX(event_version),0)::int+1 AS next_version FROM synthetic_demo.encounter_events WHERE encounter_id=$1",
-    [encounterId]
+  // Existing encounter mutations hold the encounter row FOR UPDATE. A new
+  // encounter is transaction-local until commit. Keep that serialization
+  // contract while calculating the next version and inserting in one round-trip.
+  const result = await client.query(
+    "INSERT INTO synthetic_demo.encounter_events(event_id,encounter_id,event_version,event_type,actor_role,payload) " +
+    "VALUES($1,$2,(SELECT COALESCE(MAX(event_version),0)::int+1 FROM synthetic_demo.encounter_events WHERE encounter_id=$2),$3,$4,$5::jsonb) " +
+    "RETURNING event_version",
+    [randomUUID(),encounterId,eventType,actorRole,JSON.stringify(payload)]
   );
-  const version = versionResult.rows[0].next_version;
-  await client.query(
-    "INSERT INTO synthetic_demo.encounter_events(event_id,encounter_id,event_version,event_type,actor_role,payload) VALUES($1,$2,$3,$4,$5,$6::jsonb)",
-    [randomUUID(),encounterId,version,eventType,actorRole,JSON.stringify(payload)]
-  );
+  const version = result.rows[0].event_version;
   return {version,eventType,actorRole,payload,classification:"SYNTHETIC_ONLY"};
 }
 async function updateEncounter(client,encounterId,values) {
@@ -84,13 +85,17 @@ function validateObservations(observations) {
     return {metricCode:item.metricCode,value:item.value,unitCode};
   });
 }
-async function hospitalExists(client,hospitalId) {
-  const result=await client.query("SELECT hospital_id FROM synthetic_demo.hospitals WHERE hospital_id=$1",[hospitalId]);
+async function ensureHospitalServiceExists(client,hospitalId,serviceId) {
+  const result=await client.query(
+    "SELECT h.hospital_id,s.service_id FROM synthetic_demo.hospitals h " +
+    "LEFT JOIN synthetic_demo.services s ON s.hospital_id=h.hospital_id AND s.service_id=$2 " +
+    "WHERE h.hospital_id=$1",
+    [hospitalId,serviceId]
+  );
   if(result.rowCount!==1) throw fail(404,"HOSPITAL_NOT_FOUND","Hospital sintético no encontrado.");
-}
-async function serviceExists(client,hospitalId,serviceId) {
-  const result=await client.query("SELECT service_id FROM synthetic_demo.services WHERE hospital_id=$1 AND service_id=$2",[hospitalId,serviceId]);
-  if(result.rowCount!==1) throw fail(404,"SERVICE_NOT_FOUND","Servicio sintético no encontrado en el hospital seleccionado.");
+  if(result.rows[0].service_id===null) {
+    throw fail(404,"SERVICE_NOT_FOUND","Servicio sintético no encontrado en el hospital seleccionado.");
+  }
 }
 async function lockEncounter(client,encounterId) {
   const result=await client.query(
@@ -507,8 +512,7 @@ export function createSyntheticOperationsService({pool}) {
         await client.query("COMMIT");
         return {status:200,body:{environment:"SYNTHETIC_ONLY",replayed:true,data:command.response}};
       }
-      await hospitalExists(client,hospitalId);
-      await serviceExists(client,hospitalId,serviceId);
+      await ensureHospitalServiceExists(client,hospitalId,serviceId);
       const patientId=randomUUID();
       const encounterId=randomUUID();
       const patientReference="SYN-"+patientId.toUpperCase();
@@ -610,8 +614,7 @@ export function createSyntheticOperationsService({pool}) {
       const encounter=await lockEncounter(client,encounterId);
       if(["discharged","cancelled"].includes(encounter.status)) throw fail(409,"TERMINAL_ENCOUNTER","No se puede trasladar un encuentro cerrado.");
       if(encounter.hospital_id===destinationHospitalId) throw fail(409,"SAME_HOSPITAL_TRANSFER","El hospital destino debe ser distinto.");
-      await hospitalExists(client,destinationHospitalId);
-      await serviceExists(client,destinationHospitalId,destinationServiceId);
+      await ensureHospitalServiceExists(client,destinationHospitalId,destinationServiceId);
       const sourceBed=await lockActiveBed(client,encounterId);
       const target=await client.query(
         "SELECT bed_id,bed_code FROM synthetic_demo.beds WHERE hospital_id=$1 AND service_id=$2 AND status='available' ORDER BY bed_code LIMIT 1 FOR UPDATE SKIP LOCKED",

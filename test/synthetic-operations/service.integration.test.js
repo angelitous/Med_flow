@@ -6,6 +6,15 @@ import { createSyntheticOperationsService } from "../../src/synthetic-operations
 
 const runtimeUrl=process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL;
 
+function assertContiguousEventVersions(events) {
+  const versions=events.map(event=>Number(event.event_version));
+  assert.deepEqual(
+    versions,
+    Array.from({length:versions.length},(_,index)=>index+1),
+    "encounter event versions must be contiguous, ordered and append-only"
+  );
+}
+
 test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
   skip:!runtimeUrl ? "requires MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL" : false
 }, async()=>{
@@ -64,6 +73,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       assert.equal(detail.body.data.evolutions.length,1);
       assert.equal(detail.body.data.consultations.length,1);
       assert.equal(detail.body.data.reviews[0].clinical_attestation,false);
+      assertContiguousEventVersions(detail.body.data.events);
       journeys.push({created,hospital,service:targetService});
     }
 
@@ -123,6 +133,7 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(transferReplay.body.replayed,true);
     const afterTransfer=await service.handle("GET","/api/synthetic-operations/journeys/"+encounterId,undefined,"admissions");
     assert.equal(afterTransfer.body.data.encounter.hospital_id,destination.hospital.id);
+    assertContiguousEventVersions(afterTransfer.body.data.events);
     const transferOverview=await service.overview();
     assert.equal(transferOverview.totals.transfers,1,"one transfer row must be counted once, not once per hospital endpoint");
     assert.equal(transferOverview.reconciliation.bedStatusDiscrepancies,0);
@@ -138,6 +149,8 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
       const discharge=await service.handle("POST","/api/synthetic-operations/journeys/"+id+"/discharge",dischargeBody,"admissions");
       assert.equal(discharge.status,201);
       assert.equal(discharge.body.data.status,"discharged");
+      const dischargedDetail=await service.handle("GET","/api/synthetic-operations/journeys/"+id,undefined,"admissions");
+      assertContiguousEventVersions(dischargedDetail.body.data.events);
       assert.equal(discharge.body.data.followUpTask.created,true);
       assert.equal(discharge.body.data.followUpTask.status,"open");
       assert.equal(discharge.body.data.followUpTask.recordVersion,1);
