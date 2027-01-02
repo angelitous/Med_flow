@@ -73,8 +73,12 @@ export function verifyK6Summary(summary,consoleOutput) {
     const unitScale=consoleUnit==="s"?1000:consoleUnit==="%"?0.01:1;
     const consoleValue=consoleNumber*unitScale;
     const decimalPlaces=(consoleMatch[1].split(".")[1]||"").length;
-    const displayPrecisionTolerance=0.51*Math.pow(10,-decimalPlaces)*unitScale;
-    const tolerance=Math.max(0.02,displayPrecisionTolerance);
+    const displayPrecisionTolerance=Math.pow(10,-decimalPlaces)*unitScale;
+    const floatingPointTolerance=Math.max(
+      Number.EPSILON*Math.max(1,Math.abs(consoleValue),Math.abs(observed))*8,
+      1e-9
+    );
+    const tolerance=displayPrecisionTolerance+floatingPointTolerance;
     if(Math.abs(consoleValue-observed)>tolerance) {
       throw new Error("The k6 console and JSON metric values disagree for "+expected.metric+" "+expected.expression);
     }
@@ -175,8 +179,14 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
     const consoleUnit=consoleMatch[2]||"";
     const unitScale=consoleUnit==="s"?1000:consoleUnit==="%"?0.01:1;
     const decimalPlaces=(consoleMatch[1].split(".")[1]||"").length;
-    const tolerance=Math.max(0.02,0.51*Math.pow(10,-decimalPlaces)*unitScale);
-    if(Math.abs(consoleNumber*unitScale-observed)>tolerance) {
+    const consoleValue=consoleNumber*unitScale;
+    const displayPrecisionTolerance=Math.pow(10,-decimalPlaces)*unitScale;
+    const floatingPointTolerance=Math.max(
+      Number.EPSILON*Math.max(1,Math.abs(consoleValue),Math.abs(observed))*8,
+      1e-9
+    );
+    const tolerance=displayPrecisionTolerance+floatingPointTolerance;
+    if(Math.abs(consoleValue-observed)>tolerance) {
       throw new Error("The k6 console and JSON user-scale values disagree for "+expected.metric+" "+expected.expression);
     }
     checks.push({

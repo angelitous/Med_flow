@@ -140,6 +140,12 @@ jobs:
             grafana/k6:1.8.2 \
             run --summary-export=/reports/k6-peak-summary.json /scripts/medflow-peak-load.js 2>&1 | tee security/reports/k6-peak-console-summary.txt
 
+      - name: Seed reproducible active census for the 10000-session read profile
+        if: always() && steps.k6.outcome == 'success'
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          docker compose --project-name medflow-security --env-file deployment/demo.env -f deployment/compose.demo.yaml run --rm --no-deps --entrypoint /nodejs/bin/node medflow-demo-migrate scripts/seed-synthetic-load-census.mjs | tee security/reports/synthetic-load-census-seed.json
       - name: Run 10000 concurrent mixed-role users and capture resources
         id: k6_user_scale
         if: always() && steps.k6.outcome != 'skipped'
@@ -160,7 +166,7 @@ jobs:
             --network medflow-security_isolated-demo \
             -e MEDFLOW_LOAD_DIAGNOSTICS_URL=http://medflow-demo:4173/_internal/medflow/load-diagnostics \
             -e MEDFLOW_LOAD_DIAGNOSTICS_TOKEN="$diagnostics_token" \
-            -e MEDFLOW_POOL_DIAGNOSTICS_OUTPUT=/reports/k6-user-scale-pool-diagnostics.jsonl \
+            -e MEDFLOW_POOL_DIAGNOSTICS_INTERVAL_MS=500 \
             -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
             -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
             --entrypoint node node:22-trixie-slim /scripts/pool-diagnostics-sampler.mjs
