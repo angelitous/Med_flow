@@ -51,16 +51,22 @@ function renderDemoIntegration(manifest) {
   state.demoManifest = manifest;
   const operations = manifest.workspaces.hospitalOperations;
   const campus = manifest.workspaces.syntheticHospital;
+  const integration = manifest.integration;
   const boundaries = manifest.boundaries.map(item => "<li>" + escapeHtml(item) + "</li>").join("");
+  const status = integration.sharedOperationalState && integration.sharedPatientRegistry
+    ? "MISMO REGISTRO OPERATIVO"
+    : "PERSISTENCIA NO CONFIGURADA";
   $("#demo-integration-status").innerHTML =
     '<div class="runtime-lower">' +
-      '<div class="runtime-column"><div class="runtime-section-head"><h3>Centro de operaciones</h3><span>Espacio administrativo</span></div>' +
-      '<p>' + escapeHtml(operations.institution) + '</p><p>' + formatNumber(operations.patientRecords) + ' referencias sintéticas · ' + formatNumber(operations.bedRecordsInSample) + ' camas en muestra · ' + formatNumber(operations.activeTasks) + ' tareas activas.</p><a class="back-link" href="/">Abrir centro de mando ↗</a></div>' +
-      '<div class="runtime-column"><div class="runtime-section-head"><h3>Campus y simulación</h3><span>Espacio analítico</span></div>' +
-      '<p>' + escapeHtml(campus.institution) + '</p><p>' + formatNumber(campus.modeledBeds) + ' camas modeladas · ' + formatNumber(campus.trackedSyntheticPatients) + ' pacientes sintéticos · ' + formatNumber(campus.buildings) + ' edificios.</p><span class="badge badge-cyan">MISMO SERVIDOR LOCAL</span></div>' +
-    '</div><div class="runtime-disclaimer"><strong>Límites de integración</strong><ul>' + boundaries + '</ul></div>';
+      '<div class="runtime-column"><div class="runtime-section-head"><h3>Centro de operaciones</h3><span>Fuente operativa</span></div>' +
+      '<p>' + escapeHtml(operations.institution) + '</p><p>Pacientes, camas, tareas y eventos se consultan desde ' +
+      escapeHtml(operations.sourceOfTruth) + '.</p><a class="back-link" href="/">Abrir centro de mando ↗</a></div>' +
+      '<div class="runtime-column"><div class="runtime-section-head"><h3>Campus conceptual</h3><span>Geometría + proyección en vivo</span></div>' +
+      '<p>' + escapeHtml(campus.institution) + '</p><p>' + formatNumber(campus.buildings) + ' edificios y ' +
+      formatNumber(campus.networkSites) + ' nodos de referencia. La geometría no sustituye el inventario hospitalario.</p>' +
+      '<span class="badge badge-cyan">' + escapeHtml(status) + '</span></div>' +
+    '</div><div class="runtime-disclaimer"><strong>Contrato de datos</strong><p>El campus y el centro de mando consumen los mismos registros operativos de synthetic_demo. Las simulaciones de campus permanecen como escenarios analíticos y no escriben al censo.</p><ul>' + boundaries + '</ul></div>';
 }
-
 async function resetFullDemo() {
   const button = $("#reset-demo-environment");
   if (!window.confirm("¿Restablecer los escenarios analíticos del campus? Los pacientes, camas, tareas y eventos persistidos en PostgreSQL se conservarán.")) return;
