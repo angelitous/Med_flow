@@ -260,6 +260,9 @@ test("preserves individual partial receipts, reconciles order totals and calibra
   assert.equal(item.procurement.receivedEvents,8);
   assert.equal(item.procurement.weightedReceivedUnits,540);
   assert.equal(item.procurement.weightedMeanUnitCostMxn,5.0741);
+  assert.equal(item.diagnostics.empiricalProtectionDemand.completedOrderLeadTimeObservationCount,5);
+  assert.equal(item.diagnostics.empiricalProtectionDemand.parametricReorderPointUnits,
+    item.recommendation.reorderPointUnits);
   assert.deepEqual(input.config,originalConfig);
 
   const inconsistent={...input,receiptEventsCsv:input.receiptEventsCsv.replace("R-P2,2025-06-20,2,60","R-P2,2025-06-20,1,60")};
