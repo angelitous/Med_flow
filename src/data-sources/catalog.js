@@ -214,6 +214,35 @@ const DATA_SOURCES = [
     requiredAuthorizationChecks: []
   },
   {
+    id: "clues_official_catalog_2026_09",
+    name: "DGIS / Official CLUES establishment catalogue 2026-09",
+    provider: "Secretaría de Salud — Dirección General de Información en Salud",
+    accessClass: "PUBLIC_REFERENCE_DATA",
+    dataPlane: "RESEARCH_STAGING",
+    connectionMode: "OFFICIAL_CLUES_CATALOG_XLSX",
+    sourceUrl: "https://gobi.salud.gob.mx/gobi/catalogos/catalogosmaestros/ESTABLECIMIENTO_SALUD_202609.xlsx?V=2026.10.27",
+    documentationUrl: "https://www.dgis.salud.gob.mx/contenidos/intercambio/clues_gobmx.html",
+    versionPolicy: "Pin the official September 2026 CLUES catalogue and file revision V=2026.10.27; keep the original XLSX checksum and exact worksheet/header mapping.",
+    supportedFormats: ["XLSX"],
+    allowedFileSuffixes: [".xlsx"],
+    maxPackageBytes: 536870912,
+    referencePeriod: "September 2026 official establishment catalogue; file revision 2026-10-27",
+    latestKnownPublicationRevision: "2026-10-27",
+    intendedUse: "Establishment-key crosswalk for reconciling unit-level SINBA records to Querétaro municipalities and institution codes.",
+    limitations: [
+      "DGIS identifies CLUES as the standard national health-establishment catalogue; characters 1-5 of the CLUES key identify the institution.",
+      "CLUES is a nominal establishment register, not a count of staffed/open beds, active services, effective FTE or functional equipment.",
+      "The official catalogue page declares September 2026 as the latest catalogue update. State/institutional submitters are responsible for updates; stale or incorrectly maintained records remain possible.",
+      "The workbook contains identifying facility fields and may contain responsible-person/contact data. The importer must keep the facility key only in memory for the reconciliation join and emit municipality-level aggregates only.",
+      "The file-specific reuse license was not established from the landing page. Preserve attribution and confirm exact reuse terms before redistribution.",
+      "The workbook was not downloaded by the repository CI. An authorized operator must provide the exact local file and map its visible worksheet/header row."
+    ],
+    publishedLicense: "Official DGIS CLUES catalogue. File-specific reuse terms require review; preserve attribution and confirm redistribution rights.",
+    licenseReviewStatus: "PRODUCT_SPECIFIC_TERMS_REVIEW_REQUIRED",
+    authorizationDatasetKey: null,
+    requiredAuthorizationChecks: []
+  },
+  {
     id: "clues_annual_2025",
     name: "DGIS / CLUES annual establishment closing 2025",
     provider: "Secretaría de Salud — Dirección General de Información en Salud",

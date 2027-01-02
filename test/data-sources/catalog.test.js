@@ -13,6 +13,7 @@ test("catalog registers public health, demographic, synthetic, survey and restri
     "sinba_urgencias_2025",
     "sinba_sis_consolidated_2025",
     "sinba_sis_consolidated_2026",
+    "clues_official_catalog_2026_09",
     "dgis_resources",
     "clues_annual_2025",
     "clues_monthly_2026_11",
@@ -49,7 +50,12 @@ test("catalog registers public health, demographic, synthetic, survey and restri
   }
   assert.equal(catalog.find(source => source.id === "sinba_sis_consolidated_2025").referencePeriod.startsWith("2025"), true);
   assert.equal(catalog.find(source => source.id === "sinba_sis_consolidated_2026").referencePeriod.startsWith("2026"), true);
-  assert.equal(catalog.find(source => source.id === "clues_annual_2025").referencePeriod, "2025-12-31 annual establishment closing");
+  const currentClues = catalog.find(source => source.id === "clues_official_catalog_2026_09");
+  assert.equal(currentClues.latestKnownPublicationRevision, "2026-10-27");
+  assert.equal(currentClues.supportedFormats.includes("XLSX"), true);
+  assert.equal(currentClues.institutionalImportAllowed, undefined);
+  assert.match(currentClues.sourceUrl, /ESTABLECIMIENTO_SALUD_202609\.xlsx/);
+    assert.equal(catalog.find(source => source.id === "clues_annual_2025").referencePeriod, "2025-12-31 annual establishment closing");
   assert.equal(catalog.find(source => source.id === "clues_monthly_2026_11").supportedFormats.includes("XLSX"), true);
   assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").latestKnownPublicationRevision, "2026-09-23");
   assert.equal(catalog.find(source => source.id === "dgis_resources_sectorial_2025").institutionalUniverse, "SECTOR_WIDE_AS_PUBLISHED");
@@ -61,7 +67,7 @@ test("catalog registers public health, demographic, synthetic, survey and restri
 test("registry does not claim unconnected sources or clinical Core eligibility", () => {
   const registry = buildDataSourceRegistry();
   assert.equal(registry.connectedSources, 0);
-  assert.equal(registry.sources.length, 18);
+  assert.equal(registry.sources.length, 19);
   assert.ok(registry.sources.every(source => source.connectionStatus === "NOT_CONNECTED"));
   assert.ok(registry.sources.every(source => source.institutionalImportAllowed === false));
   assert.ok(registry.sources.every(source => source.clinicalCoreWritebackAllowed === false));
@@ -100,7 +106,7 @@ test("read-only data-source service exposes catalog and details but rejects writ
   const service = createDataSourceService();
   const registry = service.handle("GET", "/api/data-sources");
   assert.equal(registry.status, 200);
-  assert.equal(registry.data.sources.length, 18);
+  assert.equal(registry.data.sources.length, 19);
   const sis = service.handle("GET", "/api/data-sources/sinba_sis_consolidated_2025");
   assert.equal(sis.status, 200);
   assert.equal(sis.data.connectionStatus, "NOT_CONNECTED");

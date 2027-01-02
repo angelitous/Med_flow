@@ -199,6 +199,61 @@ test("CONAPO wide municipal age-sex records stream to 18 cohort rows with reconc
   });
 });
 
+test("official September 2026 CLUES catalogue XLSX is accepted only at its pinned revision and emits aggregates", async () => {
+  await withDirectory(async directory => {
+    const inputPath = join(directory, "ESTABLECIMIENTO_SALUD_202609.xlsx");
+    await writeFile(inputPath, createCluesXlsx());
+    const result = await importQueretaroPublicHealthEvidence({
+      sourceId: "clues_official_catalog_2026_09",
+      inputPath,
+      sourceVersion: "2026-10-27",
+      outputDir: join(directory, "output"),
+      extractedAt,
+      mapping: {
+        entityCode: "ENTIDAD",
+        municipalityCode: "MUNICIPIO",
+        facilityId: "CLUES",
+        institution: "INSTITUCION",
+        facilityType: "TIPO",
+        operationStatus: "ESTATUS",
+        operationalValues: ["OPERATIVA"],
+        sheetName: "Establecimientos",
+        headerRow: 2
+      }
+    });
+    assert.equal(result.manifest.source.id, "clues_official_catalog_2026_09");
+    assert.equal(result.manifest.source.sourceVersion, "2026-10-27");
+    assert.equal(result.manifest.provenance.inputFormat, "XLSX");
+    assert.equal(result.manifest.provenance.inputBytes, (await import("node:fs/promises")).stat
+      ? result.manifest.provenance.inputBytes
+      : result.manifest.provenance.inputBytes);
+    assert.equal(result.manifest.provenance.sourceRowCount, 4);
+    assert.equal(result.manifest.provenance.includedQuerétaroRowCount, 3);
+    assert.equal(result.manifest.evidence.uniqueFacilityKeysObserved, 3);
+    assert.equal(result.manifest.governance.facilityIdentifiersRetained, false);
+    assert.match(result.outputName, /2026-09/);
+    assert.match(result.outputCsv, /operational_facility_count/);
+    await assert.rejects(importQueretaroPublicHealthEvidence({
+      sourceId: "clues_official_catalog_2026_09",
+      inputPath,
+      sourceVersion: "2026-11",
+      outputDir: join(directory, "wrong-version"),
+      extractedAt,
+      mapping: {
+        entityCode: "ENTIDAD",
+        municipalityCode: "MUNICIPIO",
+        facilityId: "CLUES",
+        institution: "INSTITUCION",
+        facilityType: "TIPO",
+        operationStatus: "ESTATUS",
+        operationalValues: ["OPERATIVA"],
+        sheetName: "Establecimientos",
+        headerRow: 2
+      }
+    }), { code: "SOURCE_VERSION_MISMATCH" });
+  });
+});
+
 test("CLUES annual snapshot emits municipal facility counts and discards names, IDs, addresses and contacts", async () => {
   await withDirectory(async directory => {
     const inputPath = join(directory, "clues.csv");

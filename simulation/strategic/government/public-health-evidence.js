@@ -6,10 +6,14 @@ import { parseXlsxWorksheetRecords } from "./xlsx-worksheet.js";
 import { getDataSourceDefinition } from "../../../src/data-sources/catalog.js";
 import { getMunicipalPopulationEIC2025 } from "./queretaro-reference.js";
 
+const XLSX_EVIDENCE_SOURCES = new Set([
+  "clues_monthly_2026_11",
+  "clues_official_catalog_2026_09"
+]);
 const SUPPORTED_EVIDENCE_SOURCES = new Set([
   "conapo_municipal_projections_2020_2040",
   "clues_annual_2025",
-  "clues_monthly_2026_11"
+  ...XLSX_EVIDENCE_SOURCES
 ]);
 const CONAPO_AGE_GROUPS = Object.freeze([
   "00-04", "05-09", "10-14", "15-19", "20-24", "25-29",
@@ -90,7 +94,7 @@ function assertMapping(mapping, requiredKeys, sourceId) {
     : [
         ...requiredKeys,
         "operationalValues",
-        ...(sourceId === "clues_monthly_2026_11" ? ["sheetName", "headerRow"] : [])
+        ...(XLSX_EVIDENCE_SOURCES.has(sourceId) ? ["sheetName", "headerRow"] : [])
       ];
   for (const key of Object.keys(mapping)) {
     if (!allowedKeys.includes(key)) fail("UNSUPPORTED_MAPPING_FIELD", "Unsupported mapping field: " + key);
@@ -194,8 +198,8 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   if (typeof sourceVersion !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{1,99}$/.test(sourceVersion)) {
     fail("INVALID_SOURCE_VERSION", "sourceVersion must be a pinned, coded release identifier");
   }
-  if (sourceId === "clues_monthly_2026_11" && sourceVersion !== source.latestKnownPublicationRevision) {
-    fail("SOURCE_VERSION_MISMATCH", "The monthly CLUES sourceVersion must match the registered November 2026 release identifier");
+  if (XLSX_EVIDENCE_SOURCES.has(sourceId) && sourceVersion !== source.latestKnownPublicationRevision) {
+    fail("SOURCE_VERSION_MISMATCH", "The CLUES XLSX sourceVersion must match the exact registered workbook revision");
   }
   if (typeof extractedAt !== "string" || Number.isNaN(Date.parse(extractedAt)) ||
       !/^\d{4}-\d{2}-\d{2}T/.test(extractedAt) || !/(Z|[+-]\d{2}:\d{2})$/.test(extractedAt)) {
@@ -205,9 +209,9 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
   const stat = await lstat(inputPath);
   if (!stat.isFile() || stat.isSymbolicLink()) fail("INPUT_MUST_BE_REGULAR_FILE", "Input must be a regular local file, not a symlink");
   if (stat.size < 1 || stat.size > source.maxPackageBytes) fail("INPUT_SIZE_OUT_OF_RANGE", "Input size is empty or exceeds the source-specific limit");
-  const isXlsxSource = sourceId === "clues_monthly_2026_11";
+  const isXlsxSource = XLSX_EVIDENCE_SOURCES.has(sourceId);
   if (isXlsxSource && !inputPath.toLowerCase().endsWith(".xlsx")) {
-    fail("XLSX_INPUT_REQUIRED", "The monthly CLUES November 2026 source must be supplied as an XLSX workbook");
+    fail("XLSX_INPUT_REQUIRED", "The selected CLUES source must be supplied as an XLSX workbook");
   }
   if (!isXlsxSource && !inputPath.toLowerCase().endsWith(".csv")) {
     fail("CSV_INPUT_REQUIRED", "This evidence source must be supplied as a CSV file");
@@ -351,7 +355,9 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
     ? "conapo-municipal-age-sex-projections.csv"
     : sourceId === "clues_monthly_2026_11"
       ? "clues-municipal-establishment-counts-2026-11.csv"
-      : "clues-municipal-establishment-counts-2025.csv";
+      : sourceId === "clues_official_catalog_2026_09"
+        ? "clues-municipal-establishment-counts-2026-09.csv"
+        : "clues-municipal-establishment-counts-2025.csv";
   const outputSha256 = sha256(outputCsv);
   const municipalityCodes = [...new Set(rows.map(row => row.municipalityCode))].sort();
   const manifest = {
@@ -403,6 +409,7 @@ async function readAndAggregate({ sourceId, inputPath, sourceVersion, mapping, e
           evidenceClass: "public_nominal_facility_registry_aggregated_to_municipality",
           referencePeriod: source.referencePeriod ?? "2025 annual establishment closing",
           ...(isXlsxSource ? { workbookSheetName: xlsxInput.sheetName, workbookHeaderRow: xlsxInput.headerRow } : {}),
+          catalogueRevision: source.latestKnownPublicationRevision ?? sourceVersion,
           outputDimensions: ["municipality", "institution", "facility_type", "operation_status"],
           uniqueFacilityKeysObserved: facilityIds.size,
           rowLevelFacilityIdentifiersRetained: false,
