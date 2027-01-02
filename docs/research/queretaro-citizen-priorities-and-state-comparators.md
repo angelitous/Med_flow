@@ -105,7 +105,7 @@ The lower-density municipal proxy selects six nodes by EIC 2025 population densi
 ### Reproducible execution
 
 ```bash
-npm run simulation:government:citizen-demand-stress -- --years=5 --replications=20 --seed=20270102 --out=artifacts/medflow-citizen-demand-stress
+npm run simulation:government:citizen-demand-stress -- --years=5 --replications=100 --seed=20270102 --out=artifacts/medflow-citizen-demand-stress
 ```
 
 Optional `--profiles=` accepts comma-separated profile IDs:
@@ -119,8 +119,9 @@ Optional `--profiles=` accepts comma-separated profile IDs:
 Outputs:
 - `citizen-demand-stress-study.json`: aggregated metrics for each case and year, first-breach summary, proxy mappings and limitations.
 - `stress-case-catalog.json`: full parameter bands and evidence mapping.
-- `annual-stress-results.csv`: supply, stockout, utilization, capacity gap, equipment, workforce and digital metrics by case/year.
-- `stress-summary.csv`: end-of-horizon comparison and first-breach indicators.
+- `annual-stress-results.csv`: supply, stockout, utilization, capacity gap, equipment, workforce and digital metrics by case/year, including absolute and relative changes against the synthetic reference baseline.
+- `municipal-capacity-stress.csv`: per-case, per-year, per-municipality and per-resource demand, capacity, equipment factor, utilization, gap and risk status. This retains territorial effects that can disappear in a state-level maximum or total.
+- `stress-summary.csv`: end-of-horizon comparison, deltas versus the synthetic reference and first-breach indicators.
 - `reproduction-manifest.json`: seed, replications, configuration/case hashes, output hashes and source commit.
 
 All cases use common random numbers (the same seed and replication sequence) to reduce Monte Carlo noise when comparing stress configurations. This does not remove model uncertainty or make the bands empirically calibrated.
@@ -161,3 +162,10 @@ All cases use common random numbers (the same seed and replication sequence) to 
 | EDOMEX-PS-2024-2029 | Estado de México sectoral planning instrument 2024–2029 | Installed capacity vs population-demand planning and coverage gaps | Planning approach, not validation of modeled queues |
 
 **Critical evidence gap:** there is no authorized Querétaro hospital-level dataset in this package. It is a stronger public-evidence synthetic prototype and a transparent list of what is still needed for institutional calibration; it is not an operational forecast or a substitute for a SESEQ data-validation exercise.
+
+
+### Interpreting the synthetic reference baseline
+
+The unmodified synthetic reference configuration can itself produce supply shortages, workforce gaps or near-capacity utilization because its fixture parameters are exploratory. Those values are not evidence that Querétaro hospitals currently have those deficits. The study therefore reports both the raw reference and stress-case metrics, plus deltas against the reference for each year. The municipal CSV is required to inspect targeted low-density node effects; the statewide maximum alone may not move when a stress affects nodes that do not contain the most constrained resource.
+
+The CI artifact uses 100 replications per case to provide a more stable Monte Carlo sensitivity summary than the earlier smoke run. Even with 100 replications, the outputs remain conditional on synthetic inputs; percentiles are not calibrated forecast probabilities or confidence intervals.
