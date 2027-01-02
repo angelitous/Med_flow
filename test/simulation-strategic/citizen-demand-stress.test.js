@@ -6,6 +6,7 @@ import {
   applyCitizenDemandStressCase,
   buildCitizenDemandStressCases,
   buildCitizenDemandStressCsvRows,
+  buildCitizenDemandMunicipalCapacityCsvRows,
   CITIZEN_DEMAND_STRESS_PROFILES,
   runCitizenDemandStressStudy
 } from "../../simulation/strategic/government/citizen-demand-stress.js";
@@ -108,4 +109,31 @@ test("end-to-end stress study emits baseline plus selected stress cases and repr
   assert.equal(rows.length, 7);
   assert.ok(rows.every(row => row.year === 2025));
   assert.ok(rows.every(row => row.risk_flags.length >= 2));
+  assert.equal(rows[0].delta_supply_shortage_units_p95, 0);
+  const highSupplyStress = rows.find(row =>
+    row.profile_id === "medicine_and_supply_availability" && row.intensity === "high"
+  );
+  assert.ok(highSupplyStress.delta_supply_shortage_units_p95 > 0);
+  const highWorkforceStress = rows.find(row =>
+    row.profile_id === "workforce_and_psychological_care_capacity" && row.intensity === "high"
+  );
+  assert.ok(highWorkforceStress.delta_workforce_gap_fte_p95 > 0);
+
+  assert.equal(study.municipalCapacityRows.length, 7 * 72);
+  const municipalRows = buildCitizenDemandMunicipalCapacityCsvRows(study);
+  assert.equal(municipalRows.length, 7 * 72);
+  const accessCase = study.cases.find(item =>
+    item.profileId === "primary_care_equity_and_prehospital_referral" && item.intensity === "high"
+  );
+  const baselineMap = new Map(study.municipalCapacityRows
+    .filter(row => row.caseId === "citizen_demand_reference_baseline")
+    .map(row => [row.municipalityCode + "|" + row.resourceCode, row.capacityP50]));
+  const stressedTargetRows = study.municipalCapacityRows.filter(row =>
+    row.caseId === accessCase.caseId &&
+    accessCase.affectedMunicipalityCodes.includes(row.municipalityCode)
+  );
+  assert.equal(stressedTargetRows.length, 6 * 4);
+  assert.ok(stressedTargetRows.every(row =>
+    row.capacityP50 < baselineMap.get(row.municipalityCode + "|" + row.resourceCode)
+  ));
 });
