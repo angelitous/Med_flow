@@ -12,6 +12,7 @@ COPY public ./public
 COPY contracts ./contracts
 COPY db ./db
 COPY scripts ./scripts
+COPY simulation ./simulation
 
 # Distroless Node 26 on Debian 13, running as its built-in nonroot user.
 FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
@@ -29,6 +30,7 @@ COPY --from=build --chown=65532:65532 /app/public ./public
 COPY --from=build --chown=65532:65532 /app/contracts ./contracts
 COPY --from=build --chown=65532:65532 /app/db ./db
 COPY --from=build --chown=65532:65532 /app/scripts ./scripts
+COPY --from=build --chown=65532:65532 /app/simulation ./simulation
 
 EXPOSE 4173
 
