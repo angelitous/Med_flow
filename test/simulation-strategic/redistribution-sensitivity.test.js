@@ -75,7 +75,8 @@ test("runs one-factor-at-a-time redistribution sensitivity with the same strateg
   assert.equal(result.metadata.weightsAreMonetaryCosts, false);
   assert.equal(result.metadata.municipalServiceLevelChangesAttributedToTransfers, false);
   assert.equal(result.factors.length, REGIONAL_REDISTRIBUTION_SENSITIVITY_FACTORS.length);
-  assert.equal(result.rows.length, 6 * 9);
+  assert.equal(result.rows.length, 6);
+  assert.equal(Object.keys(result.rows[0].metrics).length, 9);
   assert.deepEqual(result.factors.map(row => row.id), [
     "priority_critical",
     "priority_essential",
