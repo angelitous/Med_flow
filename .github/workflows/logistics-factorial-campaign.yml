@@ -1,0 +1,175 @@
+name: MEDFLOW Querétaro regional logistics factorial campaign
+
+on:
+  push:
+    branches:
+      - feat/strategic-supply-capacity-simulation-integration-20270101
+    paths:
+      - ".github/workflows/logistics-factorial-campaign.yml"
+      - "simulation/strategic/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: medflow-qro-logistics-factorial-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  campaign:
+    name: Run and verify synthetic Querétaro factorial campaign
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run 3-year, 10-replication logistics campaign
+        run: |
+          set -Eeuo pipefail
+          npm run simulation:government:logistics -- \
+            --years=3 \
+            --replications=10 \
+            --seed=20270101 \
+            --scenarios=baseline,supplier_disruption,combined_stress \
+            --logistics-scenarios=baseline,dominant_supplier_disruption,transport_capacity_squeeze,regional_hub_outage,combined_logistics_stress,regional_supply_allocation_imbalance,regional_supply_allocation_multi_donor \
+            --redistribution-policies=balanced_lp,priority_first,route_efficiency,no_lateral_transfers \
+            --redistribution-sensitivity=true \
+            --redistribution-sensitivity-delta=0.25 \
+            --redistribution-factorial=true \
+            --redistribution-factorial-delta=0.25 \
+            --out=./artifacts/queretaro-logistics-factorial
+      - name: Verify design, evidence boundary and every output hash
+        env:
+          CAMPAIGN_OUT: artifacts/queretaro-logistics-factorial
+        run: |
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto';
+          import { readFile } from 'node:fs/promises';
+          import { join } from 'node:path';
+
+          const root = process.env.CAMPAIGN_OUT;
+          const readJson = async (name) => JSON.parse(await readFile(join(root, name), 'utf8'));
+          const manifest = await readJson('reproduction-manifest.json');
+          const factorial = await readJson('logistics-redistribution-factorial.json');
+          const fail = (message) => { throw new Error(message); };
+
+          if (manifest.redistributionSensitivity?.enabled !== true) fail('OAT sensitivity output is missing');
+          if (manifest.redistributionFactorial?.enabled !== true) fail('Factorial analysis is missing');
+          if (factorial.metadata.method !== 'full_factorial_two_level_orthogonal') fail('Unexpected factorial method');
+          if (factorial.metadata.factorCount !== 6 || factorial.metadata.designCellCount !== 64) fail('Expected six factors and 64 cells');
+          if (factorial.metadata.mainEffectCount !== 6 || factorial.metadata.twoFactorInteractionCount !== 15) fail('Main/interaction effect count mismatch');
+          if (factorial.metadata.interactionEffectsMeasured !== true) fail('Interaction estimates are not declared');
+          if (typeof factorial.metadata.municipalServiceLevelInvariantAcrossDesign !== 'boolean') fail('Missing service-level invariance diagnostic');
+          if (factorial.metadata.municipalServiceLevelChangesAttributedToTransfers !== true) fail('Missing modelled transfer-to-service pathway flag');
+          if (factorial.metadata.serviceLevelEffectEvidence !== 'synthetic_model_counterfactual_not_observed') fail('Service-level evidence boundary missing');
+          if (factorial.metadata.serviceLevelIsEmpiricallyValidated !== false) fail('Synthetic service effects cannot be called empirically validated');
+          if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedCheckpointCount)) fail('Missing changed service-level checkpoint count');
+          if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedDesignPointCount)) fail('Missing changed service-level design-point count');
+          if (!Number.isFinite(factorial.metadata.municipalServiceLevelMaxAbsoluteDeltaFromBaseline)) fail('Missing service-level effect magnitude');
+          const checkpoints = factorial.metadata.scenarioYearCount;
+          if (!Number.isInteger(checkpoints) || checkpoints < 1) fail('Invalid scenario/year checkpoint count');
+          const serviceEffects = factorial.effects.filter(row => row.metricId === 'logistics_service_level');
+          if (serviceEffects.length !== 21 * checkpoints || !serviceEffects.every(row => row.validDesignPoints === 64)) fail('Service-level factorial effects are incomplete');
+          if (factorial.metadata.paretoDecisionEligible !== false) fail('Pareto output must remain exploratory');
+          if (factorial.metadata.weightsAreMonetaryCosts !== false) fail('Optimizer weights cannot be labeled monetary costs');
+          if (factorial.metadata.activeTransferDesignPointCount < 1) fail('No factorial design point produced lateral transfers');
+          if (factorial.metadata.activeTransferCheckpointCount < 1) fail('No scenario-year checkpoint produced lateral transfers');
+          if (factorial.metadata.weightResponsiveTransferCheckpointCount < 1) fail('Factorial weights did not change any transfer response metric');
+          if (factorial.metadata.factorResponseSummaries?.length !== 6) fail('Per-factor identifiability summary is incomplete');
+          if (factorial.metadata.allFactorsHaveObservableMainEffects !== true ||
+              factorial.metadata.nonresponsiveFactorIds.length !== 0) {
+            fail('Every optimizer weight must have an observable main effect in the multi-donor stress design');
+          }
+          if (!factorial.metadata.factorResponseSummaries.every(row =>
+            row.responsive === true && row.responsiveMetricIds.length > 0
+          )) fail('At least one optimizer weight has no observable response metric');
+          const multiDonorProfile = (manifest.regionalSupplyAllocationStressProfiles ?? [])
+            .find(row => row.scenarioId === 'regional_supply_allocation_multi_donor');
+          if (!multiDonorProfile || !multiDonorProfile.donorRegions.includes('Centro') ||
+              !multiDonorProfile.donorRegions.includes('Sur')) {
+            fail('The optimizer identifiability design must declare two donor regions');
+          }
+          const transferStressRows = factorial.rows.filter(row =>
+            row.logisticsScenarioId === 'regional_supply_allocation_multi_donor'
+          );
+          if (!transferStressRows.some(row => row.metrics.annual_regional_transfers_load_units > 0)) fail('The designated allocation-imbalance scenario produced no transfer load');
+          if (manifest.roadNetwork?.mode !== 'synthetic_assumption_routes') fail('This campaign is expected to use explicitly labeled synthetic routes');
+          if (manifest.evidenceBoundary?.interregionalTransfersExecuted !== false) fail('Campaign must not execute inventory transfers');
+          if (manifest.evidenceBoundary?.operationalOrdersOrMovementsExecuted !== false) fail('Campaign must not perform operational orders or movements');
+          if (manifest.redistributionFactorial?.paretoDecisionEligible !== false) fail('Manifest Pareto decision-eligibility guardrail changed');
+
+          if (factorial.designPoints.length !== 64) fail('Expected 64 unique design points');
+          if (factorial.rows.length !== 64 * checkpoints) fail('Factorial cell/checkpoint row count mismatch');
+          if (factorial.effects.length !== 189 * checkpoints) fail('Main and interaction effect row count mismatch');
+          if (factorial.paretoFronts.length !== checkpoints) fail('Pareto checkpoint count mismatch');
+          if (factorial.metadata.paretoIncludesCentralBaseline !== true) fail('Pareto fronts must include the balanced central reference');
+          if (!factorial.paretoFronts.every(front =>
+            front.centralBaselineIncluded === true &&
+            front.centralBaseline?.designPointId === 'CENTRAL_BASELINE' &&
+            typeof front.centralBaselineOnFront === 'boolean' &&
+            Object.values(front.centralBaseline.objectives ?? {}).every(Number.isFinite)
+          )) fail('A scenario-year Pareto screen omitted its central reference benchmark');
+
+          const expectedFiles = [
+            'logistics-redistribution-factorial.json',
+            'logistics-redistribution-factorial.csv',
+            'logistics-redistribution-factorial-effects.csv',
+            'logistics-redistribution-pareto-front.csv',
+            'logistics-redistribution-sensitivity.json',
+            'logistics-redistribution-sensitivity.csv'
+          ];
+          for (const name of expectedFiles) {
+            if (!Object.hasOwn(manifest.outputSha256 ?? {}, name)) fail(`Missing SHA-256 entry for ${name}`);
+          }
+          for (const [name, expected] of Object.entries(manifest.outputSha256 ?? {})) {
+            const bytes = await readFile(join(root, name));
+            const actual = createHash('sha256').update(bytes).digest('hex');
+            if (actual !== expected) fail(`SHA-256 mismatch: ${name}`);
+          }
+
+          const summary = {
+            status: 'verified_synthetic_campaign',
+            dataClassification: manifest.dataClassification,
+            seed: manifest.seed,
+            horizonYears: manifest.horizonYears,
+            replications: manifest.replications,
+            strategicScenarios: manifest.strategicScenarioIds,
+            logisticsScenarios: manifest.logisticsScenarioIds,
+            routeNetworkMode: manifest.roadNetwork.mode,
+            factorialDesignCells: factorial.metadata.designCellCount,
+            scenarioYearCheckpoints: checkpoints,
+            factorialMetricRows: factorial.rows.length,
+            mainAndInteractionEffectRows: factorial.effects.length,
+            paretoFronts: factorial.paretoFronts.length,
+            outputFilesVerified: Object.keys(manifest.outputSha256).length,
+            institutionalValidation: factorial.metadata.institutionalValidation,
+            paretoDecisionEligible: factorial.metadata.paretoDecisionEligible
+          };
+          console.log(JSON.stringify(summary, null, 2));
+          if (process.env.GITHUB_STEP_SUMMARY) {
+            const { appendFile } = await import('node:fs/promises');
+            await appendFile(process.env.GITHUB_STEP_SUMMARY,
+              `## Querétaro logistics factorial campaign\n\n\`\`\`json\n${JSON.stringify(summary, null, 2)}\n\`\`\`\n`);
+          }
+          NODE
+      - name: Upload reproducible campaign artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: medflow-queretaro-logistics-factorial-${{ github.sha }}
+          path: artifacts/queretaro-logistics-factorial/
+          if-no-files-found: error
+          retention-days: 30
