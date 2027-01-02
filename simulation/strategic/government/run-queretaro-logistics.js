@@ -95,7 +95,8 @@ const annualHeaders = [
   "supplier_concentration_hhi", "central_warehouse_utilization",
   "primary_route_utilization_max", "regional_hub_utilization_max",
   "last_mile_utilization_max", "weighted_average_transit_hours",
-  "municipalities_with_logistics_shortfall", "evidence_type"
+  "municipalities_with_logistics_shortfall", "annual_regional_transfers_load_units",
+  "annual_expired_regional_buffer_load_units", "mean_regional_inventory_load_units", "evidence_type"
 ];
 const annualRows = logistics.annualSummary.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year,
@@ -104,7 +105,9 @@ const annualRows = logistics.annualSummary.map(row => [
   row.annualLogisticsShortfallLoadUnits, row.loadServiceLevel, row.supplierConcentrationHhi,
   row.centralWarehouseUtilization, row.primaryRouteUtilizationP95,
   row.regionalHubUtilizationP95, row.lastMileUtilizationP95,
-  row.weightedAverageTransitHours, row.municipalitiesWithLogisticsShortfall, row.evidenceType
+  row.weightedAverageTransitHours, row.municipalitiesWithLogisticsShortfall,
+  row.annualRegionalTransfersLoadUnits, row.annualExpiredRegionalBufferLoadUnits,
+  row.meanRegionalInventoryLoadUnits, row.evidenceType
 ]);
 const routeHeaders = [
   "base_scenario", "logistics_scenario", "year", "route_id", "route_type",
@@ -126,21 +129,26 @@ const regionalHeaders = [
   "base_scenario", "logistics_scenario", "year", "economic_region",
   "monthly_demand_load_units", "monthly_delivered_load_units",
   "monthly_shortfall_load_units", "monthly_hub_queue_load_units",
-  "hub_dispatch_capacity_load_units", "primary_route_utilization",
-  "hub_utilization", "regional_service_ratio", "evidence_type"
+  "hub_dispatch_capacity_load_units", "monthly_ending_inventory_load_units",
+  "monthly_transfer_in_load_units", "monthly_transfer_out_load_units",
+  "annual_expired_buffer_load_units", "annual_storage_overflow_load_units",
+  "primary_route_utilization", "hub_utilization", "regional_service_ratio", "evidence_type"
 ];
 const regionalRows = logistics.regionalFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.economicRegion,
   row.monthlyDemandLoadUnits, row.monthlyDeliveredLoadUnits, row.monthlyShortfallLoadUnits,
   row.monthlyHubQueueLoadUnits, row.hubDispatchCapacityLoadUnits,
-  row.primaryRouteUtilization, row.hubUtilization, row.regionalServiceRatio, row.evidenceType
+  row.monthlyEndingInventoryLoadUnits, row.monthlyTransferInLoadUnits,
+  row.monthlyTransferOutLoadUnits, row.annualExpiredBufferLoadUnits,
+  row.annualStorageOverflowLoadUnits, row.primaryRouteUtilization,
+  row.hubUtilization, row.regionalServiceRatio, row.evidenceType
 ]);
 const municipalHeaders = [
   "base_scenario", "logistics_scenario", "year", "municipality_code", "municipality",
   "economic_region", "annual_demand_units_p50", "annual_transported_units_estimate",
   "annual_logistics_shortfall_units_estimate", "logistics_service_level",
-  "monthly_demand_load_units", "monthly_transported_load_units",
-  "monthly_logistics_shortfall_load_units", "regional_service_ratio",
+  "monthly_demand_load_units", "monthly_hub_available_load_units",
+  "monthly_transported_load_units", "monthly_logistics_shortfall_load_units", "regional_service_ratio",
   "last_mile_utilization", "distance_km_synthetic", "estimated_transit_hours_synthetic",
   "evidence_type"
 ];
@@ -149,7 +157,8 @@ const municipalRows = logistics.municipalFlows.map(row => [
   row.municipalityName, row.economicRegion, row.annualDemandUnits,
   row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
   row.logisticsServiceLevel, row.monthlyDemandLoadUnits,
-  row.monthlyTransportedLoadUnits, row.monthlyLogisticsShortfallLoadUnits,
+  row.monthlyHubAvailableLoadUnits, row.monthlyTransportedLoadUnits,
+  row.monthlyLogisticsShortfallLoadUnits,
   row.regionalServiceRatio, row.lastMileUtilization, row.distanceKm,
   row.estimatedTransitHours, row.evidenceType
 ]);
@@ -157,14 +166,14 @@ const itemHeaders = [
   "base_scenario", "logistics_scenario", "year", "municipality_code", "municipality",
   "economic_region", "supply_code", "category", "criticality",
   "annual_demand_units_p50", "annual_supplier_available_units_estimate",
-  "annual_transported_units_estimate", "annual_logistics_shortfall_units_estimate",
+  "annual_hub_available_units_estimate", "annual_transported_units_estimate", "annual_logistics_shortfall_units_estimate",
   "load_units_per_item", "evidence_type"
 ];
 const itemRows = logistics.itemFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.municipalityCode,
   row.municipalityName, row.economicRegion, row.supplyCode, row.category,
   row.criticality, row.annualDemandUnits, row.annualSupplierAvailableUnits,
-  row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
+  row.annualHubAvailableUnits, row.annualTransportedUnits, row.annualLogisticsShortfallUnits,
   row.loadUnitsPerItem, "synthetic_item_flow_estimate_not_observed_distribution"
 ]);
 const supplierHeaders = [
@@ -183,6 +192,7 @@ const filesToWrite = {
     metadata: logistics.metadata,
     network: logistics.network,
     annualSummary: logistics.annualSummary,
+    regionalFlows: logistics.regionalFlows,
     limitations: logistics.limitations
   }, null, 2) + "\n",
   "logistics-annual-metrics.csv": writeCsv(annualHeaders, annualRows),
@@ -190,7 +200,33 @@ const filesToWrite = {
   "logistics-regional-flows.csv": writeCsv(regionalHeaders, regionalRows),
   "logistics-municipal-flows.csv": writeCsv(municipalHeaders, municipalRows),
   "logistics-item-flows.csv": writeCsv(itemHeaders, itemRows),
-  "logistics-supplier-risk.csv": writeCsv(supplierHeaders, supplierRows)
+  "logistics-supplier-risk.csv": writeCsv(supplierHeaders, supplierRows),
+  "logistics-regional-inventory.csv": writeCsv([
+    "year", "month", "absolute_month", "economic_region", "product_key",
+    "category", "criticality", "opening_stock_units", "central_receipt_units",
+    "transfer_received_units", "demand_units", "delivered_units", "shortfall_units",
+    "expired_units", "storage_overflow_units", "transfer_sent_load_units",
+    "ending_stock_units", "ending_stock_load_units", "target_safety_stock_units",
+    "maximum_storage_units", "cover_days_on_hand", "evidence_type"
+  ], logistics.regionalInventoryFlows.map(row => [
+    row.year, row.month, row.absoluteMonth, row.economicRegion, row.productKey,
+    row.category, row.criticality, row.openingStockUnits, row.centralReceiptUnits,
+    row.transferReceivedUnits, row.demandUnits, row.deliveredUnits, row.shortfallUnits,
+    row.expiredUnits, row.storageOverflowUnits, row.transferSentLoadUnits,
+    row.endingStockUnits, row.endingStockLoadUnits, row.targetSafetyStockUnits,
+    row.maximumStorageUnits, row.coverDaysOnHand, row.evidenceType
+  ])),
+  "logistics-interregional-transfers.csv": writeCsv([
+    "transfer_id", "year", "month", "route_id", "from_region", "to_region",
+    "product_key", "units_dispatched", "load_units_dispatched",
+    "route_capacity_load_units", "estimated_transit_hours", "lead_time_months",
+    "arrival_year", "arrival_month", "expiry_month_absolute", "evidence_type"
+  ], logistics.transferFlows.map(row => [
+    row.transferId, row.year, row.month, row.routeId, row.fromRegion, row.toRegion,
+    row.productKey, row.unitsDispatched, row.loadUnitsDispatched,
+    row.routeCapacityLoadUnits, row.estimatedTransitHours, row.leadTimeMonths,
+    row.arrivalYear, row.arrivalMonth, row.expiryMonthAbsolute, row.evidenceType
+  ]))
 };
 const manifest = {
   status: "research_prototype_public_data_seeded_synthetic",
@@ -211,7 +247,8 @@ const manifest = {
     regionalDistributionNodes: logistics.network.regionalHubs.length,
     municipalServiceNodes: logistics.network.municipalServicePoints.length,
     primaryRoutes: logistics.network.primaryRoutes.length,
-    lastMileRoutes: logistics.network.lastMileRoutes.length
+    lastMileRoutes: logistics.network.lastMileRoutes.length,
+    interregionalTransferRoutes: logistics.network.transferRoutes.length
   },
   evidenceBoundary: {
     institutionalValidation: "not_assessed",
@@ -220,7 +257,11 @@ const manifest = {
     facilityLocationsObserved: false,
     supplierSharesObserved: false,
     operationalOrdersOrMovementsExecuted: false,
-    existingStrategicInventoryModified: false
+    existingStrategicInventoryModified: false,
+    regionalBufferDaysSynthetic: true,
+    interregionalTransfersExecuted: false,
+    sameSkuTransferOnly: true,
+    perishableTransferRequiresValidatedHandling: true
   },
   limitations: logistics.limitations,
   outputSha256: Object.fromEntries(
@@ -245,5 +286,7 @@ console.log(JSON.stringify({
   routeRows: routeRows.length,
   municipalRows: municipalRows.length,
   supplierRows: supplierRows.length,
+  regionalInventoryRows: logistics.regionalInventoryFlows.length,
+  interregionalTransferRows: logistics.transferFlows.length,
   evidenceBoundary: manifest.evidenceBoundary
 }, null, 2));
