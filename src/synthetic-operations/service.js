@@ -415,10 +415,10 @@ export function createSyntheticOperationsService({pool}) {
 
   async function bedInventory(page = null) {
     const cursor = page?.cursor
-      ? decodeReadCursor(page.cursor, ["providerCode", "serviceCode", "bedCode", "bedId"])
+      ? decodeReadCursor(page.cursor, ["hospitalId", "serviceId", "bedCode", "bedId"])
       : null;
     if (cursor && (
-      !["providerCode", "serviceCode", "bedCode"].every(key =>
+      !["hospitalId", "serviceId", "bedCode"].every(key =>
         typeof cursor[key] === "string" && cursor[key].length > 0 && cursor[key].length <= 80
       ) ||
       typeof cursor.bedId !== "string" ||
@@ -431,14 +431,17 @@ export function createSyntheticOperationsService({pool}) {
     }
 
     const values = cursor
-      ? [cursor.providerCode, cursor.serviceCode, cursor.bedCode, cursor.bedId, page.limit + 1]
+      ? [cursor.hospitalId, cursor.serviceId, cursor.bedCode, cursor.bedId, page.limit + 1]
       : page
         ? [page.limit + 1]
         : [];
     const cursorFilter = cursor
-      ? " WHERE (h.provider_code,s.service_code,b.bed_code,b.bed_id) > ($1::text,$2::text,$3::text,$4::uuid)"
+      ? " WHERE (b.hospital_id,b.service_id,b.bed_code,b.bed_id) > ($1::text,$2::text,$3::text,$4::uuid)"
       : "";
     const limitClause = page ? " LIMIT $" + String(values.length) : "";
+    const orderClause = page
+      ? " ORDER BY b.hospital_id,b.service_id,b.bed_code,b.bed_id"
+      : " ORDER BY h.provider_code,s.service_code,b.bed_code,b.bed_id";
     const result = await pool.query(
       "SELECT b.bed_id,b.bed_code,b.status,h.hospital_id,h.short_name AS hospital_short_name," +
       "h.provider_code,s.service_id,s.service_code,s.name AS service_name,p.patient_reference,e.encounter_id,a.assigned_at " +
@@ -449,13 +452,13 @@ export function createSyntheticOperationsService({pool}) {
       "LEFT JOIN synthetic_demo.encounters e ON e.encounter_id=a.encounter_id " +
       "LEFT JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id" +
       cursorFilter +
-      " ORDER BY h.provider_code,s.service_code,b.bed_code,b.bed_id" + limitClause,
+      orderClause + limitClause,
       values
     );
     if (!page) return result.rows.map(({ provider_code, ...row }) => row);
     const paginated = paginateReadRows(result.rows, page.limit, row => ({
-      providerCode: row.provider_code,
-      serviceCode: row.service_code,
+      hospitalId: row.hospital_id,
+      serviceId: row.service_id,
       bedCode: row.bed_code,
       bedId: row.bed_id
     }));

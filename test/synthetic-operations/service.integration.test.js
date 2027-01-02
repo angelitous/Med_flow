@@ -159,19 +159,26 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
     assert.equal(firstBedPage.body.data.items.length, 100);
     assert.ok(!("provider_code" in firstBedPage.body.data.items[0]));
     assert.equal(firstBedPage.body.data.pagination.hasMore, true);
-    const secondBedPage = await service.handle(
-      "GET", "/api/synthetic-operations/beds?limit=100&cursor=" +
-        encodeURIComponent(firstBedPage.body.data.pagination.nextCursor),
-      undefined, "nurse"
-    );
-    assert.equal(secondBedPage.body.data.items.length, 100);
+    const pagedBedIds = [];
+    let currentBedPage = firstBedPage;
+    while (true) {
+      pagedBedIds.push(...currentBedPage.body.data.items.map(item => item.bed_id));
+      if (!currentBedPage.body.data.pagination.hasMore) break;
+      currentBedPage = await service.handle(
+        "GET", "/api/synthetic-operations/beds?limit=100&cursor=" +
+          encodeURIComponent(currentBedPage.body.data.pagination.nextCursor),
+        undefined, "nurse"
+      );
+    }
     assert.equal(
-      new Set([
-        ...firstBedPage.body.data.items.map(item => item.bed_id),
-        ...secondBedPage.body.data.items.map(item => item.bed_id)
-      ]).size,
-      200,
+      new Set(pagedBedIds).size,
+      pagedBedIds.length,
       "keyset pagination must not repeat a bed across pages"
+    );
+    assert.equal(
+      pagedBedIds.length,
+      initialBedProjection.length,
+      "bed pagination must eventually return the full inventory"
     );
     assert.equal(initialBedProjection.filter(item=>item.status==="occupied").length,3);
 
