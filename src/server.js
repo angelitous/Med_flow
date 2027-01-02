@@ -1,4 +1,5 @@
 import http from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {extname,join,normalize,relative,sep,isAbsolute} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -206,10 +207,49 @@ const readBody=async(req,maxBytes=8192)=>{let raw="";for await(const chunk of re
 const readRawBody=async(req,maxBytes)=>{const chunks=[];let length=0;for await(const chunk of req){const bytes=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);length+=bytes.length;if(length>maxBytes)throw Object.assign(new Error("Audio demasiado grande"),{status:413,code:"AUDIO_TOO_LARGE"});chunks.push(bytes);}return Buffer.concat(chunks,length);};
 function roleOf(req){return assertRole(req.headers["x-demo-role"]||"director");}
 function can(role,permission){const map={task_update:["director","nurse","admissions","medical_records","quality","it_admin"],clinical:["doctor","nurse","medical_records"],beds:["director","nurse","admissions"],admissions:["director","nurse","admissions"],governance:["director","medical_records","quality","it_admin"]};return (map[permission]||[]).includes(role);}
+const syntheticLoadDiagnosticsToken = process.env.MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN || "";
+function hasLoadDiagnosticsAccess(req) {
+  const supplied = req.headers["x-medflow-load-diagnostics-token"];
+  if (!syntheticLoadDiagnosticsToken || typeof supplied !== "string") return false;
+  const expectedBytes = Buffer.from(syntheticLoadDiagnosticsToken);
+  const suppliedBytes = Buffer.from(supplied);
+  return expectedBytes.length === suppliedBytes.length && timingSafeEqual(expectedBytes, suppliedBytes);
+}
 const server=http.createServer(async(req,res)=>{
   for(const [name,value] of Object.entries(securityHeaders))res.setHeader(name,value);
   const url=new URL(req.url,"http://localhost");
   try{
+    if (url.pathname === "/_internal/medflow/load-diagnostics") {
+      if (runtimeMode !== "demo" || !syntheticDemoPool || !hasLoadDiagnosticsAccess(req)) {
+        return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
+      }
+      if (req.method !== "GET") {
+        return json(res, 405, { error: { code: "METHOD_NOT_ALLOWED", message: "Método no permitido." } });
+      }
+      const memory = process.memoryUsage();
+      const cpu = process.cpuUsage();
+      return json(res, 200, {
+        environment: "SYNTHETIC_ONLY",
+        sampled_at: new Date().toISOString(),
+        postgres_pool: {
+          max: syntheticDemoPool.options.max,
+          total_count: syntheticDemoPool.totalCount,
+          idle_count: syntheticDemoPool.idleCount,
+          waiting_count: syntheticDemoPool.waitingCount
+        },
+        process: {
+          uptime_seconds: process.uptime(),
+          cpu_microseconds: { user: cpu.user, system: cpu.system },
+          memory_bytes: {
+            rss: memory.rss,
+            heap_used: memory.heapUsed,
+            heap_total: memory.heapTotal,
+            external: memory.external,
+            array_buffers: memory.arrayBuffers
+          }
+        }
+      });
+    }
     if (runtimeMode === "demo" && url.pathname.startsWith("/api/data-sources")) {
       const result = dataSourceService.handle(req.method, url.pathname);
       if (result) return json(res, result.status, envelope("data-source-registry", result.data));
