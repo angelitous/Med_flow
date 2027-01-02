@@ -172,7 +172,7 @@ test("preserves individual partial receipts, reconciles order totals and calibra
       status:"fulfilled",
       ordered_units:"10",
       received_units:"10",
-      unit_cost_mxn:"50"
+      unit_cost_mxn:""
     });
   }
   summaries.push({
@@ -183,7 +183,7 @@ test("preserves individual partial receipts, reconciles order totals and calibra
   summaries.push({
     source_item_code:"SOURCE-CASE",order_id:"PO-PARTIAL",ordered_at:"2025-06-01",
     promised_at:"2025-06-30",received_at:"2025-06-20",status:"partial",
-    ordered_units:"10",received_units:"4",unit_cost_mxn:"60"
+    ordered_units:"10",received_units:"4",unit_cost_mxn:""
   });
   input.procurementCsv=csv(H.po,summaries);
 
