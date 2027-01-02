@@ -27,6 +27,18 @@ function normalizeText(value) {
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function computeMatrixDigest(artifact) {
+  const metadata = { ...artifact.metadata };
+  delete metadata.matrixSha256;
+  return createHash("sha256")
+    .update(JSON.stringify({
+      metadata,
+      nodes: artifact.nodes,
+      routes: artifact.routes
+    }))
+    .digest("hex");
+}
+
 function extractPayloadData(payload) {
   if (payload?.response?.success === false || payload?.success === false) {
     throw new Error("INEGI SAKBE rejected request: " +
@@ -373,9 +385,7 @@ export async function generateInegiRoadNetworkMatrix({
       "Municipal administrative regions remain scenario groupings, not validated health catchments or referral networks."
     ]
   };
-  artifact.metadata.matrixSha256 = createHash("sha256")
-    .update(JSON.stringify({ nodes: artifact.nodes, routes: artifact.routes }))
-    .digest("hex");
+  artifact.metadata.matrixSha256 = computeMatrixDigest(artifact);
   return artifact;
 }
 
@@ -429,9 +439,7 @@ export function validateRoadNetworkMatrix(artifact, {
   if (typeof metadata.matrixSha256 !== "string" || !/^[a-f0-9]{64}$/i.test(metadata.matrixSha256)) {
     throw new TypeError("road matrix must include a SHA-256 digest");
   }
-  const computedMatrixSha256 = createHash("sha256")
-    .update(JSON.stringify({ nodes: artifact.nodes, routes: artifact.routes }))
-    .digest("hex");
+  const computedMatrixSha256 = computeMatrixDigest(artifact);
   if (computedMatrixSha256 !== metadata.matrixSha256) {
     throw new Error("road matrix content hash does not match its provenance manifest");
   }
