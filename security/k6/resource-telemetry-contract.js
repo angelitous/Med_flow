@@ -97,6 +97,7 @@ function parseHostTelemetry(source) {
     }
     samples.push({timestamp:parts[0],load1m:load,memoryAvailableBytes:available*1024});
   }
+  if(samples.length===0)throw new Error("No host runner resource samples were captured.");
   const cpuCount=Number(metadata.cpu_count);
   const totalKb=Number(metadata.memory_total_kb);
   const availableBeforeKb=Number(metadata.memory_available_before_kb);
@@ -105,7 +106,6 @@ function parseHostTelemetry(source) {
      !Number.isSafeInteger(availableBeforeKb)||availableBeforeKb<0) {
     throw new Error("Host runner telemetry is missing CPU or memory capacity metadata.");
   }
-  if(samples.length===0)throw new Error("No host runner resource samples were captured.");
   const peakLoad=Math.max(...samples.map(sample=>sample.load1m));
   return {
     logical_cpu_count:cpuCount,
