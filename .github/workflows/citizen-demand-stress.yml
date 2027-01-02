@@ -30,7 +30,7 @@ jobs:
         run: >-
           npm run simulation:government:citizen-demand-stress --
           --years=5
-          --replications=10
+          --replications=100
           --seed=20270102
           --out=artifacts/medflow-citizen-demand-stress
       - name: Publish study summary
@@ -43,7 +43,7 @@ jobs:
             echo "- Classification: public-data-seeded synthetic sensitivity study"
             echo "- Cases: $(node --input-type=module -e 'import { readFileSync } from "node:fs"; const p=JSON.parse(readFileSync("./artifacts/medflow-citizen-demand-stress/citizen-demand-stress-study.json","utf8")); process.stdout.write(String(p.cases.length))')"
             echo "- Seed: 20270102"
-            echo "- Replications per case: 10"
+            echo "- Replications per case: 100"
             echo "- Horizon: 5 years"
             echo "- Calibration: not calibrated; scenario bands are exploratory assumptions"
             echo
