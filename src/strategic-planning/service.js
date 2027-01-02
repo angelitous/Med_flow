@@ -150,6 +150,21 @@ export async function createStrategicPlanningService({
       maxScenarios: MAX_SCENARIOS,
       maxWorkloadUnits: MAX_WORKLOAD_UNITS,
       planningNodeCount: config.municipalPlanningNodes.length,
+      geographicModel: {
+        level: "MUNICIPAL_PLANNING_NODE",
+        populationReferenceYear: 2025,
+        populationReferenceBasis: "residents_in_occupied_private_dwellings",
+        populationReferenceNote: "La estimación se refiere a residentes en viviendas particulares ocupadas; no debe presentarse como población total oficial.",
+        capacityMethod: "Ratios sintéticos por cada 1,000 residentes y perfiles hipotéticos de nodo; no representan inventarios, camas ni capacidades verificadas de hospitales reales.",
+        municipalities: config.municipalPlanningNodes.map(node => ({
+          code: node.code,
+          name: node.name,
+          population2025Estimate: node.population2025Estimate,
+          populationEstimateType: node.population2025EstimateType,
+          populationSourceId: node.population2025EstimateSourceId,
+          syntheticCapacityProfile: node.syntheticProfileLabel
+        }))
+      },
       supplyProfileCount: config.supplies.length,
       capacityProfileCount: config.hospitalCapacity.length,
       equipmentProfileCount: config.equipmentAssets.length,
