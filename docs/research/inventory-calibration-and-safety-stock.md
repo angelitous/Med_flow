@@ -65,7 +65,7 @@ A SKU is marked ready_for_human_review only when:
 
 1. Training and validation windows are complete and contain no uncorrected censored periods.
 2. The temporal holdout WAPE is within the configured policy limit.
-3. The number of fully completed lead-time events reaches the configured minimum.
+3. The number of fully completed lead-time events placed and completed within the demand-training window reaches the configured minimum.
 4. A weighted observed unit cost and full-delivery reliability can be estimated.
 5. The recommended reorder point fits within the configured storage capacity.
 
