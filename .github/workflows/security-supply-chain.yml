@@ -1,7 +1,7 @@
 name: MEDFLOW supply-chain security
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "integration/**"]
   pull_request:
     branches: [main, "feat/**"]
   schedule:
