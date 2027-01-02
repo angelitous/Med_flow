@@ -95,7 +95,10 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import ssl
           from html.parser import HTMLParser
+          from urllib.error import URLError
+          from urllib.request import urlopen
           from urllib.parse import urljoin, urlparse
 
           index_url = "https://www.dgis.salud.gob.mx/contenidos/basesdedatos/da_recursos_gobmx.html"
@@ -112,12 +115,28 @@ jobs:
                       if href:
                           self.hrefs.append(urljoin(index_url, href))
 
-          from urllib.request import urlopen
-
           # Use the runner's normal verified TLS trust store. Do not weaken the
           # OpenSSL security level or disable certificate/hostname verification.
-          with urlopen(index_url, timeout=30) as response:
-              html = response.read(5_000_000 + 1)
+          # If the public endpoint cannot be authenticated, record a distinct
+          # blocker and skip acquisition; do not mislabel it as release drift.
+          try:
+              with urlopen(index_url, timeout=30) as response:
+                  html = response.read(5_000_000 + 1)
+          except (URLError, ssl.SSLCertVerificationError) as error:
+              reason = getattr(error, "reason", error)
+              if isinstance(reason, ssl.SSLCertVerificationError):
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                      output.write("drift=false\\n")
+                      output.write("tls_blocked=true\\n")
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                      summary.write("## DGIS release check\\n\\n")
+                      summary.write("**Acquisition blocked: verified TLS validation failed.**\\n\\n")
+                      summary.write("The runner could not authenticate the official DGIS endpoint. No release-drift conclusion was made, and no package was downloaded or imported. Certificate verification remains enabled; no weak-TLS fallback was attempted.\\n")
+                  print("::warning title=DGIS acquisition blocked::The official DGIS TLS certificate could not be verified by the runner; acquisition was skipped.")
+                  raise SystemExit(0)
+              raise
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("tls_blocked=false\\n")
           if len(html) > 5_000_000:
               raise SystemExit("DGIS index exceeded the 5 MB safety limit")
 
@@ -166,7 +185,7 @@ jobs:
           PY
 
       - name: Download pinned packages and create checksum manifest
-        if: steps.release-drift.outputs.drift == 'false'
+        if: steps.release-drift.outputs.drift == 'false' && steps.release-drift.outputs.tls_blocked != 'true'
         env:
           PINS_PATH: ${{ runner.temp }}/dgis-pins.json
           DOWNLOAD_DIR: ${{ runner.temp }}/dgis-downloads
@@ -247,7 +266,7 @@ jobs:
           PY
 
       - name: Run the existing hardened DGIS package inspector
-        if: steps.release-drift.outputs.drift == 'false'
+        if: steps.release-drift.outputs.drift == 'false' && steps.release-drift.outputs.tls_blocked != 'true'
         env:
           PINS_PATH: ${{ runner.temp }}/dgis-pins.json
           DOWNLOAD_DIR: ${{ runner.temp }}/dgis-downloads
@@ -281,9 +300,13 @@ jobs:
         if: always()
         env:
           DRIFT: ${{ steps.release-drift.outputs.drift }}
+          TLS_BLOCKED: ${{ steps.release-drift.outputs.tls_blocked }}
           OUTPUT_DIR: ${{ runner.temp }}/dgis-refresh-output
         run: |
-          if [ "$DRIFT" = "true" ]; then
+          if [ "$TLS_BLOCKED" = "true" ]; then
+            echo "## Acquisition blocked by verified TLS" >> "$GITHUB_STEP_SUMMARY"
+            echo "The runner could not authenticate the official DGIS endpoint. No release-drift conclusion was made and no package was downloaded or imported. TLS verification was not weakened." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$DRIFT" = "true" ]; then
             echo "## Acquisition not run" >> "$GITHUB_STEP_SUMMARY"
             echo "The official DGIS index differs from the pinned source registry. No package was downloaded or imported." >> "$GITHUB_STEP_SUMMARY"
           elif [ -f "$OUTPUT_DIR/dgis-download-manifest.json" ]; then
@@ -302,7 +325,7 @@ jobs:
           fi
 
       - name: Upload inspection reports only
-        if: success() && steps.release-drift.outputs.drift == 'false'
+        if: success() && steps.release-drift.outputs.drift == 'false' && steps.release-drift.outputs.tls_blocked != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: dgis-resource-inspection-${{ github.run_id }}
