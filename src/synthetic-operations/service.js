@@ -182,6 +182,138 @@ export function createSyntheticOperationsService({pool}) {
     return Array.from(map.values());
   }
 
+  async function campusProjection() {
+    const [overviewData, hospitalData, patientRows, bedRows, taskBoard, workforceCounts, eventRows] = await Promise.all([
+      overview(),
+      hospitals(),
+      patientCensus(),
+      bedInventory(),
+      listTasks(),
+      pool.query(
+        "SELECT COALESCE(SUM(planned_positions),0)::int AS planned_positions," +
+        "COUNT(*) FILTER (WHERE a.status='assigned')::int AS assigned_positions," +
+        "COUNT(*) FILTER (WHERE a.status='absent')::int AS absent_positions " +
+        "FROM synthetic_demo.workforce_planning_targets p " +
+        "LEFT JOIN synthetic_demo.workforce_assignments a ON a.hospital_id=p.hospital_id " +
+        "AND a.service_id=p.service_id AND a.shift_code=p.shift_code " +
+        "AND a.workforce_role_code=p.workforce_role_code AND a.shift_date=CURRENT_DATE"
+      ),
+      pool.query(
+        "SELECT source,event_type,event_version,actor_role,payload,recorded_at,patient_reference,encounter_id " +
+        "FROM (" +
+        "SELECT 'encounter'::text AS source,ee.event_type,ee.event_version,ee.actor_role,ee.payload,ee.recorded_at," +
+        "p.patient_reference,ee.encounter_id FROM synthetic_demo.encounter_events ee " +
+        "JOIN synthetic_demo.encounters e ON e.encounter_id=ee.encounter_id " +
+        "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id " +
+        "UNION ALL " +
+        "SELECT 'task'::text AS source,te.event_type,te.event_version,te.actor_role,te.payload,te.recorded_at," +
+        "t.related_reference AS patient_reference,t.encounter_id FROM synthetic_demo.task_events te " +
+        "JOIN synthetic_demo.tasks t ON t.task_id=te.task_id" +
+        ") AS unified_events ORDER BY recorded_at DESC,event_version DESC LIMIT 40"
+      )
+    ]);
+    const activePatients = patientRows.map(row => ({
+      id: row.patient_reference,
+      reference: row.patient_reference,
+      encounterId: row.encounter_id,
+      hospitalId: row.hospital_id,
+      hospitalShortName: row.hospital_short_name,
+      serviceId: row.service_id,
+      serviceCode: row.service_code,
+      targetDepartmentId: row.service_code,
+      status: row.bed_id ? "admitted" : "boarding",
+      bedId: row.bed_code || null,
+      triageAcuity: row.triage_acuity,
+      classification: "SYNTHETIC_ONLY"
+    }));
+    const beds = bedRows.map(row => ({
+      id: row.bed_id,
+      bedId: row.bed_id,
+      code: row.bed_code,
+      bedCode: row.bed_code,
+      status: row.status,
+      floorId: row.service_code,
+      serviceCode: row.service_code,
+      serviceId: row.service_id,
+      hospitalId: row.hospital_id,
+      hospitalShortName: row.hospital_short_name,
+      patientId: row.patient_reference || null,
+      encounterId: row.encounter_id || null,
+      classification: "SYNTHETIC_ONLY"
+    }));
+    const tasks = taskBoard.tasks.map(task => ({
+      id: task.id,
+      title: task.title,
+      patientId: task.relatedReference,
+      encounterId: task.encounterId,
+      ownerRole: task.assignedRole,
+      status: task.status,
+      updatedAt: task.updatedAt,
+      classification: task.classification
+    }));
+    const events = eventRows.rows.slice().reverse().map(row => ({
+      type: row.event_type,
+      minute: new Date(row.recorded_at).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" }),
+      recordedAt: row.recorded_at,
+      stateVersion: row.event_version,
+      actorRole: row.actor_role,
+      source: "PostgreSQL synthetic_demo." + row.source + (row.source === "task" ? "_events" : "_events"),
+      data: {
+        ...(row.payload || {}),
+        patientId: row.patient_reference || row.payload?.patientReference || null,
+        encounterId: row.encounter_id || row.payload?.sourceEncounterId || null
+      }
+    }));
+    const plannedPositions = workforceCounts.rows[0]?.planned_positions || 0;
+    const assignedPositions = workforceCounts.rows[0]?.assigned_positions || 0;
+    const snapshotAt = overviewData.provenance.period.snapshotAt;
+    const occupiedBeds = beds.filter(item => item.status === "occupied").length;
+    const boarding = activePatients.filter(item => item.status === "boarding").length;
+    return {
+      environment: "SYNTHETIC_ONLY",
+      persistence: "postgresql-dedicated-synthetic-schema",
+      clinicalCoreWriteback: false,
+      projectionVersion: "medflow.synthetic-campus-operational-projection.v1",
+      sourceSchema: "synthetic_demo",
+      sourceTables: ["hospitals", "services", "beds", "bed_assignments", "patients", "encounters", "encounter_events", "tasks", "task_events", "workforce_assignments"],
+      snapshotAt,
+      overview: overviewData,
+      hospitals: hospitalData,
+      patients: activePatients,
+      beds,
+      tasks,
+      events,
+      runtime: {
+        snapshotAt,
+        stateVersion: events.length ? events[events.length - 1].stateVersion : 0,
+        clockMinute: new Date(snapshotAt).toISOString(),
+        counters: { arrivals: activePatients.length, admissionsAccepted: occupiedBeds, diagnosticOrders: 0, diagnosticsCompleted: 0 },
+        patientStatuses: { boarding, admitted: activePatients.length - boarding },
+        taskStatuses: {
+          open: taskBoard.counts.open,
+          in_progress: taskBoard.counts.inProgress,
+          blocked: taskBoard.counts.blocked,
+          completed: taskBoard.counts.completed,
+          cancelled: taskBoard.counts.cancelled
+        },
+        staff: { available: Math.max(0, plannedPositions - assignedPositions), busy: assignedPositions },
+        provenance: { projectionVersion: "medflow.synthetic-campus-operational-projection.v1", schema: "synthetic_demo", snapshotAt }
+      },
+      workforce: {
+        plannedPositions,
+        assignedPositions,
+        absentPositions: workforceCounts.rows[0]?.absent_positions || 0
+      },
+      reconciliation: overviewData.reconciliation,
+      limitations: [
+        "El centro de mando y el campus leen los mismos pacientes, camas, tareas y eventos de synthetic_demo.",
+        "La geometría del campus y sus escenarios de sensibilidad son un modelo conceptual separado; no modifican el censo operativo.",
+        "Los puestos y asignaciones son perfiles laborales sintéticos, no personal real ni suficiencia de cobertura.",
+        "El selector de rol DEMO no constituye IAM ni autenticación clínica.",
+        "Este esquema no consulta ni escribe el expediente clínico institucional."
+      ]
+    };
+  }
   async function pisetProjection() {
     const result=await pool.query(
       "SELECT h.hospital_id,h.short_name,h.provider,h.municipality,h.model_version,h.source_references,h.capacity_reference_beds,COUNT(b.bed_id)::int AS inventory_beds,COUNT(a.assignment_id)::int AS occupied_beds,COUNT(b.bed_id) FILTER (WHERE b.status='available')::int AS available_beds,COUNT(*) FILTER (WHERE b.bed_id IS NOT NULL AND ((b.status='occupied') <> (a.assignment_id IS NOT NULL)))::int AS bed_status_discrepancies,(SELECT COUNT(*)::int FROM synthetic_demo.encounters e WHERE e.hospital_id=h.hospital_id AND e.status NOT IN ('discharged','cancelled')) AS active_encounters,statement_timestamp() AS snapshot_at FROM synthetic_demo.hospitals h LEFT JOIN synthetic_demo.beds b ON b.hospital_id=h.hospital_id LEFT JOIN synthetic_demo.bed_assignments a ON a.hospital_id=b.hospital_id AND a.bed_id=b.bed_id AND a.released_at IS NULL GROUP BY h.hospital_id ORDER BY h.provider_code"
@@ -1286,6 +1418,7 @@ export function createSyntheticOperationsService({pool}) {
     const workforceRelease=path.match(new RegExp("^/api/synthetic-operations/workforce/assignments/([0-9a-f-]{36})/release$","i"));
     if(method==="POST"&&workforceRelease) return changeWorkforceAssignmentStatus(workforceRelease[1],body,role,"released");
     if(method==="GET"&&path==="/api/synthetic-operations/overview") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await overview()}};
+    if(method==="GET"&&path==="/api/synthetic-operations/campus-projection") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await campusProjection()}};
     if(method==="GET"&&path==="/api/synthetic-operations/hospitals") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await hospitals()}};
     if(method==="GET"&&path==="/api/synthetic-operations/patients") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await patientCensus()}};
     if(method==="GET"&&path==="/api/synthetic-operations/beds") return {status:200,body:{environment:"SYNTHETIC_ONLY",data:await bedInventory()}};
@@ -1301,5 +1434,5 @@ export function createSyntheticOperationsService({pool}) {
     throw fail(404,"NOT_FOUND","Ruta de operaciones sintéticas no encontrada.");
   }
 
-  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection,listTasks,taskDetail});
+  return Object.freeze({handle,overview,hospitals,pisetProjection,patientCensus,bedInventory,listJourneys,workforceProjection,listTasks,taskDetail,campusProjection});
 }
