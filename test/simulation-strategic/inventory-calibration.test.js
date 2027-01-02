@@ -112,7 +112,9 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.equal(empirical.completedOrderLeadTimeObservationCount, 5);
   assert.equal(empirical.parametricReorderPointUnits, item.recommendation.reorderPointUnits);
   assert.equal(Object.hasOwn(item.demand, "trainingDemandUnits"), false);
+  assert.equal(Object.hasOwn(item.demand, "trainingDemandByPeriod"), false);
   assert.equal(Object.hasOwn(item.procurement, "leadTimeSamplesDays"), false);
+  assert.equal(Object.hasOwn(item.procurement, "completedLeadTimeByOrderMonth"), false);
   assert.ok(empirical.parametricEmpiricalCycleServiceLevel >= 0);
   assert.deepEqual(
     empirical,
