@@ -27,6 +27,24 @@ test("interprets legacy k6 summary-export false as not exceeded",()=>{
   assert.ok(result.note.includes("false means not exceeded"));
 });
 
+test("accepts rounded seconds in console output while evaluating exact JSON milliseconds",()=>{
+  const almostPassing=fixture({
+    synthetic_journey_duration:{"p(95)":999.3,thresholds:{"p(95)<1000":false}}
+  });
+  const roundedConsole=consoleOutput.replace("✓ 'p(95)<1000' p(95)=691ms","✓ 'p(95)<1000' p(95)=1s");
+  const result=verifyK6Summary(almostPassing,roundedConsole);
+  assert.equal(result.result,"PASS");
+  assert.equal(result.verified_thresholds.at(-1).observed,999.3);
+});
+
+test("reports a real JSON threshold failure when console seconds are rounded",()=>{
+  const failedJourney=fixture({
+    synthetic_journey_duration:{"p(95)":1009.3,thresholds:{"p(95)<1000":true}}
+  });
+  const roundedConsole=consoleOutput.replace("✓ 'p(95)<1000' p(95)=691ms","✗ 'p(95)<1000' p(95)=1s");
+  assert.throws(()=>verifyK6Summary(failedJourney,roundedConsole),/One or more k6 thresholds failed/);
+});
+
 test("fails closed when JSON threshold status contradicts measured values",()=>{
   const invalid=fixture();
   invalid.metrics.http_req_failed.thresholds["rate<0.01"]=true;
