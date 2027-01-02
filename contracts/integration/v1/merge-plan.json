@@ -129,32 +129,64 @@
       "commitsBehindTargetBase": 0,
       "commitsBehindIntegrationSnapshot": 0,
       "mergeStatus": "staged_on_integration"
+    },
+    {
+      "pullRequest": 131,
+      "branch": "integration/medflow-combined-verification-20270102",
+      "after": [
+        76,
+        77,
+        79,
+        78,
+        95,
+        107,
+        108
+      ],
+      "sharedFiles": [
+        "README.md",
+        "package.json",
+        "src/piset/population-health-signals.js",
+        "src/piset/repository.js",
+        "test/piset/population-health-signals.test.js"
+      ],
+      "notes": "Querétaro institutional prototype integration candidate. This is the exact parent branch for the staged 10,000-session read-path remediation PR #132; it composes the prior clinical-learning, PISET, workforce, mobile-first/HPSIE and synthetic-operation work without authorizing merge or clinical production use.",
+      "baseBranch": "integration/medflow-platform-train-20261223",
+      "baseSha": "c3cececcab147764f084ef37120067d6f68cc333",
+      "headSha": "c9913ea7330a28336743bce0764266ae6fc500f9",
+      "commitsBehindTargetBase": 0,
+      "commitsBehindIntegrationSnapshot": 0,
+      "mergeStatus": "staged_on_integration"
     }
   ],
   "sharedPathOwners": {
     "package.json": [
       76,
       77,
-      78
+      78,
+      131
     ],
     "src/piset/population-health-signals.js": [
       77,
-      79
+      79,
+      131
     ],
     "src/piset/repository.js": [
       77,
       79,
-      78
+      78,
+      131
     ],
     "test/piset/population-health-signals.test.js": [
       77,
-      79
+      79,
+      131
     ],
     "README.md": [
       77,
       78,
       95,
-      107
+      107,
+      131
     ]
   },
   "mergeGate": [
@@ -177,7 +209,15 @@
     "src/piset/population-health-signals.js": "Compose #77 robust median/MAD screening, #79 source-version/denominator provenance and #98 authorized case-rate projection; preserve source, denominator, case-definition and geography isolation.",
     "src/piset/repository.js": "Preserve #77 population-health screening and #79 source-version/denominator fingerprinting, then add #78 workforce aggregate only through identity.piset_workforce_assignment_snapshot(); do not expose raw workforce rows or replace the full repository file.",
     "test/piset/population-health-signals.test.js": "Combine #77, #79 and #98 signal fixtures; retain source-version, denominator, duplicate-period, privacy and small-cell suppression regression cases.",
-    "public/core/piset.js": "Preserve current PISET resources, signal and review surfaces; show only the workforce aggregate and explicitly state that assignment counts are not people, FTE or shift coverage."
+    "public/core/piset.js": "Preserve current PISET resources, signal and review surfaces; show only the workforce aggregate and explicitly state that assignment counts are not people, FTE or shift coverage.",
+    ".github/workflows/security-adversarial.yml": "PR #131's isolated security and load-test workflow is preserved; PR #132 adds 500 ms direct pool sampling for the 10,000-session diagnostic run.",
+    "deployment/compose.demo.yaml": "Preserve PR #131's synthetic-only deployment limits and secrets; PR #132 exposes MEDFLOW_DB_POOL_MAX and timeout values with unchanged defaults, and does not increase the pool automatically.",
+    "security/k6/medflow-user-scale.js": "Preserve corrected expected-403 PISET handling; PR #132 changes only the synthetic worklist reads to bounded first pages and validates pagination metadata.",
+    "security/k6/summary-contract.js": "Preserve exact threshold evaluation from JSON; PR #132 aligns CLI-versus-JSON comparison tolerance with displayed console precision.",
+    "src/server.js": "Preserve PR #131's authenticated DEMO routing; PR #132 forwards the existing query string into the synthetic operation handler for validated pagination parameters.",
+    "src/synthetic-operations/service.js": "Preserve PR #131's single synthetic PostgreSQL source and role access; PR #132 adds keyset pagination with full timestamp precision while retaining legacy response shape when pagination parameters are absent.",
+    "test/security/k6-summary.test.js": "Retain PR #131 threshold and RBAC regression tests; add a truncated-seconds console precision regression while checking exact JSON threshold results.",
+    "test/synthetic-operations/service.integration.test.js": "Retain PR #131 end-to-end persistence tests; add full-page traversal checks for no duplicate/missing tasks and no internal cursor-field leakage."
   },
   "validationRules": [
     "PR head SHA and base SHA must be refreshed after every rebase or new commit.",
@@ -189,7 +229,8 @@
     "A stacked feature PR may target a staged parent PR only when the exact branch/base pair and pinned SHA ancestry are represented in this merge plan; retarget it to the integration branch before final merge.",
     "PR #123 (HPSIE Stage 1/2 current-train reconciliation) remains stacked on PR #108 at exact head 358e75c6cad8379ab3600f656b3c311c5869f9f8; update the approvedStack pin and retest if either branch head changes.",
     "PRs #76/#95 and #77/#79 are semantically composed into candidate PR #131; preserve their sequence, pinned heads and shared-path ownership records until the candidate is accepted into the canonical integration train.",
-    "PR #78 workforce census is semantically composed into candidate PR #131 with a dedicated aggregate-only SQL bridge; preserve the source PR sequence and pinned head until the candidate is accepted into the canonical integration train."
+    "PR #78 workforce census is semantically composed into candidate PR #131 with a dedicated aggregate-only SQL bridge; preserve the source PR sequence and pinned head until the candidate is accepted into the canonical integration train.",
+    "PR #131 candidate integration head is pinned at c9913ea7330a28336743bce0764266ae6fc500f9; PR #132 must remain stacked on this exact branch/SHA until the parent is accepted, then be retargeted and revalidated before merge."
   ],
   "approvedStacks": [
     {
@@ -199,6 +240,23 @@
       "baseSha": "358e75c6cad8379ab3600f656b3c311c5869f9f8",
       "sharedFiles": [],
       "notes": "PR #123 remains a draft HPSIE Stage 1/2 reconciliation stacked on the exact PR #108 head. Its files are disjoint from PR #108 (0 shared paths). Stack metadata establishes branch ancestry only; it does not authorize merge or Stage 3 audio changes."
+    },
+    {
+      "parentPullRequest": 131,
+      "branch": "perf/synthetic-read-pagination-20270102",
+      "baseBranch": "integration/medflow-combined-verification-20270102",
+      "baseSha": "c9913ea7330a28336743bce0764266ae6fc500f9",
+      "sharedFiles": [
+        ".github/workflows/security-adversarial.yml",
+        "deployment/compose.demo.yaml",
+        "security/k6/medflow-user-scale.js",
+        "security/k6/summary-contract.js",
+        "src/server.js",
+        "src/synthetic-operations/service.js",
+        "test/security/k6-summary.test.js",
+        "test/synthetic-operations/service.integration.test.js"
+      ],
+      "notes": "PR #132 is staged on the exact PR #131 candidate head c9913ea. It extends the synthetic hospital read paths with keyset pagination, cursor/index migrations, and 10,000-session workload verification. Shared files are intentional incremental extensions; do not retarget to the older platform base or merge before PR #131 and all capacity/security gates are reviewed."
     }
   ]
 }
