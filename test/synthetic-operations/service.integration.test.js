@@ -126,11 +126,13 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
 
     const initialPatientProjection=await service.patientCensus();
     assert.equal(initialPatientProjection.length,3);
+    assert.ok(!("opened_at_cursor" in initialPatientProjection[0]));
 
     const firstPatientPage = await service.handle(
       "GET", "/api/synthetic-operations/patients?limit=2", undefined, "doctor"
     );
     assert.equal(firstPatientPage.body.data.items.length, 2);
+    assert.ok(!("opened_at_cursor" in firstPatientPage.body.data.items[0]));
     assert.equal(firstPatientPage.body.data.pagination.hasMore, true);
     const secondPatientPage = await service.handle(
       "GET", "/api/synthetic-operations/patients?limit=2&cursor=" +
@@ -150,10 +152,12 @@ test("durable three-hospital lifecycle, transfer, idempotency and discharge", {
 
     const initialBedProjection=await service.bedInventory();
     assert.equal(initialBedProjection.length,501);
+    assert.ok(!("provider_code" in initialBedProjection[0]));
     const firstBedPage = await service.handle(
       "GET", "/api/synthetic-operations/beds?limit=100", undefined, "nurse"
     );
     assert.equal(firstBedPage.body.data.items.length, 100);
+    assert.ok(!("provider_code" in firstBedPage.body.data.items[0]));
     assert.equal(firstBedPage.body.data.pagination.hasMore, true);
     const secondBedPage = await service.handle(
       "GET", "/api/synthetic-operations/beds?limit=100&cursor=" +

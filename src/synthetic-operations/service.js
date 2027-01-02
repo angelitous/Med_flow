@@ -453,12 +453,16 @@ export function createSyntheticOperationsService({pool}) {
       values
     );
     if (!page) return result.rows.map(({ provider_code, ...row }) => row);
-    return paginateReadRows(result.rows, page.limit, row => ({
+    const paginated = paginateReadRows(result.rows, page.limit, row => ({
       providerCode: row.provider_code,
       serviceCode: row.service_code,
       bedCode: row.bed_code,
       bedId: row.bed_id
     }));
+    return {
+      items: paginated.items.map(({ provider_code, ...row }) => row),
+      pagination: paginated.pagination
+    };
   }
 
   async function listJourneys() {
