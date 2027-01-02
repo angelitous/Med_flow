@@ -140,7 +140,7 @@ export const STRATEGIC_LOGISTICS_SCENARIOS = Object.freeze([
     primaryRouteCapacityFactor: 1,
     hubCapacityFactor: 1,
     lastMileCapacityFactor: 1,
-    transferCapacityFactor: 1,
+    transferCapacityFactor: 0.08,
     hubOutageRegion: null,
     regionalSupplyAllocationMultipliers: Object.freeze({ Centro: 1.25 }),
     defaultRegionalSupplyAllocationMultiplier: 0.70
