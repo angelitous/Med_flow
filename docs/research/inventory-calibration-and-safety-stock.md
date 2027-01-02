@@ -45,7 +45,7 @@ A SKU needs a complete monthly sequence for the configured fit window and tempor
 
 ### Procurement events
 
-Each event contains itemCode, orderedAt, status, orderedUnits and receivedUnits. A received event also contains receivedAt and unitCostMxn. Optional promisedAt supports reporting the number of receipts on or before the promised date.
+Each event contains itemCode, orderedAt, status, orderedUnits and receivedUnits. A received event also contains receivedAt and unitCostMxn. Optional promisedAt supports reporting the number of fully fulfilled orders received on or before the promised date.
 
 Accepted statuses are fulfilled, partial, failed and cancelled. A fulfilled event must be received in full. A partial event must have a positive receipt smaller than its order. Failed and cancelled events cannot carry a receipt. Cancelled events are excluded from the supplier full-delivery reliability denominator; failed and partial events are not.
 
@@ -59,7 +59,7 @@ A SKU is marked ready_for_human_review only when:
 
 1. Training and validation windows are complete and contain no uncorrected censored periods.
 2. The temporal holdout WAPE is within the configured policy limit.
-3. The number of observed lead-time events reaches the configured minimum.
+3. The number of fully completed lead-time events reaches the configured minimum.
 4. A weighted observed unit cost and full-delivery reliability can be estimated.
 5. The recommended reorder point fits within the configured storage capacity.
 
