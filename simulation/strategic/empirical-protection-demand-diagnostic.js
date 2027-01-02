@@ -4,6 +4,7 @@ export const EMPIRICAL_PROTECTION_DIAGNOSTIC_VERSION = "0.1.0";
 const DAYS_PER_MONTH = 30.4375;
 const MAX_PROTECTION_MONTHS = 24;
 const MIN_UPPER_TAIL_SAMPLES = 30;
+const MIN_SOURCE_TAIL_OBSERVATIONS = 5;
 
 function round(value, digits = 4) {
   const factor = 10 ** digits;
@@ -126,9 +127,19 @@ export function diagnoseEmpiricalProtectionDemand({
   const sortedProtectionDemand = Array.from(protectionDemand).sort((left, right) => left - right);
   const empiricalReorderPointUnits = Math.ceil(nearestRank(sortedProtectionDemand, cycleServiceLevel));
   const expectedUpperTailSamples = (1 - cycleServiceLevel) * simulationCount;
-  const tailResolutionAdequate = expectedUpperTailSamples >= MIN_UPPER_TAIL_SAMPLES;
+  const expectedSourceUpperTailObservations =
+    (1 - cycleServiceLevel) * Math.min(sortedDemandSamples.length, sortedLeadTimeSamples.length);
+  const monteCarloTailResolutionAdequate = expectedUpperTailSamples >= MIN_UPPER_TAIL_SAMPLES;
+  const sourceTailSupportAdequate =
+    expectedSourceUpperTailObservations >= MIN_SOURCE_TAIL_OBSERVATIONS;
+  const tailResolutionAdequate = monteCarloTailResolutionAdequate && sourceTailSupportAdequate;
   const warnings = [];
-  if (!tailResolutionAdequate) warnings.push("empirical_tail_resolution_below_minimum");
+  if (!monteCarloTailResolutionAdequate) {
+    warnings.push("empirical_monte_carlo_tail_resolution_below_minimum");
+  }
+  if (!sourceTailSupportAdequate) {
+    warnings.push("empirical_source_tail_support_below_minimum");
+  }
   let parametricEmpiricalCycleServiceLevel = null;
   let parametricGapUnits = null;
   let assessment = "empirical_quantile_only";
@@ -165,6 +176,10 @@ export function diagnoseEmpiricalProtectionDemand({
     maximumProtectionMonths: round(maximumProtectionMonths),
     minimumUpperTailSamples: MIN_UPPER_TAIL_SAMPLES,
     expectedUpperTailSamples: round(expectedUpperTailSamples, 4),
+    minimumSourceUpperTailObservations: MIN_SOURCE_TAIL_OBSERVATIONS,
+    expectedSourceUpperTailObservations: round(expectedSourceUpperTailObservations, 4),
+    monteCarloTailResolutionAdequate,
+    sourceTailSupportAdequate,
     tailResolutionAdequate,
     protectionDemandP50Units: Math.ceil(nearestRank(sortedProtectionDemand, 0.5)),
     protectionDemandP90Units: Math.ceil(nearestRank(sortedProtectionDemand, 0.9)),
