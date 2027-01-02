@@ -39,3 +39,11 @@ The remediation is not a capacity pass by itself. Re-run the same ramp and hold 
 Retain raw k6 summary, console output, pool JSONL/summary, PostgreSQL telemetry, container telemetry and host telemetry. Report any role/status concentration rather than averaging away a failing module.
 
 The k6 verifier compares console values within one unit of their displayed precision, but computes threshold pass/fail from the exact JSON metric.
+
+## Telemetry isolation boundary
+
+The load-diagnostics endpoint and sampler are restricted to the MEDFLOW synthetic-demo runtime. The sampler accepts only the exact internal URL `http://medflow-demo:4173/_internal/medflow/load-diagnostics`, requires a per-run 256-bit token, and writes to a fixed path under the CI report mount. It does not accept arbitrary hosts, URLs, output paths, OTLP endpoints, SaaS exporters or credentials from another project.
+
+Only an explicit allowlist of synthetic PostgreSQL pool counts and MEDFLOW process resource counters is persisted. Unknown fields, patient identifiers, encounters, clinical payloads and fields belonging to another project are discarded before writing the JSONL report. The application route additionally requires DEMO runtime, the MEDFLOW synthetic pool, the exact internal Host header and the ephemeral token. The endpoint returns 404 outside this boundary.
+
+The telemetry artifact remains a local MEDFLOW CI artifact with the workflow's existing retention policy; it is not sent to a central telemetry service or another repository/project.

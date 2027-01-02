@@ -220,7 +220,7 @@ const server=http.createServer(async(req,res)=>{
   const url=new URL(req.url,"http://localhost");
   try{
     if (url.pathname === "/_internal/medflow/load-diagnostics") {
-      if (runtimeMode !== "demo" || !syntheticDemoPool || !hasLoadDiagnosticsAccess(req)) {
+      if (runtimeMode !== "demo" || req.headers.host !== "medflow-demo:4173" || !syntheticDemoPool || !hasLoadDiagnosticsAccess(req)) {
         return json(res, 404, { error: { code: "NOT_FOUND", message: "Endpoint no encontrado." } });
       }
       if (req.method !== "GET") {

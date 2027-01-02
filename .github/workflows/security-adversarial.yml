@@ -160,7 +160,6 @@ jobs:
             --network medflow-security_isolated-demo \
             -e MEDFLOW_LOAD_DIAGNOSTICS_URL=http://medflow-demo:4173/_internal/medflow/load-diagnostics \
             -e MEDFLOW_LOAD_DIAGNOSTICS_TOKEN="$diagnostics_token" \
-            -e MEDFLOW_POOL_DIAGNOSTICS_OUTPUT=/reports/k6-user-scale-pool-diagnostics.jsonl \
             -e MEDFLOW_POOL_DIAGNOSTICS_INTERVAL_MS=500 \
             -v "${GITHUB_WORKSPACE}/security/k6:/scripts:ro" \
             -v "${GITHUB_WORKSPACE}/security/reports:/reports:rw" \
