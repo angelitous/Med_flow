@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-export const INVENTORY_CALIBRATION_VERSION = "0.1.0";
+export const INVENTORY_CALIBRATION_VERSION = "0.2.0";
 const DAYS_PER_MONTH = 30.4375;
 const CLASSIFICATIONS = new Set([
   "synthetic_fixture",
@@ -189,6 +189,11 @@ function validateDataset(dataset, config) {
   if (!Array.isArray(dataset.procurementEvents) || dataset.procurementEvents.length > 100000) {
     fail("dataset.procurementEvents", "must be an array with at most 100000 events");
   }
+  const hasDetailedReceiptEvents = Object.hasOwn(dataset, "receiptEvents");
+  if (hasDetailedReceiptEvents &&
+      (!Array.isArray(dataset.receiptEvents) || dataset.receiptEvents.length > 250000)) {
+    fail("dataset.receiptEvents", "must be an array with at most 250000 detailed receipt events");
+  }
 
   const observationsByCode = new Map();
   for (const [index, row] of dataset.demandObservations.entries()) {
@@ -219,12 +224,17 @@ function validateDataset(dataset, config) {
   }
 
   const eventsByCode = new Map();
+  const ordersByRef = new Map();
   for (const [index, event] of dataset.procurementEvents.entries()) {
     const path = "dataset.procurementEvents[" + index + "]";
     requireObject(event, path);
     requireText(event.itemCode, path + ".itemCode");
     if (!configByCode.has(event.itemCode)) fail(path + ".itemCode", "does not match a configured supply code");
     if (!EVENT_STATUSES.has(event.status)) fail(path + ".status", "must be fulfilled, partial, failed or cancelled");
+    if (hasDetailedReceiptEvents) {
+      requireText(event.orderRef, path + ".orderRef", 128);
+      if (ordersByRef.has(event.orderRef)) fail(path + ".orderRef", "duplicates a purchase-order reference");
+    }
     const orderedAt = parseDate(event.orderedAt, path + ".orderedAt");
     const promisedAt = event.promisedAt === undefined
       ? null
@@ -261,9 +271,89 @@ function validateDataset(dataset, config) {
       rows = [];
       eventsByCode.set(event.itemCode, rows);
     }
-    rows.push({ ...event, _orderedAt: orderedAt, _receivedAt: receivedAt, _promisedAt: promisedAt });
+    const normalizedEvent = {
+      ...event,
+      _orderedAt: orderedAt,
+      _receivedAt: receivedAt,
+      _promisedAt: promisedAt
+    };
+    rows.push(normalizedEvent);
+    if (hasDetailedReceiptEvents) ordersByRef.set(event.orderRef, normalizedEvent);
   }
-  return { metadata, start, end, configByCode, observationsByCode, eventsByCode };
+
+  const receiptEventsByCode = new Map();
+  if (hasDetailedReceiptEvents) {
+    const receiptRefs = new Set();
+    const receiptsByOrder = new Map();
+    const firstDay = Date.UTC(Number(metadata.periodStart.slice(0, 4)), Number(metadata.periodStart.slice(5, 7)) - 1, 1);
+    const lastDay = Date.UTC(Number(metadata.periodEnd.slice(0, 4)), Number(metadata.periodEnd.slice(5, 7)), 0);
+    for (const [index, receipt] of dataset.receiptEvents.entries()) {
+      const path = "dataset.receiptEvents[" + index + "]";
+      requireObject(receipt, path);
+      requireText(receipt.itemCode, path + ".itemCode");
+      if (!configByCode.has(receipt.itemCode)) fail(path + ".itemCode", "does not match a configured supply code");
+      requireText(receipt.orderRef, path + ".orderRef", 128);
+      requireText(receipt.receiptRef, path + ".receiptRef", 128);
+      if (receiptRefs.has(receipt.receiptRef)) fail(path + ".receiptRef", "duplicates a receipt reference");
+      receiptRefs.add(receipt.receiptRef);
+      const order = ordersByRef.get(receipt.orderRef);
+      if (!order) fail(path + ".orderRef", "does not match a procurement order");
+      if (order.itemCode !== receipt.itemCode) fail(path + ".itemCode", "does not match the referenced procurement order");
+      if (order.status === "failed" || order.status === "cancelled") {
+        fail(path + ".orderRef", "failed or cancelled orders cannot contain receipts");
+      }
+      const receivedAt = parseDate(receipt.receivedAt, path + ".receivedAt");
+      if (receivedAt < order._orderedAt) fail(path + ".receivedAt", "cannot precede the purchase-order date");
+      if (receivedAt < firstDay || receivedAt > lastDay) {
+        fail(path + ".receivedAt", "is outside the declared dataset period");
+      }
+      requireFinite(receipt.receivedUnits, path + ".receivedUnits", { min: 0, exclusiveMin: true });
+      requireFinite(receipt.unitCostMxn, path + ".unitCostMxn", { min: 0, exclusiveMin: true });
+      const normalizedReceipt = {
+        ...receipt,
+        _receivedAt: receivedAt,
+        _orderedAt: order._orderedAt
+      };
+      if (!receiptsByOrder.has(receipt.orderRef)) receiptsByOrder.set(receipt.orderRef, []);
+      receiptsByOrder.get(receipt.orderRef).push(normalizedReceipt);
+      let rows = receiptEventsByCode.get(receipt.itemCode);
+      if (!rows) {
+        rows = [];
+        receiptEventsByCode.set(receipt.itemCode, rows);
+      }
+      rows.push(normalizedReceipt);
+    }
+
+    for (const [orderRef, order] of ordersByRef.entries()) {
+      const receipts = (receiptsByOrder.get(orderRef) ?? [])
+        .sort((left, right) => left._receivedAt - right._receivedAt ||
+          left.receiptRef.localeCompare(right.receiptRef));
+      const totalReceivedUnits = receipts.reduce((sum, receipt) => sum + receipt.receivedUnits, 0);
+      const tolerance = Math.max(1e-8, order.receivedUnits * 1e-9);
+      if (Math.abs(totalReceivedUnits - order.receivedUnits) > tolerance) {
+        fail("dataset.receiptEvents", "receipt quantities do not reconcile to procurementEvents.receivedUnits");
+      }
+      if (order.receivedUnits === 0 && receipts.length > 0) {
+        fail("dataset.receiptEvents", "zero-receipt orders cannot contain receipt events");
+      }
+      if (order.receivedUnits > 0 && receipts.length === 0) {
+        fail("dataset.receiptEvents", "every order with received units requires detailed receipt events");
+      }
+      if (receipts.length > 0 && receipts.at(-1)._receivedAt !== order._receivedAt) {
+        fail("dataset.receiptEvents", "latest receipt date does not reconcile to procurementEvents.receivedAt");
+      }
+    }
+  }
+  return {
+    metadata,
+    start,
+    end,
+    configByCode,
+    observationsByCode,
+    eventsByCode,
+    receiptEventsByCode,
+    hasDetailedReceiptEvents
+  };
 }
 
 function observedDemand(row, demandBasis) {
@@ -362,19 +452,49 @@ function calculateDemandProfile(code, rows, datasetInfo, policy) {
   };
 }
 
-function calculateProcurementProfile(events, policy) {
+function calculateProcurementProfile(events, policy, detailedReceiptEvents = [], hasDetailedReceiptEvents = false) {
   const rows = events ?? [];
   const nonCancelled = rows.filter(event => event.status !== "cancelled");
   const fullDeliveries = nonCancelled.filter(event =>
     event.status === "fulfilled" && event.receivedUnits >= event.orderedUnits
   );
-  const receiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
+  const orderReceiptEvents = rows.filter(event => event._receivedAt !== null && event.receivedUnits > 0);
   const leadTimeEvents = fullDeliveries.filter(event => event._receivedAt !== null);
   const leadTimesDays = leadTimeEvents.map(event => (event._receivedAt - event._orderedAt) / 86400000);
-  const weightedReceivedUnits = receiptEvents.reduce((sum, event) => sum + event.receivedUnits, 0);
-  const weightedSpend = receiptEvents.reduce((sum, event) => sum + event.receivedUnits * event.unitCostMxn, 0);
+  const receiptRows = hasDetailedReceiptEvents ? detailedReceiptEvents : orderReceiptEvents;
+  const weightedReceivedUnits = receiptRows.reduce((sum, event) => sum + event.receivedUnits, 0);
+  const weightedSpend = receiptRows.reduce((sum, event) => sum + event.receivedUnits * event.unitCostMxn, 0);
+  const receiptsByOrder = new Map();
+  for (const receipt of detailedReceiptEvents) {
+    if (!receiptsByOrder.has(receipt.orderRef)) receiptsByOrder.set(receipt.orderRef, []);
+    receiptsByOrder.get(receipt.orderRef).push(receipt);
+  }
+  const firstReceiptLatenciesDays = [];
+  const interReceiptGapsDays = [];
+  if (hasDetailedReceiptEvents) {
+    for (const order of nonCancelled) {
+      const receipts = (receiptsByOrder.get(order.orderRef) ?? [])
+        .sort((left, right) => left._receivedAt - right._receivedAt ||
+          left.receiptRef.localeCompare(right.receiptRef));
+      if (receipts.length === 0) continue;
+      firstReceiptLatenciesDays.push((receipts[0]._receivedAt - order._orderedAt) / 86400000);
+      for (let index = 1; index < receipts.length; index++) {
+        interReceiptGapsDays.push((receipts[index]._receivedAt - receipts[index - 1]._receivedAt) / 86400000);
+      }
+    }
+  } else {
+    for (const event of orderReceiptEvents) {
+      firstReceiptLatenciesDays.push((event._receivedAt - event._orderedAt) / 86400000);
+    }
+  }
   const avgLeadDays = leadTimesDays.length > 0 ? mean(leadTimesDays) : null;
   const leadTimeStdDays = leadTimesDays.length > 1 ? sampleStandardDeviation(leadTimesDays) : null;
+  const avgFirstReceiptDays = firstReceiptLatenciesDays.length > 0
+    ? mean(firstReceiptLatenciesDays)
+    : null;
+  const firstReceiptStdDays = firstReceiptLatenciesDays.length > 1
+    ? sampleStandardDeviation(firstReceiptLatenciesDays)
+    : null;
   return {
     ready: leadTimeEvents.length >= policy.minimumLeadTimeEvents && nonCancelled.length >= policy.minimumLeadTimeEvents,
     totalEvents: rows.length,
@@ -382,12 +502,23 @@ function calculateProcurementProfile(events, policy) {
     fullDeliveryEvents: fullDeliveries.length,
     partialDeliveryEvents: nonCancelled.filter(event => event.status === "partial").length,
     failedEvents: nonCancelled.filter(event => event.status === "failed").length,
-    receivedEvents: receiptEvents.length,
+    receivedEvents: receiptRows.length,
+    leadTimeMetric: "order_to_full_receipt_completion",
     leadTimeEventCount: leadTimeEvents.length,
     meanLeadTimeDays: avgLeadDays === null ? null : round(avgLeadDays),
     standardDeviationLeadTimeDays: leadTimeStdDays === null ? null : round(leadTimeStdDays),
     meanLeadTimeMonths: avgLeadDays === null ? null : round(avgLeadDays / DAYS_PER_MONTH),
     standardDeviationLeadTimeMonths: leadTimeStdDays === null ? null : round(leadTimeStdDays / DAYS_PER_MONTH),
+    firstReceiptEvidenceBasis: hasDetailedReceiptEvents ? "individual_receipt_events" : "order_summary_proxy",
+    firstReceiptEventCount: firstReceiptLatenciesDays.length,
+    meanFirstReceiptLatencyDays: avgFirstReceiptDays === null ? null : round(avgFirstReceiptDays),
+    standardDeviationFirstReceiptLatencyDays: firstReceiptStdDays === null ? null : round(firstReceiptStdDays),
+    interReceiptGapCount: interReceiptGapsDays.length,
+    meanInterReceiptGapDays: interReceiptGapsDays.length > 0 ? round(mean(interReceiptGapsDays)) : null,
+    standardDeviationInterReceiptGapDays: interReceiptGapsDays.length > 1
+      ? round(sampleStandardDeviation(interReceiptGapsDays))
+      : null,
+    detailedReceiptEvents: hasDetailedReceiptEvents,
     fullDeliveryReliability: nonCancelled.length > 0
       ? round(fullDeliveries.length / nonCancelled.length, 6) : null,
     weightedMeanUnitCostMxn: weightedReceivedUnits > 0
@@ -493,7 +624,9 @@ export function calibrateInventoryPolicy({ config, dataset, policy }) {
     );
     const procurement = calculateProcurementProfile(
       datasetInfo.eventsByCode.get(item.code),
-      normalizedPolicy
+      normalizedPolicy,
+      datasetInfo.receiptEventsByCode.get(item.code) ?? [],
+      datasetInfo.hasDetailedReceiptEvents
     );
     return buildItemResult(item, demand, procurement, normalizedPolicy);
   });
