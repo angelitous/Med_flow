@@ -370,8 +370,11 @@ export function importInventoryHistory({
     if (receivedUnits > orderedUnits) fail(path + ".received_units", "cannot exceed ordered_units");
     const unitCostSource = row.unit_cost_mxn === "" ? null : number(row.unit_cost_mxn, path + ".unit_cost_mxn", { min: 0, exclusiveMin: true });
     const unitCostMxn = unitCostSource === null ? null : unitCostSource / map.unitsPerSourceUnit;
-    if (receivedUnits > 0 && (receivedAt === null || unitCostMxn === null)) {
-      fail(path, "received orders require received_at and unit_cost_mxn");
+    if (receivedUnits > 0 && receivedAt === null) {
+      fail(path, "received orders require received_at");
+    }
+    if (receivedUnits > 0 && unitCostMxn === null && detailedReceiptRows === null) {
+      fail(path, "received orders require unit_cost_mxn when detailed receipt events are not supplied");
     }
     if (status === "fulfilled" && (receivedUnits !== orderedUnits || receivedAt === null)) {
       fail(path + ".status", "fulfilled orders must be received in full with a receipt date");
