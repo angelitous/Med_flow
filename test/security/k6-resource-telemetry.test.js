@@ -51,7 +51,8 @@ test("reports postgres connection saturation indicators and transaction deltas",
 });
 
 test("fails when telemetry is missing or malformed",()=>{
-  assert.throws(()=>summarizeResourceTelemetry("",postgres),/No Docker container resource samples/);
-  assert.throws(()=>summarizeResourceTelemetry(containers,""),/No PostgreSQL resource samples/);
-  assert.throws(()=>summarizeResourceTelemetry("time|name|bad\n",postgres),/Malformed Docker resource telemetry/);
+  assert.throws(()=>summarizeResourceTelemetry("",postgres,host),/No Docker container resource samples/);
+  assert.throws(()=>summarizeResourceTelemetry(containers,"",host),/No PostgreSQL resource samples/);
+  assert.throws(()=>summarizeResourceTelemetry(containers,postgres,""),/No host runner resource samples/);
+  assert.throws(()=>summarizeResourceTelemetry("time|name|bad\\n",postgres,host),/Malformed Docker resource telemetry/);
 });
