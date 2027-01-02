@@ -12,6 +12,7 @@ Requirements: Node.js 22 or later (the package declares `engines.node >=22`), Do
 ```powershell
 Copy-Item deployment/demo.env.example deployment/demo.env
 # Edit deployment/demo.env with two different random passwords (64 lowercase hex characters recommended).
+$env:MEDFLOW_GIT_COMMIT = (git rev-parse HEAD).Trim()
 docker compose --env-file deployment/demo.env --file deployment/compose.demo.yaml up --build
 ```
 
@@ -21,6 +22,8 @@ Open:
 - Querétaro strategic planning laboratory: http://localhost:4173/strategic-planning.html
 - Campus and simulation workspace: http://localhost:4173/synthetic-hospital.html
 - Durable synthetic hospital operations: http://localhost:4173/synthetic-operations.html
+
+The build embeds MEDFLOW_GIT_COMMIT into the container so every strategic planning result records the exact source revision. Set it from `git rev-parse HEAD` before building; if omitted, the output explicitly reports `not-provided`.
 
 The workspaces are served by one local MEDFLOW process. The command center and campus remain separate in-memory contexts. The new operations workspace uses a dedicated PostgreSQL 17 database/schema, initialized by the Compose migration job with a restricted runtime login. The manifest is available at `GET /api/demo/manifest`.
 
