@@ -279,6 +279,11 @@ export function importInventoryHistory({ config, profile, skuMapCsv, demandCsv, 
     const demandUnits = number(row.demand_units, path + ".demand_units") * map.unitsPerSourceUnit;
     const stockoutObserved = parseBoolean(row.stockout_observed, path + ".stockout_observed");
     const estimatedUnmetText = row.estimated_unmet_demand_units;
+    if (estimatedUnmetText !== "" &&
+        (metadata.demandBasis !== "issued_plus_estimated_unmet" || !stockoutObserved)) {
+      fail(path + ".estimated_unmet_demand_units",
+        "is only valid for stockout rows under issued_plus_estimated_unmet");
+    }
     const estimatedUnmetDemandUnits = estimatedUnmetText === ""
       ? 0
       : number(estimatedUnmetText, path + ".estimated_unmet_demand_units") * map.unitsPerSourceUnit;
