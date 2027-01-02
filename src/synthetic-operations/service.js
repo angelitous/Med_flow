@@ -212,7 +212,14 @@ export function createSyntheticOperationsService({pool}) {
         "UNION ALL " +
         "SELECT 'task'::text AS source,te.event_type,te.event_version,te.actor_role,te.payload,te.recorded_at," +
         "t.related_reference AS patient_reference,t.encounter_id FROM synthetic_demo.task_events te " +
-        "JOIN synthetic_demo.tasks t ON t.task_id=te.task_id" +
+        "JOIN synthetic_demo.tasks t ON t.task_id=te.task_id " +
+        "UNION ALL " +
+        "SELECT 'voice'::text AS source,ve.event_type,ve.event_version,ve.actor_role," +
+        "ve.payload || jsonb_build_object('voiceSessionId',v.voice_session_id),ve.recorded_at," +
+        "p.patient_reference,v.encounter_id FROM synthetic_demo.voice_capture_events ve " +
+        "JOIN synthetic_demo.voice_capture_sessions v ON v.voice_session_id=ve.voice_session_id " +
+        "JOIN synthetic_demo.encounters e ON e.encounter_id=v.encounter_id " +
+        "JOIN synthetic_demo.patients p ON p.patient_id=e.patient_id" +
         ") AS unified_events ORDER BY recorded_at DESC,event_version DESC LIMIT 40"
       )
     ]);
@@ -261,7 +268,7 @@ export function createSyntheticOperationsService({pool}) {
       recordedAt: row.recorded_at,
       stateVersion: row.event_version,
       actorRole: row.actor_role,
-      source: "PostgreSQL synthetic_demo." + row.source + (row.source === "task" ? "_events" : "_events"),
+      source: "PostgreSQL synthetic_demo." + (row.source === "voice" ? "voice_capture_events" : row.source + "_events"),
       data: {
         ...(row.payload || {}),
         patientId: row.patient_reference || row.payload?.patientReference || null,
@@ -279,7 +286,7 @@ export function createSyntheticOperationsService({pool}) {
       clinicalCoreWriteback: false,
       projectionVersion: "medflow.synthetic-campus-operational-projection.v1",
       sourceSchema: "synthetic_demo",
-      sourceTables: ["hospitals", "services", "beds", "bed_assignments", "patients", "encounters", "encounter_events", "tasks", "task_events", "workforce_assignments"],
+      sourceTables: ["hospitals", "services", "beds", "bed_assignments", "patients", "encounters", "encounter_events", "tasks", "task_events", "voice_capture_sessions", "voice_capture_events", "workforce_assignments"],
       snapshotAt,
       overview: overviewData,
       hospitals: hospitalData,
