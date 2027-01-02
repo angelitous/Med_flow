@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { verifyK6Summary } from "../../security/k6/summary-contract.js";
+import { verifyK6Summary, verifyK6UserScaleSummary } from "../../security/k6/summary-contract.js";
 
 function fixture(overrides={}) {
   const metrics={
@@ -76,4 +76,71 @@ test("fails closed when the JSON omits p99 or a required threshold",()=>{
   const invalid=fixture();
   delete invalid.metrics.http_req_duration["p(99)"];
   assert.throws(()=>verifyK6Summary(invalid,consoleOutput),/contradicts its measured value/);
+});
+
+
+function userScaleFixture(overrides={}) {
+  const metrics={
+    http_req_failed:{value:0.001,thresholds:{"rate<0.01":false}},
+    checks:{value:1,thresholds:{"rate>0.99":false}},
+    http_req_duration:{"p(95)":500,"p(99)":800,thresholds:{"p(95)<1500":false,"p(99)<3000":false}},
+    iterations:{count:3000,rate:80},
+    vus_max:{value:10000,min:100,max:10000}
+  };
+  return {metrics:{...metrics,...overrides}};
+}
+
+const userScaleConsoleOutput=[
+  "✓ 'rate<0.01' rate=0.10%",
+  "✓ 'rate>0.99' rate=100.00%",
+  "✓ 'p(95)<1500' p(95)=500ms",
+  "✓ 'p(99)<3000' p(99)=800ms",
+  "iterations.....................: 3000  80.0/s",
+  "vus_max........................: 10000 min=100 max=10000"
+].join("\\n");
+
+test("verifies 10000 distinct concurrent synthetic client sessions",()=>{
+  const result=verifyK6UserScaleSummary(userScaleFixture(),userScaleConsoleOutput);
+  assert.equal(result.result,"CAPACITY_WITHIN_ENVELOPE");
+  assert.equal(result.execution_profile.target_virtual_users,10000);
+  assert.equal(result.execution_profile.observed_max_virtual_users,10000);
+  assert.equal(result.execution_profile.target_reached,true);
+  assert.ok(result.note.includes("does not validate OIDC"));
+});
+
+test("reports the measured saturation point when 10000 users exceed performance thresholds",()=>{
+  const overloaded=userScaleFixture({
+    http_req_failed:{value:0.02,thresholds:{"rate<0.01":true}},
+    checks:{value:0.98,thresholds:{"rate>0.99":true}},
+    http_req_duration:{"p(95)":1800,"p(99)":3500,thresholds:{"p(95)<1500":true,"p(99)<3000":true}}
+  });
+  const output=userScaleConsoleOutput
+    .replace("✓ 'rate<0.01' rate=0.10%","✗ 'rate<0.01' rate=2.00%")
+    .replace("✓ 'rate>0.99' rate=100.00%","✗ 'rate>0.99' rate=98.00%")
+    .replace("✓ 'p(95)<1500' p(95)=500ms","✗ 'p(95)<1500' p(95)=1.8s")
+    .replace("✓ 'p(99)<3000' p(99)=800ms","✗ 'p(99)<3000' p(99)=3.5s");
+  const result=verifyK6UserScaleSummary(overloaded,output);
+  assert.equal(result.result,"CAPACITY_LIMIT_REACHED");
+  assert.deepEqual(result.performance_thresholds.map(item=>item.threshold_result),["FAIL","FAIL","FAIL","FAIL"]);
+});
+
+test("distinguishes a run that failed to reach the 10000-user target",()=>{
+  const partial=userScaleFixture({
+    vus_max:{value:7500,min:100,max:7500}
+  });
+  const output=userScaleConsoleOutput.replace(
+    "vus_max........................: 10000 min=100 max=10000",
+    "vus_max........................: 7500 min=100 max=7500"
+  );
+  const result=verifyK6UserScaleSummary(partial,output);
+  assert.equal(result.result,"TARGET_NOT_REACHED");
+  assert.equal(result.execution_profile.observed_max_virtual_users,7500);
+});
+
+test("fails closed when the user-scale console and JSON VU counts disagree",()=>{
+  const output=userScaleConsoleOutput.replace(
+    "vus_max........................: 10000 min=100 max=10000",
+    "vus_max........................: 9999 min=100 max=9999"
+  );
+  assert.throws(()=>verifyK6UserScaleSummary(userScaleFixture(),output),/VU counts disagree/);
 });
