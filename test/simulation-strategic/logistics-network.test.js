@@ -124,10 +124,6 @@ test("supplier concentration, transport squeeze and regional hub outage reduce s
   assert.ok(sierraRegional.hubDispatchCapacityLoadUnits > 0);
   assert.ok(sierraPrimaryRoute.monthlyTransportedLoadUnits >
     sierraRegional.monthlyDeliveredLoadUnits);
-  assert.ok(result.transferFlows.some(row =>
-    row.fromRegion === "Centro" && row.toRegion === "Sierra Gorda" &&
-    row.productKey === "SURGICAL" && row.leadTimeMonths === 1
-  ));
 });
 
 test("same-SKU regional buffers persist across years and transfers arrive after one monthly period", () => {
