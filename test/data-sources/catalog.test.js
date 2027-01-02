@@ -124,7 +124,7 @@ test("read-only data-source service exposes catalog and details but rejects writ
   const service = createDataSourceService();
   const registry = service.handle("GET", "/api/data-sources");
   assert.equal(registry.status, 200);
-  assert.equal(registry.data.sources.length, 19);
+  assert.equal(registry.data.sources.length, 24);
   const sis = service.handle("GET", "/api/data-sources/sinba_sis_consolidated_2025");
   assert.equal(sis.status, 200);
   assert.equal(sis.data.connectionStatus, "NOT_CONNECTED");
