@@ -115,6 +115,7 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.equal(Object.hasOwn(item.demand, "trainingDemandUnits"), false);
   assert.equal(Object.hasOwn(item.demand, "trainingDemandByPeriod"), false);
   assert.equal(Object.hasOwn(item.procurement, "leadTimeSamplesDays"), false);
+  assert.equal(Object.hasOwn(item.procurement, "trainingLeadTimeSamplesDays"), false);
   assert.equal(Object.hasOwn(item.procurement, "completedLeadTimeByOrderMonth"), false);
   assert.ok(empirical.parametricEmpiricalCycleServiceLevel >= 0);
   assert.deepEqual(
@@ -176,6 +177,40 @@ test("pairs monthly demand with completed orders in the same training month with
     negativeJoint.parametricReorderPointUnits
   );
   assert.ok(positivelyCoupled.recommendation.proposedConfigPatch);
+});
+
+test("excludes holdout-month purchase orders and orders completed after the training cut-off from empirical pairing", () => {
+  const input = makeInput();
+  input.dataset.procurementEvents.push(
+    {
+      itemCode: "TEST-SKU",
+      orderedAt: "2026-04-01",
+      receivedAt: "2026-04-20",
+      status: "fulfilled",
+      orderedUnits: 100,
+      receivedUnits: 100,
+      unitCostMxn: 15
+    },
+    {
+      itemCode: "TEST-SKU",
+      orderedAt: "2026-02-01",
+      receivedAt: "2026-04-01",
+      status: "fulfilled",
+      orderedUnits: 100,
+      receivedUnits: 100,
+      unitCostMxn: 16
+    }
+  );
+  const item = calibrateInventoryPolicy(input).items[0];
+
+  assert.equal(item.procurement.leadTimeEventCount, 7);
+  assert.equal(item.diagnostics.empiricalProtectionDemand.completedOrderLeadTimeObservationCount, 5);
+  assert.equal(item.diagnostics.jointDemandLeadTime.matchedRegimeMonths, 5);
+  assert.equal(item.diagnostics.jointDemandLeadTime.status, "unavailable");
+  assert.equal(
+    item.diagnostics.jointDemandLeadTime.reason,
+    "insufficient_matched_monthly_demand_and_completed_order_lead_time_regimes"
+  );
 });
 
 test("excludes stockout-censored issue data instead of treating constrained issues as true demand", () => {
