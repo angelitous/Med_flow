@@ -105,6 +105,17 @@ test("calibrates monthly demand, variable lead time, full-delivery reliability a
   assert.ok(item.recommendation.reorderPointUnits > item.recommendation.safetyStockUnits);
   assert.ok(item.recommendation.feasibleWithinStorage);
   assert.equal(item.recommendation.proposedConfigPatch.baseMonthlyDemandUnits, 99.2);
+  const empirical = item.diagnostics.empiricalProtectionDemand;
+  assert.equal(empirical.status, "available");
+  assert.equal(empirical.diagnosticOnly, true);
+  assert.equal(empirical.demandTrainingObservationCount, 15);
+  assert.equal(empirical.completedOrderLeadTimeObservationCount, 5);
+  assert.equal(empirical.parametricReorderPointUnits, item.recommendation.reorderPointUnits);
+  assert.ok(empirical.parametricEmpiricalCycleServiceLevel >= 0);
+  assert.deepEqual(
+    empirical,
+    calibrateInventoryPolicy(input).items[0].diagnostics.empiricalProtectionDemand
+  );
   assert.deepEqual(input.config, originalConfig);
 });
 
@@ -214,6 +225,21 @@ test("partial receipts affect received cost and delivery reliability but never c
   assert.equal(item.status, "blocked");
   assert.ok(item.problems.includes("insufficient_completed_procurement_events_for_lead_time"));
   assert.equal(item.recommendation, null);
+});
+
+test("low empirical tail resolution warns without silently blocking or changing the parametric proposal", () => {
+  const input = makeInput();
+  input.policy.empiricalSimulationCount = 1000;
+  input.policy.cycleServiceLevelByCriticality.critical = 0.9999;
+  const item = calibrateInventoryPolicy(input).items[0];
+  const diagnostic = item.diagnostics.empiricalProtectionDemand;
+
+  assert.equal(item.status, "ready_for_human_review");
+  assert.ok(item.recommendation.proposedConfigPatch);
+  assert.equal(diagnostic.status, "available_low_tail_resolution");
+  assert.equal(diagnostic.tailResolutionAdequate, false);
+  assert.ok(diagnostic.warnings.includes("empirical_tail_resolution_below_minimum"));
+  assert.equal(item.recommendation.reorderPointUnits, diagnostic.parametricReorderPointUnits);
 });
 
 test("requires explicit service-level targets and auditable source metadata", () => {
