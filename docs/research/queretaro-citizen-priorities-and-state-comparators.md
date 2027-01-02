@@ -67,6 +67,20 @@ The new catalog maps these signals to six scenario families: delayed access/limi
 6. Keep all service-volume increments uncalibrated unless the corresponding official or institution-authorized measure, denominator, geography and time period have been obtained and reconciled.
 7. Keep each input's source, source period, unit, geography, population universe, status, transformation and evidence class in the source register.
 
+### Reproducible export
+
+Generate the public-evidence pack from the repository root:
+
+```bash
+node simulation/strategic/government/build-citizen-demand-reference.js --out=artifacts/medflow-citizen-demand-reference
+```
+
+The export contains:
+- `citizen-demand-calibration-pack.json`: metadata, source boundaries, Querétaro priority profile, comparator profiles and six unquantified scenario definitions.
+- `citizen-priorities.csv`: 62/14/24 priority categories and the proposed service domains.
+- `state-comparators.csv`: state population/growth/access-gap values, citizen-signal identifiers, and explicit no-transfer flags.
+- `cross-state-citizen-demand-scenarios.csv`: source state codes, evidence signals, model domains, missing calibration inputs and null demand-volume adjustments.
+
 ## 4. Calibration pathway
 
 ### Citizen demand and experience
