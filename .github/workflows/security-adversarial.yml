@@ -38,7 +38,7 @@ jobs:
             printf 'MEDFLOW_DEMO_POSTGRES_ADMIN_PASSWORD=%s\n' "$(openssl rand -hex 32)"
             printf 'MEDFLOW_SYNTHETIC_DEMO_PASSWORD=%s\n' "$(openssl rand -hex 32)"
             printf 'MEDFLOW_DEMO_AUDIO_KEY_HEX=%s\n' "$(openssl rand -hex 32)"
-            printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\\n' "redteam-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            printf 'MEDFLOW_DEMO_AUDIO_KEY_ID=%s\n' "redteam-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           } > deployment/demo.env
           chmod 600 deployment/demo.env
 
@@ -112,7 +112,7 @@ jobs:
             run --summary-export=/reports/k6-summary.json /scripts/medflow-synthetic-load.js 2>&1 | tee security/reports/k6-console-summary.txt
           k6_status="${PIPESTATUS[0]}"
           set -e
-          printf 'exit_code=%s\\n' "$k6_status" >> "$GITHUB_OUTPUT"
+          printf 'exit_code=%s\n' "$k6_status" >> "$GITHUB_OUTPUT"
 
       - name: Verify k6 threshold status and machine-readable summary
         if: always() && steps.k6.outcome != 'skipped'
