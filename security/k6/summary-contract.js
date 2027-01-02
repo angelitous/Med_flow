@@ -1,3 +1,4 @@
+import { expectedRolePopulation } from "./user-population.js";
 const EXPECTED_THRESHOLDS = [
   {metric:"http_req_failed",expression:"rate<0.01",key:"value",operator:"<",limit:0.01,consoleKey:"rate",scale:0.01},
   {metric:"checks",expression:"rate>0.99",key:"value",operator:">",limit:0.99,consoleKey:"rate",scale:0.01},
@@ -188,12 +189,23 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
     });
   }
 
+  const rolePopulation=expectedRolePopulation(observedMaxVus);
+  const roleIterationCounts={};
+  for(const role of Object.keys(rolePopulation)) {
+    const metric=summary.metrics["synthetic_role_iterations_"+role];
+    const count=metric?.count;
+    if(!Number.isFinite(count)||count<0) {
+      throw new Error("Missing per-role synthetic iteration metric for "+role);
+    }
+    roleIterationCounts[role]=count;
+  }
+
   const failed=checks.filter(item=>item.threshold_result!=="PASS"||item.console_result!=="PASS");
   const targetReached=observedMaxVus>=EXPECTED_USER_SCALE_VUS;
-  const result=!targetReached
-    ?"TARGET_NOT_REACHED"
-    :failed.length
-      ?"CAPACITY_LIMIT_REACHED"
+  const result=failed.length
+    ?"CAPACITY_LIMIT_REACHED"
+    :!targetReached
+      ?"TARGET_NOT_REACHED"
       :"CAPACITY_WITHIN_ENVELOPE";
 
   return {
@@ -205,6 +217,10 @@ export function verifyK6UserScaleSummary(summary,consoleOutput) {
       observed_max_virtual_users:observedMaxVus,
       target_reached:targetReached,
       completed_session_iterations:completedIterations,
+      expected_concurrent_users_by_role:rolePopulation,
+      role_iteration_counts:roleIterationCounts,
+      role_iteration_counts_are_unique_users:false,
+      role_mix_assumption:"Synthetic workload scenario only; not derived from a real hospital staffing roster.",
       concurrency_contract:"Ramp to 10000 simultaneous synthetic client sessions; one k6 VU represents one independent client session."
     },
     performance_thresholds:checks,
