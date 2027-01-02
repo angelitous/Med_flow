@@ -95,7 +95,23 @@ function validateMeasure(measure, cadence) {
     fail("SINBA_CONTRACT_MEASURE_SEMANTICS_INVALID", "semanticType must be additive_flow, non_additive_snapshot or rate_or_ratio");
   }
 
-  return { variableCode, unit, semanticType, aggregationRule };
+  return {
+    variableCode,
+    unit,
+    semanticType,
+    aggregationRule,
+    ...(semanticType === "additive_flow" ? {
+      mutuallyExclusiveDimensions: [...measure.mutuallyExclusiveDimensions],
+      excludeSubtotalRows: true
+    } : {}),
+    ...(semanticType === "non_additive_snapshot" ? {
+      excludeSubtotalRows: true
+    } : {}),
+    ...(semanticType === "rate_or_ratio" ? {
+      numeratorVariableCode: measure.numeratorVariableCode,
+      denominatorVariableCode: measure.denominatorVariableCode
+    } : {})
+  };
 }
 
 export function validateSinbaCubeEvidenceContract(input) {

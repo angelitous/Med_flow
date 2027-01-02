@@ -54,6 +54,8 @@ test("SINBA SIS pre-ingestion contract pins source period, preliminary status, u
   assert.equal(contract.source.dataValidationStatus, "PRELIMINARY_PENDING_ENTITY_AND_FEDERAL_PROGRAM_VALIDATION");
   assert.equal(contract.source.institutionalUniverse, "SSA_AND_OPD_IMSS_BIENESTAR");
   assert.equal(contract.mapping.measure.unit, "consultas");
+  assert.deepEqual(contract.mapping.measure.mutuallyExclusiveDimensions, ["municipio", "institucion", "mes"]);
+  assert.equal(contract.mapping.measure.excludeSubtotalRows, true);
   assert.equal(contract.governance.dataImported, false);
   assert.equal(contract.governance.calibrationEligible, false);
   assert.equal(contract.governance.crossSourcePoolingAllowed, false);
@@ -126,6 +128,12 @@ test("rates require numerator/denominator recomputation and medical-unit data re
   unit.geography.facilityCrosswalkVersion = "CLUES-2026-11";
   const contract = validateSinbaCubeEvidenceContract(unit);
   assert.equal(contract.geography.facilityCrosswalkSha256, HASH_C);
+  rate.mapping.measure.aggregationRule = "recompute_from_numerator_denominator";
+  rate.mapping.measure.numeratorVariableCode = "CONTROLLED_CASES";
+  rate.mapping.measure.denominatorVariableCode = "ELIGIBLE_CASES";
+  const ratioContract = validateSinbaCubeEvidenceContract(rate);
+  assert.equal(ratioContract.mapping.measure.numeratorVariableCode, "CONTROLLED_CASES");
+  assert.equal(ratioContract.mapping.measure.denominatorVariableCode, "ELIGIBLE_CASES");
 });
 
 test("SINBA contract requires source file and descriptor provenance before qualification", () => {
