@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
 function resolveLocalDemoOrigin(value) {
@@ -24,6 +24,8 @@ const verifyArg = args.find((arg) => arg.startsWith("--verify-encounter="));
 const verifyEncounterId = verifyArg ? verifyArg.slice("--verify-encounter=".length) : null;
 const verifyTaskArg = args.find((arg) => arg.startsWith("--verify-task="));
 const verifyTaskId = verifyTaskArg ? verifyTaskArg.slice("--verify-task=".length) : null;
+const verifyVoiceArg = args.find((arg) => arg.startsWith("--verify-voice-session="));
+const verifyVoiceSessionId = verifyVoiceArg ? verifyVoiceArg.slice("--verify-voice-session=".length) : null;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -69,6 +71,8 @@ async function smoke() {
   const apiHealth = await request("/api/health");
   const apiHealthData = apiHealth?.data || apiHealth;
   assert(apiHealthData?.status === "ok", "/api/health did not report status=ok");
+  assert(apiHealthData?.syntheticVoiceCustody === "local-aes256gcm",
+    "The local synthetic voice custody store and key must be configured");
   assert(apiHealthData?.syntheticOperationsPersistence === "dedicated-postgresql-schema",
     "The synthetic operations PostgreSQL persistence is not configured");
 
@@ -129,7 +133,8 @@ async function smoke() {
     page("/"),
     page("/synthetic-operations.html"),
     page("/synthetic-hospital.html"),
-    page("/strategic-planning.html")
+    page("/strategic-planning.html"),
+    page("/synthetic-voice.html")
   ]);
 
   return {
@@ -143,6 +148,126 @@ async function smoke() {
       scenarios: planningRun.data.scenarios.length,
       calibration: planningRun.data.interpretation.calibration
     }
+  };
+}
+
+
+function buildSyntheticWav(durationMs = 1000) {
+  const sampleRate = 16000;
+  const frameCount = Math.floor(sampleRate * durationMs / 1000);
+  const dataBytes = frameCount * 2;
+  const wav = Buffer.alloc(44 + dataBytes);
+  wav.write("RIFF", 0, "ascii");
+  wav.writeUInt32LE(wav.length - 8, 4);
+  wav.write("WAVE", 8, "ascii");
+  wav.write("fmt ", 12, "ascii");
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(sampleRate, 24);
+  wav.writeUInt32LE(sampleRate * 2, 28);
+  wav.writeUInt16LE(2, 32);
+  wav.writeUInt16LE(16, 34);
+  wav.write("data", 36, "ascii");
+  wav.writeUInt32LE(dataBytes, 40);
+  for (let frame = 0; frame < frameCount; frame++) {
+    const sample = Math.round(Math.sin(2 * Math.PI * 440 * frame / sampleRate) * 6000);
+    wav.writeInt16LE(sample, 44 + frame * 2);
+  }
+  return wav;
+}
+
+async function createAndCustodySyntheticVoice(encounterId) {
+  const session = await request("/api/synthetic-voice/sessions", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      encounterId,
+      captureMode: "push_to_talk",
+      locale: "es-MX",
+      demoNoticeAcknowledged: true,
+      fictionalContentAcknowledged: true
+    })
+  });
+  assert(session?.voiceSessionId && session.status === "authorized",
+    "Synthetic voice session authorization failed");
+  const wav = buildSyntheticWav(1200);
+  const uploadResponse = await fetch(origin + "/api/synthetic-voice/sessions/" + session.voiceSessionId + "/audio", {
+    method: "POST",
+    headers: { "content-type": "audio/wav", "x-demo-role": "director" },
+    body: wav,
+    signal: AbortSignal.timeout(10000)
+  });
+  const uploadPayload = await uploadResponse.json().catch(() => ({}));
+  assert(uploadResponse.status === 201 && uploadPayload?.data?.status === "source_available",
+    "Synthetic original audio was not custodied: " + (uploadPayload.error?.message || uploadResponse.status));
+  const expectedSha = createHash("sha256").update(wav).digest("hex");
+  assert(uploadPayload.data.source.sha256 === expectedSha,
+    "Custody manifest SHA-256 does not match the original PCM WAV");
+  assert(uploadPayload.data.source.encryptionAlgorithm === "AES-256-GCM",
+    "Synthetic audio must be encrypted with AES-256-GCM");
+  assert(uploadPayload.data.source.durationMs === 1200,
+    "Custody manifest duration does not match the original PCM WAV");
+
+  const playback = await fetch(origin + "/api/synthetic-voice/sessions/" + session.voiceSessionId + "/audio", {
+    headers: { "x-demo-role": "director" },
+    signal: AbortSignal.timeout(10000)
+  });
+  assert(playback.status === 200, "Custodied audio cannot be decrypted for local playback");
+  const restoredBytes = Buffer.from(await playback.arrayBuffer());
+  assert(createHash("sha256").update(restoredBytes).digest("hex") === expectedSha,
+    "Decrypted playback does not match the original source SHA-256");
+  assert(playback.headers.get("x-medflow-audio-sha256") === expectedSha,
+    "Decrypted playback response omitted the verified source hash");
+
+  const transcript = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/transcript-candidate", {
+    method: "POST",
+    body: { text: "Narración ficticia de prueba MEDFLOW: escenario sintético de admisión y coordinación hospitalaria." }
+  });
+  assert(transcript?.status === "candidate_pending_review" && transcript.transcript?.kind === "manual_candidate",
+    "Manual transcript candidate was not saved as a candidate");
+  const review = await request("/api/synthetic-voice/sessions/" + session.voiceSessionId + "/demo-review", {
+    method: "POST",
+    body: { decision: "accept" }
+  });
+  assert(review?.status === "demo_reviewed" && review.review?.type === "SIMULATED_DEMO_REVIEW",
+    "Synthetic voice transcript was not recorded as a simulated review");
+  assert(review.review.clinicalAttestation === false,
+    "Synthetic voice review must never create a clinical attestation");
+  return {
+    voiceSessionId: session.voiceSessionId,
+    sourceSha256: expectedSha,
+    encryptionAlgorithm: review.source.encryptionAlgorithm,
+    sourceDurationMs: review.source.durationMs,
+    transcriptKind: review.transcript.kind,
+    transcriptRevision: review.transcript.revision,
+    reviewType: review.review.type,
+    clinicalAttestation: review.review.clinicalAttestation
+  };
+}
+
+async function verifyPersistedVoiceSession(sessionId, expectedSha) {
+  assert(/^[0-9a-f-]{36}$/i.test(sessionId), "Invalid synthetic voice session UUID");
+  const session = await request("/api/synthetic-voice/sessions/" + sessionId);
+  assert(session?.status === "demo_reviewed", "Voice custody lifecycle did not survive application restart");
+  assert(session?.source?.sha256 === expectedSha, "Voice session metadata SHA-256 changed after restart");
+  assert(session?.review?.clinicalAttestation === false, "Voice review must remain non-clinical after restart");
+  const response = await fetch(origin + "/api/synthetic-voice/sessions/" + sessionId + "/audio", {
+    headers: { "x-demo-role": "director" },
+    signal: AbortSignal.timeout(10000)
+  });
+  assert(response.status === 200, "Encrypted audio object was not recoverable after application restart");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const restoredSha = createHash("sha256").update(bytes).digest("hex");
+  assert(restoredSha === expectedSha, "Audio recovered after restart failed SHA-256 verification");
+  return {
+    voiceSessionId: sessionId,
+    status: session.status,
+    sourceSha256: restoredSha,
+    encryptionAlgorithm: session.source.encryptionAlgorithm,
+    transcriptKind: session.transcript.kind,
+    reviewType: session.review.type,
+    clinicalAttestation: session.review.clinicalAttestation
   };
 }
 
@@ -174,6 +299,7 @@ async function createAndCompleteJourney(hospitals) {
   const created = createdResponse?.data;
   assert(created?.encounter?.id && created?.patient?.reference, "Synthetic encounter creation failed");
   const encounterId = created.encounter.id;
+  const voiceCustody = await createAndCustodySyntheticVoice(encounterId);
   const intakeTaskBoard = await request("/api/synthetic-operations/tasks");
   const consultationTask = (intakeTaskBoard?.data?.tasks || []).find(task =>
     task.encounterId === encounterId && task.category === "consultation"
@@ -283,6 +409,9 @@ async function createAndCompleteJourney(hospitals) {
 
   return {
     encounterId,
+    voiceSessionId: voiceCustody.voiceSessionId,
+    voiceSourceSha256: voiceCustody.sourceSha256,
+    voiceCustody,
     consultationTaskId: consultationTask.id,
     followUpTaskId: followUpTask.id,
     patientReference: created.patient.reference,
@@ -442,7 +571,14 @@ async function main() {
   if (verifyTaskId) {
     taskPersistence = await verifyPersistedTask(verifyTaskId);
   }
-  if (!verifyEncounterId && !verifyTaskId && exercise) {
+  let voicePersistence = null;
+  if (verifyVoiceSessionId) {
+    const expectedShaArg = args.find((arg) => arg.startsWith("--verify-voice-sha256="));
+    const expectedSha = expectedShaArg ? expectedShaArg.slice("--verify-voice-sha256=".length) : null;
+    assert(expectedSha, "Voice persistence verification requires --verify-voice-sha256");
+    voicePersistence = await verifyPersistedVoiceSession(verifyVoiceSessionId, expectedSha);
+  }
+  if (!verifyEncounterId && !verifyTaskId && !verifyVoiceSessionId && exercise) {
     const hospitalsResponse = await request("/api/synthetic-operations/hospitals");
     journey = await createAndCompleteJourney(hospitalsResponse.data);
     task = await createAndCompleteTask();
@@ -450,12 +586,13 @@ async function main() {
   const result = {
     status: "passed",
     environment: "SYNTHETIC_ONLY",
-    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios", "shared-operational-projection", "strategic-planning-lab"],
+    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios", "shared-operational-projection", "strategic-planning-lab", "synthetic-voice-custody"],
     system,
     journey,
     task,
     persistence,
-    taskPersistence
+    taskPersistence,
+    voicePersistence
   };
   process.stdout.write(JSON.stringify(result, null, 2) + "\n");
 }
