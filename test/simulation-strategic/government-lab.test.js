@@ -73,7 +73,7 @@ test("government config builds 18 synthetic nodes, bounded supply resources and 
   assert.equal(config.demography.population, 2599947);
   assert.equal(config.demography.annualPopulationGrowthRate, 0.017);
   assert.equal(config.hospitalCapacity.length, 72);
-  assert.equal(config.supplies.length, 198);
+  assert.equal(config.supplies.length, 216);
   assert.equal(config.workforce.roles.length, 90);
   assert.equal(config.equipmentAssets.length, 72);
   assert.ok(config.equipmentAssets.every(asset =>
