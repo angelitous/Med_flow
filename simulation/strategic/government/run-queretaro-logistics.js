@@ -9,7 +9,8 @@ import { buildQueretaroGovernmentConfig } from "./queretaro-config.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const templatePath = resolve(here, "../fixtures/synthetic-hospital.json");
 const allowedArgs = new Set([
-  "years", "replications", "seed", "scenarios", "logistics-scenarios", "out"
+  "years", "replications", "seed", "scenarios", "logistics-scenarios",
+  "road-matrix", "road-route", "out"
 ]);
 
 function parseArgs(argv) {
@@ -71,6 +72,15 @@ const scenarioIds = listArgument(args, "scenarios") ?? [
   "baseline", "supplier_disruption", "combined_stress"
 ];
 const logisticsScenarioIds = listArgument(args, "logistics-scenarios");
+const roadMatrixRoutePreference = args.get("road-route") ?? "suggested";
+if (!["suggested", "toll_preferred", "toll_free"].includes(roadMatrixRoutePreference)) {
+  throw new TypeError("--road-route must be suggested, toll_preferred or toll_free");
+}
+const roadMatrixPath = args.has("road-matrix")
+  ? resolve(args.get("road-matrix"))
+  : null;
+const roadMatrixContents = roadMatrixPath === null ? null : await readFile(roadMatrixPath, "utf8");
+const roadNetworkMatrix = roadMatrixContents === null ? null : JSON.parse(roadMatrixContents);
 const outputDir = resolve(args.get("out") ??
   resolve(process.cwd(), "artifacts/queretaro-logistics-network"));
 
@@ -83,7 +93,10 @@ const strategic = runStrategicSimulation(config, {
   sourceCommit: process.env.GITHUB_SHA ?? process.env.MEDFLOW_GIT_COMMIT ?? "not-provided"
 });
 const logistics = runStrategicLogisticsSimulation(config, strategic, {
-  ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds })
+  ...(logisticsScenarioIds === undefined ? {} : { logisticsScenarioIds }),
+  ...(roadNetworkMatrix === null ? {} : {
+    networkOptions: { roadNetworkMatrix, routePreference: roadMatrixRoutePreference }
+  })
 });
 
 const annualHeaders = [
@@ -96,7 +109,8 @@ const annualHeaders = [
   "primary_route_utilization_max", "regional_hub_utilization_max",
   "last_mile_utilization_max", "weighted_average_transit_hours",
   "municipalities_with_logistics_shortfall", "annual_regional_transfers_load_units",
-  "annual_expired_regional_buffer_load_units", "mean_regional_inventory_load_units", "evidence_type"
+  "annual_expired_regional_buffer_load_units", "mean_regional_inventory_load_units",
+  "redistribution_objective_value", "redistribution_optimization_months", "evidence_type"
 ];
 const annualRows = logistics.annualSummary.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year,
@@ -107,12 +121,14 @@ const annualRows = logistics.annualSummary.map(row => [
   row.regionalHubUtilizationP95, row.lastMileUtilizationP95,
   row.weightedAverageTransitHours, row.municipalitiesWithLogisticsShortfall,
   row.annualRegionalTransfersLoadUnits, row.annualExpiredRegionalBufferLoadUnits,
-  row.meanRegionalInventoryLoadUnits, row.evidenceType
+  row.meanRegionalInventoryLoadUnits, row.redistributionObjectiveValue,
+  row.redistributionOptimizationMonths, row.evidenceType
 ]);
 const routeHeaders = [
   "base_scenario", "logistics_scenario", "year", "route_id", "route_type",
   "from_node_id", "to_node_id", "economic_region", "municipality_code",
-  "distance_km_synthetic", "estimated_transit_hours_synthetic",
+  "distance_km", "estimated_transit_hours", "toll_mxn",
+  "route_preference", "route_data_source", "route_status",
   "monthly_demand_load_units", "monthly_transported_load_units",
   "monthly_capacity_load_units", "utilization", "backlog_load_units",
   "monthly_hub_queue_load_units", "hub_dispatch_capacity_load_units", "evidence_type"
@@ -120,7 +136,9 @@ const routeHeaders = [
 const routeRows = logistics.routeFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.routeId, row.routeType,
   row.fromNodeId, row.toNodeId, row.economicRegion, row.municipalityCode,
-  row.distanceKm, row.estimatedTransitHours, row.monthlyDemandLoadUnits,
+  row.distanceKm, row.estimatedTransitHours, row.tollMxn ?? 0,
+  row.routePreference ?? "synthetic_assumption", row.routeDataSource ?? "",
+  row.routeStatus ?? "synthetic_assumption", row.monthlyDemandLoadUnits,
   row.monthlyTransportedLoadUnits, row.monthlyCapacityLoadUnits,
   row.utilization, row.backlogLoadUnits,
   row.monthlyHubQueueLoadUnits ?? 0, row.hubDispatchCapacityLoadUnits ?? null, row.evidenceType
@@ -149,8 +167,8 @@ const municipalHeaders = [
   "annual_logistics_shortfall_units_estimate", "logistics_service_level",
   "monthly_demand_load_units", "monthly_hub_available_load_units",
   "monthly_transported_load_units", "monthly_logistics_shortfall_load_units", "regional_service_ratio",
-  "last_mile_utilization", "distance_km_synthetic", "estimated_transit_hours_synthetic",
-  "evidence_type"
+  "last_mile_utilization", "distance_km", "estimated_transit_hours",
+  "toll_mxn", "route_preference", "route_data_source", "route_status", "evidence_type"
 ];
 const municipalRows = logistics.municipalFlows.map(row => [
   row.baseScenarioId, row.logisticsScenarioId, row.year, row.municipalityCode,
@@ -160,7 +178,9 @@ const municipalRows = logistics.municipalFlows.map(row => [
   row.monthlyHubAvailableLoadUnits, row.monthlyTransportedLoadUnits,
   row.monthlyLogisticsShortfallLoadUnits,
   row.regionalServiceRatio, row.lastMileUtilization, row.distanceKm,
-  row.estimatedTransitHours, row.evidenceType
+  row.estimatedTransitHours, row.tollMxn ?? 0,
+  row.routePreference ?? "synthetic_assumption", row.routeDataSource ?? "",
+  row.routeStatus ?? "synthetic_assumption", row.evidenceType
 ]);
 const itemHeaders = [
   "base_scenario", "logistics_scenario", "year", "municipality_code", "municipality",
@@ -193,6 +213,7 @@ const filesToWrite = {
     network: logistics.network,
     annualSummary: logistics.annualSummary,
     regionalFlows: logistics.regionalFlows,
+    redistributionOptimizationRuns: logistics.redistributionOptimizationRuns,
     limitations: logistics.limitations
   }, null, 2) + "\n",
   "logistics-annual-metrics.csv": writeCsv(annualHeaders, annualRows),
@@ -219,14 +240,30 @@ const filesToWrite = {
   "logistics-interregional-transfers.csv": writeCsv([
     "transfer_id", "year", "month", "route_id", "from_region", "to_region",
     "product_key", "units_dispatched", "load_units_dispatched",
-    "route_capacity_load_units", "estimated_transit_hours", "lead_time_months",
-    "arrival_year", "arrival_month", "expiry_month_absolute", "evidence_type"
+    "route_capacity_load_units", "distance_km", "estimated_transit_hours",
+    "toll_mxn", "route_preference", "route_data_source", "lead_time_months",
+    "arrival_year", "arrival_month", "expiry_month_absolute",
+    "optimization_objective_unit_value", "optimization_objective_contribution", "evidence_type"
   ], logistics.transferFlows.map(row => [
     row.transferId, row.year, row.month, row.routeId, row.fromRegion, row.toRegion,
     row.productKey, row.unitsDispatched, row.loadUnitsDispatched,
-    row.routeCapacityLoadUnits, row.estimatedTransitHours, row.leadTimeMonths,
-    row.arrivalYear, row.arrivalMonth, row.expiryMonthAbsolute, row.evidenceType
-  ]))
+    row.routeCapacityLoadUnits, row.distanceKm, row.estimatedTransitHours,
+    row.tollMxn, row.routePreference, row.routeDataSource, row.leadTimeMonths,
+    row.arrivalYear, row.arrivalMonth, row.expiryMonthAbsolute,
+    row.optimizationObjectiveUnitValue, row.optimizationObjectiveContribution, row.evidenceType
+  ])),
+  "logistics-transfer-optimization.csv": writeCsv([
+    "year", "month", "algorithm", "objective", "objective_value",
+    "decision_variable_count", "constraint_count", "simplex_iterations",
+    "optimality", "currency_optimized", "evidence_type"
+  ], logistics.redistributionOptimizationRuns.map(row => [
+    row.year, row.month, row.algorithm, row.objective, row.objectiveValue,
+    row.decisionVariableCount, row.constraintCount, row.simplexIterations,
+    row.optimality, row.currencyOptimized, "synthetic_allocation_decision_not_operational"
+  ])),
+  "road-network-matrix.json": roadMatrixContents === null
+    ? JSON.stringify({ status: "not_supplied", routePreference: null }, null, 2) + "\n"
+    : roadMatrixContents
 };
 const manifest = {
   status: "research_prototype_public_data_seeded_synthetic",
@@ -250,11 +287,25 @@ const manifest = {
     lastMileRoutes: logistics.network.lastMileRoutes.length,
     interregionalTransferRoutes: logistics.network.transferRoutes.length
   },
+  roadNetwork: {
+    mode: logistics.metadata.roadNetworkMode,
+    routePreference: roadNetworkMatrix === null ? null : roadMatrixRoutePreference,
+    provider: roadNetworkMatrix?.metadata?.provider ?? null,
+    roadNetworkEdition: roadNetworkMatrix?.metadata?.roadNetworkEdition ?? null,
+    source: roadNetworkMatrix?.metadata?.source ?? null,
+    retrievedAt: roadNetworkMatrix?.metadata?.retrievedAt ?? null,
+    matrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
+    inputSha256: roadMatrixContents === null ? null : sha256(roadMatrixContents)
+  },
   evidenceBoundary: {
     institutionalValidation: "not_assessed",
     siteCalibration: "not_performed",
-    routeDistancesObserved: false,
+    routeDistancesGpsObserved: false,
+    routeMatrixDerivedFromPublicRoadNetwork: roadNetworkMatrix !== null,
+    roadNetworkEdition: roadNetworkMatrix?.metadata?.roadNetworkEdition ?? null,
+    municipalSeatProxiesUsed: roadNetworkMatrix !== null,
     facilityLocationsObserved: false,
+    centralWarehouseLocationObserved: false,
     supplierSharesObserved: false,
     operationalOrdersOrMovementsExecuted: false,
     existingStrategicInventoryModified: false,
@@ -288,5 +339,8 @@ console.log(JSON.stringify({
   supplierRows: supplierRows.length,
   regionalInventoryRows: logistics.regionalInventoryFlows.length,
   interregionalTransferRows: logistics.transferFlows.length,
+  redistributionOptimizationRows: logistics.redistributionOptimizationRuns.length,
+  roadNetworkMode: logistics.metadata.roadNetworkMode,
+  roadNetworkMatrixSha256: roadNetworkMatrix?.metadata?.matrixSha256 ?? null,
   evidenceBoundary: manifest.evidenceBoundary
 }, null, 2));
