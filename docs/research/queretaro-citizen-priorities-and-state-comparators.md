@@ -26,7 +26,7 @@ The current pack includes five state-level reference profiles. Population figure
 | Querétaro | 2,599,947 | 1.7% | 24.1% | Target-state calibration frame; 18 municipal nodes |
 | San Luis Potosí | 2,882,533 | 0.4% | 33.4% | Regional distribution, referral/transport and telehealth continuity stress |
 | Hidalgo | 3,237,527 | 0.9% | 43.5% | Access-gap, territorial-equity and first-contact coverage stress |
-| Estado de México | 17,561,791 | 0.6% | 40.2% | Population-scale, capacity-versus-demand and metropolitan queue stress |
+| Estado de México | 17,561,797 | 0.6% | 40.2% | Population-scale, capacity-versus-demand and metropolitan queue stress |
 | Guanajuato | 6,423,384 | 0.8% | 33.7% | Adjacent-state regional scale and cross-boundary coordination sensitivity |
 
 The 2024 access-deprivation percentage is a social-indicator measure of people without reported access to health services under the stated measurement methodology. It is not a measure of care quality, available beds, waiting time, encounters, disease incidence or pharmaceutical consumption. It is a contextual signal for access-gap sensitivity only.
