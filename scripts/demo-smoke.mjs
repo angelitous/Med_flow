@@ -421,7 +421,7 @@ async function main() {
   const result = {
     status: "passed",
     environment: "SYNTHETIC_ONLY",
-    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios"],
+    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios", "strategic-planning-lab"],
     system,
     journey,
     task,
