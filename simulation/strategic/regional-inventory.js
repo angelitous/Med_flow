@@ -222,6 +222,26 @@ export function simulateRegionalInventoryYear({
     annualDeliveredUnits.set(group.key, 0);
   }
 
+  for (const [productKey, productGroups] of regionByProduct.entries()) {
+    const reference = productGroups[0];
+    for (const group of productGroups.slice(1)) {
+      if (
+        group.category !== reference.category ||
+        group.criticality !== reference.criticality ||
+        group.transferEligible !== reference.transferEligible ||
+        group.shelfLifeMonths !== reference.shelfLifeMonths ||
+        group.initialStockRemainingShelfLifeMonths !== reference.initialStockRemainingShelfLifeMonths ||
+        group.remainingShelfLifeOnReceiptMonths !== reference.remainingShelfLifeOnReceiptMonths ||
+        Math.abs(group.loadUnitsPerItem - reference.loadUnitsPerItem) > EPSILON
+      ) {
+        throw new TypeError(
+          "A shared productKey must preserve category, criticality, shelf-life and handling metadata across regions: " +
+          productKey
+        );
+      }
+    }
+  }
+
   let yearDemandLoadUnits = 0;
   let yearDeliveredLoadUnits = 0;
   let yearExpiredLoadUnits = 0;
@@ -531,7 +551,7 @@ export function simulateRegionalInventoryYear({
             productKey,
             unitsDispatched: extraction.movedUnits,
             loadUnitsDispatched: movedLoadUnits,
-            routeCapacityLoadUnits: routeCapacityBeforeOutage,
+            routeCapacityLoadUnits: routeCapacityBeforeOutage * outageFactor,
             estimatedTransitHours: route.estimatedTransitHours,
             leadTimeMonths: route.leadTimeMonths,
             arrivalYear: year + Math.floor((month + route.leadTimeMonths - 1) / 12),
