@@ -6,6 +6,9 @@ const EXPECTED_THRESHOLDS = [
   {metric:"synthetic_journey_duration",expression:"p(95)<1000",key:"p(95)",operator:"<",limit:1000,consoleKey:"p(95)",scale:1}
 ];
 
+const EXPECTED_ITERATIONS = 10000;
+const EXPECTED_MAX_VUS = 20;
+
 function compare(value,operator,limit) {
   if(!Number.isFinite(value))return false;
   return operator==="<"?value<limit:value>limit;
@@ -20,6 +23,28 @@ export function verifyK6Summary(summary,consoleOutput) {
     throw new TypeError("A k6 summary object and its console output are required.");
   }
   const lines=consoleOutput.split(/\r?\n/);
+  const completedIterations=summary.metrics.iterations?.count;
+  if(completedIterations!==EXPECTED_ITERATIONS) {
+    throw new Error("The k6 run completed "+String(completedIterations)+" journeys; expected 10000.");
+  }
+  const maxVus=summary.metrics.vus_max?.max;
+  if(maxVus!==EXPECTED_MAX_VUS) {
+    throw new Error("The k6 run reached "+String(maxVus)+" VUs; expected exactly 20.");
+  }
+  const parseConsoleCount=(label)=>{
+    const expression=new RegExp("^\\s*"+label+"[. ]*:");
+    const line=lines.find(item=>expression.test(item));
+    if(!line) throw new Error("The k6 console output does not contain "+label+".");
+    const match=line.match(new RegExp("^\\s*"+label+"[. ]*:\\s*([0-9,]+)"));
+    if(!match) throw new Error("Cannot parse the k6 console count for "+label+".");
+    return Number(match[1].replaceAll(",",""));
+  };
+  if(parseConsoleCount("iterations")!==EXPECTED_ITERATIONS) {
+    throw new Error("The k6 console does not confirm exactly 10000 completed journeys.");
+  }
+  if(parseConsoleCount("vus_max")!==EXPECTED_MAX_VUS) {
+    throw new Error("The k6 console does not confirm exactly 20 maximum VUs.");
+  }
   const checks=[];
   for(const expected of EXPECTED_THRESHOLDS) {
     const metric=summary.metrics[expected.metric];
@@ -68,6 +93,11 @@ export function verifyK6Summary(summary,consoleOutput) {
     result:"PASS",
     source:"k6 --summary-export JSON cross-checked against k6 CLI threshold output",
     verified_thresholds:checks,
+    execution_profile:{
+      completed_journeys:completedIterations,
+      maximum_virtual_users:maxVus,
+      concurrency_contract:"20 fixed VUs; 10000 shared full-journey iterations"
+    },
     note:"Legacy k6 summary-export booleans are inverted from pass/fail labels: false means not exceeded; true means exceeded."
   };
 }

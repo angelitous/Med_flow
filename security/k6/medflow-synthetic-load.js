@@ -6,18 +6,12 @@ const journeyDuration = new Trend("synthetic_journey_duration", true);
 
 export const options = {
   scenarios: {
-    bounded_synthetic_burst: {
-      executor: "ramping-vus",
-      startVUs: 1,
-      stages: [
-        { duration: "10s", target: 10 },
-        { duration: "15s", target: 20 },
-        { duration: "20s", target: 40 },
-        { duration: "30s", target: 50 },
-        { duration: "20s", target: 50 },
-        { duration: "15s", target: 0 }
-      ],
-      gracefulRampDown: "5s"
+    bounded_20_vu_10000_journey_run: {
+      executor: "shared-iterations",
+      vus: 20,
+      iterations: 10000,
+      maxDuration: "25m",
+      gracefulStop: "30s"
     }
   },
   thresholds: {

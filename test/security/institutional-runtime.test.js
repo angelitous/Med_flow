@@ -27,7 +27,9 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
     MEDFLOW_OIDC_REDIRECT_URI: "https://medflow.example.test/core/identity-review.html",
     MEDFLOW_OIDC_SETUP_REDIRECT_URI: "https://medflow.example.test/core/institution-setup.html",
     MEDFLOW_OIDC_WORKFORCE_CLIENT_ID: "medflow-workforce-test-client",
-    MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI: "https://medflow.example.test/core/workforce.html"
+    MEDFLOW_OIDC_WORKFORCE_REDIRECT_URI: "https://medflow.example.test/core/workforce.html",
+    MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_CLIENT_ID: "medflow-clinical-documentation-test-client",
+    MEDFLOW_OIDC_CLINICAL_DOCUMENTATION_REDIRECT_URI: "https://medflow.example.test/core/clinical-documentation.html"
   };
   const child = spawn(process.execPath, ["src/server.js"], { env, stdio: "ignore" });
   t.after(async () => {
@@ -64,6 +66,30 @@ test("institutional runtime rejects demo APIs and only serves allowlisted Core a
     body: "{}"
   });
   assert.equal(demoReset.status, 404, "institutional runtime must not execute demo reset commands");
+
+  const spoofedCoreRequest = await fetch(base + "/core/v1/patients", {
+    headers: { "x-demo-role": "director" }
+  });
+  assert.equal(spoofedCoreRequest.status, 401, "a demo role header must not authenticate to institutional Core");
+
+  const clinicalDocumentationPage = await fetch(base + "/core/clinical-documentation.html");
+  assert.equal(clinicalDocumentationPage.status, 200, "configured clinical documentation shell must be institutionally allowlisted");
+  assert.match(await clinicalDocumentationPage.text(), /clinical-documentation.js/);
+  for (const path of [
+    "/core/clinical-documentation.css",
+    "/core/clinical-documentation.js",
+    "/core/clinical-documentation.webmanifest",
+    "/core/clinical-documentation-icon.svg",
+    "/core/clinical-documentation-sw.js"
+  ]) {
+    const response = await fetch(base + path);
+    assert.equal(response.status, 200, "institutional clinical documentation asset must be served: " + path);
+  }
+  const clinicalDocumentationConfig = await fetch(base + "/core/clinical-documentation/config");
+  assert.equal(clinicalDocumentationConfig.status, 200);
+  const clinicalDocumentationPayload = await clinicalDocumentationConfig.json();
+  assert.equal(clinicalDocumentationPayload.oidc.client_id, "medflow-clinical-documentation-test-client");
+  assert.equal(clinicalDocumentationPayload.oidc.redirect_uri, "https://medflow.example.test/core/clinical-documentation.html");
 
   const identityPage = await fetch(base + "/core/identity-review.html");
   assert.equal(identityPage.status, 200);

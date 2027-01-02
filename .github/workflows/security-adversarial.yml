@@ -1,7 +1,5 @@
 name: MEDFLOW isolated adversarial testing
 on:
-  push:
-    branches: [main, "feat/**", "integration/**"]
   pull_request:
     branches: [main, "feat/**", "integration/**"]
   schedule:
@@ -14,9 +12,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   synthetic-red-team:
-    name: ZAP active scan and bounded traffic simulation (synthetic only)
+    name: ZAP active scan and 10k-journey / 20-VU simulation (synthetic only)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -100,7 +98,7 @@ jobs:
               -J /zap/wrk/zap-full-report.json \
               -I
 
-      - name: Run bounded 50-virtual-user synthetic burst
+      - name: Run 10000 full synthetic journeys with 20 fixed virtual users
         run: |
           docker run --rm \
             --network medflow-security_isolated-demo \

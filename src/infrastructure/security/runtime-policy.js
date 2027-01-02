@@ -11,7 +11,13 @@ const CORE_ASSETS = new Set([
   "core/piset.js",
   "core/workforce.html",
   "core/workforce.css",
-  "core/workforce.js"
+  "core/workforce.js",
+  "core/clinical-documentation.html",
+  "core/clinical-documentation.css",
+  "core/clinical-documentation.js",
+  "core/clinical-documentation.webmanifest",
+  "core/clinical-documentation-icon.svg",
+  "core/clinical-documentation-sw.js"
 ]);
 
 export function resolveRuntimeMode(env = process.env) {
