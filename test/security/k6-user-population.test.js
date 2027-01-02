@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {expectedRolePopulation,roleForVirtualUser,ROLE_DISTRIBUTION} from "../../security/k6/user-population.js";
+import {expectedRolePopulation,roleForVirtualUser,ROLE_DISTRIBUTION,ROLE_READ_PATHS} from "../../security/k6/user-population.js";
 
 test("synthetic hospital role mix sums to 100 percent",()=>{
   assert.equal(ROLE_DISTRIBUTION.reduce((total,item)=>total+item.sharePercent,0),100);
@@ -17,6 +17,17 @@ test("assigns exact deterministic role counts to 10000 concurrent virtual users"
     director:400,
     it_admin:200
   });
+});
+
+test("assigns every hospital role a valid read-only workspace route",()=>{
+  assert.deepEqual(Object.keys(ROLE_READ_PATHS).sort(),ROLE_DISTRIBUTION.map(item=>item.role).sort());
+  for(const path of Object.values(ROLE_READ_PATHS)) {
+    assert.ok(path.startsWith("/api/"));
+    assert.equal(path.includes("/journeys"),false);
+  }
+  assert.equal(ROLE_READ_PATHS.quality,"/api/piset/overview");
+  assert.equal(ROLE_READ_PATHS.director,"/api/piset/overview");
+  assert.equal(ROLE_READ_PATHS.it_admin,"/api/piset/overview");
 });
 
 test("repeats the same role distribution for each 100-user cohort",()=>{
