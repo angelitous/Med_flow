@@ -1,9 +1,24 @@
 import http from "k6/http";
 import { check, sleep } from "k6";
+import { Counter } from "k6/metrics";
+import { ROLE_DISTRIBUTION, expectedRolePopulation, roleForVirtualUser } from "./user-population.js";
 
 const TARGET_VIRTUAL_USERS = 10000;
 const base = __ENV.MEDFLOW_BASE_URL || "http://medflow-demo:4173";
-const headers = { "x-demo-role": "admissions" };
+const roleSessionCounters = Object.fromEntries(
+  ROLE_DISTRIBUTION.map(item => [item.role, new Counter("synthetic_role_iterations_" + item.role)])
+);
+
+const ROLE_READ_PATHS = Object.freeze({
+  doctor: "/api/synthetic-operations/patients",
+  nurse: "/api/synthetic-operations/beds",
+  admissions: "/api/synthetic-operations/hospitals",
+  medical_records: "/api/synthetic-operations/patients",
+  pharmacy: "/api/synthetic-operations/tasks",
+  quality: "/api/piset/overview",
+  director: "/api/piset/overview",
+  it_admin: "/api/piset/overview"
+});
 
 export const options = {
   scenarios: {
@@ -32,9 +47,10 @@ export const options = {
 };
 
 export function setup() {
+  const baseHeaders = { "x-demo-role": "admissions" };
   const hospitals = http.get(base + "/api/synthetic-operations/hospitals", {
-    headers,
-    tags: { profile: "user-population-10000", operation: "setup-hospitals" }
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-hospitals" }
   });
   const hospitalsOk = check(hospitals, {
     "synthetic hospital registry is available": response =>
@@ -51,8 +67,8 @@ export function setup() {
   }
 
   const beds = http.get(base + "/api/synthetic-operations/beds", {
-    headers,
-    tags: { profile: "user-population-10000", operation: "setup-beds" }
+    headers: baseHeaders,
+    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-beds" }
   });
   const bedsOk = check(beds, {
     "synthetic bed registry is available": response =>
@@ -63,57 +79,48 @@ export function setup() {
     throw new Error("The 10,000-user profile requires the synthetic bed registry.");
   }
 
-  console.log("Synthetic user population target:", TARGET_VIRTUAL_USERS);
-  console.log("Load identity: one independent k6 VU per synthetic client; demo role header is not OIDC authentication.");
-  return { hospitalCount: registry.length };
+  const population = expectedRolePopulation(TARGET_VIRTUAL_USERS);
+  console.log("Synthetic concurrent user target:", TARGET_VIRTUAL_USERS);
+  console.log("Synthetic-only role workload assumptions (not real hospital staffing):", JSON.stringify(population));
+  console.log("One k6 VU represents one distinct concurrent client session; x-demo-role is not OIDC authentication.");
+  return { hospitalCount: registry.length, expectedRolePopulation: population };
 }
 
 export default function userSession() {
-  // Each VU represents one independent, concurrent synthetic client session.
-  // This header is a load-test correlation ID, not an authenticated MEDFLOW user identity.
+  // A fixed VU-to-role mapping produces a reproducible mixed population.
+  // The role header exercises DEMO route behavior, not the institutional identity provider.
+  const role = roleForVirtualUser(__VU);
+  roleSessionCounters[role].add(1);
+
   const sessionHeaders = {
-    ...headers,
+    "x-demo-role": role,
     "x-medflow-synthetic-vu": String(__VU)
   };
 
-  const overview = http.get(base + "/api/synthetic-operations/overview", {
+  const session = http.get(base + "/api/session", {
     headers: sessionHeaders,
     timeout: "10s",
-    tags: { profile: "user-population-10000", operation: "read-census" }
+    tags: { profile: "mixed-hospital-user-population-10000", role, operation: "resolve-demo-session" }
   });
-  check(overview, {
-    "synthetic census remains readable": response =>
+  check(session, {
+    "DEMO session resolves the assigned synthetic role (" + role + ")": response =>
       response.status === 200 &&
-      response.body.includes('"inventoryBeds":501')
+      response.body.includes('"role":"' + role + '"')
   });
 
-  // Most clients consult the hospital registry; a smaller share reads bed status.
-  if (__VU % 5 !== 0) {
-    const hospitals = http.get(base + "/api/synthetic-operations/hospitals", {
-      headers: sessionHeaders,
-      timeout: "10s",
-      tags: { profile: "user-population-10000", operation: "read-hospitals" }
-    });
-    check(hospitals, {
-      "synthetic hospital list remains readable": response =>
-        response.status === 200 &&
-        response.body.includes("SYNTHETIC_ONLY")
-    });
-  } else {
-    const beds = http.get(base + "/api/synthetic-operations/beds", {
-      headers: sessionHeaders,
-      timeout: "10s",
-      tags: { profile: "user-population-10000", operation: "read-beds" }
-    });
-    check(beds, {
-      "synthetic bed inventory remains readable": response =>
-        response.status === 200 &&
-        response.body.includes("SYNTHETIC_ONLY")
-    });
-  }
+  const route = ROLE_READ_PATHS[role];
+  const response = http.get(base + route, {
+    headers: sessionHeaders,
+    timeout: "10s",
+    tags: { profile: "mixed-hospital-user-population-10000", role, operation: "read-role-workspace" }
+  });
+  const expectedType = route === "/api/piset/overview" ? '"type":"piset-overview"' : "SYNTHETIC_ONLY";
+  check(response, {
+    "role-specific read workspace remains available (" + role + ")": result =>
+      result.status === 200 && result.body.includes(expectedType)
+  });
 
-  // A 20-30 second think time models active sessions without turning every user
-  // into a continuous request generator. This profile is read-only and never
-  // creates encounters, consumes beds, or mutates inventory.
+  // Independent client sessions stay active with staggered 20-30 second think time.
+  // All requests are read-only: no encounters, bed assignments, transfers or inventory writes.
   sleep(20 + (__VU % 11));
 }
