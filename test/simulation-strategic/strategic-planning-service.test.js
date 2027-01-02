@@ -6,8 +6,9 @@ test("manifest exposes a bounded synthetic planning catalogue and provenance bou
   const service = await createStrategicPlanningService({ sourceCommit: "test-commit" });
   const result = service.handle("GET", "/api/strategic-planning/manifest");
   assert.equal(result.status, 200);
-  assert.equal(result.body.environment, "SYNTHETIC_ONLY");
+  assert.equal(result.body.environment, "DEMO");
   assert.equal(result.body.kind, "strategic-planning-manifest");
+  assert.equal(result.body.data.dataClassification, "public_data_seeded_synthetic");
   assert.equal(result.body.data.modelVersion, "0.6.0");
   assert.ok(result.body.data.planningNodeCount > 0);
   assert.ok(result.body.data.capacityProfileCount > 0);
