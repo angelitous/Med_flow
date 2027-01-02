@@ -41,6 +41,22 @@ The 2024 access-deprivation percentage is a social-indicator measure of people w
 
 **Guanajuato:** its population scale and adjacency to Querétaro make it useful for regional coordination and border-referral sensitivity. The state-level figure does not prove actual cross-state patient flows; those require observed referral or encounter data.
 
+### Citizen demand signals across the comparator states
+
+The comparator pack also stores **qualitative demand signals** extracted from public state-planning consultation materials. These are intentionally not assigned numeric weights because the source summaries do not publish comparable health-only sample counts.
+
+| State | Citizen/planning evidence | Signals coded for synthetic stress scenarios | Attribution caveat |
+|---|---|---|---|
+| Querétaro | PED health-priority synthesis and proposals | Municipal interdisciplinary services; infrastructure, equipment and supplies; youth addiction prevention; psychological care and municipal treatment coordination | 62/14/24 is the theme share in the PED health synthesis, not a service-demand share. |
+| San Luis Potosí | 7,356 direct consultation statements overall; 1,587 proposals in five regional forums; more than 70,000 forms distributed across 58 municipalities. The published summary does not isolate a health-only count. | Primary care for indigenous/marginalized communities, referral and counter-referral, prehospital emergency network, regional infrastructure, telemedicine and workforce development | These health themes are documented in the state strategy. The public consultation summary does not attribute each theme to a separately counted citizen proposal. |
+| Hidalgo | 2025 PED update reports 18 citizen forums and 6,915 proposals overall. | Qualitative mentions of need for hospitals, medicines, doctors and improved access to health services | The cited summary does not publish per-topic counts; do not infer how many proposals were health-related. |
+| Estado de México | The Wellbeing forum reports more than 33,000 attendees and more than 900 proposals across broad social themes. | Strengthen access to health services and integrated attention to vulnerable groups | The 900 proposals are not all health proposals; the forum includes wider social policy topics. |
+| Guanajuato | PED Visión 2050 synthesis describes citizen concerns and proposals on health services. | Delayed attention, medicine shortages, hours not meeting needs, insufficient personnel, psychological support, chronic disease, disability, emergencies, mental health, addiction prevention, coverage and rural infrastructure | No comparable health-only response count or numeric topic weight is published in the synthesis. |
+
+Sources: [Querétaro PED 2021–2027](https://implanqueretaro.gob.mx/ciet/PDFs/normateca/desarrollo/Plan-Estatal-de-Desarrollo-2021-2027.pdf); [San Luis Potosí PED consultation methodology](https://slp.gob.mx/ped/marco-juridico/metodologia/) and [health strategy](https://slp.gob.mx/secult/pdf/220408-PED-2021-2027-Completo.pdf); [Hidalgo PED 2025 update](https://planestataldedesarrollo.hidalgo.gob.mx/pdf/Actualizacion_PED_2025_2028_opt.pdf); [Estado de México PDEM 2023–2029](https://esp.edomex.gob.mx/sites/finanzas.edomex.gob.mx/files/files/DEF_GACETA_PDEM_2023-2029_V150324_2200hrs.pdf); [Guanajuato PED Visión 2050 synthesis](https://iplaneg.guanajuato.gob.mx/wp-content/uploads/2024/02/GDSV_Plan_Estatal_de_Desarrollo_2050_Version_Sintesis.pdf).
+
+The new catalog maps these signals to six scenario families: delayed access/limited hours; medicine and supply availability; workforce and psychological-care capacity; hospital infrastructure/territorial coverage; chronic disease, disability, mental-health and emergency services; and primary-care equity, indigenous access and prehospital referral. Each scenario declares the evidence signals, model domains and missing calibration inputs. All demand-volume adjustments remain null until the appropriate data are acquired.
+
 ## 3. Rules for synthetic generation
 
 1. Use Querétaro's EIC 2025 municipal population estimates as the target demographic frame, with private-dwelling residents and the separately reported collective-dwelling remainder kept distinct.
