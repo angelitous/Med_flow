@@ -73,7 +73,7 @@ function parsePostgresRows(source) {
 
 
 function parseHostTelemetry(source) {
-  const lines=source.split(/\\r?\\n/).map(item=>item.trim()).filter(Boolean);
+  const lines=source.split(/\r?\n/).map(item=>item.trim()).filter(Boolean);
   const metadata={};
   const samples=[];
   let readingSamples=false;
@@ -120,12 +120,13 @@ function parseHostTelemetry(source) {
   };
 }
 
-export function summarizeResourceTelemetry(containerLog,postgresLog) {
-  if(typeof containerLog!=="string"||typeof postgresLog!=="string") {
-    throw new TypeError("Container and PostgreSQL telemetry logs must be strings.");
+export function summarizeResourceTelemetry(containerLog,postgresLog,hostLog) {
+  if(typeof containerLog!=="string"||typeof postgresLog!=="string"||typeof hostLog!=="string") {
+    throw new TypeError("Container, PostgreSQL and host telemetry logs must be strings.");
   }
   const containers=parseContainerRows(containerLog);
   const postgres=parsePostgresRows(postgresLog);
+  const host=parseHostTelemetry(hostLog);
   if(containers.length===0)throw new Error("No Docker container resource samples were captured.");
   if(postgres.length===0)throw new Error("No PostgreSQL resource samples were captured.");
 
@@ -165,6 +166,7 @@ export function summarizeResourceTelemetry(containerLog,postgresLog) {
       last_sample_at:last.timestamp,
       interval_seconds:2
     },
+    host_runner:host,
     containers:containerSummary,
     postgresql:{
       configured_max_connections:maxConnections,
