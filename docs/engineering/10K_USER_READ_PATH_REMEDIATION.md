@@ -10,7 +10,7 @@ The first mixed-role profile queried full collections on every loop: active pati
 
 - Add opt-in keyset pagination (limit, cursor) to patient census, bed inventory and task queue reads. Existing calls without pagination keep their legacy response shape and behavior.
 - Bound a page to 100 rows; default page size is 50.
-- Preserve stable ordering and opaque cursors. A cursor is query data, not an authorization token; route-level DEMO authorization remains enforced.
+- Preserve stable ordering and opaque cursors. Timestamp cursor values retain PostgreSQL text precision (including microseconds); do not round-trip them through JavaScript Date. A cursor is query data, not an authorization token; route-level DEMO authorization remains enforced.
 - Add isolated partial/ordering indexes for the active census, bed inventory and priority-ordered task queue.
 - Make the 10,000-session k6 profile request the first 50 visible records from paginated worklists instead of downloading entire collections.
 - Expose MEDFLOW_DB_POOL_MAX (default 10; validated 1–20 by the existing pool factory) in the synthetic Compose runtime. This permits controlled comparisons without changing the default or blindly enlarging the pool.
