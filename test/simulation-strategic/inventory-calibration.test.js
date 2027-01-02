@@ -297,7 +297,8 @@ test("low empirical tail resolution warns without silently blocking or changing 
   assert.ok(item.recommendation.proposedConfigPatch);
   assert.equal(diagnostic.status, "available_low_tail_resolution");
   assert.equal(diagnostic.tailResolutionAdequate, false);
-  assert.ok(diagnostic.warnings.includes("empirical_tail_resolution_below_minimum"));
+  assert.ok(diagnostic.warnings.includes("empirical_monte_carlo_tail_resolution_below_minimum"));
+  assert.ok(diagnostic.warnings.includes("empirical_source_tail_support_below_minimum"));
   assert.equal(item.recommendation.reorderPointUnits, diagnostic.parametricReorderPointUnits);
 });
 
