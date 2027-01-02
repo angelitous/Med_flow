@@ -67,6 +67,21 @@ test("insufficient paired months are unavailable and are not imputed", () => {
   assert.equal(result.diagnosticOnly, true);
 });
 
+test("protection periods beyond 24 months are unavailable rather than clipped", () => {
+  const monthlyRegimes = regimes().map(row => ({
+    ...row,
+    meanCompletedLeadTimeDays: 800
+  }));
+  const result = diagnoseJointDemandLeadTimeRegimes({
+    ...base,
+    monthlyRegimes
+  });
+
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.reason, "maximum_observed_protection_period_exceeds_diagnostic_limit");
+  assert.ok(result.maximumProtectionMonths > result.diagnosticLimitMonths);
+});
+
 test("duplicate paired calendar months and invalid inputs fail closed", () => {
   const monthlyRegimes = regimes();
   assert.throws(() => diagnoseJointDemandLeadTimeRegimes({
