@@ -121,8 +121,14 @@ test("fails closed for stale, mismatched-edition or incomplete matrices", () => 
     routes: artifact.routes.filter(row => row.routeId !== network.transferRoutes[0].id)
   };
   incomplete.metadata = { ...artifact.metadata };
+  const incompleteMetadataForDigest = { ...incomplete.metadata };
+  delete incompleteMetadataForDigest.matrixSha256;
   incomplete.metadata.matrixSha256 = createHash("sha256")
-    .update(JSON.stringify({ nodes: incomplete.nodes, routes: incomplete.routes }))
+    .update(JSON.stringify({
+      metadata: incompleteMetadataForDigest,
+      nodes: incomplete.nodes,
+      routes: incomplete.routes
+    }))
     .digest("hex");
   assert.throws(() => validateRoadNetworkMatrix(incomplete, {
     requiredRouteIds: [...network.primaryRoutes, ...network.lastMileRoutes, ...network.transferRoutes]
