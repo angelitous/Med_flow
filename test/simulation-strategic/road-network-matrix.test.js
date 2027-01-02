@@ -116,9 +116,7 @@ test("fails closed for stale, mismatched-edition or incomplete matrices", () => 
     ...artifact,
     metadata: { ...artifact.metadata, retrievedAt: "2025-01-01T00:00:00.000Z" }
   }, { now: new Date(now) }), /stale/);
-  assert.throws(() => validateRoadNetworkMatrix({
-    ...artifact,
-    const incomplete = {
+  const incomplete = {
     ...artifact,
     routes: artifact.routes.filter(row => row.routeId !== network.transferRoutes[0].id)
   };
