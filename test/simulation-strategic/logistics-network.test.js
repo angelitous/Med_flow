@@ -67,6 +67,11 @@ test("builds a hierarchical central, regional and municipal network with explici
   assert.equal(network.municipalServicePoints.length, 2);
   assert.equal(network.primaryRoutes.length, 2);
   assert.equal(network.lastMileRoutes.length, 2);
+  assert.equal(network.transferRoutes.length, 2);
+  assert.ok(network.transferRoutes.every(route =>
+    route.leadTimeMonths === 1 &&
+    route.evidenceType === "synthetic_interregional_transfer_route_not_observed"
+  ));
   assert.equal(network.centralNode.nodeType, "central_distribution");
   assert.equal(network.metadata.evidenceType, "synthetic_logistics_network_not_observed");
   assert.match(network.metadata.regionalGroupingBasis, /not validated health catchments/);
@@ -119,6 +124,90 @@ test("supplier concentration, transport squeeze and regional hub outage reduce s
   assert.ok(sierraRegional.hubDispatchCapacityLoadUnits > 0);
   assert.ok(sierraPrimaryRoute.monthlyTransportedLoadUnits >
     sierraRegional.monthlyDeliveredLoadUnits);
+  assert.ok(result.transferFlows.some(row =>
+    row.fromRegion === "Centro" && row.toRegion === "Sierra Gorda" &&
+    row.productKey === "SURGICAL" && row.leadTimeMonths === 1
+  ));
+});
+
+test("same-SKU regional buffers persist across years and transfers arrive after one monthly period", () => {
+  const input = engineResult(1_200_000);
+  input.scenarios[0].years.push({
+    ...structuredClone(input.scenarios[0].years[0]),
+    year: 2028
+  });
+  const result = runStrategicLogisticsSimulation(config, input, {
+    logisticsScenarioIds: ["baseline"],
+    networkOptions: { centralInboundCapacityLoadUnitsPerMonth: 6400 }
+  });
+  const dispatch = result.transferFlows.find(row =>
+    row.year === 2027 && row.month === 1 &&
+    row.fromRegion === "Sierra Gorda" && row.toRegion === "Centro"
+  );
+  assert.ok(dispatch);
+  assert.equal(dispatch.productKey, "SURGICAL");
+  assert.equal(dispatch.arrivalYear, 2027);
+  assert.equal(dispatch.arrivalMonth, 2);
+  const receipt = result.regionalInventoryFlows.find(row =>
+    row.year === 2027 && row.month === 2 &&
+    row.economicRegion === "Centro" && row.productKey === "SURGICAL"
+  );
+  assert.ok(receipt.transferReceivedUnits > 0);
+  const yearBoundaryDispatch = result.transferFlows.find(row =>
+    row.year === 2027 && row.month === 12 &&
+    row.fromRegion === "Sierra Gorda" && row.toRegion === "Centro"
+  );
+  assert.ok(yearBoundaryDispatch);
+  assert.equal(yearBoundaryDispatch.arrivalYear, 2028);
+  assert.equal(yearBoundaryDispatch.arrivalMonth, 1);
+  const nextYear = result.regionalInventoryFlows.find(row =>
+    row.year === 2028 && row.month === 1 &&
+    row.economicRegion === "Centro" && row.productKey === "SURGICAL"
+  );
+  assert.equal(nextYear.absoluteMonth, 13);
+  assert.ok(nextYear.transferReceivedUnits > 0);
+});
+
+test("products with shelf life are excluded from lateral transfers without validated handling", () => {
+  const perishableConfig = structuredClone(config);
+  perishableConfig.supplies = perishableConfig.supplies.map(item => ({
+    ...item,
+    shelfLifeMonths: 12,
+    remainingShelfLifeOnReceiptMonths: 8,
+    initialStockRemainingShelfLifeMonths: 6
+  }));
+  const input = engineResult(1_200_000);
+  const result = runStrategicLogisticsSimulation(perishableConfig, input, {
+    logisticsScenarioIds: ["baseline"],
+    networkOptions: { centralInboundCapacityLoadUnitsPerMonth: 6400 }
+  });
+  assert.equal(result.transferFlows.length, 0);
+  assert.ok(result.regionalInventoryFlows.some(row => row.productKey === "SURGICAL"));
+
+  const validatedConfig = structuredClone(perishableConfig);
+  validatedConfig.supplies = validatedConfig.supplies.map(item => ({
+    ...item,
+    transferHandlingValidated: true
+  }));
+  const validated = runStrategicLogisticsSimulation(validatedConfig, input, {
+    logisticsScenarioIds: ["baseline"],
+    networkOptions: { centralInboundCapacityLoadUnitsPerMonth: 6400 }
+  });
+  const expiryPreservedTransfer = validated.transferFlows.find(row =>
+    row.fromRegion === "Sierra Gorda" && row.toRegion === "Centro"
+  );
+  assert.ok(expiryPreservedTransfer);
+  assert.ok(Number.isFinite(expiryPreservedTransfer.expiryMonthAbsolute));
+});
+
+test("same normalized SKU cannot merge across incompatible category or shelf-life metadata", () => {
+  const invalidConfig = structuredClone(config);
+  invalidConfig.supplies[1].category = "ppe_biosecurity";
+  assert.throws(() => runStrategicLogisticsSimulation(
+    invalidConfig,
+    engineResult(),
+    { logisticsScenarioIds: ["baseline"] }
+  ), /shared productKey must preserve category/);
 });
 
 test("logistics simulation is deterministic and does not mutate the strategic result", () => {
@@ -166,25 +255,32 @@ test("Querétaro logistics runner writes auditable route, regional, municipal an
       "logistics-municipal-flows.csv",
       "logistics-item-flows.csv",
       "logistics-supplier-risk.csv",
+      "logistics-regional-inventory.csv",
+      "logistics-interregional-transfers.csv",
       "reproduction-manifest.json"
     ];
     const contents = await Promise.all(names.map(name => readFile(join(outputDir, name), "utf8")));
     const projection = JSON.parse(contents[0]);
-    const manifest = JSON.parse(contents[7]);
+    const manifest = JSON.parse(contents[9]);
     assert.equal(projection.network.regionalHubs.length, 4);
     assert.equal(projection.network.municipalServicePoints.length, 18);
     assert.equal(manifest.network.centralDistributionNodes, 1);
     assert.equal(manifest.network.regionalDistributionNodes, 4);
     assert.equal(manifest.network.municipalServiceNodes, 18);
+    assert.equal(manifest.network.interregionalTransferRoutes, 12);
     assert.equal(manifest.evidenceBoundary.routeDistancesObserved, false);
+    assert.equal(manifest.evidenceBoundary.interregionalTransfersExecuted, false);
+    assert.equal(manifest.evidenceBoundary.sameSkuTransferOnly, true);
     assert.equal(manifest.evidenceBoundary.operationalOrdersOrMovementsExecuted, false);
-    assert.equal(Object.keys(manifest.outputSha256).length, 7);
+    assert.equal(Object.keys(manifest.outputSha256).length, 9);
     assert.equal(contents[1].trim().split(/\r?\n/).length, 2);
     assert.equal(contents[2].trim().split(/\r?\n/).length, 23);
     assert.equal(contents[3].trim().split(/\r?\n/).length, 5);
     assert.equal(contents[4].trim().split(/\r?\n/).length, 19);
     assert.ok(contents[5].trim().split(/\r?\n/).length > 1);
     assert.ok(contents[6].trim().split(/\r?\n/).length > 1);
+    assert.ok(contents[7].trim().split(/\r?\n/).length > 1);
+    assert.ok(contents[8].trim().split(/\r?\n/).length >= 1);
     for (const [name, expectedHash] of Object.entries(manifest.outputSha256)) {
       const content = await readFile(join(outputDir, name), "utf8");
       assert.equal(createHash("sha256").update(content).digest("hex"), expectedHash, name);
