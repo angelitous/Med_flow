@@ -59,8 +59,14 @@ function matrixFor(network) {
       source
     })))
   };
+  const metadataForDigest = { ...artifact.metadata };
+  delete metadataForDigest.matrixSha256;
   artifact.metadata.matrixSha256 = createHash("sha256")
-    .update(JSON.stringify({ nodes: artifact.nodes, routes: artifact.routes }))
+    .update(JSON.stringify({
+      metadata: metadataForDigest,
+      nodes: artifact.nodes,
+      routes: artifact.routes
+    }))
     .digest("hex");
   return artifact;
 }
@@ -90,6 +96,16 @@ test("INEGI matrix applies directional route metrics and verifies the 2026 sourc
   });
   assert.equal(validation.valid, true);
   assert.equal(validation.roadNetworkEdition, "2026");
+  const tamperedRoute = structuredClone(artifact);
+  tamperedRoute.routes[0].distanceKm += 1;
+  assert.throws(() => validateRoadNetworkMatrix(tamperedRoute, {
+    now: new Date(now)
+  }), /content hash/);
+  const tamperedMetadata = structuredClone(artifact);
+  tamperedMetadata.metadata.retrievedAt = "2026-12-31T12:00:00.000Z";
+  assert.throws(() => validateRoadNetworkMatrix(tamperedMetadata, {
+    now: new Date(now)
+  }), /content hash/);
   const applied = applyRoadNetworkMatrix(network, artifact, {
     routePreference: "suggested",
     expectedRncEdition: "2026",
