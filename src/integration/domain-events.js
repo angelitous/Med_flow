@@ -114,6 +114,7 @@ export function createDomainEvent(context, {
       ? "urn:medflow:core:capture"
       : aggregateType === "workflow" ? "urn:medflow:core:workflow"
       : aggregateType === "workforce_assignment" ? "urn:medflow:core:workforce"
+      : aggregateType === "clinical_document" ? "urn:medflow:core:clinical-documentation"
       : aggregateType === "clinical_assessment" || aggregateType === "clinical_outcome" || aggregateType === "clinical_learning_governance"
         ? "urn:medflow:core:clinical-intelligence"
         : "urn:medflow:core:patient-administration",
@@ -131,7 +132,7 @@ export function createDomainEvent(context, {
     aggregateversion: aggregateVersion,
     actorid: actorId,
     actortype: actorType,
-    classification: ["clinical_assessment", "clinical_outcome", "clinical_learning_governance"].includes(aggregateType)
+    classification: ["clinical_assessment", "clinical_outcome", "clinical_learning_governance", "clinical_document"].includes(aggregateType)
       ? "clinical" : "operational",
     recordedat: new Date().toISOString(),
     data

@@ -1,0 +1,38 @@
+name: dgis-public-source-monitor
+
+on:
+  pull_request:
+    branches:
+      - integration/medflow-platform-train-20261223
+    paths:
+      - "ops/dgis-public-data-monitor/**"
+      - ".github/workflows/dgis-public-source-monitor.yml"
+  push:
+    branches:
+      - feat/strategic-supply-capacity-simulation-integration-20270101
+    paths:
+      - "ops/dgis-public-data-monitor/**"
+      - ".github/workflows/dgis-public-source-monitor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor-unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: 22
+
+      - name: Check Worker syntax
+        run: node --check ops/dgis-public-data-monitor/worker.js
+
+      - name: Run source monitor contract tests
+        run: node --test ops/dgis-public-data-monitor/worker.test.js

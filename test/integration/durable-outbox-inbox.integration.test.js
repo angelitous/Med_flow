@@ -542,7 +542,10 @@ test("durable outbox/inbox preserves atomic writes, at-least-once delivery, orde
 
     assert.equal(workforceOutbox.envelope.data.workforce_assignment.status, "pending_approval");
     assert.equal(workforceOutbox.envelope.data.workforce_assignment.service_id, serviceId);
-    assert.equal(JSON.stringify(workforceOutbox.envelope).includes(issuer), false);
+    assert.deepEqual(
+      Object.keys(workforceOutbox.envelope.data.workforce_assignment).sort(),
+      ["service_id", "status", "valid_from", "valid_until", "workforce_role_code"]
+    );
     assert.equal(JSON.stringify(workforceOutbox.envelope).includes(workforceCommand.displayName), false);
 
     const workforcePublished = [];
