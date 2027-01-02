@@ -80,6 +80,13 @@ async function smoke() {
   ]);
   const overview = overviewResponse?.data;
   const hospitals = hospitalsResponse?.data;
+  const campusProjectionResponse = await request("/api/synthetic-operations/campus-projection");
+  const campusProjection = campusProjectionResponse?.data;
+  assert(campusProjectionResponse?.environment === "SYNTHETIC_ONLY", "Campus projection must identify its synthetic environment");
+  assert(campusProjection?.persistence === "postgresql-dedicated-synthetic-schema" &&
+    campusProjection?.sourceSchema === "synthetic_demo", "Campus projection must use canonical PostgreSQL operations");
+  assert(campusProjection?.hospitals?.length === hospitals?.length, "Dashboard and campus projection must expose the same hospital registry");
+  assert(campusProjection?.beds?.length === overview?.totals?.inventoryBeds, "Campus live bed inventory must match the canonical PostgreSQL overview");
   assert(overviewResponse?.environment === "SYNTHETIC_ONLY", "Synthetic operations did not identify its environment");
   assert(overview?.persistence === "postgresql-dedicated-synthetic-schema", "Synthetic operations is not PostgreSQL-backed");
   assert(overview?.clinicalCoreWriteback === false, "Synthetic operations must not write to the clinical Core");
@@ -180,6 +187,16 @@ async function createAndCompleteJourney(hospitals) {
     "Consultation task provenance was not persisted");
 
   const initialDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
+  const campusAfterCreate = (await request("/api/synthetic-operations/campus-projection"))?.data;
+  assert(campusAfterCreate?.patients?.some(patient => patient.encounterId === encounterId),
+    "The same encounter must appear in the campus projection immediately after durable creation");
+  assert(campusAfterCreate?.beds?.some(bed => bed.encounterId === encounterId && bed.status === "occupied"),
+    "The campus must project the PostgreSQL bed assignment for the same encounter");
+  assert(campusAfterCreate?.events?.some(event => event.data?.encounterId === encounterId && event.type === "encounter.registered"),
+    "The campus event feed must expose the encounter registration event");
+  const commandCenterPatients = await request("/api/patients");
+  assert(commandCenterPatients?.some(patient => patient.encounter_id === encounterId),
+    "The same encounter must appear in the command-center census");
   const initialEvents = new Set((initialDetail?.data?.events || []).map((event) => event.event_type));
   for (const required of [
     "patient.registered",
@@ -225,6 +242,11 @@ async function createAndCompleteJourney(hospitals) {
 
   const finalDetail = await request("/api/synthetic-operations/journeys/" + encounterId);
   assert(finalDetail?.data?.encounter?.status === "discharged", "The final encounter state is not discharged");
+  const campusAfterDischarge = (await request("/api/synthetic-operations/campus-projection"))?.data;
+  assert(!campusAfterDischarge?.patients?.some(patient => patient.encounterId === encounterId),
+    "Discharged encounters must leave the active patient projection");
+  assert(campusAfterDischarge?.events?.some(event => event.data?.encounterId === encounterId && event.type === "encounter.discharged"),
+    "The discharged encounter must remain visible in the append-only campus event feed");
   const finalEvents = new Set((finalDetail?.data?.events || []).map((event) => event.event_type));
   assert(finalEvents.has("encounter.transferred"), "Transfer event was not persisted");
   assert(finalEvents.has("encounter.discharged"), "Discharge event was not persisted");
@@ -347,13 +369,20 @@ async function verifyPersistedTask(taskId) {
 
 async function verifyPersistedEncounter(encounterId) {
   assert(/^[0-9a-f-]{36}$/i.test(encounterId), "Invalid encounter UUID supplied for persistence verification");
-  const [detailResponse, journeysResponse, overviewResponse, taskBoardResponse] = await Promise.all([
+  const [detailResponse, journeysResponse, overviewResponse, taskBoardResponse, campusResponse] = await Promise.all([
     request("/api/synthetic-operations/journeys/" + encounterId),
     request("/api/synthetic-operations/journeys"),
     request("/api/synthetic-operations/overview"),
-    request("/api/synthetic-operations/tasks")
+    request("/api/synthetic-operations/tasks"),
+    request("/api/synthetic-operations/campus-projection")
   ]);
   const detail = detailResponse?.data;
+  const campus = campusResponse?.data;
+  assert(campus?.persistence === "postgresql-dedicated-synthetic-schema", "Campus projection must still use the canonical PostgreSQL source after restart");
+  assert(campus?.events?.some(event => event.data?.encounterId === encounterId && event.type === "encounter.discharged"),
+    "Campus event history must preserve the same encounter after application restart");
+  assert(!campus?.patients?.some(patient => patient.encounterId === encounterId),
+    "Discharged encounter must remain absent from the active campus census after restart");
   assert(detail?.encounter?.status === "discharged", "Encounter did not survive application restart in discharged state");
   assert((detail.events || []).some((event) => event.event_type === "encounter.transferred"),
     "Persisted transfer event is missing after application restart");
@@ -421,7 +450,7 @@ async function main() {
   const result = {
     status: "passed",
     environment: "SYNTHETIC_ONLY",
-    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios", "strategic-planning-lab"],
+    checks: ["health", "presentation-pages", "synthetic-postgresql", "hospital-network", "workforce-projection", "persistent-task-queue", "campus-scenarios", "shared-operational-projection", "strategic-planning-lab"],
     system,
     journey,
     task,
