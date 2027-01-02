@@ -54,6 +54,7 @@ services:
     environment:
       NODE_ENV: development
       MEDFLOW_RUNTIME_MODE: demo
+      MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN: ${MEDFLOW_SYNTHETIC_LOAD_DIAGNOSTICS_TOKEN:-}
       MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL: postgres://medflow_synthetic_demo_runtime:${MEDFLOW_SYNTHETIC_DEMO_PASSWORD}@synthetic-demo-db:5432/medflow_synthetic_demo
       MEDFLOW_DEMO_AUDIO_KEY_HEX: ${MEDFLOW_DEMO_AUDIO_KEY_HEX:?Set a local-only 256-bit voice custody key in deployment/demo.env}
       MEDFLOW_DEMO_AUDIO_KEY_ID: ${MEDFLOW_DEMO_AUDIO_KEY_ID:-demo-local-v1}
