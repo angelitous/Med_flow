@@ -130,7 +130,7 @@ test("additive service flows require mapped grain, explicit value column and an 
   noValue.mapping.measure.valueColumn = null;
   assert.throws(() => validateSinbaCubeEvidenceContract(noValue), { code: "SINBA_CONTRACT_FIELD_REQUIRED" });
   const unmapped = validSisContract();
-  unmapped.mapping.measure.mutuallyExclusiveDimensions = ["municipio", "institution"];
+  unmapped.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "municipio"];
   assert.throws(() => validateSinbaCubeEvidenceContract(unmapped), { code: "SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED" });
   const duplicate = validSisContract();
   duplicate.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "facilityId"];
@@ -149,6 +149,7 @@ test("non-additive monthly snapshots select one declared latest month and never 
     aggregationRule: "select_latest_month_in_period",
     valueColumn: "VALOR",
     snapshotMonth: 12,
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
     excludeSubtotalRows: true,
     subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
@@ -170,6 +171,7 @@ test("rates require separate exact numerator and denominator columns and recompu
     denominatorVariableCode: "ELIGIBLE_CASES",
     numeratorColumn: "NUMERADOR",
     denominatorColumn: "DENOMINADOR",
+    mutuallyExclusiveDimensions: ["facilityId", "institution", "year", "month", "serviceLine"],
     excludeSubtotalRows: true,
     subtotalExclusion: { column: "TIPO_FILA", values: ["TOTAL"] }
   };
@@ -325,5 +327,5 @@ test("measure row grain must exactly match the mapped detail dimensions", () => 
   assert.throws(() => validateSinbaCubeEvidenceContract(missingYear), { code: "SINBA_CONTRACT_MEASURE_GRAIN_MISMATCH" });
   const extraDimension = validSisContract();
   extraDimension.mapping.measure.mutuallyExclusiveDimensions = ["facilityId", "institution", "year", "month", "serviceLine", "sex"];
-  assert.throws(() => validateSinbaCubeEvidenceContract(extraDimension), { code: "SINBA_CONTRACT_MEASURE_GRAIN_MISMATCH" });
+  assert.throws(() => validateSinbaCubeEvidenceContract(extraDimension), { code: "SINBA_CONTRACT_MEASURE_DIMENSION_UNMAPPED" });
 });

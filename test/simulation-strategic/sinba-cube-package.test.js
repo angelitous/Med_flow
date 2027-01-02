@@ -429,7 +429,7 @@ test("additive small cells are suppressed after municipal aggregation", async ()
     await writeFile(fixture.sourcePath, source);
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
-    fixture.contract.expectedInstitutionCodes = ["SSA"];
+    await setSsaOnlyUniverse(fixture);
     const result = await importSinbaCubePackage({
       contract: fixture.contract, sourcePath: fixture.sourcePath, dictionaryPath: fixture.dictionaryPath,
       descriptorPath: fixture.descriptorPath, institutionalUniverseEvidencePath: fixture.universePath,
@@ -452,7 +452,7 @@ test("rate outputs recompute the aggregate ratio from numerator and denominator 
     await writeFile(fixture.sourcePath, source);
     fixture.contract.sourceFileSha256 = HASH(source);
     fixture.contract.sourceFileBytes = Buffer.byteLength(source);
-    fixture.contract.expectedInstitutionCodes = ["SSA"];
+    await setSsaOnlyUniverse(fixture);
     fixture.contract.mapping.dimensionValueAllowlist = { serviceLine: ["CONTROL"] };
     fixture.contract.mapping.measure = {
       variableCode: "CONTROL_RATE",

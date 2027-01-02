@@ -359,8 +359,9 @@ export function validateSinbaCubeEvidenceContract(input) {
   const institutionAliases = validateInstitutionAliases(input.mapping.institutionAliases, expectedInstitutionCodes);
   const mappingDimensions = input.mapping.dimensions;
   const dimensionValueAllowlist = validateDimensionValueAllowlists(mappingDimensions, input.mapping.dimensionValueAllowlist);
-  if (geographyLevel === "MEDICAL_UNIT" &&
-      !input.mapping.measure?.mutuallyExclusiveDimensions?.includes("facilityId")) {
+  const declaredMeasureGrain = input.mapping.measure?.mutuallyExclusiveDimensions;
+  if (geographyLevel === "MEDICAL_UNIT" && Array.isArray(declaredMeasureGrain) &&
+      !declaredMeasureGrain.includes("facilityId")) {
     fail("SINBA_CONTRACT_UNIT_GRAIN_REQUIRED", "Medical-unit measures must include facilityId in their declared row grain");
   }
   const mappedDimensionKeys = new Set(Object.keys(mappingDimensions));
@@ -412,7 +413,9 @@ export function validateSinbaCubeEvidenceContract(input) {
       sourceHeaderGuessing: false
     },
     provenance: {
-      extractedAt, sourceFileSha256, sourceFileBytes,
+      extractedAt: input.extractedAt,
+      sourceFileSha256,
+      sourceFileBytes: input.sourceFileBytes,
       variableDictionarySha256: dictionarySha256,
       sourceDescriptorSha256: descriptorSha256,
       institutionalUniverseEvidenceSha256
