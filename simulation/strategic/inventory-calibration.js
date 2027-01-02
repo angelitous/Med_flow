@@ -542,8 +542,12 @@ function calculateProcurementProfile(
       firstReceiptLatenciesDays.push((event._receivedAt - event._orderedAt) / 86400000);
     }
   }
-  const avgLeadDays = leadTimesDays.length > 0 ? mean(leadTimesDays) : null;
-  const leadTimeStdDays = leadTimesDays.length > 1 ? sampleStandardDeviation(leadTimesDays) : null;
+  const avgLeadDays = trainingLeadTimeSamplesDays.length > 0
+    ? mean(trainingLeadTimeSamplesDays)
+    : null;
+  const leadTimeStdDays = trainingLeadTimeSamplesDays.length > 1
+    ? sampleStandardDeviation(trainingLeadTimeSamplesDays)
+    : null;
   const avgFirstReceiptDays = firstReceiptLatenciesDays.length > 0
     ? mean(firstReceiptLatenciesDays)
     : null;
@@ -551,15 +555,17 @@ function calculateProcurementProfile(
     ? sampleStandardDeviation(firstReceiptLatenciesDays)
     : null;
   return {
-    ready: leadTimeEvents.length >= policy.minimumLeadTimeEvents && nonCancelled.length >= policy.minimumLeadTimeEvents,
+    ready: trainingLeadTimeEvents.length >= policy.minimumLeadTimeEvents &&
+      nonCancelled.length >= policy.minimumLeadTimeEvents,
     totalEvents: rows.length,
     nonCancelledEvents: nonCancelled.length,
     fullDeliveryEvents: fullDeliveries.length,
+    allCompletedLeadTimeEventCount: leadTimeEvents.length,
     partialDeliveryEvents: nonCancelled.filter(event => event.status === "partial").length,
     failedEvents: nonCancelled.filter(event => event.status === "failed").length,
     receivedEvents: receiptRows.length,
     leadTimeMetric: "order_to_full_receipt_completion",
-    leadTimeEventCount: leadTimeEvents.length,
+    leadTimeEventCount: trainingLeadTimeEvents.length,
     meanLeadTimeDays: avgLeadDays === null ? null : round(avgLeadDays),
     standardDeviationLeadTimeDays: leadTimeStdDays === null ? null : round(leadTimeStdDays),
     meanLeadTimeMonths: avgLeadDays === null ? null : round(avgLeadDays / DAYS_PER_MONTH),
