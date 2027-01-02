@@ -13,7 +13,7 @@ if (connectionString === process.env.MEDFLOW_SYNTHETIC_DEMO_DATABASE_URL) {
   throw new Error("The load-census fixture requires its isolated synthetic-demo administrative connection.");
 }
 const databaseUrl = new URL(connectionString);
-const databaseName = decodeURIComponent(databaseUrl.pathname.replace(/^\\/+/, ""));
+const databaseName = decodeURIComponent(databaseUrl.pathname.slice(1));
 if (databaseName !== "medflow_synthetic_demo") {
   throw new Error("The load-census fixture may write only to the medflow_synthetic_demo database.");
 }
