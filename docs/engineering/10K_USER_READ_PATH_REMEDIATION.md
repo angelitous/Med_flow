@@ -37,3 +37,5 @@ The remediation is not a capacity pass by itself. Re-run the same ramp and hold 
 - stable DB/Node resource use, no connection acquisition timeouts and no loss of data-integrity/security invariants.
 
 Retain raw k6 summary, console output, pool JSONL/summary, PostgreSQL telemetry, container telemetry and host telemetry. Report any role/status concentration rather than averaging away a failing module.
+
+The k6 verifier compares console values within one unit of their displayed precision, but computes threshold pass/fail from the exact JSON metric.
