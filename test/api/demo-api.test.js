@@ -31,7 +31,8 @@ test("demo API enforces role scope and supports task state updates",async t=>{
  const planningManifest=await planningManifestResponse.json();
  assert.equal(planningManifest.data.schemaVersion,"medflow.strategic-planning.v1");
  assert.equal(planningManifest.data.modelVersion,"0.6.0");
- assert.equal(planningManifest.environment,"SYNTHETIC_ONLY");
+ assert.equal(planningManifest.environment,"DEMO");
+ assert.equal(planningManifest.data.dataClassification,"public_data_seeded_synthetic");
  assert.equal(planningManifest.data.planningNodeCount,18);
  const planningRun=await fetch(base+"/api/strategic-planning/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:123,horizonYears:1,replications:1,scenarioIds:["baseline"]})});
  assert.equal(planningRun.status,200,"the bounded strategic planning runner must execute");
