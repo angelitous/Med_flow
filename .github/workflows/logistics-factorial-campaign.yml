@@ -80,6 +80,8 @@ jobs:
           if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedCheckpointCount)) fail('Missing changed service-level checkpoint count');
           if (!Number.isInteger(factorial.metadata.municipalServiceLevelChangedDesignPointCount)) fail('Missing changed service-level design-point count');
           if (!Number.isFinite(factorial.metadata.municipalServiceLevelMaxAbsoluteDeltaFromBaseline)) fail('Missing service-level effect magnitude');
+          const checkpoints = factorial.metadata.scenarioYearCount;
+          if (!Number.isInteger(checkpoints) || checkpoints < 1) fail('Invalid scenario/year checkpoint count');
           const serviceEffects = factorial.effects.filter(row => row.metricId === 'logistics_service_level');
           if (serviceEffects.length !== 21 * checkpoints || !serviceEffects.every(row => row.validDesignPoints === 64)) fail('Service-level factorial effects are incomplete');
           if (factorial.metadata.paretoDecisionEligible !== false) fail('Pareto output must remain exploratory');
@@ -89,8 +91,6 @@ jobs:
           if (manifest.evidenceBoundary?.operationalOrdersOrMovementsExecuted !== false) fail('Campaign must not perform operational orders or movements');
           if (manifest.redistributionFactorial?.paretoDecisionEligible !== false) fail('Manifest Pareto decision-eligibility guardrail changed');
 
-          const checkpoints = factorial.metadata.scenarioYearCount;
-          if (!Number.isInteger(checkpoints) || checkpoints < 1) fail('Invalid scenario/year checkpoint count');
           if (factorial.designPoints.length !== 64) fail('Expected 64 unique design points');
           if (factorial.rows.length !== 64 * checkpoints) fail('Factorial cell/checkpoint row count mismatch');
           if (factorial.effects.length !== 189 * checkpoints) fail('Main and interaction effect row count mismatch');
