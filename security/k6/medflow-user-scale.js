@@ -83,19 +83,59 @@ export function setup() {
   });
   if (!censusOk) throw new Error("The 10,000-session profile requires the reconciled 447-encounter synthetic census.");
 
-  const censusPage = http.get(base + "/api/synthetic-operations/patients?limit=50", {
-    headers: baseHeaders,
-    tags: { profile: "mixed-hospital-user-population-10000", operation: "setup-census-page" }
-  });
-  const censusPageOk = check(censusPage, {
-    "active patient census page is populated and continues": response => {
-      const items = response.json("data.items");
-      const pagination = response.json("data.pagination");
-      return response.status === 200 && Array.isArray(items) && items.length === 50 &&
-        pagination?.limit === 50 && pagination.hasMore === true;
+  const censusReferences = new Set();
+  let censusCursor = null;
+  let censusPageCount = 0;
+  let censusHasMore = true;
+  while (censusHasMore) {
+    const cursorQuery = censusCursor ? "&cursor=" + encodeURIComponent(censusCursor) : "";
+    const censusPage = http.get(
+      base + "/api/synthetic-operations/patients?limit=50" + cursorQuery,
+      {
+        headers: baseHeaders,
+        tags: {
+          profile: "mixed-hospital-user-population-10000",
+          operation: "setup-census-page"
+        }
+      }
+    );
+    const censusPageOk = check(censusPage, {
+      "active patient census page is valid and bounded": response => {
+        if (response.status !== 200 || !response.body.includes("SYNTHETIC_ONLY")) return false;
+        const items = response.json("data.items");
+        const pagination = response.json("data.pagination");
+        return Array.isArray(items) && items.length > 0 && items.length <= 50 &&
+          pagination?.limit === 50 && typeof pagination.hasMore === "boolean";
+      }
+    });
+    if (!censusPageOk) throw new Error("The active synthetic patient census returned an invalid keyset page.");
+
+    const items = censusPage.json("data.items");
+    for (const item of items) {
+      if (typeof item.patient_reference !== "string" || !item.encounter_id ||
+          censusReferences.has(item.patient_reference)) {
+        throw new Error("The active synthetic patient census repeated or omitted a patient reference.");
+      }
+      censusReferences.add(item.patient_reference);
     }
-  });
-  if (!censusPageOk) throw new Error("The active synthetic patient census is not available as a populated first page.");
+    const pagination = censusPage.json("data.pagination");
+    censusPageCount += 1;
+    censusHasMore = pagination.hasMore;
+    if (censusHasMore) {
+      if (typeof pagination.nextCursor !== "string" || !pagination.nextCursor ||
+          pagination.nextCursor === censusCursor) {
+        throw new Error("The active synthetic patient census did not advance its continuation cursor.");
+      }
+      censusCursor = pagination.nextCursor;
+    } else if (pagination.nextCursor !== null) {
+      throw new Error("The final synthetic patient census page unexpectedly returned a continuation cursor.");
+    }
+    if (censusPageCount > 10) throw new Error("The active census exceeded the expected ten-page safety bound.");
+  }
+  if (censusReferences.size !== 447 || censusPageCount !== 9) {
+    throw new Error("The complete synthetic patient census did not traverse exactly 447 unique encounters in nine pages.");
+  }
+  console.log("Verified complete synthetic active census pagination:", censusReferences.size, "unique encounters across", censusPageCount, "pages.");
 
   const beds = http.get(base + "/api/synthetic-operations/beds", {
     headers: baseHeaders,
